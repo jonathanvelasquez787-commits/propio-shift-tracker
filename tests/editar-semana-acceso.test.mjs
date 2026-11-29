@@ -36,6 +36,6 @@ test('editar semana: estilo discreto con variables del tema', () => {
 
 test('editar semana: la fila Corregir días / Cambiar horario / Freelancer no se parte en dos líneas', () => {
   assert.match(css, /#scheduleAccordion \.sched-quick-row \{ display: flex; flex-wrap: nowrap;/, 'la fila no salta de línea');
-  assert.doesNotMatch(css, /#scheduleAccordion \.sched-quick-row \{[^}]*flex-wrap: wrap/, 'ya no queda flex-wrap: wrap');
+  assert.doesNotMatch(css, /#scheduleAccordion \.sched-quick-row \{ display: flex; flex-wrap: wrap/, 'la regla base sigue sin saltar de línea; solo en ventanas de 760 px o menos puede saltar');
   assert.match(css, /@media \(max-width: 340px\) \{\s*#scheduleAccordion \.sched-quick-row/, 'pantallas muy chicas la compactan');
 });

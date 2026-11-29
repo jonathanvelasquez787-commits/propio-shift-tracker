@@ -2266,14 +2266,29 @@ html:root[data-palette]:not([data-palette="original"]) .hbc-slide[data-accent="c
 .cb-seg-auto[aria-pressed="true"] .cb-switch { background: var(--cyan); }
 .cb-seg-auto[aria-pressed="true"] .cb-switch i { background: var(--bg); transform: translateX(8px); }
 :root.theme-light .cb-pill { background: var(--surface-sunken); }
-/* Escritorio: la cápsula va en la línea de Freelancer, a su derecha; la fila de arriba de la lista ya no se usa. */
-#scheduleAccordion .sched-quick-row .cb-pill { margin-left: 14px; }
+/* La cápsula va en la misma línea que los enlaces "Corregir días" y "Cambiar horario". */
+#scheduleAccordion .sched-quick-row .cb-pill { margin-left: 4px; }
 #scheduleAccordion.is-calls-view .sched-quick-row .cb-pill { display: none; }
 #scheduleAccordion.sched-freelancer-list .cb-pill { display: none; }
-@media (min-width: 761px) { #scheduleAccordion .blocks-footer-row { display: none; } }
-/* Celular: arriba de la lista, a la izquierda. */
+/* Ventanas de 481 a 760 px: la fila de enlaces y cápsula ocupa todo el ancho de la tarjeta, debajo del título. */
 @media (max-width: 760px) {
-  #scheduleAccordion .blocks-footer-row { display: flex; justify-content: flex-start; margin: -2px 0 6px; }
+  #scheduleAccordion .sched-quick-row { flex-wrap: wrap; row-gap: 8px; }
+}
+@media (min-width: 481px) and (max-width: 760px) {
+  #scheduleAccordion > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-items: start; }
+  #scheduleAccordion > summary > .accordion-head { display: contents; }
+  #scheduleAccordion > summary > .accordion-head > h2 { grid-column: 1; grid-row: 1; }
+  #scheduleAccordion > summary > .accordion-head > #scheduleSubtitle { grid-column: 1; grid-row: 2; }
+  #scheduleAccordion > summary > .accordion-head > .sched-quick-row { grid-column: 1 / -1; grid-row: 3; flex-wrap: nowrap; }
+  #scheduleAccordion > summary > .accordion-head > .schedule-off-worked-note { grid-column: 1 / -1; grid-row: 4; }
+  #scheduleAccordion > summary > div:last-child { grid-column: 2; grid-row: 1 / span 2; }
+}
+@media (max-width: 480px) {
+  #scheduleAccordion .sched-quick-row .cb-pill { margin-left: 0; }
+}
+@media (max-width: 400px) {
+  #scheduleAccordion .sched-quick-row .cb-pill { font-size: 10px; }
+  #scheduleAccordion .sched-quick-row .cb-seg { padding: 0 7px; gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { .cb-seg .ic-svg, .cb-switch, .cb-switch i { transition: none; } }
 /* fin contraer capsula */
