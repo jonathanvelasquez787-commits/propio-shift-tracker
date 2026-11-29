@@ -100,25 +100,14 @@ export function confirmSchedulePlan(context, plan, change) {
     ? `<div class="rv-hero rv-same"><div class="rv-hero-top">${heroLabel}<span class="rv-chip">${check}${escapeHtml(translateText('Sin cambios'))}</span></div><div class="rv-time">${escapeHtml(afterText)}</div><div class="rv-days">${chips}</div></div>`
     : `<div class="rv-hero rv-diff"><div class="rv-hero-top">${heroLabel}</div><div class="rv-diff-row"><div><small>${escapeHtml(translateText('Antes'))}</small><b>${escapeHtml(beforeText)}</b></div><span aria-hidden="true">→</span><div><small>${escapeHtml(translateText('Después'))}</small><b class="rv-time">${escapeHtml(afterText)}</b></div></div><div class="rv-days">${chips}</div></div>`;
   let dayCard='';
-  const first=rows.length?rows[0].startMin:0, last=rows.length?Math.max(...rows.map(block=>block.endMin)):0, total=last-first;
-  if (total>0) {
-    let cursor=first, segs='';
-    rows.forEach(block=>{
-      if (block.startMin>cursor) { segs+=`<i class="gap" style="flex:${block.startMin-cursor} 1 0"></i>`; cursor=block.startMin; }
-      const dur=block.endMin-cursor;
-      if (dur<=0) return;
-      segs+=`<i data-rv-type="${escapeHtml(block.type)}" style="flex:${dur} 1 0" title="${escapeHtml(context.blockLabel(block.type))} ${escapeHtml(time(block.startMin))} → ${escapeHtml(time(block.endMin))}"></i>`;
-      cursor=block.endMin;
-    });
-    const marks=[{ min:first, at:'start' }, ...rows.filter(block=>block.type!=='work'&&block.startMin>first&&block.startMin<last).map(block=>({ min:block.startMin, at:'mid' })), { min:last, at:'end' }];
-    const kept=[]; marks.forEach(mark=>{
-      const prev=kept[kept.length-1];
-      if (mark.at==='mid' && ((mark.min-prev.min)/total<.3 || (last-mark.min)/total<.3)) return;
-      kept.push(mark);
-    });
-    const ticks=kept.map(mark=>`<span class="rv-tick-${mark.at}" style="left:${((mark.min-first)/total*100).toFixed(2)}%">${escapeHtml(time(mark.min))}</span>`).join('');
-    const legend=[...new Set(rows.map(block=>block.type))].map(type=>`<span data-rv-type="${escapeHtml(type)}">${escapeHtml(context.blockLabel(type))}</span>`).join('');
-    dayCard=`<div class="rv-hero rv-daycard"><div class="rv-lbl">${escapeHtml(translateText('Así queda el día'))}</div><div class="rv-bar">${segs}</div><div class="rv-ticks">${ticks}</div><div class="rv-legend">${legend}</div></div>`;
+  let cursor=0; const segs=[];
+  rows.forEach(block=>{
+    const from=Math.max(block.startMin,cursor), dur=block.endMin-from;
+    if (dur<=0) return;
+    segs.push({ type:block.type, startMin:from, dur }); cursor=from+dur;
+  });
+  if (segs.length) {
+    dayCard=`<div class="rv-hero rv-daycard"><div class="rv-lbl">${escapeHtml(translateText('Así queda el día'))}</div><div class="sched-daybar${segs.length>=8?' rv-dense':''}">${context.barSegments(segs)}</div></div>`;
   }
   const extra=(days.length>1?`<details class="rv-row"><summary>${escapeHtml(translateText('Ver por día'))}</summary><div class="polished-detail">${dayRows}</div></details>`:'')
     +(blockRows?`<details class="rv-row"><summary>${escapeHtml(translateText('Ver bloques'))}</summary><div class="polished-detail">${blockRows}</div></details>`:'')+lateExample;

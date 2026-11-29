@@ -12,7 +12,8 @@ function run(plan) {
   const ui = (s, ...v) => s.reduce((a, p, i) => a + p + (i < v.length ? v[i] : ''), '');
   const esc = v => String(v);
   confirmSchedulePlan({ ui, translateText: t => t, escapeHtml: esc, appConfirm() {}, signature: () => 'x', toast() {}, valid: () => true,
-    timeLabel: t => t, blockLabel: t => t }, plan, () => true);
+    timeLabel: t => t, blockLabel: t => t,
+    barSegments: segs => segs.map(s => `<span class="sched-bar-seg" data-bar-type="${s.type}" data-start="${s.startMin}" data-dur="${s.dur}"></span>`).join('') }, plan, () => true);
   return get('confirmModalDetails');
 }
 const cfg = { start: '06:00', end: '14:00', blocks: [{ type: 'work', start: '06:00', dur: 480 }] };
@@ -26,7 +27,7 @@ test('revisar horario compacto: sin cambios muestra una sola fila rv-same', () =
   assert.doesNotMatch(el.innerHTML, /polished-days/);
   assert.match(el.innerHTML, /Lunes a Miércoles/);
   assert.equal((el.innerHTML.match(/<span class="on">/g) || []).length, 3, 'resalta los 3 dias que se aplican');
-  assert.match(el.innerHTML, /rv-bar/);
+  assert.match(el.innerHTML, /sched-daybar/);
 });
 
 test('revisar horario compacto: la barra del dia muestra cada bloque con su tipo y las horas de inicio y fin', () => {
@@ -34,11 +35,11 @@ test('revisar horario compacto: la barra del dia muestra cada bloque con su tipo
     { type: 'work', start: '07:00', dur: 130 }, { type: 'break', start: '09:10', dur: 20 }, { type: 'work', start: '09:30', dur: 120 },
     { type: 'lunch', start: '11:30', dur: 30 }, { type: 'work', start: '12:00', dur: 180 }] };
   const el = run({ config: full, keys: ['mon'], order: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], days: [{ label: 'Lunes', before: full }], scope: '' });
-  assert.equal((el.innerHTML.match(/<i /g) || []).length, 5);
-  assert.match(el.innerHTML, /data-rv-type="break"/);
-  assert.match(el.innerHTML, /data-rv-type="lunch"/);
-  assert.match(el.innerHTML, /rv-tick-start/);
-  assert.match(el.innerHTML, /rv-tick-end/);
+  assert.equal((el.innerHTML.match(/class="sched-bar-seg"/g) || []).length, 5);
+  assert.match(el.innerHTML, /data-bar-type="break"/);
+  assert.match(el.innerHTML, /data-bar-type="lunch"/);
+  assert.doesNotMatch(el.innerHTML, /rv-bar|rv-ticks|rv-legend/, 'la barra proporcional con horas y leyenda ya no existe');
+  assert.doesNotMatch(el.innerHTML, /rv-dense/, 'con 5 bloques se ve completa');
   assert.doesNotMatch(el.innerHTML, /Ver por día/, 'con un solo dia no hace falta la fila Ver por día');
   assert.match(el.innerHTML, /Ver bloques/);
 });
@@ -57,4 +58,12 @@ test('revisar horario compacto: el CSS cuida solo este pop up y no usa colores f
   const block = css.slice(a, b);
   assert.match(block, /:has\(\.sched-review\) \.modal-actions/);
   assert.equal(/:\s*#[0-9a-fA-F]{3,8}/.test(block), false);
+});
+
+test('revisar horario compacto: con 8 o mas bloques la barra se vuelve compacta y los huecos no dibujan tramos', () => {
+  const blocks = Array.from({ length: 8 }, (_, i) => ({ type: i % 2 ? 'break' : 'work', start: `${String(7 + i).padStart(2, '0')}:00`, dur: i % 2 ? 15 : 45 }));
+  const many = { start: '07:00', end: '15:00', blocks };
+  const el = run({ config: many, keys: ['mon'], order: ['mon'], days: [{ label: 'Lunes', before: many }], scope: '' });
+  assert.match(el.innerHTML, /sched-daybar rv-dense/);
+  assert.equal((el.innerHTML.match(/class="sched-bar-seg"/g) || []).length, 8, 'los huecos entre bloques no son tramos');
 });
