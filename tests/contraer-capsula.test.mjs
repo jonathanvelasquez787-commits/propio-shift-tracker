@@ -39,7 +39,7 @@ test('contraer capsula: el clic dentro del summary no pliega el acordeon y se co
 });
 
 function loadCapsule() {
-  const start = main.indexOf('let blocksManualCollapse = null;');
+  const start = main.indexOf('let blocksCollapsePending = null;');
   const end = main.indexOf('function renderSchedule() {');
   assert.ok(start > 0 && end > start);
   const label = { textContent: '' };
@@ -50,10 +50,11 @@ function loadCapsule() {
     document: { getElementById: id => (id === 'collapseAllBlocksBtn' ? btn : id === 'collapseAllBlocksLabel' ? label : null) },
     translateText: t => t,
     renderSchedule: () => calls.push('render'),
+    settings: { collapseCompletedBlocks: false },
   };
   vm.createContext(sandbox);
-  vm.runInContext(main.slice(start, end) + '\nthis.api = { syncCollapseAllBlocksUI, toggleCollapseAllBlocks, get manual() { return blocksManualCollapse; }, set all(v) { blocksAllCollapsed = v; } };', sandbox);
-  return { api: sandbox.api, label, classes, calls };
+  vm.runInContext(main.slice(start, end) + '\nthis.api = { syncCollapseAllBlocksUI, toggleCollapseAllBlocks, get manual() { return blocksCollapsePending; }, set all(v) { blocksAllCollapsed = v; }, resolveBlockCollapsed, releaseDoneBlockChoices, endPass() { blocksCollapsePending = null; } };', sandbox);
+  return { api: sandbox.api, label, classes, calls, settings: sandbox.settings };
 }
 
 test('contraer capsula: el boton contrae todo y, con todo contraido, pasa a Expandir', () => {
@@ -73,10 +74,31 @@ test('contraer capsula: el boton contrae todo y, con todo contraido, pasa a Expa
   assert.equal(calls.length, 2, 'cada toque vuelve a dibujar los bloques');
 });
 
+test('contraer capsula: la orden manual vale una vez y Al terminar sigue funcionando con la misma regla', () => {
+  const { api, settings } = loadCapsule();
+  const pass = (rows) => rows.map(([k, done]) => api.resolveBlockCollapsed(k, done));
+  settings.collapseCompletedBlocks = true;
+  assert.deepEqual(pass([['a', true], ['b', false]]), [true, false], 'Al terminar contrae solo los terminados');
+  api.toggleCollapseAllBlocks();
+  assert.deepEqual(pass([['a', true], ['b', false]]), [true, true], 'Contraer contrae todos');
+  api.endPass();
+  api.all = true;
+  api.toggleCollapseAllBlocks();
+  assert.deepEqual(pass([['a', true], ['b', false]]), [false, false], 'Expandir abre todos aunque Al terminar siga encendido');
+  api.endPass();
+  assert.deepEqual(pass([['a', true], ['b', false]]), [false, false], 'la orden se queda en esos bloques mientras no terminen');
+  assert.deepEqual(pass([['a', true], ['b', true]]), [false, true], 'al terminar un bloque abierto a mano, Al terminar lo contrae y el ya abierto a mano sigue abierto');
+  settings.collapseCompletedBlocks = false;
+  assert.deepEqual(pass([['a', true], ['b', true], ['c', true]]), [false, false, false], 'sin Al terminar nada se contrae solo');
+  settings.collapseCompletedBlocks = true;
+  api.releaseDoneBlockChoices();
+  assert.deepEqual(pass([['a', true], ['b', true], ['c', true]]), [true, true, true], 'al encender Al terminar se contraen tambien los ya terminados');
+});
+
 test('contraer capsula: el interruptor Al terminar sigue guardando el ajuste y suelta el modo manual', () => {
   const at = main.indexOf('function toggleCollapseCompletedBlocks()');
   const piece = main.slice(at, at + 400);
   assert.match(piece, /settings\.collapseCompletedBlocks = !settings\.collapseCompletedBlocks/);
-  assert.match(piece, /blocksManualCollapse = null/);
+  assert.match(piece, /releaseDoneBlockChoices\(\)/);
   assert.match(piece, /saveSettingsOnly\(\)/);
 });
