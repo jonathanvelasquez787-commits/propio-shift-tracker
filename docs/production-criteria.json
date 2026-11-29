@@ -1756,6 +1756,13 @@
           ]
         },
         {
+          "file": "tests/horario-bloque-dos-lineas.test.mjs",
+          "namedCases": [
+            "Horario: Desde, Hasta y Meta llevan su etiqueta dentro de la caja (el bloque queda en 2 lineas)",
+            "Horario: ese cambio no usa colores fijos"
+          ]
+        },
+        {
           "file": "tests/horario-barra-clara.test.mjs",
           "namedCases": [
             "La barra del dia pone en cada tramo el icono, la hora de inicio y la duracion",
