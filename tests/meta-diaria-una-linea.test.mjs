@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { configureScheduleContext, renderHomeBlocksFold } from '../js/schedule.js';
+import { translateText } from '../js/i18n.js';
 
 const html = readFileSync(new URL('../app.html', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../css/app-shell.css', import.meta.url), 'utf8');
@@ -10,12 +12,17 @@ test('meta diaria una linea: la tarjeta ya no se pliega y conserva todos sus dat
   const i = html.indexOf('id="classicDailyGoalCard"');
   assert.ok(i > 0);
   assert.match(html.slice(html.lastIndexOf('<', i), i), /^<div /);
+  const fold = html.indexOf('id="homeBlocksFold"', i);
   const fin = html.indexOf('id="financePreviewBox"', i);
-  const trozo = html.slice(i, fin);
+  assert.ok(fold > i && fold < fin, 'la franja de bloques va justo bajo la meta y antes de Pendientes');
+  const trozo = html.slice(i, fold);
   for (const id of ['goalDailyLabel', 'goalAmountBadge', 'goalAmountConvertedText', 'goalMinBadge', 'earningsBar', 'remainingText']) {
     assert.ok(trozo.includes(`id="${id}"`), `falta ${id}`);
   }
   assert.ok(!trozo.includes('<summary'));
+  const franja = html.slice(html.lastIndexOf('<', fold), fin);
+  assert.match(franja, /<details class="fin-preview gh-fold" id="homeBlocksFold" style="display:none;" open>/);
+  assert.ok(franja.includes('<summary') && franja.includes('id="homeBlocksTitle"') && franja.includes('id="homeDayBar"'));
 });
 
 test('meta diaria una linea: CSS en una fila con la barra debajo y sin colores fijos', () => {
@@ -32,4 +39,22 @@ test('meta diaria una linea: en celular achica el texto para que quepa en una li
   assert.match(m[1], /#classicDailyGoalCard \.gp-label \{ font-size: 8\.5px/);
   assert.match(m[1], /white-space: nowrap/);
   assert.doesNotMatch(bloque, /#[0-9a-fA-F]{3,8}\b/);
+});
+
+test('meta diaria una linea: la franja de bloques usa los bloques del dia y se esconde si no hay', t => {
+  const prior = globalThis.document, els = new Map();
+  globalThis.document = { getElementById: id => { if (!els.has(id)) els.set(id, { textContent: '', innerHTML: '', dataset: {}, style: {} }); return els.get(id); } };
+  t.after(() => { if (prior === undefined) delete globalThis.document; else globalThis.document = prior; });
+  configureScheduleContext({ iconHtml: name => `<i>${name}</i>` });
+  const slots = [{ type: 'Work', startMin: 420, endMin: 550 }, { type: 'Break', startMin: 550, endMin: 570 }, { type: 'Lunch', startMin: 785, endMin: 835 }];
+  renderHomeBlocksFold({ slots, isToday: true });
+  const bar = els.get('homeDayBar'), fold = els.get('homeBlocksFold');
+  assert.equal(fold.style.display, '');
+  assert.equal(els.get('homeBlocksTitle').textContent, translateText('Bloques de hoy'));
+  assert.equal((bar.innerHTML.match(/class="sched-bar-seg"/g) || []).length, 3);
+  for (const x of ['data-bar-type="work"', 'data-bar-type="break"', 'data-bar-type="lunch"', '2h 10m', '20 min', '50 min', '07:00']) assert.ok(bar.innerHTML.includes(x), x);
+  renderHomeBlocksFold({ slots, isToday: false });
+  assert.equal(els.get('homeBlocksTitle').textContent, translateText('Bloques del día'));
+  renderHomeBlocksFold({ slots: [], isToday: true });
+  assert.equal(fold.style.display, 'none');
 });
