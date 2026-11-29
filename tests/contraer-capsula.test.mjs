@@ -15,7 +15,9 @@ test('contraer capsula: una sola capsula con dos mitades y el interruptor de sie
   assert.match(html, /<span>Al terminar<\/span>/);
   assert.doesNotMatch(html, /sblk-collapse-row/);
   const capsule = html.indexOf('id="blocksCapsule"');
-  assert.ok(capsule > html.indexOf('id="blocksView"') && capsule < html.indexOf('id="scheduleList"'), 'nace arriba de la lista (celular)');
+  const quick = html.indexOf('class="sched-quick-row"');
+  assert.ok(capsule > html.indexOf('data-open-schedule-edit') && capsule > quick && capsule < html.indexOf('id="blocksView"'), 'nace en la misma fila que los enlaces Corregir dias y Cambiar horario');
+  assert.doesNotMatch(html, /blocks-footer-row/);
 });
 
 test('contraer capsula: estilos propios sin colores fijos, 25 px de alto y lugar en la linea de Freelancer', () => {
@@ -26,16 +28,16 @@ test('contraer capsula: estilos propios sin colores fijos, 25 px de alto y lugar
   assert.doesNotMatch(block, /#[0-9a-fA-F]{3,8}\b/);
   assert.match(block, /\.cb-pill \{[^}]*height: 25px/);
   assert.match(block, /\.cb-seg \+ \.cb-seg \{ border-left: 1px solid var\(--line\)/);
-  assert.match(block, /#scheduleAccordion \.sched-quick-row \.cb-pill \{ margin-left: 14px/);
+  assert.match(block, /#scheduleAccordion \.sched-quick-row \.cb-pill \{ margin-left: 4px/);
   assert.match(block, /is-calls-view \.sched-quick-row \.cb-pill \{ display: none/);
-  assert.match(block, /@media \(max-width: 760px\) \{\s*#scheduleAccordion \.blocks-footer-row \{ display: flex; justify-content: flex-start;/, 'en celular va a la izquierda, debajo de los enlaces');
+  assert.match(block, /@media \(min-width: 481px\) and \(max-width: 760px\) \{\s*#scheduleAccordion > summary \{ display: grid;/, 'de 481 a 760 px la fila ocupa todo el ancho de la tarjeta');
+  assert.match(block, /@media \(max-width: 480px\) \{\s*#scheduleAccordion \.sched-quick-row \.cb-pill \{ margin-left: 0/);
 });
 
 test('contraer capsula: el clic dentro del summary no pliega el acordeon y se coloca segun el ancho', () => {
   assert.match(main, /blocksCapsule\.addEventListener\('click', \(e\) => e\.preventDefault\(\)\)/);
   assert.match(main, /collapseAllBlocksBtn\.addEventListener\('click', toggleCollapseAllBlocks\)/);
-  assert.match(main, /function placeBlocksCapsule\(\)/);
-  assert.match(main, /BLOCKS_CAPSULE_WIDE_QUERY = '\(min-width: 761px\)'/);
+  assert.doesNotMatch(main, /placeBlocksCapsule|BLOCKS_CAPSULE_WIDE_QUERY/);
 });
 
 function loadCapsule() {

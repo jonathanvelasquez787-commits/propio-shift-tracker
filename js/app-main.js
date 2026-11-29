@@ -5995,7 +5995,6 @@ let blocksCollapsePending = null;
 const blocksCollapseChoice = new Map();
 const blocksDoneSeen = new Map();
 let blocksAllCollapsed = false;
-const BLOCKS_CAPSULE_WIDE_QUERY = '(min-width: 761px)';
 
 function syncCollapseAllBlocksUI() {
   const btn = document.getElementById('collapseAllBlocksBtn');
@@ -6022,15 +6021,6 @@ function resolveBlockCollapsed(key, done) {
 
 function releaseDoneBlockChoices() {
   blocksDoneSeen.forEach((done, key) => { if (done) blocksCollapseChoice.delete(key); });
-}
-
-// En escritorio la cápsula va en la línea de Freelancer; en celular, arriba de la lista de bloques.
-function placeBlocksCapsule() {
-  const capsule = document.getElementById('blocksCapsule');
-  if (!capsule || typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-  const wide = window.matchMedia(BLOCKS_CAPSULE_WIDE_QUERY).matches;
-  const target = wide ? document.querySelector('#scheduleAccordion .sched-quick-row') : document.querySelector('#blocksView .blocks-footer-row');
-  if (target && capsule.parentElement !== target) target.appendChild(capsule);
 }
 
 function renderSchedule() {
@@ -7814,11 +7804,6 @@ export function render() {
     if (collapseAllBlocksBtn) collapseAllBlocksBtn.addEventListener('click', toggleCollapseAllBlocks);
     const blocksCapsule = document.getElementById('blocksCapsule');
     if (blocksCapsule) blocksCapsule.addEventListener('click', (e) => e.preventDefault());
-    placeBlocksCapsule();
-    if (typeof window.matchMedia === 'function') {
-      const blocksCapsuleMq = window.matchMedia(BLOCKS_CAPSULE_WIDE_QUERY);
-      if (typeof blocksCapsuleMq.addEventListener === 'function') blocksCapsuleMq.addEventListener('change', placeBlocksCapsule);
-    }
 
     // El enfoque anterior (agregar la clase `.is-pressed` y dejar que la transición CSS de siempre
     // la anime) puede chocar con la propia.
