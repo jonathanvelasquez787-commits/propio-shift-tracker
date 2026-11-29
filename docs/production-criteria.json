@@ -1419,7 +1419,8 @@
             "revisar horario compacto: sin cambios muestra una sola fila rv-same",
             "revisar horario compacto: la barra del dia muestra cada bloque con su tipo y las horas de inicio y fin",
             "revisar horario compacto: si cambia muestra Antes y Después en rv-diff",
-            "revisar horario compacto: el CSS cuida solo este pop up y no usa colores fijos"
+            "revisar horario compacto: el CSS cuida solo este pop up y no usa colores fijos",
+            "revisar horario compacto: con 8 o mas bloques la barra se vuelve compacta y los huecos no dibujan tramos"
           ]
         },
         {
@@ -1769,7 +1770,8 @@
             "Todos los tramos de la barra del dia llevan lo mismo, sin depender del ancho",
             "La barra del dia es una sola fila baja con tramos del mismo ancho",
             "El estilo de la barra del dia usa solo variables del tema",
-            "En escritorio la barra del dia muestra el nombre y la hora de fin; en celular no"
+            "En escritorio la barra del dia muestra el nombre y la hora de fin; en celular no",
+            "La ventana Revisar horario usa las mismas reglas de la barra del Horario"
           ]
         },
         {

@@ -50,7 +50,7 @@ test('schedule preview sorts overnight blocks on the shift day without mutating 
 test('schedule confirmation preserves the draft until accepted and refuses a changed schedule',t=>{
   const h=harness(t);let accepted=0,valid=true;
   const plan={scope:'Template',config:{start:'22:00',end:'06:00',blocks:[{type:'break',start:'23:45',dur:30}]},days:[{label:'Monday',before:{off:true}}],shiftLate:true,draft:true};
-  const context={...h.context,timeLabel:value=>value,blockLabel:value=>value,valid:()=>valid};
+  const context={...h.context,timeLabel:value=>value,blockLabel:value=>value,barSegments:segs=>segs.map(()=>'<span class="sched-bar-seg"></span>').join(''),valid:()=>valid};
   confirmSchedulePlan(context,plan,()=>++accepted);
   assert.equal(accepted,0);assert.match(h.elements.get('confirmModalDetails').innerHTML,/día siguiente/);
   h.stale();assert.equal(h.confirm(),false);assert.equal(accepted,0);

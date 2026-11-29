@@ -36,7 +36,7 @@ export function configureScheduleContext(context) {
       if (!view) { toast(translateText('No se pudo cargar el detalle. Cerrá y abrí esta sección para reintentar.')); return false; }
       return view.confirmSchedulePlan({ ui, translateText, escapeHtml, appConfirm, signature, toast, timeLabel,
         valid: () => settings === owner && (draft || canPersistLocalChanges()) && !(scheduleViewMode === 'week' && scheduleWeekIsPast(scheduleWeekOffset)),
-        blockLabel: type => BLOCK_TYPE_LABELS[type] || type },
+        blockLabel: type => BLOCK_TYPE_LABELS[type] || type, barSegments: segs => daySegmentsHtml(segs) },
       { config, scope: scheduleViewMode === 'week' ? document.getElementById('scheduleWeekRangeLabel').textContent : '',
         keys: dayKeys, order: WEEKDAYS, labels: WEEKDAY_LABELS, shortLabels: WEEKDAY_LABELS_SHORT, target: activeScheduleTarget(), defaultDay: defaultDaySchedule(true),
         shiftLate: document.getElementById('lateArrivalModeInput')?.value === 'shift', draft }, change);
@@ -305,6 +305,18 @@ export function configureScheduleContext(context) {
       const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
       return h12 + ':' + String(total % 60).padStart(2, '0') + (withSuffix ? ' ' + (h24 < 12 ? 'AM' : 'PM') : '');
     }
+    // Tramos de la barra del día (Horario y revisión del horario): mismo ancho, ícono + nombre + horas + duración.
+    export function daySegmentsHtml(segs) {
+      const clock = min => { const t = ((min % 1440) + 1440) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+      return segs.map(({ type, startMin, dur }) => {
+        const t = BLOCK_TYPE_LABELS[type] ? type : 'work';
+        const durLabel = formatBlockDurationLabel(dur);
+        const range = clock(startMin) + ' - ' + clock(startMin + dur);
+        const icon = typeof iconHtml === 'function' ? `<span class="sched-bar-ic">${iconHtml((BLOCK_TIMELINE_META[t] || BLOCK_TIMELINE_META.work).iconName)}</span>` : '';
+        return `<span class="sched-bar-seg" data-bar-type="${t}" title="${BLOCK_TYPE_LABELS[t]} ${range} (${durLabel})"><span class="sched-bar-head">${icon}<span class="sched-bar-name">${BLOCK_TYPE_LABELS[t]}</span></span><span class="sched-bar-range">${clock(startMin)}<span class="sched-bar-to"> - ${clock(startMin + dur)}</span></span><span class="sched-bar-dur">${durLabel}</span></span>`;
+      }).join('');
+    }
+
     // Barra del día (solo lectura): una fila con un segmento por bloque, todos del mismo ancho. El nombre y la hora de fin solo se ven en escritorio (CSS).
     export function renderDayBar() {
       const bar = document.getElementById('schedDayBar');
@@ -321,20 +333,16 @@ export function configureScheduleContext(context) {
         const en = toMinutes(formatHHMM(row.querySelector('.block-end-input')?.value || '00:00'));
         return { type: row.querySelector('.block-type-input')?.value || 'work', from: ((st - shiftStart) % 1440 + 1440) % 1440, dur: ((en - st) % 1440 + 1440) % 1440 };
       }).filter(r => r.dur > 0 && r.from < total).sort((x, y) => x.from - y.from);
-      const clock = min => { const t = ((min % 1440) + 1440) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
       let cursor = 0;
-      let html = '';
+      const segs = [];
       for (const r of rows) {
         const from = Math.max(r.from, cursor);
         const dur = Math.min(r.dur - (from - r.from), total - from);
         if (dur <= 0) continue;
-        const t = BLOCK_TYPE_LABELS[r.type] ? r.type : 'work';
-        const durLabel = formatBlockDurationLabel(dur);
-        const range = clock(shiftStart + from) + ' - ' + clock(shiftStart + from + dur);
-        const icon = typeof iconHtml === 'function' ? `<span class="sched-bar-ic">${iconHtml((BLOCK_TIMELINE_META[t] || BLOCK_TIMELINE_META.work).iconName)}</span>` : '';
-        html += `<span class="sched-bar-seg" data-bar-type="${t}" title="${BLOCK_TYPE_LABELS[t]} ${range} (${durLabel})"><span class="sched-bar-head">${icon}<span class="sched-bar-name">${BLOCK_TYPE_LABELS[t]}</span></span><span class="sched-bar-range">${clock(shiftStart + from)}<span class="sched-bar-to"> - ${clock(shiftStart + from + dur)}</span></span><span class="sched-bar-dur">${durLabel}</span></span>`;
+        segs.push({ type: r.type, startMin: shiftStart + from, dur });
         cursor = from + dur;
       }
+      const html = daySegmentsHtml(segs);
       bar.innerHTML = html;
       ticks.innerHTML = '';
     }
