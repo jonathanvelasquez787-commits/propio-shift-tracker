@@ -8600,6 +8600,12 @@
       "privacidad.html"
     ]
   },
+  "s_954e5abd": {
+    "source": "Google puede pedirte la cuenta una segunda vez: es para que Propio siga trabajando aunque cierres todo.",
+    "files": [
+      "js/boot.js"
+    ]
+  },
   "s_95a2244e": {
     "source": "#12394A",
     "files": [

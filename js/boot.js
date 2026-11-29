@@ -43,6 +43,7 @@ import {
   deviceLabel,
 } from './sync.js';
 import { startSessionNote } from './session-note.js';
+import { offerWorkerSessionAfterLogin } from './worker-login-offer.js';
 import { resolveSessionGate, startSessionPause } from './session-switch.js';
 
 // Antes que nada: el gate hereda los tokens de la app y por defecto son los
@@ -61,6 +62,7 @@ function showExtensionLogin(problem = '') {
     <div class="boot-card">
       <div class="boot-card-title">Entra con tu cuenta</div>
       <p class="boot-card-text">Usa la misma cuenta de Google que en la web. Tus datos se copian solos entre las dos.</p>
+      <p class="boot-card-text">Google puede pedirte la cuenta una segunda vez: es para que Propio siga trabajando aunque cierres todo.</p>
       ${problem ? ui`<p class="boot-card-text">${escapeHtml(problem)}</p>` : ''}
       <div class="boot-card-actions">
         <button class="mc-btn-primary cyan" id="bootExtensionLogin" type="button">Entrar con Google</button>
@@ -71,6 +73,8 @@ function showExtensionLogin(problem = '') {
     button.disabled = true;
     try {
       await signInWithGoogleInExtension();
+      // Una sola vez por entrada: si el worker no tiene sesion, Google se abre otra vez (si se cancela, queda el boton del cuadro).
+      await offerWorkerSessionAfterLogin();
       window.location.reload();
     } catch (error) {
       showExtensionLogin(translateText('No se pudo entrar. ') + (error && error.message ? error.message : ''));
