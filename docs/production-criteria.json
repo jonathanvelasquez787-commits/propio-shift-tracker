@@ -1246,7 +1246,7 @@
         {
           "file": "tests/horario-rediseno-d.test.mjs",
           "namedCases": [
-            "Horario D: Más opciones es una tarjeta aparte, cerrada, debajo del Horario",
+            "Horario D: Más opciones va cerrada, dentro del Horario, justo debajo de la barra de bloques y antes de las filas",
             "Horario D: Más opciones tiene 4 filas en orden y cada una guarda sus controles de siempre",
             "Horario D: ya no queda la tarjeta de Modo freelancer arriba ni los bloques sueltos de llegar tarde y adherencia",
             "Horario D: las filas se abren de una en una y los valores grises se actualizan",
