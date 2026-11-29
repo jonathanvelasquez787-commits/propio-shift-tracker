@@ -10,7 +10,7 @@ const main = readFileSync(new URL('../js/app-main.js', import.meta.url), 'utf8')
 test('contraer capsula: una sola capsula con dos mitades y el interruptor de siempre conserva su id', () => {
   assert.match(html, /id="blocksCapsule"/);
   assert.match(html, /id="collapseAllBlocksBtn"/);
-  assert.match(html, /id="collapseAllBlocksLabel">Contraer bloques</);
+  assert.match(html, /id="collapseAllBlocksLabel">Contraer</);
   assert.match(html, /id="collapseCompletedBlocksBtn"[^>]*aria-pressed="false"[^>]*aria-label="Contraer bloques al terminar"/);
   assert.match(html, /<span>Al terminar<\/span>/);
   assert.doesNotMatch(html, /sblk-collapse-row/);
@@ -55,19 +55,19 @@ function loadCapsule() {
   return { api: sandbox.api, label, classes, calls };
 }
 
-test('contraer capsula: el boton contrae todo y, con todo contraido, pasa a Expandir bloques', () => {
+test('contraer capsula: el boton contrae todo y, con todo contraido, pasa a Expandir', () => {
   const { api, label, classes, calls } = loadCapsule();
   api.toggleCollapseAllBlocks();
   assert.equal(api.manual, 'collapsed');
   api.all = true;
   api.syncCollapseAllBlocksUI();
-  assert.equal(label.textContent, 'Expandir bloques');
+  assert.equal(label.textContent, 'Expandir');
   assert.ok(classes.has('is-expand'));
   api.toggleCollapseAllBlocks();
   assert.equal(api.manual, 'expanded');
   api.all = false;
   api.syncCollapseAllBlocksUI();
-  assert.equal(label.textContent, 'Contraer bloques');
+  assert.equal(label.textContent, 'Contraer');
   assert.ok(!classes.has('is-expand'));
   assert.equal(calls.length, 2, 'cada toque vuelve a dibujar los bloques');
 });

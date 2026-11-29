@@ -1579,12 +1579,6 @@
       "js/accounting-export.js"
     ]
   },
-  "s_1b3be2b5": {
-    "source": "Ahora: elige la misma cuenta en la ventana de Google que se abrió.",
-    "files": [
-      "js/login-steps.js"
-    ]
-  },
   "s_1b4230f9": {
     "source": "Marcas observadas con milisegundos",
     "files": [
@@ -1880,6 +1874,13 @@
     "source": "En {{v0}} días",
     "files": [
       "js/pay-receipts.js"
+    ]
+  },
+  "s_22209c73": {
+    "source": "Contraer",
+    "files": [
+      "app.html",
+      "js/app-main.js"
     ]
   },
   "s_22380468": {
@@ -3525,12 +3526,6 @@
     "source": "#162A28",
     "files": [
       "app.html"
-    ]
-  },
-  "s_3cfce51b": {
-    "source": "Vas a elegir tu cuenta de Google dos veces. Es la misma cuenta.",
-    "files": [
-      "js/login-steps.js"
     ]
   },
   "s_3d4ca758": {
@@ -5914,12 +5909,6 @@
       "js/shift-work-review.js"
     ]
   },
-  "s_691e86e0": {
-    "source": "Segundo plano",
-    "files": [
-      "js/login-steps.js"
-    ]
-  },
   "s_69232c9b": {
     "source": "Si cambia algo relevante se actualiza la fecha del encabezado y, si el cambio\n    afecta a cómo se tratan tus datos, se avisa dentro de la app antes de que\n    entre en vigor.",
     "files": [
@@ -7306,12 +7295,6 @@
       "app.html"
     ]
   },
-  "s_81144700": {
-    "source": "Paso 2 de 2: falta la parte en segundo plano.",
-    "files": [
-      "js/login-steps.js"
-    ]
-  },
   "s_81299c55": {
     "source": "Llamada",
     "files": [
@@ -7639,12 +7622,6 @@
       "js/app-main.js"
     ]
   },
-  "s_859d0adb": {
-    "source": "Eliges la misma cuenta otra vez, para que la extensión siga tu horario aunque cierres la app.",
-    "files": [
-      "js/login-steps.js"
-    ]
-  },
   "s_85a04400": {
     "source": "Usá la fecha, horas y nivel del aviso de Propio. Los cambios se guardan automáticamente y conservan los bonos registrados.",
     "files": [
@@ -7773,12 +7750,6 @@
       "app.html"
     ]
   },
-  "s_87e00fdf": {
-    "source": "Expandir bloques",
-    "files": [
-      "js/app-main.js"
-    ]
-  },
   "s_87e672c3": {
     "source": "Antes del horario de disponibilidad",
     "files": [
@@ -7898,6 +7869,12 @@
     "source": "Pagos registrados",
     "files": [
       "js/finance-planning.js"
+    ]
+  },
+  "s_89f6b3fe": {
+    "source": "Expandir",
+    "files": [
+      "js/app-main.js"
     ]
   },
   "s_89f87368": {
@@ -11360,12 +11337,6 @@
       "js/app-main.js"
     ]
   },
-  "s_c67ddf23": {
-    "source": "Entras a Propio con tu cuenta de Google.",
-    "files": [
-      "js/login-steps.js"
-    ]
-  },
   "s_c683e5a6": {
     "source": "Agrega un gasto o una meta desde",
     "files": [
@@ -12760,12 +12731,6 @@
       "js/reports.js"
     ]
   },
-  "s_dd83bee9": {
-    "source": "La app",
-    "files": [
-      "js/login-steps.js"
-    ]
-  },
   "s_dd88d5e0": {
     "source": "Dentro del horario",
     "files": [
@@ -13792,8 +13757,7 @@
   "s_eee7fe1a": {
     "source": "Contraer bloques",
     "files": [
-      "app.html",
-      "js/app-main.js"
+      "app.html"
     ]
   },
   "s_ef06ae98": {
