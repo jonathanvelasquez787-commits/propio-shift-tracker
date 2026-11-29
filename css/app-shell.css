@@ -2271,9 +2271,9 @@ html:root[data-palette]:not([data-palette="original"]) .hbc-slide[data-accent="c
 #scheduleAccordion.is-calls-view .sched-quick-row .cb-pill { display: none; }
 #scheduleAccordion.sched-freelancer-list .cb-pill { display: none; }
 @media (min-width: 761px) { #scheduleAccordion .blocks-footer-row { display: none; } }
-/* Celular: arriba de la lista, a la derecha. */
+/* Celular: arriba de la lista, a la izquierda. */
 @media (max-width: 760px) {
-  #scheduleAccordion .blocks-footer-row { display: flex; justify-content: flex-end; margin: -2px 0 6px; }
+  #scheduleAccordion .blocks-footer-row { display: flex; justify-content: flex-start; margin: -2px 0 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .cb-seg .ic-svg, .cb-switch, .cb-switch i { transition: none; } }
 /* fin contraer capsula */
