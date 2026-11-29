@@ -63,7 +63,9 @@ test('dos sesiones: el cuadro explica por que Google pide la cuenta, solo cuando
   const box = fs.readFileSync(new URL('../js/extension-box.js', import.meta.url), 'utf8');
   assert.match(box, /extBoxWorkerWhy/);
   assert.match(box, /ext-box-why/);
-  assert.match(box, /workerWhy\.hidden = !ws\.canConnect/);
+  assert.match(box, /workerStep\.hidden = !ws\.canConnect/);
+  assert.match(box, /workerStep\.append\(workerWhy, workerLogin\)/);
+  assert.match(box, /conn\.append\(workerStep\)/);
 });
 
 test('dos sesiones: los pasos solo se muestran si hace falta el segundo inicio de sesion', async () => {
