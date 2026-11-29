@@ -48,7 +48,7 @@ test('la sesion que se pausa borra su nota ANTES de recargarse (la web pausada y
   const ext = page({ cloud, id: 'EXT', kind: 'extension', log });
   cloud.state.t = 5000;
   const extGate = ext.gate('u1');
-  await new Promise(resolve => setTimeout(resolve, 5));
+  for (let i = 0; i < 2000 && !log.includes('EXT:espera'); i++) await new Promise(resolve => setTimeout(resolve, 1));
   await web.pause({ late: false, onBeforePause: () => {} });
   assert.ok(log.indexOf('WEB:borra-nota') >= 0 && log.indexOf('WEB:borra-nota') < log.indexOf('WEB:recarga'), 'la nota se borra antes de recargar');
   assert.equal(notesOf(cloud, 'web'), 0);

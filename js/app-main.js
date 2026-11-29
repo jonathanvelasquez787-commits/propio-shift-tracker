@@ -5988,9 +5988,12 @@ function renderBlockSummaryStrip(cards) {
 }
 
 // Cápsula "Contraer bloques | Al terminar" (Bloques del día).
-// "Contraer bloques" contrae o expande TODOS los bloques ahora (solo en memoria, no se guarda);
-// "Al terminar" es el ajuste de siempre (settings.collapseCompletedBlocks).
-let blocksManualCollapse = null;
+// "Contraer"/"Expandir" cambia UNA vez los bloques que se ven ahora (solo en memoria, no se guarda);
+// "Al terminar" (settings.collapseCompletedBlocks) hace lo mismo solo, cuando un bloque termina.
+// Una orden manual manda sobre el bloque hasta que ese bloque termina.
+let blocksCollapsePending = null;
+const blocksCollapseChoice = new Map();
+const blocksDoneSeen = new Map();
 let blocksAllCollapsed = false;
 const BLOCKS_CAPSULE_WIDE_QUERY = '(min-width: 761px)';
 
@@ -6003,8 +6006,22 @@ function syncCollapseAllBlocksUI() {
 }
 
 function toggleCollapseAllBlocks() {
-  blocksManualCollapse = blocksAllCollapsed ? 'expanded' : 'collapsed';
+  blocksCollapsePending = blocksAllCollapsed ? 'expanded' : 'collapsed';
   renderSchedule();
+}
+
+function resolveBlockCollapsed(key, done) {
+  const wasDone = blocksDoneSeen.get(key);
+  blocksDoneSeen.set(key, done);
+  if (done && wasDone === false) blocksCollapseChoice.delete(key);
+  if (blocksCollapsePending) blocksCollapseChoice.set(key, blocksCollapsePending);
+  const choice = blocksCollapseChoice.get(key);
+  if (choice) return choice === 'collapsed';
+  return !!settings.collapseCompletedBlocks && done;
+}
+
+function releaseDoneBlockChoices() {
+  blocksDoneSeen.forEach((done, key) => { if (done) blocksCollapseChoice.delete(key); });
 }
 
 // En escritorio la cápsula va en la línea de Freelancer; en celular, arriba de la lista de bloques.
@@ -6108,8 +6125,6 @@ function renderSchedule() {
 
       const blockGaps = dayGapRows(dayKey, dayCalls);
       let collapsedCardCount = 0;
-      // typeof: las pruebas con documento falso cortan esta funcion sin las variables del modulo.
-      const manualCollapseMode = typeof blocksManualCollapse === 'undefined' ? null : blocksManualCollapse;
       const slotRows = plannedSlots.map((slot, slotIdx) => {
         const extendStart = slotIdx === firstWorkIndex ? shiftStart : null;
         const extendEnd = slotIdx === lastWorkIndex ? shiftEnd : null;
@@ -6238,7 +6253,9 @@ function renderSchedule() {
         } else {
           sblkPct = isFutureDay ? 0 : 100;
         }
-        const isCollapsed = manualCollapseMode === 'collapsed' ? true : manualCollapseMode === 'expanded' ? false : (!!settings.collapseCompletedBlocks && done);
+        // typeof: las pruebas con documento falso cortan esta funcion sin las variables del modulo.
+        const collapseKey = `${dayKey}|${slot.type}|${slot.start}-${slot.end}`;
+        const isCollapsed = typeof resolveBlockCollapsed === 'function' ? resolveBlockCollapsed(collapseKey, done) : (!!settings.collapseCompletedBlocks && done);
         if (isCollapsed) collapsedCardCount += 1;
 
         return ui`
@@ -6287,6 +6304,7 @@ function renderSchedule() {
         parts.filter(Boolean).forEach(text => { const span = document.createElement('span'); span.textContent = text; line.appendChild(span); });
         titles.appendChild(line);
       });
+      if (typeof blocksCollapsePending !== 'undefined') blocksCollapsePending = null;
       if (typeof syncCollapseAllBlocksUI === 'function') {
         blocksAllCollapsed = slotRows.length > 0 && collapsedCardCount === slotRows.length;
         syncCollapseAllBlocksUI();
@@ -6705,7 +6723,7 @@ export function render() {
     // Mismo patrón que toggleSidebarPin/applySidebarPinnedState arriba.
     function toggleCollapseCompletedBlocks() {
       settings.collapseCompletedBlocks = !settings.collapseCompletedBlocks;
-      blocksManualCollapse = null;
+      if (settings.collapseCompletedBlocks) releaseDoneBlockChoices();
       saveSettingsOnly();
       syncCollapseCompletedBlocksUI();
       renderSchedule();
