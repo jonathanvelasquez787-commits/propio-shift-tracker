@@ -59,7 +59,7 @@ function scheduleHarness({ day = 12, now = at(12, 19), start = at(12, 10), end =
     slotMinuteAdherence: () => ({ pct: 0, adherentMinutes: 0, total: 60, reasons: { ausente: 60 } }),
     formatDuration: ms => `${ms / 60000}m`, formatMinutes: String, formatDeltaMinutes: String,
     timeLabel: value => value, timeLabelFromDate: String, escapeHtml: String, iconHtml: () => '',
-    renderBlockSummaryStrip() {}, sameCallDay: () => true,
+    renderBlockSummaryStrip() {}, renderHomeBlocksFold() {}, sameCallDay: () => true,
   });
   h.dayWorkSessions = () => h.dayShiftSessions();
   h.workingMinutesForDay = h.connectedMinutesForDay;

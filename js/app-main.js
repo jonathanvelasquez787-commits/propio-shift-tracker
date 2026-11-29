@@ -43,7 +43,7 @@ import {
   configureCalendarContext,
 } from './calendar.js';
 
-import { updateScheduleRowSummary, addBlockRow, applyScheduleOffset, copyDayToAll, copyDayToWeekend, ensureScheduleWeekOverride, formatBlockDurationLabel, removeBlockRowAt, removeScheduleWeekOverride, saveShiftWindow, scheduleFormIsDirty, scheduleWeekHasCustom, scheduleWeekIsPast, syncShiftModalFields, syncScheduleOffsetUI, configureScheduleContext, updateShiftLenChip, renderDayBar, updateScheduleMoreSummary } from './schedule.js';
+import { renderHomeBlocksFold, updateScheduleRowSummary, addBlockRow, applyScheduleOffset, copyDayToAll, copyDayToWeekend, ensureScheduleWeekOverride, formatBlockDurationLabel, removeBlockRowAt, removeScheduleWeekOverride, saveShiftWindow, scheduleFormIsDirty, scheduleWeekHasCustom, scheduleWeekIsPast, syncShiftModalFields, syncScheduleOffsetUI, configureScheduleContext, updateShiftLenChip, renderDayBar, updateScheduleMoreSummary } from './schedule.js';
 
 
 import {
@@ -6075,6 +6075,7 @@ function renderSchedule() {
       const scheduleAccordionEl = document.getElementById('scheduleAccordion');
       const freelancerBlocksOn = settings.freelancer?.enabled === true && !(settings.freelancer.since && callDateToDate(settings.freelancer.since) > callDateToDate(dayKey));
       if (scheduleAccordionEl) scheduleAccordionEl.classList.toggle('sched-freelancer-list', freelancerBlocksOn);
+      renderHomeBlocksFold({ slots: freelancerBlocksOn ? [] : plannedSlots, isToday: dayKey === todayCallDateKey() });
       if (freelancerBlocksOn) {
         const offNote = document.getElementById('scheduleOffWorkedNote');
         if (offNote) offNote.style.display = 'none';

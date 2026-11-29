@@ -347,6 +347,23 @@ export function configureScheduleContext(context) {
       ticks.innerHTML = '';
     }
 
+    // Franja de bloques bajo "Meta diaria" (Inicio): mismos tramos que la barra del Horario, con los bloques efectivos del día activo.
+    export function renderHomeBlocksFold({ slots, isToday }) {
+      const fold = document.getElementById('homeBlocksFold');
+      const bar = document.getElementById('homeDayBar');
+      if (!fold || !bar) return;
+      const segs = (Array.isArray(slots) ? slots : [])
+        .map(s => ({ type: String(s.type || '').toLowerCase(), startMin: s.startMin, dur: s.endMin - s.startMin }))
+        .filter(s => BLOCK_TYPE_LABELS[s.type] && s.dur > 0);
+      fold.style.display = segs.length ? '' : 'none';
+      const title = document.getElementById('homeBlocksTitle');
+      if (title) title.textContent = isToday ? translateText('Bloques de hoy') : translateText('Bloques del día');
+      const sig = segs.map(s => `${s.type}:${s.startMin}:${s.dur}`).join('|');
+      if (bar.dataset.sig === sig) return;
+      bar.dataset.sig = sig;
+      bar.innerHTML = daySegmentsHtml(segs);
+    }
+
     export function updateScheduleRowSummary(row) {
       const start = formatHHMM(row.querySelector('.block-start-input')?.value || '00:00');
       const end = formatHHMM(row.querySelector('.block-end-input')?.value || '00:00');

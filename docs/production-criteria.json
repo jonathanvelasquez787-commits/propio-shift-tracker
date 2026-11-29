@@ -1377,7 +1377,8 @@
           "namedCases": [
             "meta diaria una linea: la tarjeta ya no se pliega y conserva todos sus datos",
             "meta diaria una linea: CSS en una fila con la barra debajo y sin colores fijos",
-            "meta diaria una linea: en celular achica el texto para que quepa en una linea"
+            "meta diaria una linea: en celular achica el texto para que quepa en una linea",
+            "meta diaria una linea: la franja de bloques usa los bloques del dia y se esconde si no hay"
           ]
         },
         {

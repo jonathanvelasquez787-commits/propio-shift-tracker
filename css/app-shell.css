@@ -1751,6 +1751,35 @@ details.gh-fold > summary:focus-visible { outline: 2px solid var(--cyan); outlin
 }
 /* fin meta diaria una linea */
 
+/* bloques bajo meta */
+#homeBlocksFold .sched-daybar{ display: flex; gap: 3px; height: 38px; margin-top: 4px; }
+#homeBlocksFold .sched-bar-seg{ display: flex; align-items: center; justify-content: center; min-width: 0; border-radius: 9px; background: var(--blue); color: #07101f; }
+#homeBlocksFold .sched-bar-seg[data-bar-type="break"]{ background: #5b6482; color: #e6e9f5; }
+#homeBlocksFold .sched-bar-seg[data-bar-type="lunch"]{ background: rgb(var(--good-rgb)); color: #06241a; }
+#homeBlocksFold .sched-bar-seg .ic-svg{ width: 15px; height: 15px; }
+#homeBlocksFold .sched-daybar-ticks { position: relative; height: 16px; margin-top: -6px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; color: var(--muted); }
+#homeBlocksFold .sched-bar-tick { position: absolute; top: 0; white-space: nowrap; }
+#homeBlocksFold .sched-daybar{ height: 60px; gap: 4px; }
+#homeBlocksFold .sched-daybar-ticks { display: none; }
+#homeBlocksFold .sched-bar-seg{ flex: 1 1 0; flex-direction: column; justify-content: center; gap: 0; padding: 3px 2px; box-sizing: border-box; border-radius: 12px; overflow: hidden; line-height: 1.15; }
+#homeBlocksFold .sched-bar-head{ display: inline-flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 1px; max-width: 100%; }
+#homeBlocksFold .sched-bar-ic{ display: inline-flex; line-height: 0; }
+#homeBlocksFold .sched-bar-name, #homeBlocksFold .sched-bar-to{ display: none; }
+#homeBlocksFold .sched-bar-ic .ic-svg{ width: 16px; height: 16px; }
+#homeBlocksFold .sched-bar-range{ font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: .9; }
+#homeBlocksFold .sched-bar-dur{ font-size: 11px; font-weight: 800; line-height: 1.2; margin-top: 1px; white-space: nowrap; }
+@media (min-width: 761px) {
+  #homeBlocksFold .sched-bar-name{ display: inline; font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #homeBlocksFold .sched-bar-to{ display: inline; }
+}
+@media (max-width: 420px) {
+  #homeBlocksFold .sched-daybar { gap: 3px; }
+  #homeBlocksFold .sched-bar-seg { padding: 3px 0; }
+  #homeBlocksFold .sched-bar-range,
+  #homeBlocksFold .sched-bar-dur { font-size: 9.5px; letter-spacing: -.02em; }
+}
+/* fin bloques bajo meta */
+
 /* pendientes una linea */
 #financePreviewBox > .fin-preview-sum { display: block; }
 #financePreviewBox .fin-preview-row { padding: 4px 0; }

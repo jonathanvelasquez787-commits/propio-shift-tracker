@@ -5522,7 +5522,8 @@
     "source": "Bloques del día",
     "files": [
       "app.html",
-      "index.html"
+      "index.html",
+      "js/schedule.js"
     ]
   },
   "s_61918d47": {
@@ -14203,6 +14204,13 @@
     "source": "Tiempo de turno, sin la conexión anticipada",
     "files": [
       "js/app-main.js"
+    ]
+  },
+  "s_f62fb41d": {
+    "source": "Bloques de hoy",
+    "files": [
+      "app.html",
+      "js/schedule.js"
     ]
   },
   "s_f6344908": {
