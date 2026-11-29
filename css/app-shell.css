@@ -2734,10 +2734,16 @@ html.theme-light #scheduleConfigAccordion .sched-bk-name-select { color-scheme: 
 #scheduleConfigAccordion .sched-daybar { height: 60px; gap: 4px; }
 #scheduleConfigAccordion .sched-daybar-ticks { display: none; }
 #scheduleConfigAccordion .sched-bar-seg { flex: 1 1 0; flex-direction: column; justify-content: center; gap: 0; padding: 3px 2px; box-sizing: border-box; border-radius: 12px; overflow: hidden; line-height: 1.15; }
-#scheduleConfigAccordion .sched-bar-ic { display: inline-flex; line-height: 0; margin-bottom: 1px; }
+#scheduleConfigAccordion .sched-bar-head { display: inline-flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 1px; max-width: 100%; }
+#scheduleConfigAccordion .sched-bar-ic { display: inline-flex; line-height: 0; }
+#scheduleConfigAccordion .sched-bar-name, #scheduleConfigAccordion .sched-bar-to { display: none; }
 #scheduleConfigAccordion .sched-bar-ic .ic-svg { width: 16px; height: 16px; }
 #scheduleConfigAccordion .sched-bar-range { font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: .9; }
 #scheduleConfigAccordion .sched-bar-dur { font-size: 11px; font-weight: 800; line-height: 1.2; margin-top: 1px; white-space: nowrap; }
+@media (min-width: 761px) {
+  #scheduleConfigAccordion .sched-bar-name { display: inline; font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #scheduleConfigAccordion .sched-bar-to { display: inline; }
+}
 /* fin horario barra una fila */
 
 /* llamadas etiquetas */

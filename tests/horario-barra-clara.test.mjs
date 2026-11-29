@@ -9,7 +9,7 @@ const block = css.slice(css.indexOf('/* horario barra una fila */'), css.indexOf
 
 test('La barra del dia pone en cada tramo el icono, la hora de inicio y la duracion', () => {
   assert.match(fn, /sched-bar-ic/);
-  assert.match(fn, /sched-bar-range">\$\{clock\(shiftStart \+ from\)\}</);
+  assert.match(fn, /sched-bar-range">\$\{clock\(shiftStart \+ from\)\}<span class="sched-bar-to">/);
   assert.match(fn, /sched-bar-dur">\$\{durLabel\}</);
   assert.match(fn, /formatBlockDurationLabel\(dur\)/);
   assert.match(fn, /BLOCK_TIMELINE_META/);
@@ -17,7 +17,7 @@ test('La barra del dia pone en cada tramo el icono, la hora de inicio y la durac
 });
 
 test('Todos los tramos de la barra del dia llevan lo mismo, sin depender del ancho', () => {
-  assert.doesNotMatch(fn, /barWidth|ResizeObserver|data-bar-size|data-bar-detail|sched-bar-name|sched-bar-gap/);
+  assert.doesNotMatch(fn, /barWidth|ResizeObserver|data-bar-size|data-bar-detail|sched-bar-gap/);
   assert.doesNotMatch(fn, /style="flex:/);
   assert.match(fn, /title="\$\{BLOCK_TYPE_LABELS\[t\]\} \$\{range\} \(\$\{durLabel\}\)"/, 'el titulo conserva el horario completo');
 });
@@ -33,4 +33,11 @@ test('La barra del dia es una sola fila baja con tramos del mismo ancho', () => 
 test('El estilo de la barra del dia usa solo variables del tema', () => {
   assert.doesNotMatch(block, /#[0-9a-fA-F]{3,8}\b/);
   assert.doesNotMatch(css, /horario barra clara|horario barra alta/);
+});
+
+test('En escritorio la barra del dia muestra el nombre y la hora de fin; en celular no', () => {
+  assert.match(fn, /sched-bar-head">\$\{icon\}<span class="sched-bar-name">\$\{BLOCK_TYPE_LABELS\[t\]\}</);
+  assert.match(fn, /sched-bar-to"> - \$\{clock\(shiftStart \+ from \+ dur\)\}</);
+  assert.match(block, /\.sched-bar-name, #scheduleConfigAccordion \.sched-bar-to \{ display: none; \}/);
+  assert.match(block, /@media \(min-width: 761px\) \{[^}]*\.sched-bar-name \{ display: inline;[^}]*\}[^}]*\.sched-bar-to \{ display: inline; \}/);
 });
