@@ -9,8 +9,9 @@ const css = fs.readFileSync(new URL('../css/app-shell.css', import.meta.url), 'u
 const more = html.slice(html.indexOf('id="schedMoreCard"'), html.indexOf('<!-- /schedMoreCard -->'));
 const panel = key => more.slice(more.indexOf(`id="schedMorePanel-${key}"`), more.indexOf('</section>', more.indexOf(`id="schedMorePanel-${key}"`)));
 
-test('Horario D: Más opciones es una tarjeta aparte, cerrada, debajo del Horario', () => {
-  assert.ok(html.indexOf('<!-- /scheduleConfigAccordion -->') < html.indexOf('id="schedMoreCard"'));
+test('Horario D: Más opciones va cerrada, dentro del Horario, justo debajo de la barra de bloques y antes de las filas', () => {
+  const bar = html.indexOf('id="schedDayBarTicks"'), card = html.indexOf('id="schedMoreCard"'), rows = html.indexOf('id="blocksEditorList"');
+  assert.ok(html.indexOf('id="scheduleConfigAccordion"') < bar && bar < card && card < rows && rows < html.indexOf('<!-- /scheduleConfigAccordion -->'));
   assert.match(more, /id="schedMoreToggle"[^>]*aria-expanded="false"/);
   assert.match(more, /id="schedMoreBody" hidden/);
   assert.match(more, /Mover turno · Si llegas tarde · Adherencia · Freelancer/);
@@ -31,7 +32,7 @@ test('Horario D: Más opciones tiene 4 filas en orden y cada una guarda sus cont
 test('Horario D: ya no queda la tarjeta de Modo freelancer arriba ni los bloques sueltos de llegar tarde y adherencia', () => {
   assert.ok(!html.includes('id="freelancerAccordion"'));
   assert.ok(!html.includes('sched-compact-grid-2'));
-  const card = html.slice(html.indexOf('id="scheduleConfigAccordion"'), html.indexOf('<!-- /scheduleConfigAccordion -->'));
+  const card = html.slice(html.indexOf('id="scheduleConfigAccordion"'), html.indexOf('id="schedMoreCard"')) + html.slice(html.indexOf('<!-- /schedMoreCard -->'), html.indexOf('<!-- /scheduleConfigAccordion -->'));
   for (const id of ['scheduleOffsetApplyBtn', 'lateArrivalModeInput', 'adherenceGraceMinInput']) assert.ok(!card.includes(`id="${id}"`));
 });
 
