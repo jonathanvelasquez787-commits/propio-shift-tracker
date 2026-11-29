@@ -7,26 +7,29 @@ const main = fs.readFileSync(new URL('../js/app-main.js', import.meta.url), 'utf
 const css = fs.readFileSync(new URL('../css/app-shell.css', import.meta.url), 'utf8');
 const footer = html.slice(html.indexOf('class="modal-actions mc-action-row sched-footer"'), html.indexOf('<!-- /scheduleConfigAccordion -->'));
 
-test('Horario C: el pie tiene Guardar día y un menú Copiar a otros días con Lunes a Viernes y Sábado y Domingo', () => {
-  assert.ok(footer.includes('id="saveShiftWindowBtn"'));
-  assert.match(footer, /id="schedCopyMenuBtn"[^>]*aria-haspopup="true"[^>]*aria-expanded="false"/);
-  const menu = footer.slice(footer.indexOf('id="schedCopyMenu"'));
-  assert.match(menu, /id="schedCopyMenu" role="menu" hidden/);
-  assert.ok(menu.indexOf('id="copyDayToAllBtn"') > 0 && menu.indexOf('id="copyWeekendBtn"') > menu.indexOf('id="copyDayToAllBtn"'));
+test('Horario C: el pie tiene tres botones sueltos: Guardar día, Copiar a Lunes a Viernes y Copiar a Sábado y Domingo', () => {
+  const ids = ['saveShiftWindowBtn', 'copyDayToAllBtn', 'copyWeekendBtn'].map(id => footer.indexOf(`id="${id}"`));
+  assert.ok(ids.every(i => i > 0));
+  assert.deepEqual([...ids].sort((a, b) => a - b), ids, 'van en ese orden');
+  assert.match(footer, /id="copyDayToAllBtn"[^>]*title="Copiar este horario a Lunes a Viernes"/);
+  assert.match(footer, /id="copyWeekendBtn"[^>]*title="Copiar este horario a Sábado y Domingo"/);
+  assert.ok(!footer.includes('schedCopyMenu') && !footer.includes('aria-haspopup') && !/\shidden[\s>]/.test(footer), 'ya no hay menú desplegable');
   assert.ok(!footer.includes('Lunes-Viernes') && !footer.includes('Sábado-Domingo'));
 });
 
-test('Horario C: el menú se abre con el botón y se cierra al elegir, al tocar afuera y con Escape', () => {
-  assert.match(main, /schedCopyMenuBtn[\s\S]{0,400}setCopyMenu\(copyMenu\.hidden\)/);
-  assert.match(main, /copyMenu\.addEventListener\('click', \(\) => setCopyMenu\(false\)\)/);
-  assert.match(main, /event\.key === 'Escape' && !copyMenu\.hidden/);
-  assert.match(main, /closest\('#schedCopyWrap'\)/);
+test('Horario C: los dos botones de copiar siguen conectados y ya no queda el código del menú', () => {
+  assert.match(main, /getElementById\('copyDayToAllBtn'\)\.addEventListener\('click', copyDayToAll\)/);
+  assert.match(main, /getElementById\('copyWeekendBtn'\)\.addEventListener\('click', copyDayToWeekend\)/);
+  assert.ok(!main.includes('schedCopyMenu') && !main.includes('setCopyMenu'));
 });
 
-test('Horario C: estilos en su bloque, Guardar día ocupa el espacio y en celular el botón de copiar queda solo con íconos', () => {
+test('Horario C: estilos en su bloque, Guardar día ocupa el espacio y en celular los botones de copiar van en una segunda fila', () => {
   const block = css.slice(css.indexOf('/* horario rediseño C */'), css.indexOf('/* fin horario rediseño C */'));
   assert.ok(block.length > 100);
   assert.match(block, /#saveShiftWindowBtn \{ flex: 1 1 0;/);
+  assert.match(block, /\.sched-copy-btn \{ flex: 0 0 auto;/);
+  assert.match(block, /#saveShiftWindowBtn \{ flex: 1 1 100%; \}/);
   assert.match(block, /\.sched-copy-label \{ display: none; \}/);
-  assert.match(block, /\.sched-copy-menu\[hidden\] \{ display: none; \}/);
+  assert.doesNotMatch(block, /sched-copy-menu/);
+  assert.doesNotMatch(block, /#[0-9a-fA-F]{3,8}\b/);
 });

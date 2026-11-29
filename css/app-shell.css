@@ -1552,19 +1552,14 @@ html[data-palette]:not([data-palette="original"]) .boot-choice { border-color: v
 /* horario rediseño C */
 #scheduleConfigAccordion .sched-footer { display: flex; align-items: stretch; flex-wrap: nowrap; gap: 10px; margin: 0; }
 #scheduleConfigAccordion .sched-footer #saveShiftWindowBtn { flex: 1 1 0; min-width: 0; justify-content: center; border-radius: 16px; padding: 13px 16px; font-size: 15px; font-weight: 800; }
-#scheduleConfigAccordion .sched-copy { position: relative; flex: 0 0 auto; display: flex; }
-#scheduleConfigAccordion #schedCopyMenuBtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 16px; padding: 13px 16px; font-size: 14px; font-weight: 800; white-space: nowrap; }
-#scheduleConfigAccordion #schedCopyMenuBtn .ic-svg { width: 16px; height: 16px; flex: 0 0 16px; }
-#scheduleConfigAccordion #schedCopyMenuBtn[aria-expanded="true"] .sched-copy-chevron { transform: rotate(180deg); }
-#scheduleConfigAccordion .sched-copy-menu { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 30; min-width: 220px; display: grid; gap: 2px; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); box-shadow: 0 12px 32px rgba(0, 0, 0, .35); }
-#scheduleConfigAccordion .sched-copy-menu[hidden] { display: none; }
-#scheduleConfigAccordion .sched-copy-item { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: var(--text); border-radius: 10px; padding: 11px 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
-#scheduleConfigAccordion .sched-copy-item:hover, #scheduleConfigAccordion .sched-copy-item:focus-visible { background: color-mix(in srgb, var(--blue) 14%, transparent); }
-#scheduleConfigAccordion .sched-copy-item:disabled { opacity: .5; cursor: not-allowed; }
+#scheduleConfigAccordion .sched-footer .sched-copy-btn { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 16px; padding: 13px 16px; font-size: 14px; font-weight: 800; white-space: nowrap; }
+#scheduleConfigAccordion .sched-footer .sched-copy-btn .ic-svg { width: 16px; height: 16px; flex: 0 0 16px; }
+#scheduleConfigAccordion .sched-footer .sched-copy-btn:disabled { opacity: .5; cursor: not-allowed; }
 @media (max-width: 760px) {
-  #scheduleConfigAccordion .sched-footer { gap: 8px; }
+  #scheduleConfigAccordion .sched-footer { gap: 8px; flex-wrap: wrap; }
+  #scheduleConfigAccordion .sched-footer #saveShiftWindowBtn { flex: 1 1 100%; }
+  #scheduleConfigAccordion .sched-footer .sched-copy-btn { flex: 1 1 0; min-width: 0; padding: 13px 10px; white-space: normal; line-height: 1.2; }
   #scheduleConfigAccordion .sched-copy-label { display: none; }
-  #scheduleConfigAccordion #schedCopyMenuBtn { padding: 13px 14px; }
 }
 /* fin horario rediseño C */
 /* horario rediseño D */
