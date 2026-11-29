@@ -5923,6 +5923,13 @@
       outline: none;
     }
 
+    /* Detalle del mes: volver al año y navegación de mes en una sola línea. */
+    #calMonthDetailView { min-width: 0; }
+    #calMonthDetailView .cal-year-nav-row { flex-wrap: nowrap; gap: 8px; }
+    #calMonthDetailView .cal-year-nav-left { flex: 0 0 auto; }
+    #calMonthDetailView .cal-nav-track { flex: 1 1 0; width: auto; min-width: 0; }
+    #calMonthDetailView .cal-legend-row { margin: 14px 0 0; }
+
     .cal-year-nav-row {
       display: flex;
       align-items: center;
@@ -7846,7 +7853,6 @@
       #calMonthDetailView .cal-back-pill {
         padding: 6px 12px 6px 8px;
         font-size: 11px;
-        margin-bottom: 10px;
       }
       #calMonthDetailView .cal-back-pill-chev {
         width: 17px;
@@ -7854,7 +7860,7 @@
         font-size: 10px;
       }
       #calMonthDetailView .cal-nav-track {
-        width: 100%;
+        width: auto;
         justify-content: space-between;
       }
       #calMonthDetailView .cal-nav-arrow {
@@ -7876,6 +7882,22 @@
         font-size: 9.5px;
         padding: 6px 8px;
       }
+    }
+    @media (max-width: 560px) {
+      #calMonthDetailView .cal-back-pill { padding: 6px 10px 6px 6px; font-size: 11.5px; gap: 5px; }
+      #calMonthDetailView .cal-back-pill-chev { width: 18px; height: 18px; }
+      #calMonthDetailView .cal-nav-track { padding: 2px; gap: 0; }
+      #calMonthDetailView .cal-nav-arrow { width: 26px; height: 26px; }
+      #calMonthDetailView .cal-nav-track .cal-year-pill { padding: 6px 4px; font-size: 11.5px; justify-content: center; margin: 0 1px; }
+      #calMonthDetailView .cal-nav-today-btn { padding: 6px 7px; font-size: 11px; }
+    }
+    @media (max-width: 370px) {
+      #calMonthDetailView .cal-year-nav-row { gap: 6px; }
+      #calMonthDetailView .cal-back-pill { padding: 5px 8px 5px 5px; font-size: 10.5px; gap: 4px; }
+      #calMonthDetailView .cal-back-pill-chev { width: 16px; height: 16px; font-size: 10px; }
+      #calMonthDetailView .cal-nav-arrow { width: 22px; height: 22px; font-size: 13px; }
+      #calMonthDetailView .cal-nav-track .cal-year-pill { padding: 5px 2px; font-size: 10.5px; }
+      #calMonthDetailView .cal-nav-today-btn { padding: 5px 5px; font-size: 10px; }
     }
 
     /* ============ Página de Ayuda ============ */
