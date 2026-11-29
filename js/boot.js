@@ -352,8 +352,7 @@ function watchProductionHealth() {
       notice.hidden = healthy;
       notice.textContent = translateText('El respaldo o la conexión con el servidor necesita atención. Conserva tus cambios en este navegador.');
     } catch {
-      notice.hidden = false;
-      notice.textContent = translateText('No se pudo verificar el servidor. Conserva tus cambios en este navegador.');
+      return;
     }
   }
   void check(); window.setInterval(check, 5 * 60 * 1000);

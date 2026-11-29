@@ -659,12 +659,6 @@
       "js/reinforcement-feedback.js"
     ]
   },
-  "s_0c1e63b6": {
-    "source": "Acumulados de Finanzas, independientemente del día activo.",
-    "files": [
-      "app.html"
-    ]
-  },
   "s_0c4256d2": {
     "source": "Consultá el origen de los tiempos y los registros disponibles.",
     "files": [
@@ -3790,12 +3784,6 @@
     "source": "Mi progreso",
     "files": [
       "app.html"
-    ]
-  },
-  "s_4295cc6a": {
-    "source": "No se pudo verificar el servidor. Conserva tus cambios en este navegador.",
-    "files": [
-      "js/boot.js"
     ]
   },
   "s_42a06111": {
