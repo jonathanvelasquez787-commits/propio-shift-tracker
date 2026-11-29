@@ -20,13 +20,17 @@ test('La barra alta pone icono, nombre, horas y duracion dentro de cada pieza', 
   assert.match(fn, /ticks\.innerHTML = ''/);
 });
 
-test('En las piezas cortas la barra alta muestra solo icono y minutos', () => {
+test('En las piezas cortas la barra alta muestra icono, minutos con unidad y horario si hay espacio', () => {
   assert.match(fn, /dur < 50/);
+  assert.match(fn, /detail = barWidth >= 560/);
+  assert.match(fn, /data-bar-detail="1"/);
+  assert.match(fn, /\$\{icon\}<span class="sched-bar-dur">\$\{dur\}<\/span>`/, 'en pantalla angosta queda icono y minutos');
   assert.match(fn, /data-bar-size="\$\{size\}"/);
   const b = css.slice(css.indexOf('/* horario barra alta */'), css.indexOf('/* fin horario barra alta */'));
   assert.ok(b.length > 100);
   assert.match(b, /\.sched-daybar \{ height: 72px/);
   assert.match(b, /data-bar-size="short"/);
+  assert.match(b, /\[data-bar-detail\] \{ min-width: 84px; \}/);
   assert.match(b, /\.sched-daybar-ticks \{ display: none/);
   assert.doesNotMatch(b, /#[0-9a-fA-F]{3,8}\b/);
 });

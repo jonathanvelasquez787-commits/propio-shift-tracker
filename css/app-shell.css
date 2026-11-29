@@ -2733,6 +2733,8 @@ html.theme-light #scheduleConfigAccordion .sched-bk-name-select { color-scheme: 
 #scheduleConfigAccordion .sched-bar-head { display: inline-flex; align-items: center; gap: 6px; }
 #scheduleConfigAccordion .sched-bar-seg[data-bar-size="short"] .sched-bar-dur,
 #scheduleConfigAccordion .sched-bar-seg[data-bar-size="mid"] .sched-bar-dur { font-size: 12px; font-weight: 800; opacity: 1; }
+#scheduleConfigAccordion .sched-bar-seg[data-bar-size="short"][data-bar-detail] { min-width: 84px; }
+#scheduleConfigAccordion .sched-bar-seg[data-bar-detail] .sched-bar-range { font-size: 11px; }
 /* fin horario barra alta */
 
 /* llamadas etiquetas */

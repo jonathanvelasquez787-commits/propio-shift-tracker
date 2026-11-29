@@ -342,10 +342,18 @@ export function configureScheduleContext(context) {
         const icon = typeof iconHtml === 'function' ? `<span class="sched-bar-ic">${iconHtml((BLOCK_TIMELINE_META[t] || BLOCK_TIMELINE_META.work).iconName)}</span>` : '';
         let label;
         let size;
-        if (dur < 50) { size = 'short'; label = `${icon}<span class="sched-bar-dur">${dur}</span>`; }
+        let detail = false;
+        if (dur < 50) {
+          size = 'short';
+          // Con espacio (barra ancha) la pieza corta muestra tambien su duracion con unidad y su horario; en pantallas angostas queda solo icono y minutos.
+          detail = barWidth >= 560;
+          label = detail
+            ? `${icon}<span class="sched-bar-dur">${durLabel}</span><span class="sched-bar-range">${range.replace(' - ', '-')}</span>`
+            : `${icon}<span class="sched-bar-dur">${dur}</span>`;
+        }
         else if (px >= 105) { size = 'full'; label = `<span class="sched-bar-head">${icon}<span class="sched-bar-name">${BLOCK_TYPE_LABELS[t]}</span></span><span class="sched-bar-range">${range}</span><span class="sched-bar-dur">${durLabel}</span>`; }
         else { size = 'mid'; label = `${icon}<span class="sched-bar-dur">${durLabel}</span>`; }
-        html += `<span class="sched-bar-seg" data-bar-type="${t}" data-bar-size="${size}" style="flex:${dur} 1 0" title="${BLOCK_TYPE_LABELS[t]} ${range} (${durLabel})">${label}</span>`;
+        html += `<span class="sched-bar-seg" data-bar-type="${t}" data-bar-size="${size}"${detail ? ' data-bar-detail="1"' : ''} style="flex:${dur} 1 0" title="${BLOCK_TYPE_LABELS[t]} ${range} (${durLabel})">${label}</span>`;
         cursor = from + dur;
       }
       if (cursor < total) html += `<span class="sched-bar-gap" style="flex:${total - cursor}"></span>`;
