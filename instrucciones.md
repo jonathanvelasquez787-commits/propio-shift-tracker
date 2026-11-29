@@ -1,392 +1,132 @@
-**NOTA DE MANTENIMIENTO DE ESTE ARCHIVO (leer antes de editar este .md)**
+# CONTEXTO ÚNICO: Propio Shift Tracker (actualizado 29-nov-2026, final del chat 67)
 
-Este archivo tiene dos partes:
+**Este es el ÚNICO archivo de contexto. Reemplaza al "chat66", al "chat64" y a los .md de reglas de trabajo.** Sirve para empezar desde cero o retomar. Si el propietario te manda además otro .md viejo, este manda en todo lo que contradiga.
 
-1. **PROTOCOLOS** (de "ESTILO DE LAYOUT" a "FLUJO DE TRABAJO CON ESTE
-   REPOSITORIO"). Reglas permanentes — casi no cambian, y NO se tocan al
-   cerrar una versión. Solo se editan si el usuario pide explícitamente
-   modificar un protocolo.
-2. **ESTADO DEL PROYECTO** (de "PENDIENTES" en adelante). Estado actual,
-   pendientes, limitaciones conocidas y el historial de las últimas versiones.
-   Esta parte SÍ se reescribe en cada cambio nuevo (desde el PR #283 el número
-   de versión web quedó en 666 y las entradas se identifican por número de PR):
-
-- PENDIENTES: sin límite — se conservan TODOS los bugs/tareas pendientes
-  mientras sigan sin resolver, con el detalle que haga falta para
-  retomarlos sin releer código.
-- ÚLTIMOS FIXES: máximo 3 entradas (las 3 versiones más recientes). Al
-  agregar una versión nueva, se BORRA la más antigua de las 3 (no se
-  compacta a una línea, se elimina por completo).
-- RESUELTO / historial viejo: no se conserva.
-- Ejemplos puntuales de excepciones a un protocolo se mantienen genéricos,
-  sin listar cada versión histórica una por una — si algo ya no aporta como
-  referencia futura, se recorta en la siguiente edición de este archivo.
+> AVISO PARA EL PROPIETARIO/CLAUDE: el .md "chat64" (HISTORIA DEL CHAT 62 y anteriores, PENDIENTES detallados, detalle del bug de la nota fantasma) NO se pudo leer en el chat 67 y por eso NO está copiado aquí. Lo que sí está aquí: todo lo de `instrucciones.md`, los README de pruebas y el estado hasta el PR #460. Si hay algo del chat64 que todavía importe (sobre todo la consulta a `private.app_sessions` del bug de la nota fantasma), conserva ese archivo hasta que se copie aquí.
 
 ---
-
-**ESTILO DE LAYOUT DE LA APP (leer antes de cualquier rediseño visual)**
-
-Preferencia permanente del propietario: las interfaces deben verse cuidadas,
-atractivas y fáciles de entender. Evitar pantallas planas, bloques enormes de
-texto y controles sin jerarquía. Priorizar un resumen breve, acciones claras,
-espaciado consistente y detalles extensos plegados, sin esconder información
-necesaria. Reutilizar la identidad de la app y comprobar el resultado visual
-en móvil/escritorio y claro/oscuro; funcionar correctamente no basta.
-
-Todo rediseño 100% visual de esta app sigue el mismo protocolo:
-
-1. Mockup VISUAL (no texto/ASCII) de la sección a rediseñar, reutilizando los
-   colores/variables reales de la app (`--panel-navy`, `--cyan`, `--line`,
-   etc.) para que se vea lo más parecido posible al resultado final.
-2. Una sola versión del layout, responsive: NO se arman una vista "celular" y
-   otra "escritorio" por separado. El mismo layout de escritorio tiene que
-   funcionar angostado a ancho de celular — es al CSS del mockup al que le
-   toca demostrar eso, no a un segundo diseño aparte.
-3. El mockup se presenta en modo claro Y modo oscuro (misma composición, las
-   dos paletas) — nunca uno solo de los dos temas.
-4. Esperar aprobación explícita del usuario antes de escribir una sola línea
-   de HTML/CSS.
-5. CERO cambios funcionales: mismos ids, mismos listeners, mismo JS — el
-   rediseño es solo HTML/CSS que envuelve lo mismo de siempre.
-
-EXCEPCIONES que NO exigen repetir el protocolo (aunque si incluyen un mockup,
-ese mockup igual debe ser visual y aprobado antes de tocar código):
-- Bugs/ajustes puntuales de JS sin tocar HTML/CSS visible.
-- Cambios que mezclan reordenamiento visual con datos/funcionalidad ya
-  aprobados aparte.
-- Simples reordenamientos de secciones ya existentes; eliminación de una
-  feature completa.
-- Cambios puramente de DATOS/valores por default sin tocar HTML/CSS.
-- Limpiezas de CSS/código muerto sin ningún cambio visible.
-- Extensiones chicas de datos que reutilizan un patrón/función ya rediseñado
-  en otro lado (ej. un nuevo bloque que copia 1:1 `.fin-preview` con otro id).
-- Ajustes mínimos de HTML/atributos o de estado visual (opacidad/badge) que
-  reutilizan 100% patrones ya existentes, sin lenguaje visual nuevo.
-- Cuando el usuario trae el mockup YA armado y aprobado en el mismo mensaje,
-  o renuncia explícitamente al mockup para un cambio puntual — vale solo para
-  ese cambio, no cambia el protocolo por defecto.
-- Cambios solo de valores/tokens de color sobre componentes que ya existen
-  (ej. cambiar qué variable de color usa un borde), sin lenguaje visual nuevo.
+## 1. ESTADO AL CIERRE DEL CHAT 67
+- `main` = **PR #460 mezclado** (e0d0735), extensión **2.8.81**, más el PR del contexto único (solo documentos, sin cambiar versión). Siguiente versión = **2.8.82** (solo si cambia la extensión; incluye app y CSS, porque la extensión empaqueta la app). Al empezar verifica: `git fetch -q origin && git log --oneline origin/main | head -5` y el `manifest.json` de main.
+- Hecho en este chat (todo en `main`):
+  - **#459 (2.8.80):** el aviso «Segundo paso: la parte en segundo plano…» y el botón «Conectar sesión del worker» salieron de «Permisos y modo todo cerrado» y ahora van **dentro de la tarjeta de conexión** («Registro automático activo»), debajo de los botones «Revisar conexión / Abrir Shift Tracker / Abrir en el panel lateral». Solo se ven si hace falta conectar el worker (`canConnect`). «Quitar sesión del worker» sigue en Permisos. Código: `js/extension-box.js` (`workerStep`, `conn.append(workerStep)`), CSS `.ext-box-step` en `css/app-shell.css`.
+  - **#460 (2.8.81):** la pantalla «Entra con tu cuenta» vuelve a tener **UN SOLO inicio de sesión** (decisión del propietario). Se quitó la tarjeta de dos pasos y la segunda ventana de Google automática; se borraron `js/login-steps.js` y `js/worker-login-offer.js`. El worker se conecta SOLO con el botón de la tarjeta de conexión.
+- Jonathan recibió `propio-bridge-2.8.81.zip`. **NO confirmó todavía:** si lo cargó bien en Chrome, si en la entrada sale una sola vez Google, ni si el botón del worker aparece en la tarjeta cuando falta la sesión. **Pregúntale/espera su respuesta antes de dar nada por probado.**
+- **Bug "ABRIR AQUÍ" / una sola sesión a la vez:** sigue abierto en el fondo. Jonathan dijo "ya quedo" tras #447 y #448, pero la causa de la NOTA FANTASMA de la web nunca se encontró (#447 arregló una espera sin tope, #448 tapa el síntoma). Falta la consulta a `private.app_sessions`. (El detalle completo estaba en el chat64.)
+- Pendientes sueltos (no programar sin permiso): ver sección 9.
 
 ---
-
-**PROTOCOLO DE COMENTARIOS EN EL CÓDIGO (leer antes de tocar app.html, js/ o css/)**
-
-Este proyecto es una app de miles de líneas repartidas en `app.html`, módulos
-ES en `js/` y estilos en `css/`. El historial de
-"por qué se hizo cada cambio" vive en este resumen — el código en sí NO debe
-repetir esa narrativa. Al agregar o editar código:
-
-1. NUNCA escribir comentarios tipo diario ("v217 — antes se veía X, causa Y,
-   se cambió a Z..."). Esa información va al resumen, no al código.
-2. Un comentario en el código solo se justifica si explica algo NO OBVIO
-   leyendo el código mismo: una restricción externa, un bug sutil que se
-   evitó, una decisión de diseño que alguien podría "corregir" por error.
-3. Máximo 1-2 líneas por comentario. Si hace falta más contexto, se pone en
-   el resumen y el comentario del código solo apunta ahí.
-4. Nunca mencionar números de versión dentro del código — esas referencias
-   solo tienen sentido en el resumen.
-5. Si hace falta explicar el "por qué" de una decisión de más de 2 líneas, se
-   escribe en el resumen como parte del registro de esa versión, no como
-   comentario en el código.
-6. Al editar código que ya tiene un comentario largo tipo diario, se
-   aprovecha para comprimirlo a 1-2 líneas (o borrarlo si el resumen ya lo
-   cubre), sin que haga falta que el usuario lo pida.
-7. Aplica a todo cambio futuro sobre este archivo, sin excepción.
+## 2. QUIÉN ES JONATHAN Y CÓMO HABLARLE (reglas permanentes)
+- El propietario (Jonathan, Honduras, habla en español con "vos") **NO programa**: no ejecuta scripts, no instala, no usa terminal, no edita código, no verifica nada técnico. Todo eso lo hace el agente. Cuando le toca algo: **solo pasos de clics** (link directo del PR, "Merge pull request", "Confirm merge"), nunca comandos.
+- **Idioma/tono:** siempre español, simple, SIN JERGA ("se sale de la barra", no "desborde"; "al pasar el mouse", no "hover"). Mensajes cortos, una cosa por vez.
+- **Hacer exactamente lo pedido, sin ampliar.** Si algo más debería acompañar, preguntar antes. Si en un dibujo se cambia algo que no pidió (colores, tamaños, textos que se quitan o cierran), avisarlo ANTES de que pregunte. Si la orden es ambigua ("los textos", "eso", "lo mismo pero al revés"): UNA pregunta mostrando una captura, antes de programar.
+- **PROTOCOLO VISUAL (lo que se saltó en el chat 67 y Jonathan lo reclamó):** (1) captura real de HOY, (2) dibujo real de la PROPUESTA dentro de la app (HOY | PROPUESTA, con alto y ancho en px), (3) preguntar «¿Lo hago así?» con las imágenes YA mostradas en ese mismo mensaje, (4) programar solo tras su «Dale» o la elección de una variante. Si dice «No me gusta»: 3 variantes reales. Si elige varias opciones a la vez («1, 2 y 3»): 3 variantes reales que combinen y que elija una. **Bugs, desbordes y colores invisibles se arreglan directo, con prueba real, mostrando HOY vs PROPUESTA y avisando.** SIEMPRE se mandan capturas y SÍ hay Chromium (ver sección 6).
+- Si algo del dibujo aprobado NO se va a programar (falta un dato, p. ej. una dirección web que no existe en el código), decirlo en la PRIMERA frase del mensaje o no dibujarlo. **Nunca inventar datos.**
+- **Auto-revisión antes de mostrar una imagen:** abrir cada PNG y revisarla como si fuera el propietario (textos cortados o encimados, iconos tapados, bordes cortados, piezas que cambian de tamaño); comparar HOY vs PROPUESTA con números; probar oscuro Y claro y los anchos que apliquen; rehacer si hay errores. Imágenes grandes (1300-1470 px de ancho), una idea por imagen, nombre nuevo en cada versión. Se envían con `present_files` (si no, él NO las ve). Si manda la captura de un "error" que no se puede reproducir: decirlo con honestidad y no cambiar nada.
+- **Verificar antes de afirmar:** `git grep` / `git log -S"texto"` y capturas reales; nunca decir «ya está hecho» o «no lo pediste» sin mirar. El .md puede estar desactualizado: antes de afirmar que algo está pendiente, búscalo en el código.
+- **Pendientes:** si pregunta qué falta, lista TODO lo pendiente con honestidad (lista corta numerada, sin lo que ya se quitó).
+- **Gasto de tokens:** trabajar por partes, un PR por parte; si avisa que se acaban, entregar este contexto actualizado.
+- **Secretos:** nunca escribir tokens ni contraseñas en el repositorio (`scripts/scan-secrets.mjs` lo vigila; GitHub revoca el token). El token solo vive en este .md. No mencionar el token en el chat.
+- Si el propietario se molesta por algo, ofrece el botón de pulgar abajo solo si es un rechazo; en lo demás, reconoce el error, arréglalo y sigue.
 
 ---
-
-**PROTOCOLO DE DIAGNÓSTICO DE OVERFLOW (leer antes de agregar una tabla,
-sección o caja nueva — y antes de "arreglar" un reclamo de overflow a ciegas)**
-
-LECCIÓN CENTRAL: cuando algo se ve "grande"/desbordado en un contenedor y el
-elemento que el usuario señala parece bien dimensionado en el código, EL
-PROBLEMA CASI NUNCA ESTÁ AHÍ. Está en un HERMANO o ANCESTRO que empuja el
-contenedor completo (ej. una tabla de referencia con `min-width` fijo que
-arrastra a todo su padre). Revisar el elemento señalado en 3+ intentos sin
-resultado es la señal de cambiar de estrategia.
-
-LECCIONES ADICIONALES:
-- `min-width: 0` en el contenedor de un grid/flex no siempre alcanza — a
-  veces hace falta también en cada CELDA/ítem individual, sobre todo si esa
-  celda tiene `aspect-ratio` y no ancho propio.
-- Un `overflow-x: auto` con scrollbar oculta (patrón `.week-nav`/`.chips`)
-  NO es intercambiable con "se ve bien recortado": si el usuario ve un borde
-  cortado sin señal de que hay más contenido, se reporta como "roto". Cuando
-  el pedido es "que se vea bien"/"que quepa", eso NO autoriza a decidir por
-  cuenta propia qué dato quitar — solo el usuario decide qué información
-  puede perderse. Orden correcto: (1) achicar texto/font-size sin perder
-  datos, (2) agregar el mismo fundido de borde que `.chips.is-scrollable`
-  (mask-image + clase toggleada por JS comparando `scrollWidth` vs
-  `clientWidth`), (3) solo si el usuario lo pide explícitamente, recién ahí
-  se oculta un dato.
-- Reglas de tema en `css/app-shell.css` (que carga DESPUÉS del `<style>` de
-  `app.html`) sin prefijo de tema pueden pisar `font-size` de un elemento con
-  compactación mobile propia y reintroducir un desborde — fijar tamaño ahí
-  solo donde el elemento no tiene ya una regla propia dentro de un
-  `@media (max-width: …)`.
-
-CHECKLIST RÁPIDO al reproducir un overflow horizontal (en orden):
-1. Pedir o revisar un screenshot real si un diagnóstico a ciegas ya falló una
-   vez.
-2. `overflow-x: hidden` temporal en el contenedor sospechoso (o medir con
-   `getBoundingClientRect().width` vs `.scrollWidth` en consola) para
-   encontrar qué hijo se recorta.
-3. Buscar con grep, en esa sección: `min-width:` en px en cualquier elemento;
-   `white-space: nowrap` sin `max-width`/`min-width: 0` acompañante; selectores
-   genéricos por etiqueta (`table`, `input`, `button`) ya existentes en el
-   archivo que un elemento nuevo hereda sin querer; grid/flex con hijos de
-   `aspect-ratio` sin `min-width: 0` en los ítems; reglas sin prefijo de tema
-   en `css/app-shell.css` que fijan `font-size`.
-4. Si nada de eso aparece, recién ahí mirar el propio elemento señalado.
-
-AL AGREGAR una tabla/caja/sección nueva (prevención):
-- Toda `<table>` nueva lleva `min-width: 0` explícito en su propio selector.
-- Todo texto de longitud variable dentro de flex/grid necesita
-  `min-width: 0` en su propia celda/columna.
-- Todo grid/heatmap de celdas con `aspect-ratio` fijo necesita `min-width: 0`
-  en el contenedor Y en cada celda.
-- Antes de dar por buena una compactación de tamaños en mobile, confirmar con
-  `overflow-x: hidden` temporal que el padre no se desborda por otra causa.
+## 3. REGLA DE ESTE ARCHIVO
+Cuando Jonathan pida «actualiza el contexto», este .md se **reescribe COMPLETO** reflejando cómo trabajamos (reglas, lecciones, trampas nuevas, decisiones, pendientes, ramas, versiones) y lo hecho, y **SIEMPRE incluye el token de GitHub en la copia privada (nunca en `instrucciones.md` del repo)**. Al terminar di los siguientes pendientes. Nombre nuevo por versión: este es "chat67"; el próximo "chat68". Si el .md anterior está en `/mnt/user-data/uploads`: cópialo a /tmp y edítalo con python (`assert t.count(ancla)==1`, reemplazos); si no, escríbelo entero por partes con `cat >> archivo <<'EOF'`. Entrégalo en `/mnt/user-data/outputs` y mándalo con `present_files`.
 
 ---
+## 4. REPO, TOKEN Y CÓMO SUBIR (receta que funcionó en los chats 63 a 67)
+Repo: https://github.com/jonathanvelasquez787-commits/propio-shift-tracker (PÚBLICO: para solo LEER se clona sin token; el token hace falta para subir ramas, crear PR y la API de GitHub, que sin token da "API rate limit exceeded").
+Token de GitHub (Jonathan lo autorizó para que Claude programe y suba todo, y pidió que quede en este archivo):
+[TOKEN: NO se guarda en el repo. Está en la copia privada que Jonathan guarda y te manda al empezar.]
+(Sin permiso "workflow": GitHub rechaza archivos de `.github/workflows`.)
 
-**PROTOCOLO DE MONEDA SECUNDARIA (leer antes de agregar o tocar cualquier
-monto en dólares en la UI)**
-
-Cualquier monto en dólares que se muestre en la UI (texto plano, tarjeta,
-pill, tabla, preview, tooltip, etc.) debe ir acompañado de su equivalente en
-la moneda secundaria configurada (`settings.currencyLabel`/
-`settings.exchangeRate`), salvo que el usuario no la tenga configurada (se
-omite automáticamente). Aplica sin excepción a montos nuevos que se agreguen
-en cualquier sesión futura.
-
-Dos helpers ya existen — usar el que corresponda al layout, sin inventar un
-tercero:
-- `convertedAmountText(usdAmount)`: devuelve `"≈ L 123.45"` como texto suelto,
-  para su propia línea/elemento. Vacío si no hay moneda secundaria.
-- `financeConvertedInline(usdAmount)`: devuelve `" (≈ L 123.45)"` ya envuelto
-  en `<span class="fin-row-converted-inline">`, para pegarse inline justo
-  después del monto en dólares. Vacío si no hay moneda secundaria.
-
-Ambos manejan solos el caso "sin moneda secundaria configurada" — no hace
-falta un `if` aparte. Antes de cerrar cualquier cambio que toque un monto en
-dólares visible, revisar si ya lleva su conversión; si no, agregarla.
-
-Excepciones conscientes (NO agregar conversión ahí): la exportación CSV/PDF
-de contabilidad (documento contable, solo dólares) y los rótulos de tarifa
-por minuto (`$0.12/min`, `Gold +$0.03`) — son tasas, no montos ganados.
+Pasos:
+1. Clona SIEMPRE de nuevo y `git fetch -q origin && git checkout -q -B RAMA origin/main` (NUNCA desde un `main` local; revisa `git status`). No clones dos veces a la vez (429). Si `cd psc` falla porque el sandbox se reinició (el clon, /tmp y /mnt/user-data/outputs pueden desaparecer entre mensajes), vuelve a clonar y reconstruye el zip.
+2. Identidad (SIN esto el commit falla con "Author identity unknown"): `git config user.name "Claude"; git config user.email "noreply@anthropic.com"`.
+3. Push: `git remote set-url origin https://x-access-token:$TOKEN@github.com/jonathanvelasquez787-commits/propio-shift-tracker.git; timeout 280 git -c push.negotiate=true push -q -u origin RAMA; git remote set-url origin https://github.com/jonathanvelasquez787-commits/propio-shift-tracker` (quita el token de la URL después). Verifica con `git ls-remote origin RAMA` vs `git rev-parse HEAD`.
+4. Crear PR: `urllib.request` POST a `https://api.github.com/repos/jonathanvelasquez787-commits/propio-shift-tracker/pulls` con `Authorization: Bearer $TOKEN` y body `{title, head, base:"main", body}`.
+5. **ANTES de subir a una rama vieja mira `GET /pulls/N` (`merged`)**: Jonathan mezcla MUY RÁPIDO, a veces mientras sigues trabajando (pasó con #456 y con #459 en el chat 67: el push cayó en una rama ya mezclada y hubo que cherry-pick a rama nueva). Si ya está mezclado: rama y PR nuevos sobre `origin/main`, con versión nueva.
+6. Si push o API dan 403 "not in this session's authorized repository set": llama `mcp__claude-code-remote__add_repo` (owner jonathanvelasquez787-commits, repo propio-shift-tracker, access "push") sin insistir; si no existe esa herramienta, díselo a Jonathan.
+7. Dominios permitidos en bash: github.com, api.github.com, npm, pypi (NO el host de logs de Actions, NO Google). Un comando de bash tiene tope de 300 s: esperas del CI con `sleep` corto (≤150 s) por llamada.
+8. Un PR a la vez. Cuando la revisión automática (CI) sale verde, Jonathan hace solo dos clics («Merge pull request», «Confirm merge») y tú confirmas por API que quedó mezclado. El despliegue a producción ocurre al mezclar. A veces mezcla sin avisar: revisa antes de pedirle los clics.
+9. Si no tienes bash_tool/present_files, dilo y no prometas programar.
 
 ---
-
-**PROTOCOLO DE AUDITORÍA PROFUNDA (SOLO BAJO COMANDO EXPLÍCITO)**
-
-Este protocolo unifica las auditorías funcionales, estructurales y de uso real
-de toda la app. Es deliberadamente costoso y NO forma parte del QA normal de
-cada cambio.
-
-**ACTIVACIÓN ESTRICTA**
-- Ejecutar este protocolo completo **solo** cuando el usuario escriba
-  explícitamente la frase exacta `haz una auditoria profunda`.
-- Se puede ignorar únicamente mayúsculas/minúsculas y puntuación alrededor de
-  la frase. No se activa por sinónimos ni por frases parecidas.
-- Pedidos como "revisa este bug", "haz QA", "prueba estos botones", "revisa
-  Higher Rate", "comprueba que funcione", "testea la app" o "corrige todo lo
-  de esta feature" NO activan la Auditoría Profunda por sí solos: en esos
-  casos se trabaja únicamente el alcance pedido por el usuario.
-- Nunca convertir automáticamente un fix normal en esta auditoría completa.
-
-**QUÉ SIGNIFICA "HAZ UNA AUDITORIA PROFUNDA"**
-
-Cuando se active, hacer UNA sola auditoría integral que combine todo lo
-siguiente, sin esperar que el usuario vuelva a describir estas reglas:
-
-1. **Simulación realista de uso durante al menos un mes**
-   - Usar la app como lo haría un usuario normal durante muchos días, no como
-     una colección de pruebas aisladas.
-   - Iniciar/finalizar turnos, entrar temprano, tarde y a tiempo; trabajar
-     antes y después del horario planeado.
-   - Iniciar/terminar llamadas live.
-   - Agregar llamadas manuales.
-   - Pegar/importar llamadas y probar importaciones normales, tardías,
-     históricas, duplicadas, solapadas y corregidas.
-   - Tomar llamadas antes del turno, después del turno, durante Break y
-     durante Lunch.
-   - Iniciar, terminar, continuar y descartar Break/Lunch; probar pausas
-     accidentales y llamadas que interrumpen pausas.
-   - Editar llamadas pasadas, borrar llamadas individuales y borrar todas las
-     llamadas de un día.
-   - Editar horarios, bloques, metas, Higher Rate, Finanzas, Avisos, Ajustes,
-     Calendario, Reportes, Gamificación y cualquier otro estado editable.
-   - Refrescar/reabrir la app en puntos importantes para comprobar que lo
-     guardado persiste y que no aparecen estados fantasma.
-   - Probar días libres, turnos sin llamadas, múltiples sesiones el mismo día,
-     cruces de medianoche cuando apliquen y cualquier escenario extremo que
-     pueda surgir de combinar funciones.
-   - Pensar activamente en usos adicionales que el usuario no haya mencionado;
-     no limitarse a la lista anterior.
-
-2. **Auditoría estructural de TODOS los controles y funciones**
-   - Revisar todos los botones, inputs, selects, toggles, tabs, chips,
-     steppers, enlaces de navegación, menús, modales y acciones dinámicas.
-   - Revisar listeners directos y delegados, `data-*`, ids, `aria-controls`,
-     apertura/cierre de modales, navegación y elementos creados por JS.
-   - Verificar imports/exports, helpers llamados desde handlers, referencias
-     globales y dependencias entre módulos.
-   - Buscar expresamente el patrón de bug donde la UI reacciona parcialmente
-     pero el handler falla después por `ReferenceError`, helper no importado,
-     función inexistente o excepción silenciosa.
-   - Buscar botones que visualmente cambian algo pero no guardan; funciones que
-     guardan parcialmente; estados que solo se arreglan tras reabrir; UI que
-     muestra datos viejos después de editar/borrar; y acciones que fallan sin
-     feedback.
-   - Revisar desktop y mobile cuando el comportamiento pueda cambiar por
-     layout, sidebar, overlays, modales o controles responsivos.
-
-3. **Persistencia e integridad de estado**
-   - Después de cada flujo importante, comprobar memoria/UI, almacenamiento
-     local y sincronización/nube cuando corresponda.
-   - Confirmar que editar, borrar, cancelar, descartar, resetear, importar,
-     cerrar/reabrir y refrescar conservan exactamente el estado esperado.
-   - Revisar interacciones entre features: Horario ↔ Adherencia, Llamadas ↔
-     Break/Lunch, Higher Rate ↔ ganancias, Finanzas ↔ ganancias, Gamificación
-     ↔ llamadas/turnos, metas ↔ reportes/calendario y cualquier otro acople.
-   - Buscar duplicación de recompensas, bonos, eventos, llamadas, pausas,
-     ganancias o acciones al repetir operaciones o refrescar.
-
-4. **Corrección durante la auditoría**
-   - Corregir TODOS los bugs reproducibles encontrados dentro de la auditoría,
-     salvo que el usuario diga explícitamente que solo quiere diagnóstico.
-   - No hacer rollback general ni deshacer fixes previos para simplificar la
-     reparación. Partir siempre del estado actual y preservar todo lo ya
-     corregido.
-   - Si un bug nuevo fue causado por un fix reciente, arreglar la interacción
-     sin reintroducir el bug anterior.
-   - Evitar "arreglos" que solo oculten el síntoma visual; reparar la causa y
-     mantener consistente el modelo de datos.
-
-5. **Regresión y validación obligatorias**
-   - Agregar o actualizar una prueba de regresión por cada fallo corregido
-     cuando sea técnicamente razonable.
-   - Ejecutar la suite de tests, checks de imports/exports, checks de wiring,
-     sintaxis/build y cualquier validación específica del área tocada.
-   - Verificar que producción/deployment/CI termina correctamente cuando el
-     entorno permita comprobarlo.
-   - Repetir los escenarios que originalmente fallaron después del fix.
-   - No declarar "todo funciona" solo porque el build pasa: distinguir entre
-     validación estructural/automática y pruebas interactivas reales que sí se
-     hayan podido ejecutar.
-
-6. **Entrega**
-   - Al terminar, dar un resumen compacto pero exacto con:
-     - bugs encontrados;
-     - causa de cada uno;
-     - corrección aplicada;
-     - pruebas de regresión agregadas/actualizadas;
-     - tests/checks/build/deployment que pasaron;
-     - cualquier escenario que no se haya podido probar de forma real.
-   - No pedir al usuario que ejecute scripts ni haga verificaciones técnicas:
-     esas tareas pertenecen al agente según el flujo permanente del repo.
-
-Este protocolo sustituye cualquier versión anterior de "auditoría mensual",
-"auditoría de todos los botones" o instrucciones equivalentes: para el futuro,
-la frase `haz una auditoria profunda` significa ejecutar TODO este bloque.
+## 5. ZIP DE LA EXTENSIÓN (PROTOCOLO)
+- Cada cambio de extensión (y TODO cambio de app/CSS/JS, porque la extensión empaqueta la app) sube la versión en `extension/propio-bridge/manifest.json`, `extension/propio-bridge/README.md` y `extension-lista/LEEME.txt` (`sed -i 's/2\.8\.81/2.8.82/'` en los tres sirve), **reemplaza `extension-lista/propio-bridge.zip` en el PR** (zip CON carpeta `propio-bridge/` adentro) y **se le manda el zip a Jonathan**.
+- **El zip de Jonathan va con `manifest.json` EN LA RAÍZ (sin carpeta), nombre `propio-bridge-<versión>.zip`.** Armado (51 archivos): `npm run build` (genera `js/locales.generated.js`; si cambias CSS/JS reconstruye ANTES de zipear), luego `node scripts/build-extension.mjs /tmp/ext/propio-bridge`, luego python `zipfile` con `z.write(full, os.path.relpath(full, src))` SIN prefijo para el de él y con prefijo `propio-bridge/` para el del repo. Comprueba `'manifest.json' in z.namelist()` y la versión dentro. Borra zips viejos de `/mnt/user-data/outputs` y envía con `present_files`.
+- **El zip del repo y el de Jonathan salen del MISMO build final.** Antes de commitear mira `git status` y comprueba la versión dentro de `extension-lista/propio-bridge.zip` (un `git stash` casi deja un PR sin zip).
+- Pasos para él (solo clics): descomprimir en una carpeta VACÍA, entrar hasta ver `manifest.json` (esa es la que se carga), quitar la anterior en Chrome, «Cargar descomprimida», «Recargar» en la tarjeta, F5 en Propio.
+- Si dice «ya mezclé pero no tengo zip»: verifica main y manda el zip, no preguntes.
+- Si un cambio ya se subió con la versión X y el PR sigue sin mezclar, igual sube a X+1 si él pudo haber cargado X (evita confusión).
 
 ---
-
-**FLUJO DE TRABAJO CON ESTE REPOSITORIO (leer siempre — regla permanente)**
-
-El usuario **no programa**. No ejecuta scripts, no instala nada, no usa
-terminal, no edita código a mano y no verifica nada técnicamente. Toda sesión
-futura opera bajo esto, sin excepción:
-
-- **`app.html` + `js/app-main.js` + `js/boot.js` son la app y la única
-  fuente de verdad.** El cuerpo vive en módulos ES y el build de producción
-  los empaqueta. No existe (ni debe volver a existir) un archivo "congelado"
-  de referencia ni un script generador ni verificación "byte por byte".
-- **Cualquier cambio a `app.html` o a otro archivo lo hace el agente
-  directamente en el repositorio**, con herramientas de archivo seguras. El
-  usuario nunca recibe pasos para editar código o ejecutar comandos.
-- El agente sube cada cambio a una rama nueva y abre un PR (un PR a la vez);
-  cuando la revisión automática sale verde, el usuario hace solo dos clics en
-  GitHub ("Merge pull request" y "Confirm merge") y el agente confirma por API
-  que quedó mezclado. A veces el usuario mezcla sin avisar: revisar antes de
-  pedirle los clics. El despliegue a producción ocurre al mezclar.
-- El agente principal actúa como orquestador: conserva el contexto global,
-  decide arquitectura y alcance, integra resultados y hace la revisión final.
-- El trabajo operativo o repetitivo puede delegarse únicamente a Sol 6.1
-  con razonamiento Alto, salvo indicación posterior del usuario, en subtareas
-  pequeñas y sin duplicar investigación. Se usa la menor
-  cantidad de agentes que aporte valor y se revisa cada ronda antes de abrir
-  otra.
-- Cualquier script de apoyo, prueba, migración o verificación es
-  responsabilidad exclusiva del agente. Nunca se convierte en un paso manual
-  para el usuario.
-- `instrucciones.md` se actualiza directamente junto con el repositorio cuando
-  cambia el estado o un protocolo solicitado por el usuario.
+## 6. PRUEBAS, CHROMIUM Y CAPTURAS (SÍ hay Chromium y SÍ se mandan capturas)
+- **Chromium con Playwright para Python funciona en el sandbox** (`from playwright.sync_api import sync_playwright; p.chromium.launch()`; versión vista: 157). Úsalo para capturas HOY vs PROPUESTA y pruebas reales. Node: `npm install` + `npm run build` primero.
+- **Preparar el sandbox:** `npm install --no-audit --no-fund --silent` y **`npm run build`** (corre `check-i18n`, que genera `js/locales.generated.js`; SIN eso `node --test` falla con `Cannot find module locales.generated.js`). `node scripts/build.mjs` solo NO basta. `npm test` = `check-i18n && node --test` (≈1663 pruebas, tarda ~1-4 min; usa `timeout 280`). `npm install` crea `package-lock.json`: bórralo (el repo usa pnpm).
+- **Capturar el cuadro de la extensión (receta del chat 67):** maqueta HTML servida con `python3 -m http.server` desde la raíz del repo (o de un `git worktree` de `origin/main` para el HOY; copia `js/locales.generated.js` ahí). La página carga `/css/app-core.css`, `/css/app-shell.css`, `/css/appearance.css`, tiene `<body class="app-ready">` (SIN esa clase la regla `body:not(.app-ready) > :not(#bootGate){display:none!important}` oculta todo) y un botón `#higherRateHeaderBtn` (ancla). Módulo: `import {initExtensionBox} from "/js/extension-box.js"; initExtensionBox(document, chromeApi, {protocol:"chrome-extension:", search:"?popup=1"})` con un `chromeApi` falso (`runtime.sendMessage` devuelve el estado, p. ej. `{ok:true,paired:true,mode:"auto",workerSession:{state:"none"}}`; `runtime.getManifest`; `storage.local.get/set`). Pon `#extStatusBox.hidden=false` y `style.position="static"`. Para el tema oscuro real de Jonathan hay que aplicar la clase/atributo de tema oscuro de la app (en el chat 67 las capturas salieron en tema CLARO y se dijo; la regla pide claro Y oscuro: hazlo).
+- **NO dejes `h.html` ni otros archivos de maqueta dentro del repo** (se coló uno en la raíz y hubo que borrarlo antes de commitear). Mira `git status` siempre.
+- **Pruebas en Chromium real con la extensión cargada (no corren en CI, no se ejecutan con `node --test`):**
+  - `sh scripts/e2e-sesion/run.sh [scen1 scen3 ...]` — «una sola sesión a la vez». Chromium con la extensión y `js/boot.js` REAL; la web sale de `public/`; la nube de Supabase es FALSA (`repro.py`, mismas reglas que el SQL). Variables: `LAT`, `HANG=get|both`, `STEPS` (scen8), `PROPIO_PUB`, `PROPIO_EXT`, `PROPIO_CERT_DIR`. Guiones: scen1 (web viva, ventanita pregunta, «Abrir aquí»), scen3 (3 notas viejas → abre SOLA y borra), scen4 (solo referencia), scen5 (keepalive al irse la página), scen6 (cierra la web y abre la ventanita), scen7 (la ventanita se va), scen8 (la nube no contesta el traspaso; con código ≤2.8.68 NUNCA abría), scen9 (cierra la pestaña con latencia `LAT=0.6`), scen10 (cuándo deja su nota respecto a «app lista»), scen11 (la nube no contesta el aviso «ya guardé»), scen12 (la app no logra montarse: la nota se borra enseguida). No prueban tu Chrome real, ni la nube real, ni el cierre de la ventanita al perder foco.
+  - `sh scripts/e2e-worker/run.sh` — el worker sin ventanita ni app (portal falso + Supabase falso por HTTPS local, `--host-resolver-rules`, sesión del worker sembrada a mano: el login con Google NO se puede probar aquí; zona horaria forzada a UTC-12). Arnés: **A** todo cerrado, ACW cumplido, sesión casi vencida → se renueva sola y SE PULSA Start Calls; **B** nube caída con datos de hace 6 min → NO pulsa, y al volver pulsa; **C** marca «!» si falta la sesión del worker (en «solo registro» no avisa); **E** 2 min solo con alarmas: el permiso no tiene huecos; **F** caída corta de la nube (1 min): datos y plan se conservan; **G** la píldora de ACW se dibuja en el portal, se apaga y enciende con su interruptor (capturas en `/tmp/e2e/pill_*.png`). Necesitan Playwright para Python y ~6 min. (`scripts/e2e-worker/__pycache__` se subió por error en #423: pendiente quitarlo.)
+- **Qué NO se puede probar aquí y lo prueba Jonathan en su Chrome real:** el login real de Google (ventanas del worker), pestañas ocultas >5 min (el Chromium de prueba no frena los temporizadores igual), PC suspendida, el cierre de la ventanita al perder foco. Siempre di con honestidad qué se probó de verdad y qué solo por código/pruebas; no declares «todo funciona» porque el build pasa.
 
 ---
-
-**REGLAS DE TRABAJO CON EL PROPIETARIO (leer siempre — regla permanente)**
-
-Aprendidas con uso real; el propietario se ha molestado cuando se rompieron.
-
-1. **Idioma y tono:** siempre en español, simple y SIN JERGA (decir "se sale de
-   la barra", no "desborde"; "al pasar el mouse", no "hover"). Mensajes
-   cortos, una cosa por vez. Cuando le toca hacer algo, solo pasos de clics
-   (link directo del PR, "Merge pull request", "Confirm merge"), nunca comandos.
-2. **Hacer exactamente lo pedido, sin ampliar.** Si algo más debería acompañar,
-   preguntar antes. Si en un dibujo se cambia algo que no pidió (colores,
-   tamaños, textos que se quitan o se cierran), avisarlo antes de que pregunte.
-   Si una orden es ambigua ("los textos", "eso", "lo mismo pero al revés"),
-   hacer UNA pregunta mostrando una captura, antes de programar.
-3. **Protocolo visual:** (1) captura real de HOY, (2) dibujo real de la
-   PROPUESTA dentro de la app (HOY | PROPUESTA, con alto y ancho en px),
-   (3) preguntar "¿Lo hago así?" con las imágenes YA mostradas en ese mismo
-   mensaje, (4) programar solo tras su "Dale" o la elección de una variante.
-   Si responde "No me gusta", dibujar 3 variantes reales. Si elige varias
-   opciones a la vez ("1, 2 y 3"), dibujar 3 variantes reales que combinen y
-   que elija una. Los bugs, desbordes y colores invisibles se arreglan directo,
-   con prueba real, mostrando HOY vs PROPUESTA y avisando.
-4. **Si algo del dibujo aprobado NO se va a programar** (porque falta un dato,
-   p. ej. una dirección web que no existe en el código), decirlo en la primera
-   frase del mensaje, o no dibujarlo. Nunca inventar datos para completarlo.
-5. **Auto-revisión antes de mostrar cualquier imagen:** abrir cada PNG y
-   revisarla como si fuera el propietario (textos cortados o encimados, iconos
-   tapados, bordes cortados por el recorte, piezas que cambian de tamaño);
-   comparar HOY vs PROPUESTA con números; probar oscuro Y claro y los anchos que
-   apliquen; rehacer el dibujo si hay errores. Imágenes grandes (1300-1470 px de
-   ancho), una idea por imagen, con nombre nuevo en cada versión. Si el
-   propietario manda la captura de un "error" que no se puede reproducir,
-   decirlo con honestidad y no cambiar nada.
-6. **Verificar antes de afirmar:** con `git grep`/`git log` y capturas reales;
-   nunca decir "ya está hecho" o "no lo pediste" sin mirar.
-7. **Pendientes:** si pregunta qué falta, listar TODO lo pendiente con honestidad
-   (lista corta numerada, sin lo que ya se quitó).
-8. **Extensión:** cada cambio sube la versión (manifest.json, README.md de la
-   extensión y extension-lista/LEEME.txt), reemplaza
-   extension-lista/propio-bridge.zip y se le manda el zip; pasos para él:
-   descomprimir, quitar la anterior en Chrome, "Cargar descomprimida".
-9. **Secretos:** nunca escribir tokens ni contraseñas en el repositorio (este
-   archivo incluido); `scripts/scan-secrets.mjs` lo vigila.
-10. **Gasto de tokens:** trabajar por partes, un PR por parte; si avisa que se
-    acaban, entregar el contexto actualizado y actualizar este archivo.
+## 7. ARQUITECTURA Y FLUJO DE TRABAJO CON EL REPO
+- **`app.html` + `js/app-main.js` + `js/boot.js` son la app y la ÚNICA fuente de verdad.** Módulos ES en `js/`, estilos en `css/`, build con Rollup+Terser a `public/` (generado, no va a Git, sin sourcemaps). No existe (ni debe volver a existir) un HTML "congelado" de referencia, ni script generador, ni verificación "byte por byte". `index.html` = portadas públicas ES/EN. `api/`, `lib/` = funciones del servidor. `extension/propio-bridge/` = **única extensión mantenida**. `windows/` = iniciador de Chrome y Notas. `supabase/migrations/` = SQL y políticas (RLS). `tests/`, `docs/`, `scripts/`.
+- El agente hace TODOS los cambios, pruebas y verificaciones; cualquier script de apoyo, prueba o migración es responsabilidad del agente, nunca un paso manual para Jonathan. Un PR por parte, sin ampliar el alcance.
+- El agente principal es orquestador (conserva contexto, decide alcance, revisa). El trabajo operativo repetitivo puede delegarse SOLO a «Sol 6.1» con razonamiento Alto salvo indicación posterior, en subtareas pequeñas, sin duplicar investigación, con la menor cantidad de agentes y revisando cada ronda.
+- Comprobaciones del build/CI: traducciones ES/EN (`check-i18n`, ~2425 textos), imports/exports y ciclos (`check-module-exports`), wiring de UI (`check-ui-wiring`: ids, modales, rutas, listeners), matriz de criterios (`check-production-criteria` + `docs/production-criteria.json`: **todo módulo `js/` y toda suite de `tests/` tiene que estar asignado; si borras un módulo o cambias los nombres de casos de una prueba, actualiza ese JSON** — pasó en #460), escaneo de secretos, auditoría de dependencias (ignorada `GHSA-fc5q-39xc-vjpf` en `package.json`, solo desarrollo; quitar cuando haya versión corregida), compila app y extensión.
+- Contratos que no se pueden romper (de `production-readiness`): cuota/tamaño excesivo/revisión antigua NO pueden anunciar guardado exitoso; un acuse de nube viejo no borra un error local posterior; el reintento conserva el snapshot completo pendiente; pestañas antiguas no reemplazan un estado más reciente; borrar todos los datos valida la revisión; identidad de cuenta y revisión se revalidan tras operaciones asíncronas; correcciones de llamadas/Higher Rate/Finanzas/premios no duplican importes ni recompensas; si dos copias divergen se pide elegir una (no se mezcla en silencio). `js/config.js` solo URL y clave pública; claves privilegiadas jamás en repo ni navegador. Google es el único acceso público.
+- **Comentarios en el código (protocolo):** NUNCA comentarios tipo diario («v217 — antes se veía X…»); la historia va a los PR/este contexto. Un comentario solo si explica algo NO obvio (restricción externa, bug sutil evitado, decisión que alguien podría "corregir" por error); máximo 1-2 líneas; nunca números de versión en el código; si editas código con un comentario largo de diario, comprímelo o bórralo.
+- **Docs y contexto en el repo:** este contexto único vive en el repo como `instrucciones.md` (copia SIN token, porque el repo es público); el README lo enlaza con ese nombre. Los .md viejos de reglas ya no existen. El token solo está en la copia privada que guarda Jonathan (`contexto-propio-chatNN.md`). Cuando se actualice el contexto: reescribir la copia privada (con token) Y reemplazar `instrucciones.md` del repo con la misma versión sin token, en un PR (solo documentos: no cambia la extensión, no sube versión). `docs/` técnico (auditorías, seguridad, recuperación, guía práctica) se conserva. Las reglas de abajo ya están copiadas aquí.
 
 ---
+## 8. PROTOCOLOS DE DISEÑO Y CÓDIGO (copiados de instrucciones.md)
+### 8.1 Estilo de layout (antes de cualquier rediseño visual)
+Preferencia permanente: interfaces cuidadas, atractivas y fáciles de entender; evitar pantallas planas, bloques enormes de texto y controles sin jerarquía; resumen breve, acciones claras, espaciado consistente, detalles extensos plegados sin esconder información necesaria; reutilizar la identidad de la app (`--panel-navy`, `--cyan`, `--line`, etc.); comprobar en móvil/escritorio y claro/oscuro. Todo rediseño 100% visual: (1) mockup VISUAL (no texto/ASCII) con los colores/variables reales; (2) UNA sola versión responsive (no una de celular y otra de escritorio); (3) mostrar en modo claro Y oscuro; (4) esperar aprobación explícita antes de escribir HTML/CSS; (5) CERO cambios funcionales (mismos ids, listeners y JS).
+Excepciones que no exigen repetir el protocolo (si hay mockup igual debe ser visual y aprobado): bugs/ajustes puntuales de JS sin tocar HTML/CSS visible; mezclas de reorden con datos ya aprobados; reordenamientos simples de secciones existentes; eliminar una feature completa; cambios solo de datos/defaults; limpiezas de CSS muerto sin cambio visible; bloques nuevos que copian 1:1 un patrón ya rediseñado; ajustes mínimos de atributos/estado visual que reutilizan patrones existentes; cuando el usuario trae el mockup ya aprobado o renuncia al mockup para un cambio puntual; cambios solo de tokens de color en componentes existentes.
+### 8.2 Diagnóstico de overflow
+LECCIÓN: cuando algo se ve "grande"/desbordado y el elemento señalado parece bien en el código, el problema casi nunca está ahí sino en un HERMANO o ANCESTRO que empuja el contenedor (p. ej. tabla con `min-width` fijo). 3+ intentos sin resultado = cambiar de estrategia. `min-width: 0` en el contenedor a veces no alcanza: también en cada celda (sobre todo con `aspect-ratio`). `overflow-x:auto` con scrollbar oculta NO es "se ve bien recortado": si se ve un borde cortado sin señal de más contenido, se reporta como roto. Cuando piden "que quepa" NO decides tú qué dato quitar: orden (1) achicar texto sin perder datos, (2) fundido de borde como `.chips.is-scrollable` (mask-image + clase por JS comparando `scrollWidth`/`clientWidth`), (3) solo si lo pide, ocultar un dato. Reglas de tema sin prefijo en `css/app-shell.css` (carga DESPUÉS del `<style>` de `app.html`) pueden pisar `font-size` con compactación mobile propia.
+Checklist: (1) pedir/revisar screenshot real si un diagnóstico a ciegas ya falló; (2) `overflow-x:hidden` temporal o medir `getBoundingClientRect().width` vs `scrollWidth`; (3) grep en la sección: `min-width:` en px, `white-space:nowrap` sin `max-width`/`min-width:0`, selectores genéricos por etiqueta (`table`,`input`,`button`) que el elemento nuevo hereda, grid/flex con hijos `aspect-ratio` sin `min-width:0`, reglas sin prefijo de tema que fijan `font-size`; (4) recién entonces mirar el elemento señalado.
+Prevención al agregar tabla/caja/sección: toda `<table>` nueva con `min-width:0`; todo texto variable en flex/grid con `min-width:0` en su celda; todo grid/heatmap con `aspect-ratio` con `min-width:0` en contenedor y celdas; confirmar con `overflow-x:hidden` temporal que el padre no se desborda por otra causa.
+### 8.3 Moneda secundaria
+Todo monto en dólares visible (texto, tarjeta, pill, tabla, preview, tooltip) lleva su equivalente en la moneda secundaria (`settings.currencyLabel`/`settings.exchangeRate`); si no está configurada se omite sola. Helpers: `convertedAmountText(usd)` → `"≈ L 123.45"` en su propia línea; `financeConvertedInline(usd)` → `" (≈ L 123.45)"` inline en `<span class="fin-row-converted-inline">`. No inventes un tercero. Excepciones: exportación CSV/PDF contable (solo dólares) y rótulos de tarifa por minuto (`$0.12/min`, `Gold +$0.03`).
+### 8.4 Auditoría profunda (SOLO si el usuario escribe exactamente `haz una auditoria profunda`; se ignoran mayúsculas/puntuación; sin sinónimos; un "revisa este bug"/"haz QA" NO la activa y nunca se convierte un fix normal en auditoría)
+Hacer UNA auditoría integral: (1) simulación realista de al menos un mes de uso (turnos temprano/tarde/a tiempo, llamadas live y manuales, pegar/importar normales/tardías/históricas/duplicadas/solapadas, llamadas antes/después del turno y en Break/Lunch, iniciar/terminar/continuar/descartar Break/Lunch, editar/borrar llamadas y días, horarios, metas, Higher Rate, Finanzas, Avisos, Ajustes, Calendario, Reportes, Gamificación, refrescar/reabrir, días libres, medianoche, y escenarios extremos que se te ocurran); (2) auditoría estructural de TODOS los controles (botones, inputs, selects, toggles, tabs, chips, modales, listeners directos y delegados, `data-*`, ids, `aria-controls`, imports/exports, `ReferenceError`/helper no importado/excepción silenciosa, botones que cambian algo pero no guardan, UI con datos viejos, acciones que fallan sin feedback; desktop y mobile); (3) persistencia e integridad (memoria/UI, almacenamiento local, nube; interacciones Horario↔Adherencia, Llamadas↔Break/Lunch, Higher Rate↔ganancias, Finanzas↔ganancias, Gamificación↔llamadas/turnos, metas↔reportes/calendario; duplicación de recompensas/eventos/llamadas); (4) corregir TODOS los bugs reproducibles (salvo que pida solo diagnóstico), SIN rollback general, partiendo del estado actual, reparando la causa y no el síntoma; (5) una prueba de regresión por cada fallo, suite completa + checks + build + deployment/CI, repetir los escenarios que fallaron, distinguir validación estructural de pruebas interactivas reales; (6) entrega: bugs, causa, corrección, regresiones, qué pasó, qué NO se pudo probar de forma real. No pedir al usuario que ejecute nada.
 
-**PENDIENTES**
+---
+## 9. ESTADO DEL PROYECTO (de instrucciones.md y de los chats 62-67)
+### 9.1 La extensión (`extension/propio-bridge/`)
+Conecta el portal de Propio con Propio Shift Tracker: sincroniza llamadas e historial oficial, disponibilidad automática (pulsa Start Calls/Stop Calls bajo condiciones; NO acepta ni rechaza llamadas), vista original del portal y distribución de ventanas. Archivos clave: `worker.js` + `bridge-worker.js` (service worker: marca «!», plan), `worker-session.js` (sesión propia del worker con Google PKCE), `worker-lease.js` (permiso exclusivo), `worker-data.js`, `worker-plan.js` (plan del día), `portal-content.js`/`portal-observer.js`/`history-observer.js`/`tracker-content.js` (páginas), `acw-pill.js` (píldora de ACW, shadow DOM cerrado), `popup.html/js/css`, `workspace*` (espacio de trabajo Windows), `portal-dark*`. El cuadro «Extensión de Chrome» lo dibuja `js/extension-box.js` (`initExtensionBox`, modelos `extension*Model`) y lo comparte el popup y la app.
+**Dos sesiones de Google (decisión final del chat 67):** la app y el worker de la extensión tienen CADA UNO su sesión. En la pantalla de entrada hay UN solo inicio (el de la app). La sesión del worker se conecta con el botón «Conectar sesión del worker» de la tarjeta de conexión del cuadro, que solo aparece si falta (`ws.canConnect`: vinculada y estado distinto de `ok`/`offline`); «Quitar sesión del worker» vive en «Permisos y modo todo cerrado». El worker NUNCA cierra la sesión de la cuenta y NO usa Realtime.
+### 9.2 Una sola sesión a la vez (PR #438 a #448, extensión 2.8.63 a 2.8.7x)
+Idea del propietario: la web y la extensión se quedan las dos, solo una activa. #438 nota de sesión en la nube (`private.app_sessions`, `session_heartbeat`/`session_leave`, `js/session-note.js`, latido 10 s). #439 traspaso (`private.app_takeovers`, `session_others`/`session_takeover_request/get/ack`, `js/session-handoff.js`). #440 aviso y pausa (`js/session-switch.js`, `pauseSync`, `settleForTakeover`, `yieldToCloud` en `js/sync.js`). Al abrir (solo en línea, antes de leer o escribir datos) pregunta «Ya hay una sesión abierta»: «Abrir aquí» pide el traspaso y espera hasta 15 s; «Cancelar» no abre; si la nube falla o tarda >3 s abre normal. La sesión vieja mira cada 5 s: sube lo último, confirma, apaga el puente con la extensión y se recarga en «Abriste Propio en otro lugar» (marca `propio_session_paused_v1`; «Volver aquí» pausa a la otra). Un pedido de >40 s (`late`) no sube nada; lo no subido queda en copias recuperables. **Reglas fijas:** NUNCA cerrar la sesión de la cuenta (podría tumbar la del worker); una sesión en pausa no sube, no se recarga por conflictos y no contesta «lista» a la extensión; el worker y el modo todo cerrado NO participan. #442–#443 (2.8.65): Realtime para avisar a la sesión vieja (SQL `20261124230000_session_handoff_realtime.sql`, ya corrido; `createTakeoverNudge` en `js/session-handoff.js`; `realtime: { worker: true }` en `js/supabase-client.js`; el aviso NO es una orden, solo hace leer el pedido real; el sondeo de 5 s queda de respaldo). Pruebas: `tests/sesion-realtime-*.test.mjs` + los scen de `scripts/e2e-sesion`. #447 arregló una espera sin tope, #448 tapa el síntoma de la nota fantasma de la web (causa real nunca encontrada; falta consultar `private.app_sessions`). El propietario probó en Chrome real el aviso y la pausa (2.8.64) y dijo que funcionaron.
+### 9.3 Otros hitos recientes
+- **Castigo de «Mi orden» (#424–#426, 2.8.50–2.8.52):** opción completa (deuda + fricción), todo dentro de la app; día de perdón (1 por cada 5 seguidos en orden) y un día perdonado no se cobra. #424 la deuda de minutos del último día de trabajo se suma a la meta de hoy (`carryDebtMin` en `js/orden-model.js`, `effectiveDailyGoal` en `js/app-main.js`; no toca dinero ni metas manuales ni días pasados; tarjeta «Tu meta de hoy incluye la deuda de ayer»). #425 al cambiar el horario de hoy con turno en curso se pide una razón escrita ≥5 letras (`scheduleNeedsReason`, `cleanOrderReason`) y se anota en la nota del día (se interpretó «alargar el descanso» = editar el horario de hoy; el propietario aún debe confirmarlo). #426 si Break/Lunch se pasa de lo planeado suena el sonido de fin y sale un aviso cada minuto (`breakOverrunMinute`, `checkBreakOverrunAlarm`; no en modo Freelancer; sin notificación de Chrome).
+- **Píldora de ACW en el portal (#428–#437, 2.8.53–2.8.62):** flotante, interruptor `propio-acw-pill-v1` (encendida por defecto), se arrastra y recuerda lugar (`propio-acw-pill-pos-v1`), copia tamaño/color de las píldoras Calls/Minutes/Pay, nunca se esconde (`acwPillModel` solo da `null` sin datos), doble clic la devuelve a su lugar. «Solo registro en esta PC» en «Estado de conexión» y expandible «Permisos y modo todo cerrado». **El cuadro no se toca más por decisión del propietario** (ojo: aun así en el chat 67 pidió mover el paso del worker; siempre se hace solo lo que pide).
+- El propietario confirmó en Chrome real que «Start Calls» se pulsa con todo cerrado y que el cuadro 2.8.48 y la «!» funcionan. Lo hecho desde 2.8.49, el castigo de Mi orden y la píldora de ACW NO se han reportado probados en su Chrome real.
+### 9.4 Decisiones del propietario que no se reabren
+- La cola de eventos pendientes de la extensión se queda como está (no quitarla; las señales viejas no se borran solas).
+- Rediseños: el Horario y sus tarjetas ya están rediseñados; dijo «no por el momento» a rediseñar Finanzas, Fechas de pago, Calendario y Ayuda.
+- **Quitados el 18/11, NO volver a agregarlos a pendientes:** ocho pedidos del 22/10, mejoras integrales del 18/10, ancho del popup, segundos oficiales de Propio, visibilidad por nombre en Google, traducción automática Locize. Su detalle sigue en `docs/` (cierre-ocho-pedidos, plan-mejoras-integrales, seo, idiomas-y-temas). En `docs/seo.md`: no repetir solicitudes a Google por cuota. Descartado el 20/11: extras de la barra de horas (arrastrar cortes, corrimiento) y el atajo «Ver solo estas llamadas».
+- Una sola sesión: nunca cerrar la sesión de la cuenta; un solo inicio en la pantalla de entrada (chat 67).
+### 9.5 PENDIENTES (honestos; no programar nada «sin pedir» sin permiso)
+1. Que Jonathan confirme 2.8.81 en su Chrome: carga bien, una sola ventana de Google en la entrada, el botón del worker aparece en la tarjeta cuando falta la sesión y desaparece al conectarla, y se lee bien en oscuro (las capturas del chat 67 fueron en tema claro).
+2. Bug de la nota fantasma de la web (una sola sesión): causa real sin encontrar; falta la consulta a `private.app_sessions`. Si vuelve, buscar ahí primero.
+3. Ideas sin pedir: avisar si Propio cambia la URL/host de las señales (la extensión hoy no se entera); texto exacto del aviso `portal-closed` cuando fue una recarga; guardados automáticos tardíos de la ventanita que aún cuentan como cambio del usuario; mostrar la versión del worker en el cuadro; averiguar qué guardado suelto de la herramienta pisó el horario de la web (solo si el traspaso de sesión no lo resuelve); averiguar por qué la nota de sesión deja 3 filas `extension` al abrir la herramienta; quitar `scripts/e2e-worker/__pycache__` del repo (subido por error en #423); confirmar «alargar el descanso» = editar el horario de hoy.
+4. No se probó con PC suspendida ni pestaña oculta >5 min reales.
+5. Quitar `pnpm.auditConfig.ignoreGhsas` cuando exista versión corregida de picomatch.
+6. (Hecho en el chat 67) los .md viejos se reemplazaron por este contexto en `instrucciones.md` del repo.
 
-- **Pendientes (24/11):** no hay trabajo grande en curso; el castigo de «Mi orden» (#424–#426) y «una sola sesión a la vez» (#438–#440) quedaron completos. Ideas sin pedir, no programar sin permiso: avisar si Propio cambia la URL o el host de las señales (hoy la extensión no se entera), texto exacto del aviso `portal-closed` cuando fue una recarga, guardados automáticos tardíos de la ventanita que aún cuentan como cambio del usuario, mostrar la versión del worker en el cuadro, averiguar qué guardado suelto de la herramienta pisó el horario de la web (solo si el traspaso de sesión no lo resuelve), averiguar por qué la nota de sesión deja 3 filas `extension` al abrir la herramienta, sacar `scripts/e2e-worker/__pycache__` (se subió por error en #423), y que el propietario confirme que «alargar el descanso» = editar el horario de hoy (así se interpretó en #425; la app no tiene un botón «alargar descanso»). Descartado el 20/11: la barra de horas ya no tiene extras (arrastrar cortes, corrimiento de horas) ni el atajo «Ver solo estas llamadas». La lentitud al abrir la ventanita ya no es pendiente. El propietario confirmó en Chrome real que «Start Calls» se pulsa con todo cerrado y que el cuadro 2.8.48 y la «!» funcionan; lo hecho desde la 2.8.49 y el castigo de Mi orden (2.8.50–2.8.52) NO se probó en su Chrome real. La píldora de ACW (2.8.53–2.8.62) tampoco se ha reportado en su Propio real. El aviso y la pausa de «una sola sesión» (2.8.64) sí los probó él y dijo que funcionaron.
-
-- **Aviso de seguridad de la revisión automática:** `pnpm.auditConfig.ignoreGhsas: ["GHSA-fc5q-39xc-vjpf"]` (picomatch, solo desarrollo) se agregó en package.json con permiso del propietario; quitarlo cuando exista una versión corregida.
-
-- **Rediseños:** el Horario y sus tarjetas ya están rediseñados; el propietario dijo «no por el momento» a rediseñar Finanzas, Fechas de pago, Calendario y Ayuda.
-- **Decidido el 18/11:** la cola de eventos pendientes de la extensión se queda como está (el propietario descartó quitarla y descartó que las señales viejas se borren solas).
-
-- **Pendientes de octubre quitados por el propietario el 18/11 (no volver a agregarlos a esta lista):** ocho pedidos del 22/10, mejoras integrales del 18/10, ancho del popup, segundos oficiales de Propio, visibilidad por nombre en Google y traducción automática Locize. Su detalle sigue en `docs/` (cierre-ocho-pedidos, plan-mejoras-integrales, redondeo-de-estimaciones, seo, idiomas-y-temas); en seo.md queda la advertencia de no repetir solicitudes a Google por cuota.
-
-- **PR #424 a #426 — Castigo de «Mi orden» (extensión 2.8.50 a 2.8.52).** Eligió la opción completa (deuda + fricción), todo dentro de la app; el día de perdón (1 por cada 5 seguidos en orden) se queda y un día perdonado no se cobra. #424: la deuda de minutos del último día de trabajo se suma a la meta de minutos de hoy (`carryDebtMin` en `js/orden-model.js`, `effectiveDailyGoal` en `js/app-main.js`; no toca el dinero ni las metas puestas a mano ni los días pasados); la tarjeta dice «Tu meta de hoy incluye la deuda de ayer». #425: al cambiar el horario de hoy con el turno en curso (Guardar día) se pide una razón escrita de al menos 5 letras (`scheduleNeedsReason`, `cleanOrderReason`) y se anota en la nota del día. #426: si el Break/Lunch se pasa de lo planeado suena el sonido de fin de descanso y sale un aviso cada minuto (`breakOverrunMinute`, `checkBreakOverrunAlarm`; no aplica en modo Freelancer; no hay notificación de Chrome, se descartó).
-
-- **PR #428 a #440 — Píldora de ACW en la página de Propio y «una sola sesión a la vez» (extensión 2.8.53 a 2.8.64).** *Píldora (#428–#437, 2.8.53–2.8.62):* píldora flotante en la página de Propio (`extension/propio-bridge/acw-pill.js`, shadow DOM cerrado) con interruptor en el cuadro (`propio-acw-pill-v1`, encendido por defecto); se arrastra y recuerda su lugar (`propio-acw-pill-pos-v1`); copia el tamaño y color de las píldoras Calls/Minutes/Pay de Propio; **nunca se esconde** (siempre muestra un texto corto del estado, `acwPillModel` solo da `null` sin datos); con la «Vista original de Propio» queda por defecto a la izquierda de Calls y un doble clic la devuelve a su lugar. Mensaje «Esperando tu primera llamada» (#434). Dentro del cuadro: «Solo registro en esta PC» en «Estado de conexión» (#430–#431) y el expandible «Permisos y modo todo cerrado» (#432); **el cuadro no se toca más** (decisión del propietario). Escenario G de `scripts/e2e-worker/`. *Una sola sesión a la vez (idea del propietario; la web y la extensión se quedan las dos, solo una activa):* #438 (2.8.63) nota de sesión en la nube: tabla privada `private.app_sessions`, funciones `session_heartbeat`/`session_leave` (migración `20261124200000_session_note.sql`), `js/session-note.js`, latido cada 10 s; solo escribe y lee la nota. #439 (sin versión nueva) traspaso: tabla `private.app_takeovers`, funciones `session_others`/`session_takeover_request/get/ack` (migración `20261124210000_session_handoff.sql`) y `js/session-handoff.js`. #440 (2.8.64) aviso y pausa: `js/session-switch.js` + `pauseSync`, `settleForTakeover` y `yieldToCloud` en `js/sync.js`. Al abrir (solo en línea, antes de leer o escribir datos) pregunta con «Ya hay una sesión abierta»: «Abrir aquí» pide el traspaso y espera hasta 15 s la confirmación de la otra; «Cancelar» no abre. Si la nube falla o tarda más de 3 s, abre normal. La sesión que ya estaba abierta mira cada 5 s: sube lo último, confirma, apaga el puente con la extensión y se recarga en la pantalla «Abriste Propio en otro lugar» (marca `propio_session_paused_v1`; «Volver aquí» pausa a la otra). Un pedido de más de 40 s (`late`) no sube nada y lo sin subir queda en copias recuperables. Reglas fijas: NUNCA cerrar la sesión de la cuenta (podría tumbar la del worker), una sesión en pausa no sube ni se recarga por conflictos ni contesta «lista» a la extensión, y el worker y el modo todo cerrado NO participan. *Revisión de la Parte 3 (24/11, sin cambios de código):* una pestaña oculta más de 5 min revisa solo una vez por minuto ([Chrome](https://developer.chrome.com/blog/timer-throttling-in-chrome-88/)), así que puede tardar más que los 15 s de espera de la nueva; si la vieja ve el pedido entre 15 y 40 s sube cuando la nueva ya abrió (si la nueva no escribió nada recoge esos cambios; si ya escribió, gana la más reciente y la otra va a copias recuperables). Ese hueco existe y NO se dejó así: el propietario eligió la opción D (que la sesión vieja se entere por la red con Realtime de Supabase; ver la entrada de #442–#443). No se probó con una PC suspendida ni una pestaña oculta reales.
-
-- **PR #442 y #443 — Aviso por Realtime para la sesión vieja (extensión 2.8.65).** Idea D elegida por el propietario para el hueco de la Parte 3 (una pestaña oculta tarda hasta ~1 min en ver el pedido de traspaso y la nueva solo espera 15 s). #442 (SQL `20261124230000_session_handoff_realtime.sql`, YA corrido): un disparador en `private.app_takeovers` manda un aviso privado `session-handoff:<cuenta>` con `realtime.send` cuando llega un pedido; el aviso va dentro de un bloque que traga errores (si Realtime falla el pedido igual se guarda) y una regla en `realtime.messages` deja recibirlo solo a la dueña de la cuenta (no hay regla de escritura: solo la nube lo manda). #443 (2.8.65): `createTakeoverNudge` en js/session-handoff.js se suscribe al canal privado (con `setAuth` antes) y `poke()` del vigilante adelanta su revisión; js/session-switch.js (`watch` recibe `userId`) conecta ambos: el aviso NO es una orden, solo hace leer el pedido real en la nube (así valen igual `late` y `startedAt`), y el sondeo de cada 5 s se queda como respaldo si Realtime falla; js/supabase-client.js usa `realtime: { worker: true }` (latido en un Web Worker, que Chrome no frena en pestañas ocultas; probado que el worker de Blob funciona en una página de la extensión). El worker de la extensión NO usa Realtime y nunca se cierra sesión. Pruebas: tests/sesion-realtime-sql.test.mjs, -cliente y -conexion. No se probó en Chrome real con una pestaña oculta más de 5 min (el Chromium de prueba no frena los temporizadores igual): lo prueba el propietario.
+---
+## 10. LECCIONES Y TRAMPAS (aprendidas con uso real)
+- **No te saltes el protocolo visual ni las capturas:** en el chat 67 se programó y subió un PR sin mostrar HOY | PROPUESTA y Jonathan lo reclamó. Primero mira este contexto y `instrucciones.md`/READMEs del repo si dicen algo del área; luego captura, pregunta, espera el «Dale».
+- Lee los .md del repo ANTES de entregar, no después (el archivo de contexto parcial de los chats 65-66 ya lo avisaba).
+- `git fetch` justo antes de subir y mira `merged` del PR: se mezcla en minutos; un push a una rama ya mezclada no entra a `main`.
+- Cambios al borrar módulos: actualizar `docs/production-criteria.json` (fuentes y `namedCases`), tests que los importaban, CSS asociado, y volver a correr `npm run build` completo (no solo `build.mjs`).
+- Tras mover/ocultar piezas de UI revisa también los tests de "estructura del código" (`tests/extension-cuadro-*.test.mjs`, `tests/extension-dos-sesiones.test.mjs`) que miran el texto de `js/extension-box.js` con regex.
+- Cada cambio de app/CSS/JS cambia la extensión: sube versión y rehace los DOS zips del MISMO build.
+- El sandbox se reinicia entre mensajes; reconstruye clon, /tmp y outputs si faltan.
+- Si Jonathan manda una captura de un «error» que no se reproduce: decirlo y no cambiar nada.
+- Ante una orden ambigua pregunta UNA cosa con captura; no ampliar el alcance; avisar cambios no pedidos antes de que pregunte.
+- Resumen de cierre al propietario: qué quedó, qué se probó de verdad y qué no, PR/versión, y SOLO pasos de clics.
