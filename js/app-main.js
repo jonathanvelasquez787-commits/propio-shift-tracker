@@ -6000,7 +6000,7 @@ function syncCollapseAllBlocksUI() {
   const btn = document.getElementById('collapseAllBlocksBtn');
   if (!btn) return;
   const label = document.getElementById('collapseAllBlocksLabel');
-  if (label) label.textContent = blocksAllCollapsed ? translateText('Expandir bloques') : translateText('Contraer bloques');
+  if (label) label.textContent = blocksAllCollapsed ? translateText('Expandir') : translateText('Contraer');
   if (btn.classList && typeof btn.classList.toggle === 'function') btn.classList.toggle('is-expand', blocksAllCollapsed);
 }
 
