@@ -1758,10 +1758,10 @@
         {
           "file": "tests/horario-barra-clara.test.mjs",
           "namedCases": [
-            "La barra del dia muestra nombre y duracion en cada tramo",
-            "La barra alta pone icono, nombre, horas y duracion dentro de cada pieza",
-            "En las piezas cortas la barra alta muestra icono, minutos con unidad y horario si hay espacio",
-            "El estilo de la barra clara usa solo variables del tema"
+            "La barra del dia pone en cada tramo el icono, la hora de inicio y la duracion",
+            "Todos los tramos de la barra del dia llevan lo mismo, sin depender del ancho",
+            "La barra del dia es una sola fila baja con tramos del mismo ancho",
+            "El estilo de la barra del dia usa solo variables del tema"
           ]
         },
         {

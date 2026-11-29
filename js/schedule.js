@@ -299,13 +299,13 @@ export function configureScheduleContext(context) {
     }
 
 
-    // Barra del día (solo lectura): un segmento por bloque, ancho = minutos; marcas de hora cada 2 h.
     function barHourLabel(min, withSuffix) {
       const total = ((min % 1440) + 1440) % 1440;
       const h24 = Math.floor(total / 60);
       const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
       return h12 + ':' + String(total % 60).padStart(2, '0') + (withSuffix ? ' ' + (h24 < 12 ? 'AM' : 'PM') : '');
     }
+    // Barra del día (solo lectura): una fila con un segmento por bloque, todos del mismo ancho.
     export function renderDayBar() {
       const bar = document.getElementById('schedDayBar');
       const ticks = document.getElementById('schedDayBarTicks');
@@ -321,12 +321,6 @@ export function configureScheduleContext(context) {
         const en = toMinutes(formatHHMM(row.querySelector('.block-end-input')?.value || '00:00'));
         return { type: row.querySelector('.block-type-input')?.value || 'work', from: ((st - shiftStart) % 1440 + 1440) % 1440, dur: ((en - st) % 1440 + 1440) % 1440 };
       }).filter(r => r.dur > 0 && r.from < total).sort((x, y) => x.from - y.from);
-      const barWidth = bar.offsetWidth || (typeof window !== 'undefined' ? Math.max(280, Math.min(window.innerWidth - 60, 1000)) : 1000);
-      if (typeof ResizeObserver !== 'undefined' && !bar.dataset.barObserved) {
-        bar.dataset.barObserved = '1';
-        let lastW = bar.offsetWidth;
-        new ResizeObserver(() => { if (bar.offsetWidth && Math.abs(bar.offsetWidth - lastW) > 2) { lastW = bar.offsetWidth; renderDayBar(); } }).observe(bar);
-      }
       const clock = min => { const t = ((min % 1440) + 1440) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
       let cursor = 0;
       let html = '';
@@ -334,29 +328,13 @@ export function configureScheduleContext(context) {
         const from = Math.max(r.from, cursor);
         const dur = Math.min(r.dur - (from - r.from), total - from);
         if (dur <= 0) continue;
-        if (from > cursor) html += `<span class="sched-bar-gap" style="flex:${from - cursor}"></span>`;
         const t = BLOCK_TYPE_LABELS[r.type] ? r.type : 'work';
         const durLabel = formatBlockDurationLabel(dur);
         const range = clock(shiftStart + from) + ' - ' + clock(shiftStart + from + dur);
-        const px = (dur / total) * barWidth;
         const icon = typeof iconHtml === 'function' ? `<span class="sched-bar-ic">${iconHtml((BLOCK_TIMELINE_META[t] || BLOCK_TIMELINE_META.work).iconName)}</span>` : '';
-        let label;
-        let size;
-        let detail = false;
-        if (dur < 50) {
-          size = 'short';
-          // Con espacio (barra ancha) la pieza corta muestra tambien su duracion con unidad y su horario; en pantallas angostas queda solo icono y minutos.
-          detail = barWidth >= 560;
-          label = detail
-            ? `${icon}<span class="sched-bar-dur">${durLabel}</span><span class="sched-bar-range">${range.replace(' - ', '-')}</span>`
-            : `${icon}<span class="sched-bar-dur">${dur}</span>`;
-        }
-        else if (px >= 105) { size = 'full'; label = `<span class="sched-bar-head">${icon}<span class="sched-bar-name">${BLOCK_TYPE_LABELS[t]}</span></span><span class="sched-bar-range">${range}</span><span class="sched-bar-dur">${durLabel}</span>`; }
-        else { size = 'mid'; label = `${icon}<span class="sched-bar-dur">${durLabel}</span>`; }
-        html += `<span class="sched-bar-seg" data-bar-type="${t}" data-bar-size="${size}"${detail ? ' data-bar-detail="1"' : ''} style="flex:${dur} 1 0" title="${BLOCK_TYPE_LABELS[t]} ${range} (${durLabel})">${label}</span>`;
+        html += `<span class="sched-bar-seg" data-bar-type="${t}" title="${BLOCK_TYPE_LABELS[t]} ${range} (${durLabel})">${icon}<span class="sched-bar-range">${clock(shiftStart + from)}</span><span class="sched-bar-dur">${durLabel}</span></span>`;
         cursor = from + dur;
       }
-      if (cursor < total) html += `<span class="sched-bar-gap" style="flex:${total - cursor}"></span>`;
       bar.innerHTML = html;
       ticks.innerHTML = '';
     }

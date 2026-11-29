@@ -1506,7 +1506,6 @@ html[data-palette]:not([data-palette="original"]) .boot-choice { border-color: v
 #scheduleConfigAccordion .sched-bar-seg[data-bar-type="break"] { background: #5b6482; color: #e6e9f5; }
 #scheduleConfigAccordion .sched-bar-seg[data-bar-type="lunch"] { background: rgb(var(--good-rgb)); color: #06241a; }
 #scheduleConfigAccordion .sched-bar-seg .ic-svg { width: 15px; height: 15px; }
-#scheduleConfigAccordion .sched-bar-gap { background: transparent; }
 #scheduleConfigAccordion .sched-daybar-ticks { position: relative; height: 16px; margin-top: -6px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; color: var(--muted); }
 #scheduleConfigAccordion .sched-bar-tick { position: absolute; top: 0; white-space: nowrap; }
 
@@ -1682,17 +1681,6 @@ html[data-palette]:not([data-palette="original"]) .boot-choice { border-color: v
   #scheduleConfigAccordion #blocksEditorList .sched-bk .sched-tl-remove { grid-column: 8; }
 }
 /* fin horario mas chico */
-/* horario barra clara */
-#scheduleConfigAccordion .sched-daybar { height: 46px; }
-#scheduleConfigAccordion .sched-bar-seg { flex-direction: column; gap: 0; line-height: 1.15; overflow: hidden; }
-#scheduleConfigAccordion .sched-bar-name { font-size: 12px; font-weight: 800; white-space: nowrap; }
-#scheduleConfigAccordion .sched-bar-dur { font-size: 12px; font-weight: 500; white-space: nowrap; opacity: .85; }
-#scheduleConfigAccordion .sched-bar-seg:not(:has(.sched-bar-name)) .sched-bar-dur { font-size: 11px; font-weight: 700; opacity: 1; }
-#scheduleConfigAccordion .sched-daybar-ticks { height: 22px; margin-top: 8px; font-size: 12px; }
-@media (max-width: 760px) {
-  #scheduleConfigAccordion .sched-bar-dur { font-size: 11px; font-weight: 700; opacity: 1; }
-}
-/* fin horario barra clara */
 /* menu lateral barra al pasar el mouse */
 @media (hover: hover) and (pointer: fine) {
   .sidebar-nav { scrollbar-width: thin; scrollbar-color: transparent transparent; }
@@ -2738,24 +2726,15 @@ html.theme-light #scheduleConfigAccordion .sched-bk-name-select { color-scheme: 
 #onboardingModal .ob-dots i.on { width: 24px; background: var(--cyan); }
 /* fin bienvenida 3 pasos */
 
-/* horario barra alta */
-#scheduleConfigAccordion .sched-daybar { height: 72px; gap: 4px; }
+/* horario barra una fila */
+#scheduleConfigAccordion .sched-daybar { height: 60px; gap: 4px; }
 #scheduleConfigAccordion .sched-daybar-ticks { display: none; }
-#scheduleConfigAccordion .sched-bar-seg { border-radius: 12px; gap: 2px; padding: 4px 6px; box-sizing: border-box; }
-#scheduleConfigAccordion .sched-bar-seg[data-bar-size="short"] { min-width: 34px; flex-grow: 0; }
-#scheduleConfigAccordion .sched-bar-seg[data-bar-size="short"] { flex-basis: auto !important; }
-#scheduleConfigAccordion .sched-bar-seg[data-bar-size="mid"] { min-width: 44px; }
-#scheduleConfigAccordion .sched-bar-ic { display: inline-flex; line-height: 0; }
+#scheduleConfigAccordion .sched-bar-seg { flex: 1 1 0; flex-direction: column; justify-content: center; gap: 0; padding: 3px 2px; box-sizing: border-box; border-radius: 12px; overflow: hidden; line-height: 1.15; }
+#scheduleConfigAccordion .sched-bar-ic { display: inline-flex; line-height: 0; margin-bottom: 1px; }
 #scheduleConfigAccordion .sched-bar-ic .ic-svg { width: 16px; height: 16px; }
-#scheduleConfigAccordion .sched-bar-name { font-size: 14px; font-weight: 800; }
-#scheduleConfigAccordion .sched-bar-range { font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: .9; }
-#scheduleConfigAccordion .sched-bar-seg[data-bar-size="full"] .sched-bar-dur { font-size: 13px; font-weight: 800; opacity: 1; }
-#scheduleConfigAccordion .sched-bar-head { display: inline-flex; align-items: center; gap: 6px; }
-#scheduleConfigAccordion .sched-bar-seg[data-bar-size="short"] .sched-bar-dur,
-#scheduleConfigAccordion .sched-bar-seg[data-bar-size="mid"] .sched-bar-dur { font-size: 12px; font-weight: 800; opacity: 1; }
-#scheduleConfigAccordion .sched-bar-seg[data-bar-size="short"][data-bar-detail] { min-width: 84px; }
-#scheduleConfigAccordion .sched-bar-seg[data-bar-detail] .sched-bar-range { font-size: 11px; }
-/* fin horario barra alta */
+#scheduleConfigAccordion .sched-bar-range { font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: .9; }
+#scheduleConfigAccordion .sched-bar-dur { font-size: 11px; font-weight: 800; line-height: 1.2; margin-top: 1px; white-space: nowrap; }
+/* fin horario barra una fila */
 
 /* llamadas etiquetas */
 .call-origin-tag { display: inline-block; padding: 1px 8px; border-radius: 8px; border: 1px solid currentColor; font-size: 11px; font-weight: 800; line-height: 1.5; vertical-align: middle; }
