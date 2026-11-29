@@ -2970,6 +2970,9 @@ html.theme-light #scheduleConfigAccordion .sched-bk-name-select { color-scheme: 
 .ext-box-worker { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 18px 12px; }
 .ext-box-worker .ext-box-btn { min-height: 30px; padding: 4px 10px; font-size: 11px; border-radius: 10px; }
 .ext-box-worker[hidden] { display: none; }
+.ext-box-step { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 12px; }
+.ext-box-step .ext-box-why { margin: 0; }
+.ext-box-step[hidden] { display: none; }
 .ext-box-signals { list-style: none; margin: 0; padding: 0 18px 8px; font-size: 12px; }
 .ext-box-signals[hidden], .ext-box-how[hidden], .ext-box-queue[hidden], .ext-box-discard[hidden] { display: none; }
 .ext-box-signals li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--line); }
