@@ -19,7 +19,7 @@ Start Calls o Stop Calls bajo sus condiciones; no acepta ni rechaza llamadas.
   cada función, qué se configura y un ejemplo real.
 - [Extensión actual](extension/propio-bridge/README.md): instalación, permisos,
   automatismos, prioridades y límites.
-- [Instrucciones del proyecto](instrucciones.md): protocolos y pendientes.
+- [Contexto y reglas de trabajo](instrucciones.md): cómo se trabaja, estado y pendientes.
 - [Auditoría actual y antecedentes](docs/auditoria-profunda-2026-10-18.md):
   evidencia fechada, correcciones y límites.
 - [Criterios de publicación](docs/production-readiness.md),
