@@ -1757,7 +1757,7 @@
           "namedCases": [
             "La barra del dia muestra nombre y duracion en cada tramo",
             "La barra alta pone icono, nombre, horas y duracion dentro de cada pieza",
-            "En las piezas cortas la barra alta muestra solo icono y minutos",
+            "En las piezas cortas la barra alta muestra icono, minutos con unidad y horario si hay espacio",
             "El estilo de la barra clara usa solo variables del tema"
           ]
         },
