@@ -13,7 +13,7 @@ test('pendientes una linea: la primera fila vive dentro del summary y el resto e
   const sumEnd = caja.indexOf('</summary>');
   assert.ok(caja.slice(0, sumEnd).includes('id="financePreviewFirst"'), 'la fila 1 debe estar en el summary (visible cerrada)');
   assert.ok(caja.slice(sumEnd).includes('id="financePreviewRows"'), 'las demas filas van en el cuerpo plegable');
-  assert.ok(caja.slice(sumEnd).includes('Acumulados de Finanzas'), 'la nota queda en el cuerpo');
+  assert.ok(!caja.includes('Acumulados de Finanzas'), 'la nota del cuerpo ya no existe');
   assert.ok(caja.includes('data-nav-page="finance"'), 'se conserva Ver Finanzas');
 });
 
