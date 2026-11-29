@@ -1768,7 +1768,8 @@
             "La barra del dia pone en cada tramo el icono, la hora de inicio y la duracion",
             "Todos los tramos de la barra del dia llevan lo mismo, sin depender del ancho",
             "La barra del dia es una sola fila baja con tramos del mismo ancho",
-            "El estilo de la barra del dia usa solo variables del tema"
+            "El estilo de la barra del dia usa solo variables del tema",
+            "En escritorio la barra del dia muestra el nombre y la hora de fin; en celular no"
           ]
         },
         {

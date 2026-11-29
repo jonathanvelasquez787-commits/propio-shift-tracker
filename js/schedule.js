@@ -305,7 +305,7 @@ export function configureScheduleContext(context) {
       const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
       return h12 + ':' + String(total % 60).padStart(2, '0') + (withSuffix ? ' ' + (h24 < 12 ? 'AM' : 'PM') : '');
     }
-    // Barra del día (solo lectura): una fila con un segmento por bloque, todos del mismo ancho.
+    // Barra del día (solo lectura): una fila con un segmento por bloque, todos del mismo ancho. El nombre y la hora de fin solo se ven en escritorio (CSS).
     export function renderDayBar() {
       const bar = document.getElementById('schedDayBar');
       const ticks = document.getElementById('schedDayBarTicks');
@@ -332,7 +332,7 @@ export function configureScheduleContext(context) {
         const durLabel = formatBlockDurationLabel(dur);
         const range = clock(shiftStart + from) + ' - ' + clock(shiftStart + from + dur);
         const icon = typeof iconHtml === 'function' ? `<span class="sched-bar-ic">${iconHtml((BLOCK_TIMELINE_META[t] || BLOCK_TIMELINE_META.work).iconName)}</span>` : '';
-        html += `<span class="sched-bar-seg" data-bar-type="${t}" title="${BLOCK_TYPE_LABELS[t]} ${range} (${durLabel})">${icon}<span class="sched-bar-range">${clock(shiftStart + from)}</span><span class="sched-bar-dur">${durLabel}</span></span>`;
+        html += `<span class="sched-bar-seg" data-bar-type="${t}" title="${BLOCK_TYPE_LABELS[t]} ${range} (${durLabel})"><span class="sched-bar-head">${icon}<span class="sched-bar-name">${BLOCK_TYPE_LABELS[t]}</span></span><span class="sched-bar-range">${clock(shiftStart + from)}<span class="sched-bar-to"> - ${clock(shiftStart + from + dur)}</span></span><span class="sched-bar-dur">${durLabel}</span></span>`;
         cursor = from + dur;
       }
       bar.innerHTML = html;
