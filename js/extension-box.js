@@ -465,7 +465,7 @@ export function initExtensionBox(doc = globalThis.document, chromeApi = globalTh
   const supSummary = el('p', 'ext-box-note'); supSummary.id = 'detectorStatus';
   const supList = el('ul', 'ext-box-signals'); supList.id = 'detectorRequests'; supSec.body.append(supHelp, supSummary, supList);
   const diagSec = section('extBoxDiagnostic', 'Permisos y modo todo cerrado', 'extBoxDiagOpen');
-  diagSec.body.append(spacingNote, availNote, leaseNote, closedNote, workerNote, workerWhy, workerLeaseNote, workerDataNote, workerPlanNote, workerBtns);
+  diagSec.body.append(spacingNote, availNote, leaseNote, closedNote, workerNote, workerLeaseNote, workerDataNote, workerPlanNote, workerWhy, workerBtns);
   box.append(head, conn, rec, celebrateRow.row, askRow.row, layoutRow.row, darkRow.row, pillRow.row, pend, queueBox, avail, doing, connSec.wrap, diagSec.wrap, histSec.wrap, actSec.wrap, supSec.wrap);
   doc.body.append(box);
 

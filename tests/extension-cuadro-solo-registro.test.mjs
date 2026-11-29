@@ -21,7 +21,7 @@ test('cuadro de la extension: el interruptor "Solo registro en esta PC" manda de
 test('cuadro de la extension: las notas de permisos y modo todo cerrado viven en su propio expandible', () => {
   const src = readFileSync(new URL('../js/extension-box.js', import.meta.url), 'utf8');
   assert.match(src, /section\('extBoxDiagnostic', 'Permisos y modo todo cerrado', 'extBoxDiagOpen'\)/);
-  assert.match(src, /diagSec\.body\.append\(spacingNote, availNote, leaseNote, closedNote, workerNote, workerWhy, workerLeaseNote, workerDataNote, workerPlanNote, workerBtns\)/);
+  assert.match(src, /diagSec\.body\.append\(spacingNote, availNote, leaseNote, closedNote, workerNote, workerLeaseNote, workerDataNote, workerPlanNote, workerWhy, workerBtns\)/);
   assert.doesNotMatch(src, /availBody\.append\([^)]*(availNote|leaseNote|closedNote|workerBtns)/);
   assert.match(src, /connSec\.wrap, diagSec\.wrap, histSec\.wrap/);
 });
