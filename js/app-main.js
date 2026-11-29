@@ -4883,8 +4883,6 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       const set = (id, value) => { const el = document.getElementById(id); if (el && (force || document.activeElement !== el)) el.value = value; };
       const enabled = document.getElementById('freelancerEnabledInput');
       if (enabled) enabled.checked = fl.enabled;
-      const homeEnabled = document.getElementById('homeFreelancerInput');
-      if (homeEnabled) homeEnabled.checked = fl.enabled === true;
       const sideEnabled = document.getElementById('sidebarFreelancerInput');
       if (sideEnabled) sideEnabled.checked = fl.enabled === true;
       const sideConfig = document.getElementById('sidebarFreelancerConfigBtn');
@@ -7468,8 +7466,6 @@ export function render() {
       // Menú lateral: el mismo interruptor del modo freelancer; "Configurar" lleva a Horario > Más opciones > Modo freelancer.
       const sideSwitch = document.getElementById('sidebarFreelancerInput'), sideConfig = document.getElementById('sidebarFreelancerConfigBtn');
       sideSwitch.addEventListener('change', () => { document.getElementById('freelancerEnabledInput').checked = sideSwitch.checked; updateFreelancerSettings(); });
-      const homeSwitch = document.getElementById('homeFreelancerInput');
-      if (homeSwitch) homeSwitch.addEventListener('change', () => { document.getElementById('freelancerEnabledInput').checked = homeSwitch.checked; updateFreelancerSettings(); });
       const openFreelancerConfig = () => {
         navigateToPage('schedule');
         const moreToggle = document.getElementById('schedMoreToggle'), flToggle = document.querySelector('[data-more-toggle="freelancer"]');
@@ -7478,8 +7474,6 @@ export function render() {
         document.getElementById('schedMoreCard').scrollIntoView({ block: 'start' });
       };
       sideConfig.addEventListener('click', openFreelancerConfig);
-      // "Freelancer ›" (Inicio): lleva a donde se configura el modo freelancer
-      document.querySelector('[data-open-freelancer-config]')?.addEventListener('click', (e) => { e.preventDefault(); openFreelancerConfig(); });
     }
     document.getElementById('freelancerTemplateRow').addEventListener('click', (e) => {
       const btn = e.target instanceof Element ? e.target.closest('[data-fl-template]') : null;
