@@ -201,6 +201,23 @@ html.theme-dark .boot-card-hint { color: var(--muted-3, #6f7f9e); }
 
 .boot-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
+/* Dos inicios de sesion de la extension: dos pasos visibles en la tarjeta de entrada */
+.login-steps { display: grid; gap: 10px; padding: 14px; border-radius: 16px; border: 1px solid rgba(var(--cyan-rgb, 46, 211, 255), .35); background: rgba(var(--cyan-rgb, 46, 211, 255), .07); }
+.login-steps-lead { margin: 0; font-size: 14px; font-weight: 800; line-height: 1.35; color: var(--text, #0f172a); }
+.login-steps-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.login-step { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; border: 1px solid transparent; opacity: .72; }
+.login-step[data-state="active"] { opacity: 1; border-color: rgba(var(--cyan-rgb, 46, 211, 255), .6); background: rgba(var(--cyan-rgb, 46, 211, 255), .12); }
+.login-step[data-state="done"] { opacity: .85; }
+.login-step-num { flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 900; color: #04202b; background: rgba(var(--cyan-rgb, 46, 211, 255), .55); }
+.login-step[data-state="active"] .login-step-num { background: var(--cyan, #2ed3ff); }
+.login-step[data-state="done"] .login-step-num { font-size: 0; background: var(--good, #34d399); }
+.login-step[data-state="done"] .login-step-num::after { content: "✓"; font-size: 15px; color: #04202b; }
+.login-step-body { display: grid; gap: 2px; min-width: 0; }
+.login-step-body strong { font-size: 14px; font-weight: 850; color: var(--text, #0f172a); }
+.login-step-body span { font-size: 13px; line-height: 1.45; color: var(--muted, #64748b); }
+.login-step-now { display: none; font-weight: 800; color: var(--text, #0f172a) !important; }
+.login-step[data-state="active"] .login-step-now { display: block; }
+
 .boot-choice-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2947,6 +2964,9 @@ html.theme-light #scheduleConfigAccordion .sched-bk-name-select { color-scheme: 
 .ext-box-field select, .ext-box-field input { font: inherit; font-size: 13px; font-weight: 400; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-height: 38px; }
 .ext-box-field select option { color: var(--text); background: var(--panel-navy); }
 .ext-box-note { margin: 0; padding: 0 18px 11px; font-size: 11px; color: var(--muted); }
+.ext-box-why { margin: 0 18px 12px; padding: 9px 12px; font-size: 12px; line-height: 1.45; color: var(--text); border-left: 3px solid var(--cyan); border-radius: 8px; background: rgba(var(--cyan-rgb), .1); }
+.ext-box-why strong { font-weight: 850; }
+.ext-box-why[hidden] { display: none; }
 .ext-box-worker { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 18px 12px; }
 .ext-box-worker .ext-box-btn { min-height: 30px; padding: 4px 10px; font-size: 11px; border-radius: 10px; }
 .ext-box-worker[hidden] { display: none; }

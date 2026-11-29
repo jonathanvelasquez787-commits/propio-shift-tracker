@@ -1579,6 +1579,12 @@
       "js/accounting-export.js"
     ]
   },
+  "s_1b3be2b5": {
+    "source": "Ahora: elige la misma cuenta en la ventana de Google que se abrió.",
+    "files": [
+      "js/login-steps.js"
+    ]
+  },
   "s_1b4230f9": {
     "source": "Marcas observadas con milisegundos",
     "files": [
@@ -3519,6 +3525,12 @@
     "source": "#162A28",
     "files": [
       "app.html"
+    ]
+  },
+  "s_3cfce51b": {
+    "source": "Vas a elegir tu cuenta de Google dos veces. Es la misma cuenta.",
+    "files": [
+      "js/login-steps.js"
     ]
   },
   "s_3d4ca758": {
@@ -5902,6 +5914,12 @@
       "js/shift-work-review.js"
     ]
   },
+  "s_691e86e0": {
+    "source": "Segundo plano",
+    "files": [
+      "js/login-steps.js"
+    ]
+  },
   "s_69232c9b": {
     "source": "Si cambia algo relevante se actualiza la fecha del encabezado y, si el cambio\n    afecta a cómo se tratan tus datos, se avisa dentro de la app antes de que\n    entre en vigor.",
     "files": [
@@ -7288,6 +7306,12 @@
       "app.html"
     ]
   },
+  "s_81144700": {
+    "source": "Paso 2 de 2: falta la parte en segundo plano.",
+    "files": [
+      "js/login-steps.js"
+    ]
+  },
   "s_81299c55": {
     "source": "Llamada",
     "files": [
@@ -7613,6 +7637,12 @@
     "source": "{{v20}} progreso",
     "files": [
       "js/app-main.js"
+    ]
+  },
+  "s_859d0adb": {
+    "source": "Eliges la misma cuenta otra vez, para que la extensión siga tu horario aunque cierres la app.",
+    "files": [
+      "js/login-steps.js"
     ]
   },
   "s_85a04400": {
@@ -8598,12 +8628,6 @@
     "source": "Horarios de turno, breaks y lunch que configuras.",
     "files": [
       "privacidad.html"
-    ]
-  },
-  "s_954e5abd": {
-    "source": "Google puede pedirte la cuenta una segunda vez: es para que Propio siga trabajando aunque cierres todo.",
-    "files": [
-      "js/boot.js"
     ]
   },
   "s_95a2244e": {
@@ -11336,6 +11360,12 @@
       "js/app-main.js"
     ]
   },
+  "s_c67ddf23": {
+    "source": "Entras a Propio con tu cuenta de Google.",
+    "files": [
+      "js/login-steps.js"
+    ]
+  },
   "s_c683e5a6": {
     "source": "Agrega un gasto o una meta desde",
     "files": [
@@ -12728,6 +12758,12 @@
     "source": "/ {{v11}}",
     "files": [
       "js/reports.js"
+    ]
+  },
+  "s_dd83bee9": {
+    "source": "La app",
+    "files": [
+      "js/login-steps.js"
     ]
   },
   "s_dd88d5e0": {

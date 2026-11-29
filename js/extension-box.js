@@ -415,7 +415,7 @@ export function initExtensionBox(doc = globalThis.document, chromeApi = globalTh
   const workerDataNote = el('p', 'ext-box-note'); workerDataNote.id = 'extBoxWorkerDataNote';
   const workerPlanNote = el('p', 'ext-box-note'); workerPlanNote.id = 'extBoxWorkerPlanNote';
   const closedNote = el('p', 'ext-box-note'); closedNote.id = 'extBoxClosedModeNote';
-  const workerWhy = el('p', 'ext-box-note', 'Google pide la cuenta otra vez porque el worker trabaja aparte de la app: así Propio sigue trabajando aunque cierres todo.'); workerWhy.id = 'extBoxWorkerWhy';
+  const workerWhy = el('p', 'ext-box-why'); workerWhy.id = 'extBoxWorkerWhy'; workerWhy.append(el('strong', '', 'Segundo paso: la parte en segundo plano. '), doc.createTextNode('Elige la misma cuenta otra vez, para que la extensión siga tu horario aunque cierres la app.'));
   const workerBtns = el('div', 'ext-box-worker'); workerBtns.append(workerLogin, workerLogout);
   availBody.append(pausedRow.row, firstRow.row, brkRow.row, lunchRow.row, modeRow, resumeNote, spacingRow.row, minRow);
   avail.append(availHead, availBody);

@@ -2482,5 +2482,11 @@
   "s_d45df09e": "Last signal from that session ({{v0}}): {{v1}} ago.",
   "s_cd7250ac": "Copy to",
   "s_5d3231e5": "How the day looks",
-  "s_954e5abd": "Google may ask for your account a second time: it lets Propio keep working even if you close everything."
+  "s_1b3be2b5": "Now: choose the same account in the Google window that just opened.",
+  "s_3cfce51b": "You will choose your Google account twice. It is the same account.",
+  "s_691e86e0": "Background",
+  "s_81144700": "Step 2 of 2: the background part is left.",
+  "s_859d0adb": "Choose the same account again, so the extension can follow your schedule even if you close the app.",
+  "s_c67ddf23": "You sign in to Propio with your Google account.",
+  "s_dd83bee9": "The app"
 }
