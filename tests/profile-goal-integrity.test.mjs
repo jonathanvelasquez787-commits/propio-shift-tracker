@@ -107,7 +107,7 @@ function installScheduleReview(h) {
 for(const name of ['saveShiftWindow','copyDayToAll','copyDayToWeekend'])test(`${name} preserves the plan and historical snapshots when storage rejects`,async()=>{
  const h=vm.createContext({ui,translateText:x=>x,
   settings:{weeklySchedule:{mon:{start:'06:00',end:'14:00',blocks:[]}},shiftStart:'06:00',shiftEnd:'14:00'},state:{history:'before'},
-  scheduleViewMode:'template',scheduleWeekOffset:0,scheduleEditDay:'mon',WEEKDAYS:['mon','tue','wed','thu','fri','sat','sun'],WEEKDAY_LABELS:{mon:'Monday'},
+  scheduleViewMode:'template',scheduleWeekOffset:0,scheduleEditDay:'mon',WEEKDAYS:['mon','tue','wed','thu','fri','sat','sun'],WEEKDAY_LABELS:{mon:'Monday'},WEEKDAY_LABELS_SHORT:{mon:'Mon'},
   blockRowsWithEqualTimes:()=>[],readScheduleFormAsConfig:()=>({start:'08:00',end:'16:00',blocks:[]}),validateDayConfig:()=>({valid:true}),
   snapshotHistoricalPlanning(){h.state.history='changed';},activeScheduleTarget:()=>h.settings.weeklySchedule,
   saveSettingsOnly:()=>false,saveAll:()=>false,onReinforcementDayMetadataChanged(){throw Error('Award after failure');},
@@ -121,7 +121,7 @@ for(const name of ['saveShiftWindow','copyDayToAll','copyDayToWeekend'])test(`${
 test('schedule copy confirmation does not apply an old draft after the selected day changes',async()=>{
  for(const name of ['copyDayToAll','copyDayToWeekend']){
   let confirm,mutations=0;
-  const h=vm.createContext({ui,translateText:x=>x,settings:{weeklySchedule:{}},scheduleViewMode:'template',scheduleWeekOffset:0,scheduleEditDay:'mon',WEEKDAY_LABELS:{mon:'Monday'},WEEKDAYS:['mon','tue','wed','thu','fri','sat','sun'],
+  const h=vm.createContext({ui,translateText:x=>x,settings:{weeklySchedule:{}},scheduleViewMode:'template',scheduleWeekOffset:0,scheduleEditDay:'mon',WEEKDAY_LABELS:{mon:'Monday'},WEEKDAY_LABELS_SHORT:{mon:'Mon'},WEEKDAYS:['mon','tue','wed','thu','fri','sat','sun'],
    blockRowsWithEqualTimes:()=>[],readScheduleFormAsConfig:()=>({start:'08:00',end:'16:00',blocks:[]}),validateDayConfig:()=>({valid:true}),
    appConfirm:(_message,callback)=>{confirm=callback;},persistScheduleMutation(){mutations++;},activeScheduleTarget:()=>h.settings.weeklySchedule,toast(){},document:{getElementById:()=>null},
   });
