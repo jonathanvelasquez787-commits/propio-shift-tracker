@@ -1757,6 +1757,13 @@
           ]
         },
         {
+          "file": "tests/calendario-orden.test.mjs",
+          "namedCases": [
+            "Calendario: la leyenda de colores va debajo de la cuadricula y se quito el significado de los estados",
+            "Calendario: Volver al año y la navegacion del mes quedan en una sola linea"
+          ]
+        },
+        {
           "file": "tests/horario-bloque-dos-lineas.test.mjs",
           "namedCases": [
             "Horario: Desde, Hasta y Meta llevan su etiqueta dentro de la caja (el bloque queda en 2 lineas)",

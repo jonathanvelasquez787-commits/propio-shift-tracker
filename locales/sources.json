@@ -4024,12 +4024,6 @@
       "app.html"
     ]
   },
-  "s_46fdfa44": {
-    "source": "compara minutos y meta de esa fecha.",
-    "files": [
-      "app.html"
-    ]
-  },
   "s_470e7fe8": {
     "source": "Ya existe una llamada idéntica guardada (mismo cliente, fecha, hora, duración, pago, billable y dropped).",
     "files": [
@@ -5225,12 +5219,6 @@
     "source": "1 llamada completada. Cada una cuenta, también las difíciles.",
     "files": [
       "js/positive-reinforcement.js"
-    ]
-  },
-  "s_5a827d1b": {
-    "source": "según tu horario o tu elección.",
-    "files": [
-      "app.html"
     ]
   },
   "s_5af8171c": {
@@ -7003,12 +6991,6 @@
     "source": "El ajuste no puede pasar de +12h de una sola vez.",
     "files": [
       "js/app-main.js"
-    ]
-  },
-  "s_7bc511f5": {
-    "source": "Libre:",
-    "files": [
-      "app.html"
     ]
   },
   "s_7bcfb42f": {
@@ -9243,12 +9225,6 @@
       "js/boot.js"
     ]
   },
-  "s_a0e258d4": {
-    "source": "Sin datos:",
-    "files": [
-      "app.html"
-    ]
-  },
   "s_a0f62742": {
     "source": "Ajustes",
     "files": [
@@ -9392,12 +9368,6 @@
   },
   "s_a2b14871": {
     "source": "Suena mientras la pestaña esté abierta, si aún no le diste a \"Iniciar shift\". 0 min = desactivado. Variable disponible en el mensaje:",
-    "files": [
-      "app.html"
-    ]
-  },
-  "s_a2b49e3a": {
-    "source": "Con actividad:",
     "files": [
       "app.html"
     ]
@@ -13126,12 +13096,6 @@
       "privacidad.html"
     ]
   },
-  "s_e429934f": {
-    "source": "Higher Rate añade minutos equivalentes al color. Los minutos reales y el bono se muestran separados. La leyenda usa tu meta general; una fecha puede conservar otra.",
-    "files": [
-      "app.html"
-    ]
-  },
   "s_e4522c87": {
     "source": "Diferencia con lo esperado",
     "files": [
@@ -13206,12 +13170,6 @@
   },
   "s_e5823b60": {
     "source": "Ver Reportes",
-    "files": [
-      "app.html"
-    ]
-  },
-  "s_e582bff7": {
-    "source": "Significado de los estados",
     "files": [
       "app.html"
     ]
@@ -13624,12 +13582,6 @@
     "source": "Llamada actualizada",
     "files": [
       "js/call-recovery.js"
-    ]
-  },
-  "s_ec891ff1": {
-    "source": "sin turno ni llamadas; no implica incumplimiento.",
-    "files": [
-      "app.html"
     ]
   },
   "s_ecc4734d": {

@@ -812,7 +812,6 @@
 </summary>
 <div class="accordion-body">
 <div class="cal-status-key" aria-label="Estados del calendario"><span><i class="cal-key-nodata" aria-hidden="true"></i>Sin datos</span><span><i class="cal-key-off" aria-hidden="true"></i>Libre</span><span><i class="cal-key-active" aria-hidden="true"></i>Con actividad</span></div>
-<details class="review-details cal-status-help"><summary>Significado de los estados</summary><div class="review-detail-body"><p class="note"><strong>Sin datos:</strong> sin turno ni llamadas; no implica incumplimiento. <strong>Libre:</strong> según tu horario o tu elección. <strong>Con actividad:</strong> compara minutos y meta de esa fecha.</p><p class="note">Higher Rate añade minutos equivalentes al color. Los minutos reales y el bono se muestran separados. La leyenda usa tu meta general; una fecha puede conservar otra.</p></div></details>
 <div id="calYearView">
 <div class="cal-year-nav-row">
 <div class="cal-year-nav-left">
@@ -859,6 +858,11 @@
 <button class="cal-nav-arrow" id="calMonthNextBtn" type="button" aria-label="Mes siguiente">›</button>
 </div>
 </div>
+<div class="cal-weekday-row">
+<div class="cal-weekday-label">Lun</div><div class="cal-weekday-label">Mar</div><div class="cal-weekday-label">Mié</div>
+<div class="cal-weekday-label">Jue</div><div class="cal-weekday-label">Vie</div><div class="cal-weekday-label">Sáb</div><div class="cal-weekday-label">Dom</div>
+</div>
+<div class="cal-day-grid" id="calDayGrid"></div>
 <div class="cal-legend-row">
 <span class="cal-legend-chip"><svg class="ic-svg ic-fill" viewBox="0 0 24 24" style="width:11px;height:11px;color:var(--good);" aria-hidden="true"><polygon points="12 2 15 8.5 22 9.5 17 14.5 18.5 21.5 12 18 5.5 21.5 7 14.5 2 9.5 9 8.5 12 2" fill="currentColor" stroke="none"/></svg><span id="calLegendTop"></span></span>
 <span class="cal-legend-chip"><span class="cal-legend-dot" style="background:var(--good);"></span><span id="calLegendGood"></span></span>
@@ -866,11 +870,6 @@
 <span class="cal-legend-chip"><span class="cal-legend-dot" style="background:var(--bad);"></span><span id="calLegendBad"></span></span>
 <span class="cal-legend-chip" title="+N = minutos equivalentes al bono de Higher Rate ganado ese día"><span class="cal-legend-dot" style="background:var(--good); opacity:.6;"></span>+N · Bono Higher Rate</span>
 </div>
-<div class="cal-weekday-row">
-<div class="cal-weekday-label">Lun</div><div class="cal-weekday-label">Mar</div><div class="cal-weekday-label">Mié</div>
-<div class="cal-weekday-label">Jue</div><div class="cal-weekday-label">Vie</div><div class="cal-weekday-label">Sáb</div><div class="cal-weekday-label">Dom</div>
-</div>
-<div class="cal-day-grid" id="calDayGrid"></div>
 </div>
 </div>
 </details>

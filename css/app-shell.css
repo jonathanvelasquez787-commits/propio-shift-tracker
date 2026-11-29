@@ -875,7 +875,6 @@ html.theme-dark .boot-choice-note { color: var(--muted-3, #6f7f9e); }
 #pageSchedule .sched-hint{max-width:70ch}
 #pageSchedule .sched-time-row{max-width:800px}
 #pageSchedule .sched-offset-row{max-width:620px}
-#pageCalendar .cal-status-help .note{max-width:70ch}
 .record-help-steps{padding-left:20px;margin:12px 0;color:var(--muted);font-size:12px;line-height:1.6}
 .record-help-steps li{margin:8px 0}.record-help-steps strong{color:var(--text)}
 @media(max-width:600px){#workDayReviewDetails .review-line>span{flex-basis:55%}#earningsDetailsSection .polished-breakdown-row>div:first-of-type{flex:1}#rptCycleGrid .polished-forecast .polished-amount{font-size:26px}#statsAccordion .rd-label{flex-basis:60%}}
