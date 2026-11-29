@@ -415,6 +415,7 @@ export function initExtensionBox(doc = globalThis.document, chromeApi = globalTh
   const workerDataNote = el('p', 'ext-box-note'); workerDataNote.id = 'extBoxWorkerDataNote';
   const workerPlanNote = el('p', 'ext-box-note'); workerPlanNote.id = 'extBoxWorkerPlanNote';
   const closedNote = el('p', 'ext-box-note'); closedNote.id = 'extBoxClosedModeNote';
+  const workerWhy = el('p', 'ext-box-note', 'Google pide la cuenta otra vez porque el worker trabaja aparte de la app: así Propio sigue trabajando aunque cierres todo.'); workerWhy.id = 'extBoxWorkerWhy';
   const workerBtns = el('div', 'ext-box-worker'); workerBtns.append(workerLogin, workerLogout);
   availBody.append(pausedRow.row, firstRow.row, brkRow.row, lunchRow.row, modeRow, resumeNote, spacingRow.row, minRow);
   avail.append(availHead, availBody);
@@ -464,7 +465,7 @@ export function initExtensionBox(doc = globalThis.document, chromeApi = globalTh
   const supSummary = el('p', 'ext-box-note'); supSummary.id = 'detectorStatus';
   const supList = el('ul', 'ext-box-signals'); supList.id = 'detectorRequests'; supSec.body.append(supHelp, supSummary, supList);
   const diagSec = section('extBoxDiagnostic', 'Permisos y modo todo cerrado', 'extBoxDiagOpen');
-  diagSec.body.append(spacingNote, availNote, leaseNote, closedNote, workerNote, workerLeaseNote, workerDataNote, workerPlanNote, workerBtns);
+  diagSec.body.append(spacingNote, availNote, leaseNote, closedNote, workerNote, workerWhy, workerLeaseNote, workerDataNote, workerPlanNote, workerBtns);
   box.append(head, conn, rec, celebrateRow.row, askRow.row, layoutRow.row, darkRow.row, pillRow.row, pend, queueBox, avail, doing, connSec.wrap, diagSec.wrap, histSec.wrap, actSec.wrap, supSec.wrap);
   doc.body.append(box);
 
@@ -518,7 +519,7 @@ export function initExtensionBox(doc = globalThis.document, chromeApi = globalTh
     spacingRow.small.textContent = `ACW ${a.minutes} min`;
     resumeNote.textContent = a.resumeNote; spacingNote.textContent = a.spacingNote; availNote.textContent = a.status;
     const ws = extensionWorkerSessionModel(state);
-    workerNote.textContent = ws.text; workerLogin.hidden = !ws.canConnect; workerLogin.disabled = busy; workerLogout.hidden = !ws.canRemove; workerLogout.disabled = busy; workerBtns.hidden = !ws.canConnect && !ws.canRemove;
+    workerNote.textContent = ws.text; workerLogin.hidden = !ws.canConnect; workerLogin.disabled = busy; workerLogout.hidden = !ws.canRemove; workerLogout.disabled = busy; workerBtns.hidden = !ws.canConnect && !ws.canRemove; workerWhy.hidden = !ws.canConnect;
     workerLeaseNote.textContent = extensionWorkerLeaseModel(state);
     workerDataNote.textContent = extensionWorkerDataModel(state);
     workerPlanNote.textContent = extensionWorkerPlanModel(state);

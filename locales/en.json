@@ -2481,5 +2481,6 @@
   "s_22cc3774": "Last signal from that session: {{v0}} ago.",
   "s_d45df09e": "Last signal from that session ({{v0}}): {{v1}} ago.",
   "s_cd7250ac": "Copy to",
-  "s_5d3231e5": "How the day looks"
+  "s_5d3231e5": "How the day looks",
+  "s_954e5abd": "Google may ask for your account a second time: it lets Propio keep working even if you close everything."
 }
