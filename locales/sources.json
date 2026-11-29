@@ -5329,6 +5329,12 @@
       "js/finance.js"
     ]
   },
+  "s_5d3231e5": {
+    "source": "Así queda el día",
+    "files": [
+      "js/shift-work-review.js"
+    ]
+  },
   "s_5d341394": {
     "source": "{{v1}} productividad",
     "files": [

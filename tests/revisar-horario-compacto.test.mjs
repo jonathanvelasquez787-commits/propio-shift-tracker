@@ -25,6 +25,22 @@ test('revisar horario compacto: sin cambios muestra una sola fila rv-same', () =
   assert.doesNotMatch(el.innerHTML, /rv-diff/);
   assert.doesNotMatch(el.innerHTML, /polished-days/);
   assert.match(el.innerHTML, /Lunes a Miércoles/);
+  assert.equal((el.innerHTML.match(/<span class="on">/g) || []).length, 3, 'resalta los 3 dias que se aplican');
+  assert.match(el.innerHTML, /rv-bar/);
+});
+
+test('revisar horario compacto: la barra del dia muestra cada bloque con su tipo y las horas de inicio y fin', () => {
+  const full = { start: '07:00', end: '15:00', blocks: [
+    { type: 'work', start: '07:00', dur: 130 }, { type: 'break', start: '09:10', dur: 20 }, { type: 'work', start: '09:30', dur: 120 },
+    { type: 'lunch', start: '11:30', dur: 30 }, { type: 'work', start: '12:00', dur: 180 }] };
+  const el = run({ config: full, keys: ['mon'], order: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], days: [{ label: 'Lunes', before: full }], scope: '' });
+  assert.equal((el.innerHTML.match(/<i /g) || []).length, 5);
+  assert.match(el.innerHTML, /data-rv-type="break"/);
+  assert.match(el.innerHTML, /data-rv-type="lunch"/);
+  assert.match(el.innerHTML, /rv-tick-start/);
+  assert.match(el.innerHTML, /rv-tick-end/);
+  assert.doesNotMatch(el.innerHTML, /Ver por día/, 'con un solo dia no hace falta la fila Ver por día');
+  assert.match(el.innerHTML, /Ver bloques/);
 });
 
 test('revisar horario compacto: si cambia muestra Antes y Después en rv-diff', () => {
@@ -32,6 +48,7 @@ test('revisar horario compacto: si cambia muestra Antes y Después en rv-diff', 
   const el = run({ config: after, keys: ['mon', 'tue', 'wed'], order: ['mon', 'tue', 'wed'], days, scope: '' });
   assert.match(el.innerHTML, /rv-diff/);
   assert.doesNotMatch(el.innerHTML, /rv-same/);
+  assert.match(el.innerHTML, /Ver por día/);
 });
 
 test('revisar horario compacto: el CSS cuida solo este pop up y no usa colores fijos', () => {

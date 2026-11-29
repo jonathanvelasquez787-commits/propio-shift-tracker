@@ -86,19 +86,45 @@ export function confirmSchedulePlan(context, plan, change) {
   const dayNames=consecutive?`${days[0].label} ${translateText('a')} ${days[days.length-1].label}`:days.map(day=>day.label).join(', ');
   const scope=plan.scope||translateText('Se repite cada semana');
   const check='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  const compare=sameBefore&&days.length&&beforeText===afterText
-    ? `<div class="rv-same">${check}<strong>${escapeHtml(translateText('Sin cambios'))}</strong><span>${escapeHtml(afterText)}</span></div>`
-    : `<div class="rv-diff"><div><small>${escapeHtml(translateText('Antes'))}</small><b>${escapeHtml(beforeText)}</b></div><span aria-hidden="true">→</span><div><small>${escapeHtml(translateText('Después'))}</small><b>${escapeHtml(afterText)}</b></div></div>`;
+  const compare=sameBefore&&days.length&&beforeText===afterText;
   const dayRows=days.map(day=>`<div class="review-line"><span>${escapeHtml(day.label)}</span><strong>${escapeHtml(description(day.before))}<br>→ ${escapeHtml(afterText)}</strong></div>`).join('');
-  const blockRows=schedulePreviewRows(plan.config).map(block=>`<div class="review-line"><span>${escapeHtml(context.blockLabel(block.type))}</span><strong>${escapeHtml(time(block.startMin))} → ${escapeHtml(time(block.endMin))}</strong></div>`).join('');
-  const lateExample=plan.shiftLate ? `<details class="rv-wide"><summary>${escapeHtml(translateText('Ejemplo: llegada 30 minutos tarde'))}</summary><div class="polished-detail">`+ui`<p class="note">Si llegás 30 minutos tarde, el plan y su final se desplazan 30 minutos.</p>`+schedulePreviewRows(plan.config).map(block=>`<div class="review-line"><span>${escapeHtml(context.blockLabel(block.type))}</span><strong>${escapeHtml(time(block.startMin+30))} → ${escapeHtml(time(block.endMin+30))}</strong></div>`).join('')+'</div></details>' : '';
+  const rows=schedulePreviewRows(plan.config);
+  const blockRows=rows.map(block=>`<div class="review-line"><span>${escapeHtml(context.blockLabel(block.type))}</span><strong>${escapeHtml(time(block.startMin))} → ${escapeHtml(time(block.endMin))}</strong></div>`).join('');
+  const lateExample=plan.shiftLate ? `<details class="rv-row"><summary>${escapeHtml(translateText('Ejemplo: llegada 30 minutos tarde'))}</summary><div class="polished-detail">`+ui`<p class="note">Si llegás 30 minutos tarde, el plan y su final se desplazan 30 minutos.</p>`+rows.map(block=>`<div class="review-line"><span>${escapeHtml(context.blockLabel(block.type))}</span><strong>${escapeHtml(time(block.startMin+30))} → ${escapeHtml(time(block.endMin+30))}</strong></div>`).join('')+'</div></details>' : '';
   const lateLine=plan.shiftLate ? '' : ui`<div><strong>Llegada tarde:</strong> <span>el final planeado se conserva.</span></div>`;
   const callout=plan.draft ? ui`<p>Solo cambia el borrador. Después usá Guardar día.</p>` : ui`<p>Solo cambia el plan; no modifica llamadas ni pausas registradas.</p>`;
-  document.getElementById('confirmModalDetails').innerHTML = `<p class="rv-top"><strong>${escapeHtml(dayNames)}</strong><span>·</span><span>${escapeHtml(scope)}</span></p>`
-    + compare
-    + `<div class="rv-links"><details><summary>${escapeHtml(translateText('Ver por día'))}</summary><div class="polished-detail">${dayRows}</div></details>`
-    + `<details><summary>${escapeHtml(translateText('Ver bloques'))}</summary><div class="polished-detail">${blockRows}</div></details>${lateExample}</div>`
-    + `<div class="rv-note">${lateLine}${callout}</div>`;
+  const labels=plan.labels||{}, short=plan.shortLabels||{};
+  const chips=(order.length?order:Object.keys(labels)).map(key=>`<span${keys.includes(key)?' class="on"':''}>${escapeHtml(short[key]||labels[key]||key)}</span>`).join('');
+  const heroLabel=`<span class="rv-lbl">${escapeHtml(dayNames)}${scope?' · '+escapeHtml(scope):''}</span>`;
+  const hero=compare
+    ? `<div class="rv-hero rv-same"><div class="rv-hero-top">${heroLabel}<span class="rv-chip">${check}${escapeHtml(translateText('Sin cambios'))}</span></div><div class="rv-time">${escapeHtml(afterText)}</div><div class="rv-days">${chips}</div></div>`
+    : `<div class="rv-hero rv-diff"><div class="rv-hero-top">${heroLabel}</div><div class="rv-diff-row"><div><small>${escapeHtml(translateText('Antes'))}</small><b>${escapeHtml(beforeText)}</b></div><span aria-hidden="true">→</span><div><small>${escapeHtml(translateText('Después'))}</small><b class="rv-time">${escapeHtml(afterText)}</b></div></div><div class="rv-days">${chips}</div></div>`;
+  let dayCard='';
+  const first=rows.length?rows[0].startMin:0, last=rows.length?Math.max(...rows.map(block=>block.endMin)):0, total=last-first;
+  if (total>0) {
+    let cursor=first, segs='';
+    rows.forEach(block=>{
+      if (block.startMin>cursor) { segs+=`<i class="gap" style="flex:${block.startMin-cursor} 1 0"></i>`; cursor=block.startMin; }
+      const dur=block.endMin-cursor;
+      if (dur<=0) return;
+      segs+=`<i data-rv-type="${escapeHtml(block.type)}" style="flex:${dur} 1 0" title="${escapeHtml(context.blockLabel(block.type))} ${escapeHtml(time(block.startMin))} → ${escapeHtml(time(block.endMin))}"></i>`;
+      cursor=block.endMin;
+    });
+    const marks=[{ min:first, at:'start' }, ...rows.filter(block=>block.type!=='work'&&block.startMin>first&&block.startMin<last).map(block=>({ min:block.startMin, at:'mid' })), { min:last, at:'end' }];
+    const kept=[]; marks.forEach(mark=>{
+      const prev=kept[kept.length-1];
+      if (mark.at==='mid' && ((mark.min-prev.min)/total<.3 || (last-mark.min)/total<.3)) return;
+      kept.push(mark);
+    });
+    const ticks=kept.map(mark=>`<span class="rv-tick-${mark.at}" style="left:${((mark.min-first)/total*100).toFixed(2)}%">${escapeHtml(time(mark.min))}</span>`).join('');
+    const legend=[...new Set(rows.map(block=>block.type))].map(type=>`<span data-rv-type="${escapeHtml(type)}">${escapeHtml(context.blockLabel(type))}</span>`).join('');
+    dayCard=`<div class="rv-hero rv-daycard"><div class="rv-lbl">${escapeHtml(translateText('Así queda el día'))}</div><div class="rv-bar">${segs}</div><div class="rv-ticks">${ticks}</div><div class="rv-legend">${legend}</div></div>`;
+  }
+  const extra=(days.length>1?`<details class="rv-row"><summary>${escapeHtml(translateText('Ver por día'))}</summary><div class="polished-detail">${dayRows}</div></details>`:'')
+    +(blockRows?`<details class="rv-row"><summary>${escapeHtml(translateText('Ver bloques'))}</summary><div class="polished-detail">${blockRows}</div></details>`:'')+lateExample;
+  const info='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
+  document.getElementById('confirmModalDetails').innerHTML = hero + dayCard + (extra?`<div class="rv-rows">${extra}</div>`:'')
+    + `<div class="rv-note">${info}<div class="rv-note-body">${lateLine}${callout}</div></div>`;
 }
 
 export function openWorkDayReview(context) {
