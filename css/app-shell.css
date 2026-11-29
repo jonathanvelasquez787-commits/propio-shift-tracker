@@ -1555,9 +1555,9 @@ html[data-palette]:not([data-palette="original"]) .boot-choice { border-color: v
 #scheduleConfigAccordion .sched-footer .sched-copy-btn .ic-svg { width: 16px; height: 16px; flex: 0 0 16px; }
 #scheduleConfigAccordion .sched-footer .sched-copy-btn:disabled { opacity: .5; cursor: not-allowed; }
 @media (max-width: 760px) {
-  #scheduleConfigAccordion .sched-footer { gap: 8px; flex-wrap: wrap; }
-  #scheduleConfigAccordion .sched-footer #saveShiftWindowBtn { flex: 1 1 100%; }
-  #scheduleConfigAccordion .sched-footer .sched-copy-btn { flex: 1 1 0; min-width: 0; padding: 13px 10px; white-space: normal; line-height: 1.2; }
+  #scheduleConfigAccordion .sched-footer { gap: 6px; flex-wrap: nowrap; }
+  #scheduleConfigAccordion .sched-footer #saveShiftWindowBtn { flex: 1.1 1 0; padding: 12px 6px; font-size: 14px; gap: 6px; }
+  #scheduleConfigAccordion .sched-footer .sched-copy-btn { flex: 1 1 0; min-width: 0; padding: 12px 6px; font-size: 13px; gap: 6px; white-space: normal; line-height: 1.2; }
   #scheduleConfigAccordion .sched-copy-label { display: none; }
 }
 /* fin horario rediseño C */

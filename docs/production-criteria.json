@@ -1242,7 +1242,7 @@
           "namedCases": [
             "Horario C: el pie tiene tres botones sueltos: Guardar día, Copiar a Lunes a Viernes y Copiar a Sábado y Domingo",
             "Horario C: los dos botones de copiar siguen conectados y ya no queda el código del menú",
-            "Horario C: estilos en su bloque, Guardar día ocupa el espacio y en celular los botones de copiar van en una segunda fila"
+            "Horario C: estilos en su bloque, Guardar día ocupa el espacio y en celular los tres botones van en una sola línea"
           ]
         },
         {
