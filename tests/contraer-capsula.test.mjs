@@ -28,6 +28,7 @@ test('contraer capsula: estilos propios sin colores fijos, 25 px de alto y lugar
   assert.match(block, /\.cb-seg \+ \.cb-seg \{ border-left: 1px solid var\(--line\)/);
   assert.match(block, /#scheduleAccordion \.sched-quick-row \.cb-pill \{ margin-left: 14px/);
   assert.match(block, /is-calls-view \.sched-quick-row \.cb-pill \{ display: none/);
+  assert.match(block, /@media \(max-width: 760px\) \{\s*#scheduleAccordion \.blocks-footer-row \{ display: flex; justify-content: flex-start;/, 'en celular va a la izquierda, debajo de los enlaces');
 });
 
 test('contraer capsula: el clic dentro del summary no pliega el acordeon y se coloca segun el ancho', () => {
