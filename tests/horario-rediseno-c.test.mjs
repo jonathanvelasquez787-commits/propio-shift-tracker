@@ -23,12 +23,14 @@ test('Horario C: los dos botones de copiar siguen conectados y ya no queda el c�
   assert.ok(!main.includes('schedCopyMenu') && !main.includes('setCopyMenu'));
 });
 
-test('Horario C: estilos en su bloque, Guardar día ocupa el espacio y en celular los botones de copiar van en una segunda fila', () => {
+test('Horario C: estilos en su bloque, Guardar día ocupa el espacio y en celular los tres botones van en una sola línea', () => {
   const block = css.slice(css.indexOf('/* horario rediseño C */'), css.indexOf('/* fin horario rediseño C */'));
   assert.ok(block.length > 100);
   assert.match(block, /#saveShiftWindowBtn \{ flex: 1 1 0;/);
   assert.match(block, /\.sched-copy-btn \{ flex: 0 0 auto;/);
-  assert.match(block, /#saveShiftWindowBtn \{ flex: 1 1 100%; \}/);
+  assert.match(block, /\.sched-footer \{ gap: 6px; flex-wrap: nowrap; \}/);
+  assert.match(block, /#saveShiftWindowBtn \{ flex: 1\.1 1 0;/);
+  assert.doesNotMatch(block, /flex: 1 1 100%/);
   assert.match(block, /\.sched-copy-label \{ display: none; \}/);
   assert.doesNotMatch(block, /sched-copy-menu/);
   assert.doesNotMatch(block, /#[0-9a-fA-F]{3,8}\b/);
