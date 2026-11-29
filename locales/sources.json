@@ -2937,12 +2937,6 @@
       "index.html"
     ]
   },
-  "s_32e4c148": {
-    "source": "Copiar a otros días",
-    "files": [
-      "app.html"
-    ]
-  },
   "s_330370b0": {
     "source": "Omitir reserva automática excluye este gasto del reparto; no registra un pago.",
     "files": [
@@ -11665,6 +11659,12 @@
     "source": "Martes",
     "files": [
       "js/app-main.js"
+    ]
+  },
+  "s_cd7250ac": {
+    "source": "Copiar a",
+    "files": [
+      "app.html"
     ]
   },
   "s_cdde3e56": {

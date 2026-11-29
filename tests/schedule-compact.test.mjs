@@ -33,6 +33,6 @@ test('Horario: las plantillas del modo freelancer conservan sus tres botones en 
   assert.match(block, /\.sched-templates-line \{ display: flex; flex-wrap: wrap;/);
 });
 
-test('Horario: Guardar día y el menú Copiar a otros días siguen en el pie con sus ids', () => {
-  for (const id of ['saveShiftWindowBtn', 'schedCopyMenuBtn', 'copyDayToAllBtn', 'copyWeekendBtn']) assert.ok(html.includes('id="' + id + '"'));
+test('Horario: Guardar día y los dos botones de copiar siguen en el pie con sus ids', () => {
+  for (const id of ['saveShiftWindowBtn', 'copyDayToAllBtn', 'copyWeekendBtn']) assert.ok(html.includes('id="' + id + '"'));
 });
