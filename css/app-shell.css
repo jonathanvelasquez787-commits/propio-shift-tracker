@@ -3145,11 +3145,9 @@ html.theme-light #scheduleConfigAccordion .sched-bk-name-select { color-scheme: 
 #callEditModal .record-source dl>div{font-size:11.5px}
 }
 
-/* estado junto a la marca */
-.hero-brand-row>.hero-state-chip{padding:5px 10px;font-size:11px;line-height:1.2;min-height:27px;gap:6px}
-.hero-brand-row>.hero-state-chip .dot-state{width:9px;height:9px}
-@media(min-width:761px){.hero-brand-row>.hero-state-chip{padding:7px 12px;font-size:12px;min-height:33px}}
-@media(max-width:760px){.hero-top-row:has(.hero-state-chip) .hero-top-actions .hero-action-btn.hero-action-btn-icon{width:32px;height:32px}.hero-top-row:has(.hero-state-chip) .hero-top-actions,.hero-top-row:has(.hero-state-chip) .hero-ajustes-reset-group{gap:6px}}
+/* estado en el punto de la marca */
+.brand>.state-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(min-width:506px) and (max-width:760px){.hero-top-row .hero-top-actions .hero-action-btn.hero-action-btn-icon{width:32px;height:32px}.hero-top-row .hero-top-actions,.hero-top-row .hero-ajustes-reset-group{gap:6px}}
 
 /* acw junto a las pildoras */
 #earningsTagsRow>#acwLiveChip{min-height:0;font-size:10.5px;padding:5px 8px;gap:5px;line-height:normal}

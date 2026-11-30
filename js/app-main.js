@@ -6621,25 +6621,7 @@ export function render() {
     // Los 3 botones de llamadas (#callsControlsGrid) viven dentro de la tarjeta "Acciones de Hoy"
     // (.hero-shift-actions) para formar una sola fila de 6. Aquí también se crea, una sola vez, el
     // separador y el botón circular que colapsa/expande la fila (ver app-shell.css).
-    // En ventanas anchas la pastilla de estado va junto a la marca; en las angostas vuelve abajo.
-    function placeStateChip() {
-      const chip = document.getElementById('stateText')?.closest('.chip');
-      const brandRow = document.querySelector('.hero-brand-row');
-      const controls = document.querySelector('.day-status-controls');
-      if (!chip || !brandRow || !controls) return;
-      const wide = window.matchMedia('(min-width: 506px)').matches;
-      if (wide && chip.parentElement !== brandRow) brandRow.appendChild(chip);
-      else if (!wide && chip.parentElement !== controls) controls.insertBefore(chip, controls.firstChild);
-      chip.classList.toggle('hero-state-chip', wide);
-    }
-    let stateChipWatching = false;
-
     function syncCallControlsPlacement(page = currentPage) {
-      placeStateChip();
-      if (!stateChipWatching) {
-        stateChipWatching = true;
-        window.matchMedia('(min-width: 506px)').addEventListener('change', placeStateChip);
-      }
       const hero = document.querySelector('.hero-shift-actions');
       const grid = document.getElementById('callsControlsGrid');
       if (!hero || !grid) return;
