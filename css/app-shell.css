@@ -1759,22 +1759,22 @@ details.gh-fold > summary:focus-visible { outline: 2px solid var(--cyan); outlin
 #homeBlocksFold .sched-bar-seg .ic-svg{ width: 15px; height: 15px; }
 #homeBlocksFold .sched-daybar-ticks { position: relative; height: 16px; margin-top: -6px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; color: var(--muted); }
 #homeBlocksFold .sched-bar-tick { position: absolute; top: 0; white-space: nowrap; }
-#homeBlocksFold .sched-daybar{ height: 60px; gap: 4px; }
+#homeBlocksFold .sched-daybar{ height: 48px; gap: 4px; }
 #homeBlocksFold .sched-daybar-ticks { display: none; }
-#homeBlocksFold .sched-bar-seg{ flex: 1 1 0; flex-direction: column; justify-content: center; gap: 0; padding: 3px 2px; box-sizing: border-box; border-radius: 12px; overflow: hidden; line-height: 1.15; }
-#homeBlocksFold .sched-bar-head{ display: inline-flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 1px; max-width: 100%; }
+#homeBlocksFold .sched-bar-seg{ flex: 1 1 0; flex-direction: column; justify-content: center; gap: 0; padding: 1px 2px; box-sizing: border-box; border-radius: 12px; overflow: hidden; line-height: 1.05; }
+#homeBlocksFold .sched-bar-head{ display: inline-flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 4px; max-width: 100%; }
 #homeBlocksFold .sched-bar-ic{ display: inline-flex; line-height: 0; }
 #homeBlocksFold .sched-bar-name, #homeBlocksFold .sched-bar-to{ display: none; }
-#homeBlocksFold .sched-bar-ic .ic-svg{ width: 16px; height: 16px; }
-#homeBlocksFold .sched-bar-range{ font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: .9; }
-#homeBlocksFold .sched-bar-dur{ font-size: 11px; font-weight: 800; line-height: 1.2; margin-top: 1px; white-space: nowrap; }
+#homeBlocksFold .sched-bar-ic .ic-svg{ width: 13px; height: 13px; }
+#homeBlocksFold .sched-bar-range{ font-size: 9.5px; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: .9; }
+#homeBlocksFold .sched-bar-dur{ font-size: 10.5px; font-weight: 800; line-height: 1.2; margin-top: 0; white-space: nowrap; }
 @media (min-width: 761px) {
   #homeBlocksFold .sched-bar-name{ display: inline; font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #homeBlocksFold .sched-bar-to{ display: inline; }
 }
 @media (max-width: 420px) {
   #homeBlocksFold .sched-daybar { gap: 3px; }
-  #homeBlocksFold .sched-bar-seg { padding: 3px 0; }
+  #homeBlocksFold .sched-bar-seg { padding: 1px 0; }
   #homeBlocksFold .sched-bar-range,
   #homeBlocksFold .sched-bar-dur { font-size: 9.5px; letter-spacing: -.02em; }
 }
