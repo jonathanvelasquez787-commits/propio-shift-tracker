@@ -3150,3 +3150,6 @@ html.theme-light #scheduleConfigAccordion .sched-bk-name-select { color-scheme: 
 .hero-brand-row>.hero-state-chip .dot-state{width:9px;height:9px}
 @media(min-width:761px){.hero-brand-row>.hero-state-chip{padding:7px 12px;font-size:12px;min-height:33px}}
 @media(max-width:760px){.hero-top-row:has(.hero-state-chip) .hero-top-actions .hero-action-btn.hero-action-btn-icon{width:32px;height:32px}.hero-top-row:has(.hero-state-chip) .hero-top-actions,.hero-top-row:has(.hero-state-chip) .hero-ajustes-reset-group{gap:6px}}
+
+/* acw junto a las pildoras */
+#earningsTagsRow>#acwLiveChip{min-height:0;font-size:10.5px;padding:5px 8px;gap:5px;line-height:normal}

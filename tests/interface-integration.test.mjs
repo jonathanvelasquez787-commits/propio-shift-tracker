@@ -38,6 +38,8 @@ test('approved placements keep the existing Home controls and one copy of each d
  const mainJs=fs.readFileSync(new URL('../js/app-main.js',import.meta.url),'utf8'),shellCss=fs.readFileSync(new URL('../css/app-shell.css',import.meta.url),'utf8');
  assert.match(mainJs,/function placeStateChip\(\)[\s\S]*?hero-brand-row[\s\S]*?\(min-width: 506px\)/);
  assert.match(shellCss,/\/\* estado junto a la marca \*\/[\s\S]*\.hero-brand-row>\.hero-state-chip/);
+ assert.match(mainJs,/earningsTagsRowEl\.innerHTML = earningsTagsParts\.join\(''\);\s*if \(acwChipEl\) earningsTagsRowEl\.prepend\(acwChipEl\);/);
+ assert.match(shellCss,/\/\* acw junto a las pildoras \*\/\s*#earningsTagsRow>#acwLiveChip\{/);
  assert.equal(ids.get('daySelector').parentNode.parentNode.parentNode.attrs.some(a=>a.name==='class'&&a.value==='clockbox'),true);
  assert.equal(ids.has('earningsHigherRateLiveCard'),false);
  assert.equal(within('higherRateLiveCard','higherRateModal'),true);
