@@ -357,12 +357,6 @@
       "js/session-switch.js"
     ]
   },
-  "s_066ae0eb": {
-    "source": "Estado del registro",
-    "files": [
-      "app.html"
-    ]
-  },
   "s_06946982": {
     "source": "Mensaje",
     "files": [
@@ -4137,12 +4131,6 @@
   },
   "s_495e5d6e": {
     "source": "Si te conectas después de tu hora de inicio, elige qué pasa con el resto del plan en \"Bloques del día\":",
-    "files": [
-      "app.html"
-    ]
-  },
-  "s_49663073": {
-    "source": "Customer ID del día activo",
     "files": [
       "app.html"
     ]

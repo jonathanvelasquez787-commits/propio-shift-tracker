@@ -18,7 +18,8 @@ test('vaciar fila celular: solo en celular se pone en fila, en compu no cambia n
   const b = css.indexOf('/* fin vaciar fila celular */');
   assert.ok(a >= 0 && b > a);
   const block = css.slice(a, b);
-  assert.match(block, /\.call-actions-row \{ display: contents; \}/);
-  assert.match(block, /@media \(max-width: 760px\)[\s\S]*display: flex/);
+  assert.match(block, /\.call-actions-row,\s*#callTableAccordion \.call-review-controls \{ display: contents; \}/);
+  assert.match(block, /#callTableAccordion \{ display: grid;/);
+  assert.match(block, /@media \(max-width: 480px\)/);
   assert.doesNotMatch(block, /#[0-9a-fA-F]{3,8}\b/);
 });
