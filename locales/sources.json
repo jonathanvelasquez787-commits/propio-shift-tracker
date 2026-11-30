@@ -2211,12 +2211,6 @@
       "app.html"
     ]
   },
-  "s_280fd538": {
-    "source": "Billable: {{v0}}",
-    "files": [
-      "js/app-main.js"
-    ]
-  },
   "s_281e1ab5": {
     "source": "+ Break",
     "files": [
@@ -5700,12 +5694,6 @@
       "app.html"
     ]
   },
-  "s_64f14582": {
-    "source": "Llamadas marcadas como Dropped hoy",
-    "files": [
-      "js/app-main.js"
-    ]
-  },
   "s_65056280": {
     "source": "Una llamada difícil no borra las que ya completaste",
     "files": [
@@ -9173,12 +9161,6 @@
       "terminos.html"
     ]
   },
-  "s_a01999a5": {
-    "source": "Dropped: {{v0}}",
-    "files": [
-      "js/app-main.js"
-    ]
-  },
   "s_a03c99b1": {
     "source": "Nombre de la categoría",
     "files": [
@@ -10769,12 +10751,6 @@
     "source": "Edición",
     "files": [
       "js/call-recovery.js"
-    ]
-  },
-  "s_bc3dffc9": {
-    "source": "Llamadas marcadas como Billable hoy",
-    "files": [
-      "js/app-main.js"
     ]
   },
   "s_bc902c0e": {
