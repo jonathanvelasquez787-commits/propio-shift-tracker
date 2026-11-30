@@ -6945,18 +6945,14 @@ export function render() {
       if (review) { openCallRecords(null, null, review.dataset.recordReview); return; }
       const join = event.target instanceof Element ? event.target.closest('[data-call-join]') : null;
       if (join) { const [toolId, propioId] = String(join.dataset.callJoin).split('|'); openCallJoin(toolId, propioId); return; }
-      const target = event.target instanceof Element ? event.target.closest('[data-call-records]') : null;
-      if (target) {
-        const start = computeCurrentAcwStart(), owner = start && acwCallRecord(calls, start.toISOString());
-        openCallRecords(target.dataset.callRecords, owner?.id === target.dataset.callRecords ? start.toISOString() : null);
-      }
     });
     document.addEventListener('click', (e) => {
       const target = e.target instanceof Element ? e.target.closest('[data-call-edit]') : null;
       if (!target) return;
       const callId = target.getAttribute('data-call-edit');
       if (!callId) return;
-      openCallEditor(callId);
+      const start = computeCurrentAcwStart(), owner = start && acwCallRecord(calls, start.toISOString());
+      openCallEditor(callId, { acwStart: owner?.id === callId ? start.toISOString() : null });
     });
 
     document.addEventListener('click', (e) => {

@@ -78,4 +78,20 @@ test('La tabla muestra etiquetas, aviso solo-tool y boton Juntar sin colores fij
   const b = css.slice(css.indexOf('/* llamadas etiquetas */'), css.indexOf('/* fin llamadas etiquetas */'));
   assert.ok(b.length > 200);
   assert.doesNotMatch(b, /#[0-9a-fA-F]{3,8}\b/);
+  // Detalle de llamada: una sola pantalla; solo el boton de editar la abre y el numero de cliente ya no es un enlace.
+  const html = readFileSync(new URL('../app.html', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../js/app-main.js', import.meta.url), 'utf8');
+  const calls = readFileSync(new URL('../js/calls.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(view, /data-call-records=/);
+  assert.match(view, /class="record-id"/);
+  assert.doesNotMatch(main, /closest\('\[data-call-records\]'\)/);
+  assert.match(main, /openCallEditor\(callId, \{ acwStart:/);
+  assert.doesNotMatch(calls, /edit: false/);
+  assert.match(html, /<div class="call-edit-block" id="callEditFields">/);
+  assert.doesNotMatch(html, /<details[^>]*id="callEditFields"/);
+  for (const gone of ['Duración y pago</div>', 'goals-section-title', '>Detalles</div>']) assert.ok(!html.slice(html.indexOf('id="callEditModal"'), html.indexOf('id="manualCallModal"')).includes(gone), gone);
+  const d = css.slice(css.indexOf('/* detalle llamada */'));
+  assert.match(d, /#callEditModal \.call-edit-grid\{display:grid/);
+  assert.match(d, /\.call-edit-block\[hidden\]\{display:none\}/);
+  assert.doesNotMatch(d, /gradient/);
 });

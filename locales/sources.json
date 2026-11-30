@@ -3133,6 +3133,12 @@
       "js/positive-reinforcement.js"
     ]
   },
+  "s_36a691c3": {
+    "source": "#{{v1}}",
+    "files": [
+      "js/call-table-view.js"
+    ]
+  },
   "s_36a6be5b": {
     "source": "Escribe qué te quieres regalar y cuántos días (de 1 a 365).",
     "files": [
@@ -3773,12 +3779,6 @@
     "source": "(hora de inicio de tu turno). Déjalo vacío y guarda para volver al mensaje de siempre.",
     "files": [
       "app.html"
-    ]
-  },
-  "s_42600fe5": {
-    "source": "{{v4}} · {{v5}} · {{v6}}{{v7}}",
-    "files": [
-      "js/call-table-view.js"
     ]
   },
   "s_4263f6ee": {
@@ -7365,12 +7365,6 @@
       "privacidad.html"
     ]
   },
-  "s_82e0c2d7": {
-    "source": "{{v13}} · {{v14}}",
-    "files": [
-      "js/call-table-view.js"
-    ]
-  },
   "s_83252091": {
     "source": "No hay un reparto inmediato; se usará el próximo disponible.",
     "files": [
@@ -7632,6 +7626,12 @@
       "app.html"
     ]
   },
+  "s_85e58845": {
+    "source": "{{v12}} · {{v13}}",
+    "files": [
+      "js/call-table-view.js"
+    ]
+  },
   "s_85e79a40": {
     "source": "Una hora sin llamadas no define tu capacidad · sigue a tu ritmo",
     "files": [
@@ -7677,6 +7677,7 @@
   "s_877a44a8": {
     "source": "{{v7}}{{v8}}",
     "files": [
+      "js/call-table-view.js",
       "js/reports.js"
     ]
   },
@@ -8042,7 +8043,6 @@
   "s_8cb6b45e": {
     "source": "{{v8}}{{v9}}",
     "files": [
-      "js/call-table-view.js",
       "js/weekly-summary.js"
     ]
   },
@@ -13916,12 +13916,6 @@
       "app.html"
     ]
   },
-  "s_f293712e": {
-    "source": "#{{v2}}",
-    "files": [
-      "js/call-table-view.js"
-    ]
-  },
   "s_f29de2ce": {
     "source": "Ej. Casa, Internet, Fondo de emergencia...",
     "files": [
@@ -14047,6 +14041,12 @@
     "source": "Error inesperado al arrancar:",
     "files": [
       "js/boot.js"
+    ]
+  },
+  "s_f4cdd0ff": {
+    "source": "{{v3}} · {{v4}} · {{v5}}{{v6}}",
+    "files": [
+      "js/call-table-view.js"
     ]
   },
   "s_f4d17130": {

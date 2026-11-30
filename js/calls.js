@@ -48,7 +48,7 @@ async function useCallRecovery(action, ...args) {
 
 export function openCallRecovery() { return useCallRecovery('openCallRecovery'); }
 export function openCallRecords(callId, acwStart = null, reviewId = null) {
-  if (callId) return openCallEditor(callId, { edit: false, acwStart });
+  if (callId) return openCallEditor(callId, { acwStart });
   document.getElementById('callEditFields').hidden = true;
   document.getElementById('callEditModalTitle').textContent = translateText('Detalle del registro');
   document.getElementById('callRecordsContent').innerHTML = '';
@@ -121,7 +121,7 @@ export function openCallEditor(callId, options = {}) {
   const droppedInput = document.getElementById('callEditDroppedInput');
 
   if (title) title.textContent = ui`Detalle de llamada · #${call.customerId}`;
-  const fields = document.getElementById('callEditFields'); fields.hidden = false; fields.open = options.edit !== false;
+  document.getElementById('callEditFields').hidden = false;
   document.getElementById('callRecordsContent').innerHTML = '';
   if (preview) preview.textContent = ui`${call.callDate} · ${call.callStart} — los datos de fecha/hora no se pueden editar aquí, solo duración, pago, billable y dropped.`;
   if (durationInput) durationInput.value = call.durationMin;
