@@ -5677,7 +5677,10 @@ function renderHeader() {
     higherRateBreakdownTagsHtml(stats.higherRateBreakdown, 'tag'),
     adherenceForTag ? ui`<span class="tag ${adherenceForTag.scorePct >= 90 ? 'good' : adherenceForTag.scorePct >= 70 ? 'warn' : 'bad'}" title="Qué tan apegado estuviste hoy a tu horario planeado">Adherencia: ${adherenceForTag.scorePct}%</span>` : '',
   ].filter(Boolean);
-  document.getElementById('earningsTagsRow').innerHTML = earningsTagsParts.join('');
+  const earningsTagsRowEl = document.getElementById('earningsTagsRow');
+  const acwChipEl = earningsTagsRowEl.querySelector('#acwLiveChip') || document.getElementById('acwLiveChip');
+  earningsTagsRowEl.innerHTML = earningsTagsParts.join('');
+  if (acwChipEl) earningsTagsRowEl.prepend(acwChipEl);
   const earnBar = document.getElementById('earningsBar');
   earnBar.style.width = `${goalPct}%`;
   // Esta barra (relleno de "Ganancias de hoy") usaba var(--cyan) — en modo claro --cyan es en
