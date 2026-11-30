@@ -300,7 +300,7 @@ function renderEvidence() {
     : `<div class="positive-strip">${positiveSvg(POSITIVE_ICON_PATHS.recovery)}<span>${recoveries === 1
       ? translateText('Hoy volviste a tomar otra llamada 1 vez después de una difícil.')
       : ui`Hoy volviste a tomar otra llamada ${recoveries} veces después de una difícil.`}</span></div>`;
-  root.innerHTML = `<div class="positive-greeting-head"><span class="positive-greeting-kicker">${translateText('Historial positivo')}</span><h1 class="positive-greeting-title">${greetingTitle(name, completed)}</h1><p class="positive-greeting-sub">${summary}</p></div>`
+  root.innerHTML = `<div class="positive-greeting-head"><span class="positive-greeting-kicker">${translateText('Misceláneos')}</span><h1 class="positive-greeting-title">${greetingTitle(name, completed)}</h1><p class="positive-greeting-sub">${summary}</p></div>`
     + (completed === 0 ? '' : `<div class="positive-tiles">${tile('good', good, translateText('Cerraron bien'))}${tile('hard', resilient, translateText('Cumplí aunque fue difícil'))}${tile('learning', learning, translateText('Me dejaron un aprendizaje'))}</div>${strip}`);
 }
 

@@ -52,7 +52,7 @@
 <button class="sidebar-link" data-page="calendar" type="button"><span class="sidebar-link-icon"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg></span><span class="sidebar-link-label">Calendario</span></button>
 <button class="sidebar-link" data-page="finance" type="button"><span class="sidebar-link-icon"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-4"/><path d="M20 12a2 2 0 0 1 0 4h-3a2 2 0 0 1 0-4Z"/></svg></span><span class="sidebar-link-label">Finanzas</span></button>
 <button class="sidebar-link" data-page="schedule" type="button"><span class="sidebar-link-icon"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span class="sidebar-link-label">Horario</span></button>
-<button class="sidebar-link" data-page="positive" type="button"><span class="sidebar-link-icon"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6.6 5.3 5.3 0 0 1 21.3 12C19 16.6 12 21 12 21Z"/></svg></span><span class="sidebar-link-label">Historial positivo</span></button>
+<button class="sidebar-link" data-page="positive" type="button"><span class="sidebar-link-icon"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6.6 5.3 5.3 0 0 1 21.3 12C19 16.6 12 21 12 21Z"/></svg></span><span class="sidebar-link-label">Misceláneos</span></button>
 <button class="sidebar-link" data-page="help" type="button"><span class="sidebar-link-icon"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.2-3 4.4"/><line x1="12" y1="17.5" x2="12" y2="17.51"/></svg></span><span class="sidebar-link-label">Ayuda</span></button>
 </div>
 <div class="sidebar-section-label">Mi progreso</div>
@@ -342,23 +342,6 @@
 </div>
 </details>
 </div>
-</div>
-</details>
-<details class="accordion-card mi-orden-card" id="miOrdenAccordion">
-<summary>
-<div class="mi-orden-sum">
-<div class="mi-orden-top">
-<div class="accordion-head">
-<h2>Mi orden</h2>
-<p>Lo que te cuesta el desorden y lo que ganas.</p>
-</div>
-<div class="accordion-chevron"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div>
-</div>
-<div class="mo-chips" id="miOrdenChips"></div>
-</div>
-</summary>
-<div class="accordion-body">
-<div id="miOrdenBody"></div>
 </div>
 </details>
 <details class="accordion-card" id="scheduleAccordion" open>
@@ -939,15 +922,32 @@
 
 <div class="app-page positive-page" data-page="positive" hidden id="pagePositive" role="main" tabindex="-1">
 <div class="positive-hero positive-hero-compact" id="positiveHero">
-  <div class="positive-hero-row"><h1>Historial positivo</h1></div>
+  <div class="positive-hero-row"><h1>Misceláneos</h1></div>
 </div>
+<details class="accordion-card mi-orden-card" id="miOrdenAccordion">
+<summary>
+<div class="mi-orden-sum">
+<div class="mi-orden-top">
+<div class="accordion-head">
+<h2>Mi orden</h2>
+<p>Lo que te cuesta el desorden y lo que ganas.</p>
+</div>
+<div class="accordion-chevron"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div>
+</div>
+<div class="mo-chips" id="miOrdenChips"></div>
+</div>
+</summary>
+<div class="accordion-body">
+<div id="miOrdenBody"></div>
+</div>
+</details>
 <section class="positive-greeting" hidden id="positiveEvidenceCard" aria-live="polite"></section>
 <section class="positive-remember" hidden id="positiveRememberCard"></section>
 <section class="positive-history-section">
   <details class="game-panel game-fold game-history-fold positive-journey" id="positiveHistoryPanel" open>
   <summary class="game-fold-summary"><h2>Tu recorrido</h2><span class="game-panel-badge" id="positiveHistoryCount">0</span></summary>
   <div class="game-fold-body">
-  <span class="sched-help-wrap game-help-wrap"><button class="sched-compact-info-btn" type="button" aria-label="Acerca de Historial positivo" aria-describedby="positiveHistoryInfo">i</button><span class="sched-help-tooltip" id="positiveHistoryInfo" role="tooltip">Guarda los cierres de llamadas y las recuperaciones. Sirve para reconocer tu constancia; tus comentarios personales se muestran tal como los escribiste.</span></span>
+  <span class="sched-help-wrap game-help-wrap"><button class="sched-compact-info-btn" type="button" aria-label="Acerca de Misceláneos" aria-describedby="positiveHistoryInfo">i</button><span class="sched-help-tooltip" id="positiveHistoryInfo" role="tooltip">Guarda los cierres de llamadas y las recuperaciones. Sirve para reconocer tu constancia; tus comentarios personales se muestran tal como los escribiste.</span></span>
     <div class="positive-history-list" id="positiveHistoryList"><div class="game-collection-empty">Tus llamadas completadas aparecerán aquí.</div></div>
     <button class="game-text-button" id="positiveHistoryToggle" data-positive-action="toggle-history" type="button" hidden>Ver todo</button>
   </div>

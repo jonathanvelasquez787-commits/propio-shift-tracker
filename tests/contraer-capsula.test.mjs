@@ -18,6 +18,12 @@ test('contraer capsula: una sola capsula con dos mitades y el interruptor de sie
   const quick = html.indexOf('class="sched-quick-row"');
   assert.ok(capsule > html.indexOf('data-open-schedule-edit') && capsule > quick && capsule < html.indexOf('id="blocksView"'), 'nace en la misma fila que los enlaces Corregir dias y Cambiar horario');
   assert.doesNotMatch(html, /blocks-footer-row/);
+  assert.match(main, /blocksCollapseSaved: null/);
+  assert.match(main, /function hydrateBlockChoices\(\)/);
+  assert.match(main, /function persistBlockChoices\(\)/);
+  assert.match(main, /saved\.day !== getActiveDayKey\(\)/, 'la orden guardada solo vale el mismo dia');
+  assert.match(css, /\.chips > \.hero-shift-actions \{\s*display: flex; flex: 0 0 auto; width: fit-content; max-width: 100%; margin-inline: auto;/, 'la capsula de acciones se ajusta a sus botones');
+  assert.match(main, /hero\.style\.width = 'max-content'/, 'pegada arriba tambien se ajusta');
 });
 
 test('contraer capsula: estilos propios sin colores fijos, 25 px de alto y lugar en la linea de Freelancer', () => {

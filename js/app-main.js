@@ -606,6 +606,8 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
         // Toggle "Contraer bloques al terminar" dentro de "Bloques del día" (ver
         // #collapseCompletedBlocksBtn)
         collapseCompletedBlocks: false,
+        // Órdenes manuales de "Contraer/Expandir" del día (se restauran al recargar ese mismo día).
+        blocksCollapseSaved: null,
         // Pastilla Bloques / Llamadas de "Bloques del día": se recuerda al cerrar la pestaña y en otros navegadores.
         blocksViewMode: 'blocks',
         // Estado recordado de la fila "Acciones de Hoy" (colapsada o no) y de la pastilla Hoy/Ciclo de Ganancias.
@@ -688,6 +690,7 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
       // Una sola vez: el menú ya no sale fijo por defecto (se abre con el botón y se cierra al tocar afuera).
       if (settings.sidebarPinMigrated !== true) { settings.sidebarPinned = false; settings.sidebarPinMigrated = true; }
       if (typeof settings.collapseCompletedBlocks !== 'boolean') settings.collapseCompletedBlocks = false;
+      if (!settings.blocksCollapseSaved || typeof settings.blocksCollapseSaved !== 'object' || typeof settings.blocksCollapseSaved.day !== 'string' || !settings.blocksCollapseSaved.choices || typeof settings.blocksCollapseSaved.choices !== 'object') settings.blocksCollapseSaved = null;
       if (settings.blocksViewMode !== 'calls') settings.blocksViewMode = 'blocks';
       if (typeof settings.heroActionsCollapsed !== 'boolean') settings.heroActionsCollapsed = false;
       if (typeof settings.heroActionsSwapped !== 'boolean') settings.heroActionsSwapped = false;
@@ -5995,6 +5998,28 @@ let blocksCollapsePending = null;
 const blocksCollapseChoice = new Map();
 const blocksDoneSeen = new Map();
 let blocksAllCollapsed = false;
+let blocksChoicesHydrated = false;
+let blocksChoicesDirty = false;
+
+function hydrateBlockChoices() {
+  blocksChoicesHydrated = true;
+  const saved = settings.blocksCollapseSaved;
+  if (!saved || saved.day !== getActiveDayKey()) return;
+  Object.keys(saved.choices).forEach(key => {
+    const choice = saved.choices[key];
+    if (key.split('|')[0] === saved.day && (choice === 'collapsed' || choice === 'expanded')) blocksCollapseChoice.set(key, choice);
+  });
+}
+
+function persistBlockChoices() {
+  if (!blocksChoicesDirty) return;
+  blocksChoicesDirty = false;
+  const day = getActiveDayKey();
+  const choices = {};
+  blocksCollapseChoice.forEach((choice, key) => { if (key.split('|')[0] === day) choices[key] = choice; });
+  settings.blocksCollapseSaved = Object.keys(choices).length ? { day, choices } : null;
+  saveSettingsOnly();
+}
 
 function syncCollapseAllBlocksUI() {
   const btn = document.getElementById('collapseAllBlocksBtn');
@@ -6010,17 +6035,18 @@ function toggleCollapseAllBlocks() {
 }
 
 function resolveBlockCollapsed(key, done) {
+  if (!blocksChoicesHydrated) hydrateBlockChoices();
   const wasDone = blocksDoneSeen.get(key);
   blocksDoneSeen.set(key, done);
-  if (done && wasDone === false) blocksCollapseChoice.delete(key);
-  if (blocksCollapsePending) blocksCollapseChoice.set(key, blocksCollapsePending);
+  if (done && wasDone === false && blocksCollapseChoice.delete(key)) blocksChoicesDirty = true;
+  if (blocksCollapsePending) { blocksCollapseChoice.set(key, blocksCollapsePending); blocksChoicesDirty = true; }
   const choice = blocksCollapseChoice.get(key);
   if (choice) return choice === 'collapsed';
   return !!settings.collapseCompletedBlocks && done;
 }
 
 function releaseDoneBlockChoices() {
-  blocksDoneSeen.forEach((done, key) => { if (done) blocksCollapseChoice.delete(key); });
+  blocksDoneSeen.forEach((done, key) => { if (done && blocksCollapseChoice.delete(key)) blocksChoicesDirty = true; });
 }
 
 function renderSchedule() {
@@ -6297,6 +6323,7 @@ function renderSchedule() {
         titles.appendChild(line);
       });
       if (typeof blocksCollapsePending !== 'undefined') blocksCollapsePending = null;
+      if (typeof persistBlockChoices === 'function') persistBlockChoices();
       if (typeof syncCollapseAllBlocksUI === 'function') {
         blocksAllCollapsed = slotRows.length > 0 && collapsedCardCount === slotRows.length;
         syncCollapseAllBlocksUI();
@@ -6569,19 +6596,22 @@ export function render() {
             hero.classList.add('is-stuck');
           }
           const anchorBox = placeholder.getBoundingClientRect();
-          hero.style.left = anchorBox.left + 'px';
-          hero.style.width = anchorBox.width + 'px';
+          hero.style.maxWidth = anchorBox.width + 'px';
+          hero.style.width = 'max-content';
+          hero.style.left = (anchorBox.left + Math.max(0, (anchorBox.width - hero.offsetWidth) / 2)) + 'px';
         } else if (placeholder) {
           placeholder.remove();
           placeholder = null;
           hero.classList.remove('is-stuck');
           hero.style.left = '';
           hero.style.width = '';
+          hero.style.maxWidth = '';
         }
       };
       const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
       window.addEventListener('scroll', schedule, { passive: true });
       window.addEventListener('resize', schedule);
+      if (typeof ResizeObserver === 'function') new ResizeObserver(schedule).observe(hero);
       schedule();
     }
 

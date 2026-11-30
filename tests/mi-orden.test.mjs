@@ -104,6 +104,11 @@ test('mi orden dibuja balance, racha, semana, tope y el formulario de recompensa
   assert.match(els.miOrdenBody.innerHTML, /id="miOrdenTopeInput"[^>]*value="60"/);
   assert.match(els.miOrdenBody.innerHTML, /id="miOrdenRewardName"/);
   assert.match(els.miOrdenBody.innerHTML, /data-mo-action="save-reward"/);
+  const html = readFileSync('app.html', 'utf8');
+  const page = html.slice(html.indexOf('id="pagePositive"'), html.indexOf('<!-- /pagePositive -->'));
+  assert.match(page, /<h1>Misceláneos<\/h1>[\s\S]*id="miOrdenAccordion"[\s\S]*id="positiveHistoryPanel"/, 'Mi orden vive en Misceláneos, antes de Tu recorrido');
+  assert.equal(html.split('id="miOrdenAccordion"').length, 2);
+  assert.doesNotMatch(html, /Historial positivo/);
 });
 
 test('mi orden muestra la recompensa con su avance y avisa cuando esta lista', () => {
