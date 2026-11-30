@@ -3073,3 +3073,70 @@ html.theme-light #scheduleConfigAccordion .sched-bk-name-select { color-scheme: 
 .boot-btn-quiet:hover,
 .boot-btn-quiet:focus-visible { background: var(--panel-soft, rgba(148, 163, 184, .16)); outline: none; }
 /* fin sesion-traspaso */
+
+/* detalle llamada */
+.record-id{font-size:12px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
+#callEditModal .modal-card{padding:14px 16px;border-radius:20px}
+#callEditModal .mc-modal-head{align-items:center;gap:10px;margin-bottom:10px;text-align:left}
+#callEditModal .mc-header-icon{width:34px;height:34px;flex:0 0 34px;border-radius:10px}
+#callEditModal .mc-header-icon .ic-svg{width:17px;height:17px}
+#callEditModal .mc-modal-head>div:nth-child(2){flex:1;min-width:0;text-align:left}
+#callEditModal .modal-head h3{font-size:15px;letter-spacing:-.01em;line-height:1.2}
+#callEditModal #callRecordsSubtitle{font-size:11px;margin:2px 0 0;line-height:1.3}
+#callEditModal .modal-close{width:32px;height:32px;border-radius:10px;font-size:16px}
+#callEditModal .record-explain{padding:8px 12px;border-radius:10px;margin:0 0 8px}
+#callEditModal .record-explain strong{font-size:12.5px}
+#callEditModal .record-explain p{font-size:11.5px;margin:2px 0 0;line-height:1.4}
+#callEditModal .record-equation{gap:6px;padding:2px 0 8px;border-bottom:0}
+#callEditModal .record-equation small{font-size:10.5px}
+#callEditModal .record-equation strong{font-size:13px;margin-top:2px}
+#callEditModal .record-equation .record-acw-value{font-size:17px}
+#callEditModal .record-compare{margin:2px 0 6px}
+#callEditModal .record-compare h3{font-size:12.5px;margin:0 0 4px}
+#callEditModal .record-compare-row{grid-template-columns:40px minmax(60px,1fr) auto;gap:8px;margin-bottom:3px;font-size:11.5px}
+#callEditModal .record-compare-track{height:9px}
+#callEditModal .record-compare-track i{border-radius:5px}
+#callEditModal .record-compare-tags{gap:6px;margin-top:6px}
+#callEditModal .record-compare-tag{padding:2px 8px;font-size:10.5px}
+#callEditModal .record-difference-line{padding:6px 0;font-size:11.5px}
+#callEditModal .review-overview{margin:6px 0 0}
+#callEditModal .record-sources{gap:8px;margin-top:6px}
+#callEditModal .record-source{padding:10px 12px;border-radius:12px}
+#callEditModal .record-source header{margin-bottom:8px}
+#callEditModal .record-source header strong{font-size:13px}
+#callEditModal .record-source dl{gap:5px}
+#callEditModal .record-source dl>div{font-size:11.5px}
+#callEditModal .record-source dl>div:last-child{padding-top:6px}
+#callEditModal .record-source-note{font-size:10.5px;line-height:1.4;margin:6px 0 0}
+#callEditModal .record-await{min-height:60px;gap:3px}
+#callEditModal .record-await strong{font-size:13px}
+#callEditModal .record-await p{font-size:11px}
+#callEditModal .record-foot{font-size:10.5px;line-height:1.4;margin:8px 0 0}
+#callEditModal .record-review-note{padding:9px 12px;margin-top:8px}
+#callEditModal .record-history{border-top:0;margin-top:4px;padding-top:0}
+#callEditModal .record-history summary,#callEditModal .record-help>summary{font-size:11.5px;color:var(--muted);cursor:pointer;padding:3px 0;font-weight:400;list-style:revert}
+#callEditModal .record-help{border:0;background:none;box-shadow:none;border-radius:0;padding:0;margin:0}
+#callEditModal .record-help-steps{margin:6px 0 4px;padding-left:18px;font-size:11px;line-height:1.5}
+#callEditModal .record-help-steps li{margin:4px 0}
+#callEditModal .call-edit-block{margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
+#callEditModal .call-edit-block[hidden]{display:none}
+#callEditModal .call-edit-title{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+#callEditModal .call-edit-grid{display:grid;grid-template-columns:1fr 1fr auto auto;gap:6px 16px;align-items:end}
+#callEditModal .call-edit-grid .goals-field{gap:6px}
+#callEditModal .call-edit-grid .goals-field input{font-size:14px;padding:0 0 4px}
+#callEditModal .call-edit-field{display:grid;gap:6px;min-width:0}
+#callEditModal .call-edit-label,#callEditModal .goals-field label{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+#callEditModal .call-edit-field .mc-pill-row{padding:2px;border-radius:10px;justify-self:start}
+#callEditModal .call-edit-field .mc-pill-btn{padding:4px 12px;font-size:11.5px;border-radius:8px}
+#callEditModal .mc-info-box,#callEditModal .mc-warning-box{margin-top:8px;padding:7px 10px;border-radius:10px}
+#callEditModal .mc-warning-box span,#callEditModal .mc-info-box span{font-size:11px;line-height:1.4}
+#callEditModal .mc-warning-box .ic-svg,#callEditModal .mc-info-box .ic-svg{width:14px;height:14px}
+#callEditModal .call-edit-block .note{margin:8px 0 0;font-size:10.5px;line-height:1.4}
+#callEditModal .call-edit-block .mc-action-row{margin-top:10px;flex-wrap:nowrap}
+#callEditModal .call-edit-block .mc-btn-primary{padding:9px 14px;font-size:13px;border-radius:12px}
+#callEditModal .call-edit-block .mc-btn-warn-pill{padding:9px 14px;font-size:12.5px;border-radius:12px}
+@media(max-width:620px){
+#callEditModal .modal-card{padding:12px 12px}
+#callEditModal .call-edit-grid{grid-template-columns:1fr 1fr}
+#callEditModal .record-source dl>div{font-size:11.5px}
+}
