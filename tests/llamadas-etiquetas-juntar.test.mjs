@@ -94,4 +94,6 @@ test('La tabla muestra etiquetas, aviso solo-tool y boton Juntar sin colores fij
   assert.match(d, /#callEditModal \.call-edit-grid\{display:grid/);
   assert.match(d, /\.call-edit-block\[hidden\]\{display:none\}/);
   assert.doesNotMatch(d, /gradient/);
+  assert.match(d, /#callEditModal \.review-metric>strong\{[^}]*font-size:17px/);
+  assert.match(d, /#callEditModal \.review-overview\{[^}]*border-bottom:0/);
 });

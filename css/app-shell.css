@@ -3099,7 +3099,11 @@ html.theme-light #scheduleConfigAccordion .sched-bk-name-select { color-scheme: 
 #callEditModal .record-compare-tags{gap:6px;margin-top:6px}
 #callEditModal .record-compare-tag{padding:2px 8px;font-size:10.5px}
 #callEditModal .record-difference-line{padding:6px 0;font-size:11.5px}
-#callEditModal .review-overview{margin:6px 0 0}
+#callEditModal .review-overview{gap:8px;margin:6px 0 0;padding:0;border-bottom:0}
+#callEditModal .review-metric{padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel-navy)}
+#callEditModal .review-metric>span{font-size:11px;margin-bottom:2px}
+#callEditModal .review-metric>strong{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;font-size:17px;line-height:1.25;letter-spacing:0;font-weight:700}
+#callEditModal .review-metric>strong .fin-row-converted-inline{font-size:11px;font-weight:400;color:var(--muted)}
 #callEditModal .record-sources{gap:8px;margin-top:6px}
 #callEditModal .record-source{padding:10px 12px;border-radius:12px}
 #callEditModal .record-source header{margin-bottom:8px}
