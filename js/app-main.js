@@ -6075,7 +6075,8 @@ function renderSchedule() {
       const scheduleAccordionEl = document.getElementById('scheduleAccordion');
       const freelancerBlocksOn = settings.freelancer?.enabled === true && !(settings.freelancer.since && callDateToDate(settings.freelancer.since) > callDateToDate(dayKey));
       if (scheduleAccordionEl) scheduleAccordionEl.classList.toggle('sched-freelancer-list', freelancerBlocksOn);
-      renderHomeBlocksFold({ slots: freelancerBlocksOn ? [] : plannedSlots, isToday: dayKey === todayCallDateKey() });
+      const freeByScheduleOnly = !!(dayCfg && dayCfg.off) && getDayNote(dayKey)?.forcedStatus !== 'work';
+      renderHomeBlocksFold({ slots: (freelancerBlocksOn || freeByScheduleOnly) ? [] : plannedSlots, isToday: dayKey === todayCallDateKey() });
       if (freelancerBlocksOn) {
         const offNote = document.getElementById('scheduleOffWorkedNote');
         if (offNote) offNote.style.display = 'none';

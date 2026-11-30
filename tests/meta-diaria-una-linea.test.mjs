@@ -57,4 +57,16 @@ test('meta diaria una linea: la franja de bloques usa los bloques del dia y se e
   assert.equal(els.get('homeBlocksTitle').textContent, translateText('Bloques del día'));
   renderHomeBlocksFold({ slots: [], isToday: true });
   assert.equal(fold.style.display, 'none');
+  const toggles = [];
+  fold.parentElement = { classList: { toggle: (name, on) => toggles.push([name, on]) } };
+  renderHomeBlocksFold({ slots, isToday: true });
+  renderHomeBlocksFold({ slots: [], isToday: true });
+  assert.deepEqual(toggles, [['has-blocks-fold', true], ['has-blocks-fold', false]]);
+  const main = readFileSync(new URL('../js/app-main.js', import.meta.url), 'utf8');
+  assert.match(main, /const freeByScheduleOnly = !!\(dayCfg && dayCfg\.off\) && getDayNote\(dayKey\)\?\.forcedStatus !== 'work';/);
+  assert.match(main, /renderHomeBlocksFold\(\{ slots: \(freelancerBlocksOn \|\| freeByScheduleOnly\) \? \[\] : plannedSlots/);
+  const tarjeta = css.slice(css.indexOf('/* bloques bajo meta */'), css.indexOf('/* fin bloques bajo meta */'));
+  assert.match(tarjeta, /#homeBlocksFold > summary \{ position: absolute; top: -8px/);
+  assert.match(tarjeta, /#homeBlocksFold:not\(\[open\]\) \{ height: 26px/);
+  assert.match(tarjeta, /has-blocks-fold > #classicDailyGoalCard \{ margin-top: -4px/);
 });

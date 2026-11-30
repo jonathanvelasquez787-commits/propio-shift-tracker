@@ -356,6 +356,7 @@ export function configureScheduleContext(context) {
         .map(s => ({ type: String(s.type || '').toLowerCase(), startMin: s.startMin, dur: s.endMin - s.startMin }))
         .filter(s => BLOCK_TYPE_LABELS[s.type] && s.dur > 0);
       fold.style.display = segs.length ? '' : 'none';
+      fold.parentElement?.classList?.toggle('has-blocks-fold', segs.length > 0);
       const title = document.getElementById('homeBlocksTitle');
       if (title) title.textContent = isToday ? translateText('Bloques de hoy') : translateText('Bloques del día');
       const sig = segs.map(s => `${s.type}:${s.startMin}:${s.dur}`).join('|');
