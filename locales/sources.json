@@ -3443,6 +3443,13 @@
       "js/boot.js"
     ]
   },
+  "s_3ba5a0b0": {
+    "source": "Misceláneos",
+    "files": [
+      "app.html",
+      "js/positive-reinforcement.js"
+    ]
+  },
   "s_3badfe44": {
     "source": "Sincronizado",
     "files": [
@@ -7733,6 +7740,12 @@
       "js/boot.js"
     ]
   },
+  "s_882c678e": {
+    "source": "Acerca de Misceláneos",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_883bd696": {
     "source": "Termina en el futuro; revisá fecha, hora y duración.",
     "files": [
@@ -10233,13 +10246,6 @@
       "app.html"
     ]
   },
-  "s_b1e1131f": {
-    "source": "Historial positivo",
-    "files": [
-      "app.html",
-      "js/positive-reinforcement.js"
-    ]
-  },
   "s_b1e8237e": {
     "source": "Crear mi cuenta",
     "files": [
@@ -10915,12 +10921,6 @@
     "source": "Día activo: {{v0}} llamada(s) · Coinciden con tu búsqueda: {{v1}}",
     "files": [
       "js/call-table-view.js"
-    ]
-  },
-  "s_bf3a3491": {
-    "source": "Acerca de Historial positivo",
-    "files": [
-      "app.html"
     ]
   },
   "s_bf6ed407": {
