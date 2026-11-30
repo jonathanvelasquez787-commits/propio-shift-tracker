@@ -2825,11 +2825,14 @@ html.theme-light #scheduleConfigAccordion .sched-bk-name-select { color-scheme: 
 /* fin extension descarga */
 
 /* mi orden */
-.mi-orden-card > summary { display: block; }
-.mi-orden-sum { width: 100%; display: grid; gap: 10px; }
-.mi-orden-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.mo-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.mo-chip { display: inline-flex; align-items: center; min-height: 26px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--line-2); font-size: 11px; font-weight: 800; white-space: nowrap; }
+.mi-orden-card > summary { display: block; position: relative; padding: 12px 56px 12px 16px; }
+.mi-orden-sum { width: 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.mi-orden-top { display: contents; }
+.mi-orden-card .accordion-head { flex: 0 1 auto; min-width: 0; min-height: 28px; align-content: center; }
+.mi-orden-card:not([open]) .accordion-head p { display: none; }
+.mi-orden-card .accordion-chevron { position: absolute; top: 13px; right: 16px; margin: 0; }
+.mo-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.mo-chip { display: inline-flex; align-items: center; min-height: 24px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--line-2); font-size: 10.5px; font-weight: 800; white-space: nowrap; }
 .mo-chip.mo-bad { color: var(--danger-red, var(--bad)); border-color: var(--danger-red, var(--bad)); background: rgba(var(--danger-red-rgb, var(--bad-rgb)), .12); }
 .mo-chip.mo-good { color: var(--good); border-color: var(--good); background: rgba(var(--good-rgb), .12); }
 .mo-chip.mo-muted { color: var(--muted); }
