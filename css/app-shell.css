@@ -2093,19 +2093,50 @@ html.theme-light #homeBlocksFold > summary { background: var(--accordion-bg); }
 /* fin pildoras ciclo arriba */
 
 /* vaciar fila celular */
-#callTableAccordion .call-actions-row { display: contents; }
-@media (max-width: 760px) {
-  #callTableAccordion .call-actions-row { display: flex; gap: 8px; margin-bottom: 8px; }
-  #callTableAccordion .call-actions-row .gap-edit-btn {
-    flex: 1 1 0; min-width: 0; margin: 0; padding-left: 6px; padding-right: 6px;
-    justify-content: center; justify-self: stretch; white-space: nowrap; font-size: 12.5px; gap: 5px;
-  }
-  #callTableAccordion .call-actions-row .ic-svg { width: 14px; height: 14px; }
+#callTableAccordion { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
+#callTableAccordion > * { min-width: 0; }
+#callTableAccordion .call-actions-row,
+#callTableAccordion .call-review-controls { display: contents; }
+#callTableAccordion .table-filter-row { grid-column: 1; grid-row: 1; justify-self: start; flex-wrap: nowrap; margin: 0; padding: 2px; border-radius: 11px; }
+#callTableAccordion .table-filter-btn { height: 26px; padding: 0 12px; font-size: 11.5px; font-weight: 700; border-radius: 9px; }
+#callTableAccordion .call-search-field { grid-column: 2 / 4; grid-row: 1; position: relative; }
+#callTableAccordion .call-search-field::before { content: ""; position: absolute; left: 10px; top: 50%; width: 14px; height: 14px; margin-top: -7px; background-color: var(--muted); pointer-events: none; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cline x1='16.5' y1='16.5' x2='21' y2='21'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cline x1='16.5' y1='16.5' x2='21' y2='21'/%3E%3C/svg%3E") center / contain no-repeat; }
+#callTableAccordion .call-search-field label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+#callTableAccordion .call-state-field { grid-column: 1; grid-row: 2; }
+#callTableAccordion .goals-field { display: flex; align-items: center; gap: 6px; margin: 0; }
+#callTableAccordion .goals-field label { margin: 0; font-size: 10px; letter-spacing: .05em; white-space: nowrap; }
+#callTableAccordion .goals-field input,
+#callTableAccordion .goals-field select { flex: 1; min-width: 0; height: 30px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 10px; background-color: rgba(255,255,255,.03); font-size: 12px; font-weight: 700; }
+#callTableAccordion .goals-field select { padding-right: 6px; }
+#callTableAccordion #callSearchInput { padding-left: 30px; }
+#callTableAccordion .goals-field input::placeholder { font-size: 12px; font-weight: 600; }
+#callTableAccordion .gap-edit-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 30px; min-height: 0; margin: 0; padding: 0 10px; border-radius: 10px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+#callTableAccordion .gap-edit-btn .ic-svg { width: 13px; height: 13px; }
+#callTableAccordion #clearDayCallsBtn { border-style: solid; grid-column: 3; grid-row: 2; }
+#callTableAccordion #callRecoveryBtn { grid-column: 2; grid-row: 2; }
+#callTableAccordion .alert-hint { grid-column: 1 / -1; grid-row: 3; margin: 0; font-size: 11px; }
+#callTableAccordion #callReviewCounts { grid-column: 1 / -1; grid-row: 4; margin: 0; font-size: 11px; }
+#callTableAccordion #callTableWrap,
+#callTableAccordion #callTableLoadStatus,
+#callTableAccordion #callTableRetryBtn { grid-column: 1 / -1; }
+@media (pointer: coarse) {
+  #callTableAccordion .goals-field input,
+  #callTableAccordion .goals-field select { font-size: 16px; }
+}
+@media (max-width: 480px) {
+  #callTableAccordion { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #callTableAccordion .table-filter-row { grid-column: 1 / -1; justify-self: stretch; }
+  #callTableAccordion .table-filter-btn { flex: 1; }
+  #callTableAccordion .call-search-field { grid-column: 1 / -1; grid-row: 2; }
+  #callTableAccordion .call-state-field { grid-column: 1 / -1; grid-row: 3; }
+  #callTableAccordion #callRecoveryBtn { grid-column: 1; grid-row: 4; }
+  #callTableAccordion #clearDayCallsBtn { grid-column: 2; grid-row: 4; }
+  #callTableAccordion .alert-hint { grid-row: 5; }
+  #callTableAccordion #callReviewCounts { grid-row: 6; }
 }
 @media (max-width: 360px) {
-  #callTableAccordion .call-actions-row { gap: 6px; }
-  #callTableAccordion .call-actions-row .gap-edit-btn { font-size: 11px; padding-left: 4px; padding-right: 4px; gap: 3px; }
-  #callTableAccordion .call-actions-row .ic-svg { width: 12px; height: 12px; }
+  #callTableAccordion .gap-edit-btn { font-size: 11px; padding: 0 4px; gap: 3px; }
+  #callTableAccordion .gap-edit-btn .ic-svg { width: 12px; height: 12px; }
 }
 /* fin vaciar fila celular */
 
@@ -2796,8 +2827,8 @@ html.theme-light #scheduleConfigAccordion .sched-bk-name-select { color-scheme: 
 .call-origin-tag[data-origin="propio"] { color: rgb(var(--good-rgb)); }
 .call-origin-tag[data-origin="tool"] { color: var(--break-active); }
 .call-origin-tag[data-origin="both"] { color: var(--cyan); }
-.call-tool-only-notice { display: flex; flex-direction: column; gap: 2px; margin: 0 0 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--break-active); color: var(--text); background: rgba(255,255,255,.04); font-size: 13px; }
-.call-tool-only-notice strong { color: var(--break-active); font-size: 15px; }
+.call-tool-only-notice { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; padding: 8px 14px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; color: var(--muted); background: rgba(var(--warn-rgb), .08); font-size: 12px; }
+.call-tool-only-notice strong { color: var(--break-active); font-size: 12px; }
 .call-repeat-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--break-active); font-size: 12px; font-weight: 700; color: var(--break-active); }
 .call-join-btn { min-height: 30px; padding: 4px 14px; border-radius: 10px; border: 0; background: var(--cyan); color: var(--bg); font-weight: 800; cursor: pointer; }
 [data-call-join-confirm] { margin-top: 14px; }
