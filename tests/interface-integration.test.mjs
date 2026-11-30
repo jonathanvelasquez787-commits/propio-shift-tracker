@@ -40,6 +40,7 @@ test('approved placements keep the existing Home controls and one copy of each d
  assert.match(shellCss,/\/\* estado junto a la marca \*\/[\s\S]*\.hero-brand-row>\.hero-state-chip/);
  assert.match(mainJs,/earningsTagsRowEl\.innerHTML = earningsTagsParts\.join\(''\);\s*if \(acwChipEl\) earningsTagsRowEl\.prepend\(acwChipEl\);/);
  assert.match(shellCss,/\/\* acw junto a las pildoras \*\/\s*#earningsTagsRow>#acwLiveChip\{/);
+ assert.match(shellCss,/\/\* hora y fecha arriba \*\/\s*@media\(min-width:506px\)\{[^\n]*#clockNow\{grid-row:1;align-self:start;transform:none\}[^\n]*\}\s*@media\(max-width:505px\)\{[^\n]*#clockNow\{[^}]*font-size:21px/);
  assert.equal(ids.get('daySelector').parentNode.parentNode.parentNode.attrs.some(a=>a.name==='class'&&a.value==='clockbox'),true);
  assert.equal(ids.has('earningsHigherRateLiveCard'),false);
  assert.equal(within('higherRateLiveCard','higherRateModal'),true);
