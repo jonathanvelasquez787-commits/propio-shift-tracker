@@ -5665,7 +5665,7 @@ function renderHeader() {
   const adherenceForTag = dayAdherence(dayKey);
   const earningsTagsParts = [
     ui`<span class="tag ${hasShift ? 'good' : ''}" title="Tiempo de turno, sin la conexión anticipada">En turno: ${hasShift ? formatDuration(workingMinutesForDay(dayKey) * 60000) : '—'}</span>`,
-    ui`<span class="tag good" title="Tiempo total que llevas en llamada hoy">Llamadas: ${formatCallTimeLabel(stats.total)}</span>`,
+    ui`<span class="tag good" title="Tiempo total que llevas en llamada hoy">Calls: ${formatCallTimeLabel(stats.total)}</span>`,
     ui`<span class="tag" title="Cantidad de llamadas registradas hoy">Total: ${dayCalls.length}</span>`,
     ui`<span class="tag good" title="Tiempo de ACW/AfterCallWork acumulado hoy (huecos entre llamadas sin clasificar como Break/Lunch/Otro)">ACW: ${formatDuration(stats.gapTotal * 60000)}</span>`,
     ui`<span class="tag ${hasShift ? 'good' : ''}" title="Tiempo de conexión, incluida la conexión anticipada">Conectado: ${hasShift ? formatDuration(connected * 60000) : '—'}</span>`,

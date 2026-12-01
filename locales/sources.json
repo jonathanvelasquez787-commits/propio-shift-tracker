@@ -4209,6 +4209,12 @@
       "js/auth.js"
     ]
   },
+  "s_4a6817c2": {
+    "source": "Calls: {{v0}}",
+    "files": [
+      "js/app-main.js"
+    ]
+  },
   "s_4a6fc298": {
     "source": "Higher Rate",
     "files": [
@@ -9034,7 +9040,6 @@
   "s_9d8e8d1e": {
     "source": "Llamadas: {{v0}}",
     "files": [
-      "js/app-main.js",
       "js/call-recovery.js"
     ]
   },
