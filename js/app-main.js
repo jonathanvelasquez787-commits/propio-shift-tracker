@@ -603,9 +603,6 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
         reportsTab: 'hoy',
         // En escritorio el sidebar arranca fijado por defecto.
         sidebarPinned: false,
-        // Toggle "Contraer bloques al terminar" dentro de "Bloques del día" (ver
-        // #collapseCompletedBlocksBtn)
-        collapseCompletedBlocks: false,
         // Órdenes manuales de "Contraer/Expandir" del día (se restauran al recargar ese mismo día).
         blocksCollapseSaved: null,
         // Pastilla Bloques / Llamadas de "Bloques del día": se recuerda al cerrar la pestaña y en otros navegadores.
@@ -689,7 +686,6 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
       if (typeof settings.sidebarPinned !== 'boolean') settings.sidebarPinned = false;
       // Una sola vez: el menú ya no sale fijo por defecto (se abre con el botón y se cierra al tocar afuera).
       if (settings.sidebarPinMigrated !== true) { settings.sidebarPinned = false; settings.sidebarPinMigrated = true; }
-      if (typeof settings.collapseCompletedBlocks !== 'boolean') settings.collapseCompletedBlocks = false;
       if (!settings.blocksCollapseSaved || typeof settings.blocksCollapseSaved !== 'object' || typeof settings.blocksCollapseSaved.day !== 'string' || !settings.blocksCollapseSaved.choices || typeof settings.blocksCollapseSaved.choices !== 'object') settings.blocksCollapseSaved = null;
       if (settings.blocksViewMode !== 'calls') settings.blocksViewMode = 'blocks';
       if (typeof settings.heroActionsCollapsed !== 'boolean') settings.heroActionsCollapsed = false;
@@ -5997,9 +5993,7 @@ function renderBlockSummaryStrip(cards) {
   }
 }
 
-// Cápsula "Contraer bloques | Al terminar" (Bloques del día).
-// "Contraer"/"Expandir" cambia UNA vez los bloques que se ven ahora (solo en memoria, no se guarda);
-// "Al terminar" (settings.collapseCompletedBlocks) hace lo mismo solo, cuando un bloque termina.
+// Botón "Contraer/Expandir" (Bloques del día): cambia UNA vez los bloques que se ven ahora.
 // Una orden manual manda sobre el bloque hasta que ese bloque termina.
 let blocksCollapsePending = null;
 const blocksCollapseChoice = new Map();
@@ -6034,8 +6028,6 @@ function syncCollapseAllBlocksUI() {
   const label = document.getElementById('collapseAllBlocksLabel');
   if (label) label.textContent = blocksAllCollapsed ? translateText('Expandir') : translateText('Contraer');
   if (btn.classList && typeof btn.classList.toggle === 'function') btn.classList.toggle('is-expand', blocksAllCollapsed);
-  const autoBtn = document.getElementById('collapseCompletedBlocksBtn');
-  if (autoBtn) autoBtn.hidden = blocksAllCollapsed && !settings.collapseCompletedBlocks;
 }
 
 function toggleCollapseAllBlocks() {
@@ -6049,13 +6041,7 @@ function resolveBlockCollapsed(key, done) {
   blocksDoneSeen.set(key, done);
   if (done && wasDone === false && blocksCollapseChoice.delete(key)) blocksChoicesDirty = true;
   if (blocksCollapsePending) { blocksCollapseChoice.set(key, blocksCollapsePending); blocksChoicesDirty = true; }
-  const choice = blocksCollapseChoice.get(key);
-  if (choice) return choice === 'collapsed';
-  return !!settings.collapseCompletedBlocks && done;
-}
-
-function releaseDoneBlockChoices() {
-  blocksDoneSeen.forEach((done, key) => { if (done && blocksCollapseChoice.delete(key)) blocksChoicesDirty = true; });
+  return blocksCollapseChoice.get(key) === 'collapsed';
 }
 
 function renderSchedule() {
@@ -6282,7 +6268,7 @@ function renderSchedule() {
         }
         // typeof: las pruebas con documento falso cortan esta funcion sin las variables del modulo.
         const collapseKey = `${dayKey}|${slot.type}|${slot.start}-${slot.end}`;
-        const isCollapsed = typeof resolveBlockCollapsed === 'function' ? resolveBlockCollapsed(collapseKey, done) : (!!settings.collapseCompletedBlocks && done);
+        const isCollapsed = typeof resolveBlockCollapsed === 'function' ? resolveBlockCollapsed(collapseKey, done) : false;
         if (isCollapsed) collapsedCardCount += 1;
 
         return ui`
@@ -6748,21 +6734,6 @@ export function render() {
       if (btn) btn.setAttribute('aria-pressed', pinned ? 'true' : 'false');
       const isDesktopWidth = window.matchMedia('(min-width: 901px)').matches;
       if (pinned && isDesktopWidth) openSidebar();
-    }
-
-    // Toggle "Contraer bloques al terminar" en "Bloques del día" (#collapseCompletedBlocksBtn).
-    // Mismo patrón que toggleSidebarPin/applySidebarPinnedState arriba.
-    function toggleCollapseCompletedBlocks() {
-      settings.collapseCompletedBlocks = !settings.collapseCompletedBlocks;
-      if (settings.collapseCompletedBlocks) releaseDoneBlockChoices();
-      saveSettingsOnly();
-      syncCollapseCompletedBlocksUI();
-      renderSchedule();
-    }
-
-    function syncCollapseCompletedBlocksUI() {
-      const btn = document.getElementById('collapseCompletedBlocksBtn');
-      if (btn) btn.setAttribute('aria-pressed', settings.collapseCompletedBlocks ? 'true' : 'false');
     }
 
     // Tarjeta "Mi progreso" (anillo de %) en el sidebar.
@@ -7832,11 +7803,7 @@ export function render() {
     wireActiveButtonKeepFilled();
     initSidebarNav();
     initHelpPage();
-    // Toggle "Contraer bloques al terminar".
-    const collapseCompletedBlocksBtn = document.getElementById('collapseCompletedBlocksBtn');
-    if (collapseCompletedBlocksBtn) collapseCompletedBlocksBtn.addEventListener('click', toggleCollapseCompletedBlocks);
-    syncCollapseCompletedBlocksUI();
-    // Cápsula "Contraer bloques | Al terminar": el clic dentro del summary no debe plegar el acordeón.
+    // Cápsula "Contraer bloques": el clic dentro del summary no debe plegar el acordeón.
     const collapseAllBlocksBtn = document.getElementById('collapseAllBlocksBtn');
     if (collapseAllBlocksBtn) collapseAllBlocksBtn.addEventListener('click', toggleCollapseAllBlocks);
     const blocksCapsule = document.getElementById('blocksCapsule');

@@ -26,5 +26,5 @@ test('vista bloques guardada: al abrir la app se aplica la vista guardada', () =
   const core = readFileSync(new URL('../css/app-core.css', import.meta.url), 'utf8');
   const shell = readFileSync(new URL('../css/app-shell.css', import.meta.url), 'utf8');
   assert.doesNotMatch(rule(core, '.blocks-view-btn'), /transition/);
-  for (const sel of ['.cb-seg', '.cb-switch', '.cb-switch i']) assert.doesNotMatch(rule(shell, sel), /transition/);
+  assert.doesNotMatch(rule(shell, '.cb-seg'), /transition/);
 });
