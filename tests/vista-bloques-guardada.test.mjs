@@ -22,4 +22,8 @@ test('vista bloques guardada: al abrir la app se aplica la vista guardada', () =
   assert.match(js.slice(at, at + 200), /applyBlocksViewMode\(\)/);
   const fn = js.slice(js.indexOf('function applyBlocksViewMode('), js.indexOf('function setBlocksViewMode'));
   assert.match(fn, /settings\.blocksViewMode === 'calls'/);
+  const auto = js.slice(js.indexOf('function syncCollapseCompletedBlocksUI('), js.indexOf('// Tarjeta "Mi progreso"'));
+  assert.match(auto, /animate = false/);
+  assert.match(auto, /toggle-instant/);
+  assert.match(js, /syncCollapseCompletedBlocksUI\(true\)/);
 });
