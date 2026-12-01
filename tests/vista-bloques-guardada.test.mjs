@@ -20,6 +20,6 @@ test('vista bloques guardada: elegir Bloques o Llamadas se guarda en los ajustes
 test('vista bloques guardada: al abrir la app se aplica la vista guardada', () => {
   const at = js.indexOf('export function render() {');
   assert.match(js.slice(at, at + 200), /applyBlocksViewMode\(\)/);
-  const fn = js.slice(js.indexOf('function applyBlocksViewMode()'), js.indexOf('function setBlocksViewMode'));
+  const fn = js.slice(js.indexOf('function applyBlocksViewMode('), js.indexOf('function setBlocksViewMode'));
   assert.match(fn, /settings\.blocksViewMode === 'calls'/);
 });
