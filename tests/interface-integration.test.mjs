@@ -40,6 +40,8 @@ test('approved placements keep the existing Home controls and one copy of each d
  assert.equal(ids.get('stateDot').parentNode,ids.get('stateText').parentNode);
  assert.equal(ids.get('stateDot').parentNode.attrs.some(a=>a.name==='class'&&a.value==='brand'),true);
  assert.match(shellCss,/\/\* estado en el punto de la marca \*\/\s*\.brand>\.state-sr\{/);
+ assert.match(shellCss,/\/\* pildora de estado \*\/[^]*\.brand\[data-state=lunch\]\{--st:var\(--blue\)\}[^]*html:root \.brand\[data-state\]\{background:color-mix[^]*html:root\.theme-dark \.brand\[data-state\]\{color:color-mix/);
+ assert.match(mainJs,/dot\.parentNode\.dataset\.state = stateKey/);
  assert.match(mainJs,/earningsTagsRowEl\.innerHTML = earningsTagsParts\.join\(''\);\s*if \(acwChipEl\) earningsTagsRowEl\.prepend\(acwChipEl\);/);
  assert.match(shellCss,/\/\* acw junto a las pildoras \*\/\s*#earningsTagsRow>#acwLiveChip\{/);
  assert.match(shellCss,/\/\* hora y fecha arriba \*\/\s*@media\(min-width:506px\)\{[^\n]*#clockNow\{grid-row:1;align-self:start;transform:none\}[^\n]*\}\s*@media\(max-width:505px\)\{[^\n]*#clockNow\{[^}]*font-size:21px/);

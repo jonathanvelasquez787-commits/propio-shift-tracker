@@ -5503,6 +5503,9 @@ function renderHeader() {
   dot.style.background = color;
   dot.style.boxShadow = `0 0 18px rgba(${status === 'Working' ? '102,226,165' : status === 'Break' ? '255,209,92' : status === 'Lunch' ? '124,140,255' : status === 'Finalizado' ? '255,111,143' : status === 'En llamada' ? '47,213,255' : '145,163,184'}, .45)`;
 
+  const stateKey = { Working: 'working', Break: 'break', Lunch: 'lunch', Finalizado: 'done', 'En llamada': 'call' }[status] || 'idle';
+  if (dot.parentNode.dataset.state !== stateKey) dot.parentNode.dataset.state = stateKey;
+
   const shiftBtn = document.getElementById('shiftControlBtn');
   const shiftLabel = document.getElementById('shiftControlLabel');
   const shiftSub = document.getElementById('shiftControlSub');
