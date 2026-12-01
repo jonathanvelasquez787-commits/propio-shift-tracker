@@ -1790,7 +1790,7 @@
     .date { color: var(--muted-3); font-size: 13px; margin-top: 6px; }
 
     .earnings-big {
-      font-size: clamp(40px, 5vw, 66px);
+      font-size: clamp(56px, 5vw, 66px);
       font-weight: 900;
       letter-spacing: -.06em;
       line-height: .95;
