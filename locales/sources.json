@@ -4148,12 +4148,6 @@
       "app.html"
     ]
   },
-  "s_4995d6d2": {
-    "source": "Al terminar",
-    "files": [
-      "app.html"
-    ]
-  },
   "s_4998ac7a": {
     "source": "Guardado en la nube",
     "files": [
@@ -13687,6 +13681,12 @@
     "source": "Resumen honesto: esta app guarda lo que tú registras sobre tu jornada de\n      trabajo para poder devolvértelo en otro dispositivo. No se vende, no se\n      comparte con terceros para publicidad y no se usa para entrenar modelos de\n      inteligencia artificial. Lo puedes borrar todo cuando quieras, desde la\n      propia app.",
     "files": [
       "privacidad.html"
+    ]
+  },
+  "s_f02dd95f": {
+    "source": "Auto-contraer",
+    "files": [
+      "app.html"
     ]
   },
   "s_f033babc": {
