@@ -2108,6 +2108,12 @@
       "index.html"
     ]
   },
+  "s_25e79e58": {
+    "source": "Cantidad de llamadas de hoy y tiempo total en llamada",
+    "files": [
+      "js/app-main.js"
+    ]
+  },
   "s_26093968": {
     "source": "Hecho para intérpretes remotos",
     "files": [
@@ -4209,12 +4215,6 @@
       "js/auth.js"
     ]
   },
-  "s_4a6817c2": {
-    "source": "Calls: {{v0}}",
-    "files": [
-      "js/app-main.js"
-    ]
-  },
   "s_4a6fc298": {
     "source": "Higher Rate",
     "files": [
@@ -4774,6 +4774,12 @@
       "js/call-recovery.js"
     ]
   },
+  "s_53e05eed": {
+    "source": "Conectado: {{v0}}",
+    "files": [
+      "js/app-main.js"
+    ]
+  },
   "s_53e8df43": {
     "source": "Para evitarlo, activá Omitir reserva automática en el gasto.",
     "files": [
@@ -4860,12 +4866,6 @@
     "source": "Imprimir / Guardar como PDF",
     "files": [
       "js/accounting-export.js"
-    ]
-  },
-  "s_551503c6": {
-    "source": "Tiempo total que llevas en llamada hoy",
-    "files": [
-      "js/app-main.js"
     ]
   },
   "s_552a50da": {
@@ -6721,6 +6721,12 @@
       "app.html"
     ]
   },
+  "s_77b67344": {
+    "source": "Calls: {{v0}} · {{v1}}",
+    "files": [
+      "js/app-main.js"
+    ]
+  },
   "s_77b7f5fb": {
     "source": "2. Para qué se usan",
     "files": [
@@ -6856,12 +6862,6 @@
     "source": "Eliminación",
     "files": [
       "js/call-recovery.js"
-    ]
-  },
-  "s_7a39d114": {
-    "source": "Cantidad de llamadas registradas hoy",
-    "files": [
-      "js/app-main.js"
     ]
   },
   "s_7a6fed33": {
@@ -13202,12 +13202,6 @@
     "source": "Iniciar llamada",
     "files": [
       "app.html",
-      "js/app-main.js"
-    ]
-  },
-  "s_e74d9246": {
-    "source": "Conectado: {{v1}}",
-    "files": [
       "js/app-main.js"
     ]
   },
