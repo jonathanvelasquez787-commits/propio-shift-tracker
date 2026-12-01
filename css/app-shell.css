@@ -2336,15 +2336,15 @@ html:root[data-palette]:not([data-palette="original"]) .hbc-slide[data-accent="c
 /* contraer capsula */
 /* Cápsula "Contraer bloques | Al terminar": una sola pieza partida en dos mitades. */
 .cb-pill { display: inline-flex; align-items: stretch; flex: none; height: 25px; box-sizing: border-box; overflow: hidden; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, .03); font-size: 10.5px; font-weight: 700; white-space: nowrap; }
-.cb-seg { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border: 0; background: transparent; color: var(--muted); font-family: inherit; font-size: inherit; font-weight: inherit; line-height: 1; cursor: pointer; transition: color .14s ease, background .14s ease; }
+.cb-seg { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border: 0; background: transparent; color: var(--muted); font-family: inherit; font-size: inherit; font-weight: inherit; line-height: 1; cursor: pointer; }
 .cb-seg + .cb-seg { border-left: 1px solid var(--line); }
 .cb-seg[hidden] { display: none; }
 .cb-seg:hover, .cb-seg:focus-visible { color: var(--text); outline: none; }
 .cb-seg:focus-visible { box-shadow: inset 0 0 0 2px var(--cyan); }
 .cb-seg .ic-svg { width: 12px; height: 12px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
 .cb-seg-all.is-expand .ic-svg { transform: rotate(180deg); }
-.cb-switch { position: relative; width: 20px; height: 11px; flex: none; border-radius: 999px; background: var(--line-2); transition: background .14s ease; }
-.cb-switch i { position: absolute; top: 1.5px; left: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--text); transition: transform .14s ease, background .14s ease; }
+.cb-switch { position: relative; width: 20px; height: 11px; flex: none; border-radius: 999px; background: var(--line-2); }
+.cb-switch i { position: absolute; top: 1.5px; left: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--text); }
 .cb-seg-auto[aria-pressed="true"] { color: var(--cyan); background: rgba(var(--cyan-rgb), .1); }
 .cb-seg-auto[aria-pressed="true"] .cb-switch { background: var(--cyan); }
 .cb-seg-auto[aria-pressed="true"] .cb-switch i { background: var(--bg); transform: translateX(8px); }
@@ -2373,7 +2373,7 @@ html:root[data-palette]:not([data-palette="original"]) .hbc-slide[data-accent="c
   #scheduleAccordion .sched-quick-row .cb-pill { font-size: 10px; }
   #scheduleAccordion .sched-quick-row .cb-seg { padding: 0 7px; gap: 4px; }
 }
-@media (prefers-reduced-motion: reduce) { .cb-seg .ic-svg, .cb-switch, .cb-switch i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .cb-seg .ic-svg { transition: none; } }
 /* fin contraer capsula */
 
 /* nombres dentro de botones */
@@ -3171,7 +3171,7 @@ html.theme-light #scheduleConfigAccordion .sched-bk-name-select { color-scheme: 
 @media(min-width:506px){.title-row{row-gap:0}.title-row>div:first-child{grid-row:1 / span 2;align-self:start}.title-row .hero-meta-row #clockNow{grid-row:1;align-self:start;transform:none}.title-row .hero-meta-row .clock-date-controls{grid-row:2;align-self:start}}
 @media(max-width:505px){.title-row{row-gap:0}.title-row>div:first-child{display:contents}.title-row #greetingTitle{grid-column:1;grid-row:1;align-self:start}.title-row #greetingSubtitle{grid-column:1;grid-row:2;align-self:start}.title-row .hero-meta-row #clockNow{grid-row:1;align-self:start;transform:none;font-size:21px;line-height:1.1}.title-row .hero-meta-row .clock-date-controls{grid-row:2;align-self:start}.title-row .hero-meta-row .day-status-controls{grid-column:1 / -1;grid-row:3;margin-top:3px}}
 /* botones sin animar al abrir */
-html.toggle-instant .blocks-view-btn,html.toggle-instant .earnings-mode-btn,html.toggle-instant .cb-seg,html.toggle-instant .cb-switch,html.toggle-instant .cb-switch i{transition:none !important}
+html.toggle-instant .earnings-mode-btn{transition:none !important}
 /* pildora de estado */
 .brand[data-state]{--st:var(--muted)}
 .brand[data-state=working]{--st:var(--good)}

@@ -2274,7 +2274,6 @@
       font-size: 11.5px;
       cursor: pointer;
       white-space: nowrap;
-      transition: background .14s ease, color .14s ease;
     }
     .blocks-view-btn.active {
       background: var(--cyan);

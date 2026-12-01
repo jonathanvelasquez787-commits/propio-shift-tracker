@@ -22,8 +22,9 @@ test('vista bloques guardada: al abrir la app se aplica la vista guardada', () =
   assert.match(js.slice(at, at + 200), /applyBlocksViewMode\(\)/);
   const fn = js.slice(js.indexOf('function applyBlocksViewMode('), js.indexOf('function setBlocksViewMode'));
   assert.match(fn, /settings\.blocksViewMode === 'calls'/);
-  const auto = js.slice(js.indexOf('function syncCollapseCompletedBlocksUI('), js.indexOf('// Tarjeta "Mi progreso"'));
-  assert.match(auto, /animate = false/);
-  assert.match(auto, /toggle-instant/);
-  assert.match(js, /syncCollapseCompletedBlocksUI\(true\)/);
+  const rule = (css, sel) => { const at = css.indexOf(sel + ' {'); return css.slice(at, css.indexOf('}', at)); };
+  const core = readFileSync(new URL('../css/app-core.css', import.meta.url), 'utf8');
+  const shell = readFileSync(new URL('../css/app-shell.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(rule(core, '.blocks-view-btn'), /transition/);
+  for (const sel of ['.cb-seg', '.cb-switch', '.cb-switch i']) assert.doesNotMatch(rule(shell, sel), /transition/);
 });
