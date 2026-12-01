@@ -3170,3 +3170,5 @@ html.theme-light #scheduleConfigAccordion .sched-bk-name-select { color-scheme: 
 /* hora y fecha arriba */
 @media(min-width:506px){.title-row{row-gap:0}.title-row>div:first-child{grid-row:1 / span 2;align-self:start}.title-row .hero-meta-row #clockNow{grid-row:1;align-self:start;transform:none}.title-row .hero-meta-row .clock-date-controls{grid-row:2;align-self:start}}
 @media(max-width:505px){.title-row{row-gap:0}.title-row>div:first-child{display:contents}.title-row #greetingTitle{grid-column:1;grid-row:1;align-self:start}.title-row #greetingSubtitle{grid-column:1;grid-row:2;align-self:start}.title-row .hero-meta-row #clockNow{grid-row:1;align-self:start;transform:none;font-size:21px;line-height:1.1}.title-row .hero-meta-row .clock-date-controls{grid-row:2;align-self:start}.title-row .hero-meta-row .day-status-controls{grid-column:1 / -1;grid-row:3;margin-top:3px}}
+/* botones sin animar al abrir */
+html.toggle-instant .blocks-view-btn,html.toggle-instant .earnings-mode-btn{transition:none !important}

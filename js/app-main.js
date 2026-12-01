@@ -2838,6 +2838,15 @@ let cycleViewOffset = 0;
 export function setCalMonthOffset(value) { setContextCalMonthOffset(value); }
 export function setCalViewMode(value) { setContextCalViewMode(value); }
 
+// Marca el botón activo; sin animar cuando solo se restaura la elección guardada.
+function markActiveButtons(buttons, isActive, animate) {
+  const root = document.documentElement;
+  const instant = !animate && !!(root && root.classList);
+  if (instant) root.classList.add('toggle-instant');
+  buttons.forEach(btn => btn.classList.toggle('active', isActive(btn)));
+  if (instant) { void root.offsetWidth; root.classList.remove('toggle-instant'); }
+}
+
 // Pastilla "Hoy / Ciclo" dentro de "Ganancias de hoy" — alterna entre
 // #earningsDayView/#earningsCycleView sin animación. Vive en memoria (no en localStorage)
 let earningsViewMode = settings.earningsViewMode === 'cycle' ? 'cycle' : 'day';
@@ -2853,9 +2862,7 @@ function setEarningsViewMode(mode, { persist = false } = {}) {
   const goalBadge = document.getElementById('goalPctBadge');
   const subtitle = document.getElementById('earningsSectionSubtitle');
   const title = document.getElementById('earningsSectionTitle');
-  document.querySelectorAll('#earningsModeToggle .earnings-mode-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.getAttribute('data-earnings-mode') === earningsViewMode);
-  });
+  markActiveButtons(document.querySelectorAll('#earningsModeToggle .earnings-mode-btn'), btn => btn.getAttribute('data-earnings-mode') === earningsViewMode, persist);
   if (dayView) dayView.style.display = earningsViewMode === 'day' ? '' : 'none';
   if (cycleView) cycleView.style.display = earningsViewMode === 'cycle' ? '' : 'none';
   if (goalBadge) goalBadge.style.display = earningsViewMode === 'day' ? '' : 'none';
@@ -2873,14 +2880,12 @@ function setEarningsViewMode(mode, { persist = false } = {}) {
 // sin animación, mismo mecanismo que earningsViewMode.
 // La pastilla elegida se guarda en settings.blocksViewMode (igual que reportsTab) para que se recuerde
 // al cerrar la pestaña y en otro navegador con la misma cuenta.
-function applyBlocksViewMode() {
+function applyBlocksViewMode(animate = false) {
   const mode = settings.blocksViewMode === 'calls' ? 'calls' : 'blocks';
   const blocksView = document.getElementById('blocksView');
   const callsView = document.getElementById('blocksCallsView');
   if (typeof document.querySelectorAll === 'function') {
-    document.querySelectorAll('#blocksViewToggle .blocks-view-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.getAttribute('data-blocks-view') === mode);
-    });
+    markActiveButtons(document.querySelectorAll('#blocksViewToggle .blocks-view-btn'), btn => btn.getAttribute('data-blocks-view') === mode, animate);
   }
   const sched = document.getElementById('scheduleAccordion');
   if (sched && sched.classList && typeof sched.classList.toggle === 'function') sched.classList.toggle('is-calls-view', mode === 'calls');
@@ -2894,7 +2899,7 @@ function setBlocksViewMode(mode) {
     settings.blocksViewMode = next;
     saveSettingsOnly();
   }
-  applyBlocksViewMode();
+  applyBlocksViewMode(true);
   if (next === 'calls') renderTable();
 }
 
