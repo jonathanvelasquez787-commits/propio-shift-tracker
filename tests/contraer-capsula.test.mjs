@@ -12,7 +12,7 @@ test('contraer capsula: una sola capsula con dos mitades y el interruptor de sie
   assert.match(html, /id="collapseAllBlocksBtn"/);
   assert.match(html, /id="collapseAllBlocksLabel">Contraer</);
   assert.match(html, /id="collapseCompletedBlocksBtn"[^>]*aria-pressed="false"[^>]*aria-label="Contraer bloques al terminar"/);
-  assert.match(html, /<span>Al terminar<\/span>/);
+  assert.match(html, /<span>Auto-contraer<\/span>/);
   assert.doesNotMatch(html, /sblk-collapse-row/);
   const capsule = html.indexOf('id="blocksCapsule"');
   const quick = html.indexOf('class="sched-quick-row"');
