@@ -1703,12 +1703,11 @@
         {
           "file": "tests/contraer-capsula.test.mjs",
           "namedCases": [
-            "contraer capsula: una sola capsula con dos mitades y el interruptor de siempre conserva su id",
+            "contraer capsula: una sola capsula con el boton Contraer/Expandir y sin Auto-contraer",
             "contraer capsula: estilos propios sin colores fijos, 25 px de alto y lugar en la linea de Freelancer",
             "contraer capsula: el clic dentro del summary no pliega el acordeon y se coloca segun el ancho",
             "contraer capsula: el boton contrae todo y, con todo contraido, pasa a Expandir",
-            "contraer capsula: la orden manual vale una vez y Al terminar sigue funcionando con la misma regla",
-            "contraer capsula: el interruptor Al terminar sigue guardando el ajuste y suelta el modo manual"
+            "contraer capsula: la orden manual vale una vez y sin orden los bloques no se contraen solos"
           ]
         },
         {
