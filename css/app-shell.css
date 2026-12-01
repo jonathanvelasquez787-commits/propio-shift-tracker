@@ -1806,6 +1806,13 @@ html.theme-light #homeBlocksFold > summary { background: var(--accordion-bg); }
 #financePreviewBox .fin-preview-bar { flex: 0 0 100%; margin-top: 3px; }
 #financePreviewBox #financePreviewFirst .fin-preview-row { border-bottom: 0; }
 #financePreviewBox > .gh-fold-body { margin-top: 0; }
+#financePreviewBox { position: relative; }
+#financePreviewBox > summary > .fin-preview-head { position: absolute; top: -8px; left: 14px; z-index: 1; height: 14px; margin: 0; padding: 0 8px; justify-content: flex-end; flex-direction: row-reverse; gap: 6px; background: var(--panel-navy); }
+:root:not(.theme-dark) #financePreviewBox > summary > .fin-preview-head,
+html.theme-light #financePreviewBox > summary > .fin-preview-head { background: var(--accordion-bg); }
+#financePreviewBox > summary > .fin-preview-head::before { content: ""; position: absolute; left: -6px; right: -6px; top: -6px; bottom: -6px; }
+#financePreviewBox > summary > .fin-preview-head > .fin-preview-title { margin-right: 0; font-size: 10px; line-height: 14px; }
+#financePreviewBox .gh-fold-chevron { margin: 0 0 3px 0; }
 #financePreviewBox:not([open]) > .fin-preview-sum .fin-preview-head { margin-bottom: 0; }
 @media (min-width: 761px) {
   #financePreviewBox .fin-preview-right { min-width: 190px; }

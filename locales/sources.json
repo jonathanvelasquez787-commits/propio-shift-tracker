@@ -8786,12 +8786,6 @@
       "terminos.html"
     ]
   },
-  "s_99b057fb": {
-    "source": "Pendientes de reservar",
-    "files": [
-      "app.html"
-    ]
-  },
   "s_99b2badc": {
     "source": "No necesita configuración — se llena solo con lo que ya registraste en Turno y Llamadas.",
     "files": [
@@ -9554,12 +9548,6 @@
     "source": "Sin Lunch planeado hoy",
     "files": [
       "js/app-main.js"
-    ]
-  },
-  "s_a69593e8": {
-    "source": "Ver Finanzas →",
-    "files": [
-      "app.html"
     ]
   },
   "s_a6a71ce8": {
@@ -10622,6 +10610,12 @@
     "source": "Valor interno: {{v0}} USD{{v1}}. La pantalla redondea a centavos.",
     "files": [
       "js/finance.js"
+    ]
+  },
+  "s_ba2bf98e": {
+    "source": "Ver Finanzas",
+    "files": [
+      "app.html"
     ]
   },
   "s_baa70682": {

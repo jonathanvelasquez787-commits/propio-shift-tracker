@@ -14,7 +14,7 @@ test('pendientes una linea: la primera fila vive dentro del summary y el resto e
   assert.ok(caja.slice(0, sumEnd).includes('id="financePreviewFirst"'), 'la fila 1 debe estar en el summary (visible cerrada)');
   assert.ok(caja.slice(sumEnd).includes('id="financePreviewRows"'), 'las demas filas van en el cuerpo plegable');
   assert.ok(!caja.includes('Acumulados de Finanzas'), 'la nota del cuerpo ya no existe');
-  assert.ok(caja.includes('data-nav-page="finance"'), 'se conserva Ver Finanzas');
+  assert.ok(caja.includes('>Ver Finanzas</span>') && !caja.includes('data-nav-page'), 'Ver Finanzas es el rótulo plegable');
 });
 
 test('pendientes una linea: el JS reparte 3 pendientes entre fila 1 y cuerpo', () => {
