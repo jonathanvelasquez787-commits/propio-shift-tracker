@@ -5668,8 +5668,6 @@ function renderHeader() {
     ui`<span class="tag ${hasShift ? 'good' : ''}" title="Tiempo de turno, sin la conexión anticipada">En turno: ${hasShift ? formatDuration(workingMinutesForDay(dayKey) * 60000) : '—'}</span>`,
     ui`<span class="tag good" title="Tiempo total que llevas en llamada hoy">Llamadas: ${formatCallTimeLabel(stats.total)}</span>`,
     ui`<span class="tag" title="Cantidad de llamadas registradas hoy">Total: ${dayCalls.length}</span>`,
-    ui`<span class="tag" title="Llamadas marcadas como Billable hoy">Billable: ${stats.billable}</span>`,
-    ui`<span class="tag" title="Llamadas marcadas como Dropped hoy">Dropped: ${stats.dropped}</span>`,
     ui`<span class="tag good" title="Tiempo de ACW/AfterCallWork acumulado hoy (huecos entre llamadas sin clasificar como Break/Lunch/Otro)">ACW: ${formatDuration(stats.gapTotal * 60000)}</span>`,
     stats.breakGapTotal > 0 ? ui`<span class="tag warn" title="Tiempo de Break tomado hoy">Break: ${formatDuration(stats.breakGapTotal * 60000)}</span>` : '',
     stats.lunchGapTotal > 0 ? ui`<span class="tag cyan" title="Tiempo de Lunch tomado hoy">Lunch: ${formatDuration(stats.lunchGapTotal * 60000)}</span>` : '',
