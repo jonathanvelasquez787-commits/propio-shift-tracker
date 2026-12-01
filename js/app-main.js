@@ -6995,7 +6995,7 @@ export function render() {
       openCycleGoalEditor();
     });
 
-    // "Ver Finanzas →" del preview de próximos pendientes (Ganancias de hoy)
+    // Enlaces con data-nav-page (p. ej. "Ver Reportes →")
     document.addEventListener('click', (e) => {
       const btn = e.target instanceof Element ? e.target.closest('[data-nav-page]') : null;
       if (!btn) return;
