@@ -53,16 +53,17 @@ function loadCapsule() {
   const label = { textContent: '' };
   const classes = new Set();
   const btn = { classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) } };
+  const auto = { hidden: false };
   const calls = [];
   const sandbox = {
-    document: { getElementById: id => (id === 'collapseAllBlocksBtn' ? btn : id === 'collapseAllBlocksLabel' ? label : null) },
+    document: { getElementById: id => (id === 'collapseAllBlocksBtn' ? btn : id === 'collapseAllBlocksLabel' ? label : id === 'collapseCompletedBlocksBtn' ? auto : null) },
     translateText: t => t,
     renderSchedule: () => calls.push('render'),
     settings: { collapseCompletedBlocks: false },
   };
   vm.createContext(sandbox);
   vm.runInContext(main.slice(start, end) + '\nthis.api = { syncCollapseAllBlocksUI, toggleCollapseAllBlocks, get manual() { return blocksCollapsePending; }, set all(v) { blocksAllCollapsed = v; }, resolveBlockCollapsed, releaseDoneBlockChoices, endPass() { blocksCollapsePending = null; } };', sandbox);
-  return { api: sandbox.api, label, classes, calls, settings: sandbox.settings };
+  return { api: sandbox.api, label, classes, calls, auto, settings: sandbox.settings };
 }
 
 test('contraer capsula: el boton contrae todo y, con todo contraido, pasa a Expandir', () => {
@@ -80,6 +81,14 @@ test('contraer capsula: el boton contrae todo y, con todo contraido, pasa a Expa
   assert.equal(label.textContent, 'Contraer');
   assert.ok(!classes.has('is-expand'));
   assert.equal(calls.length, 2, 'cada toque vuelve a dibujar los bloques');
+  const { api: api2, auto, settings } = loadCapsule();
+  api2.all = false; api2.syncCollapseAllBlocksUI();
+  assert.equal(auto.hidden, false, 'con Contraer a la vista Al terminar se ve');
+  api2.all = true; api2.syncCollapseAllBlocksUI();
+  assert.equal(auto.hidden, true, 'con Expandir y apagado se esconde');
+  settings.collapseCompletedBlocks = true; api2.syncCollapseAllBlocksUI();
+  assert.equal(auto.hidden, false, 'encendido siempre se ve para poder apagarlo');
+  assert.match(css, /\.cb-seg\[hidden\] \{ display: none; \}/);
 });
 
 test('contraer capsula: la orden manual vale una vez y Al terminar sigue funcionando con la misma regla', () => {
