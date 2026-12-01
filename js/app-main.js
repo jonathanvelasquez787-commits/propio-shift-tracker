@@ -1243,15 +1243,13 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
       return `${pad(h)}:${pad(m)}:${pad(sec)}`;
     }
 
-    // Formato específico para "Tiempo llamadas" — H:MM:SSh (horas SIN cero a la izquierda, a
-    // diferencia de formatDuration) + " - Nmins" (minutos totales redondeados).
+    // Tiempo en llamada como H:MM:SS (horas SIN cero a la izquierda, a diferencia de formatDuration).
     function formatCallTimeLabel(totalMin) {
       const totalSeconds = Math.max(0, Math.round((Number.isFinite(totalMin) ? totalMin : 0) * 60));
       const h = Math.floor(totalSeconds / 3600);
       const m = Math.floor((totalSeconds % 3600) / 60);
       const s = totalSeconds % 60;
-      const roundedMin = Math.round(Number.isFinite(totalMin) ? totalMin : 0);
-      return `${h}:${pad(m)}:${pad(s)}h - ${roundedMin}mins`;
+      return `${h}:${pad(m)}:${pad(s)}`;
     }
 
     export function formatMinutes(mins) {
@@ -5663,12 +5661,12 @@ function renderHeader() {
   const cycleGoalEditBtnEl = document.getElementById('cycleGoalEditBtn');
   if (cycleGoalEditBtnEl) cycleGoalEditBtnEl.style.display = cycleViewOffset === 0 ? '' : 'none';
   const adherenceForTag = dayAdherence(dayKey);
+  const connectedDiffers = hasShift && Math.abs(connected - workingMinutesForDay(dayKey)) >= 1;
   const earningsTagsParts = [
     ui`<span class="tag ${hasShift ? 'good' : ''}" title="Tiempo de turno, sin la conexión anticipada">En turno: ${hasShift ? formatDuration(workingMinutesForDay(dayKey) * 60000) : '—'}</span>`,
-    ui`<span class="tag good" title="Tiempo total que llevas en llamada hoy">Calls: ${formatCallTimeLabel(stats.total)}</span>`,
-    ui`<span class="tag" title="Cantidad de llamadas registradas hoy">Total: ${dayCalls.length}</span>`,
+    ui`<span class="tag good" title="Cantidad de llamadas de hoy y tiempo total en llamada">Calls: ${dayCalls.length} · ${formatCallTimeLabel(stats.total)}</span>`,
     ui`<span class="tag good" title="Tiempo de ACW/AfterCallWork acumulado hoy (huecos entre llamadas sin clasificar como Break/Lunch/Otro)">ACW: ${formatDuration(stats.gapTotal * 60000)}</span>`,
-    ui`<span class="tag ${hasShift ? 'good' : ''}" title="Tiempo de conexión, incluida la conexión anticipada">Conectado: ${hasShift ? formatDuration(connected * 60000) : '—'}</span>`,
+    connectedDiffers ? ui`<span class="tag good" title="Tiempo de conexión, incluida la conexión anticipada">Conectado: ${formatDuration(connected * 60000)}</span>` : '',
     stats.breakGapTotal > 0 ? ui`<span class="tag warn" title="Tiempo de Break tomado hoy">Break: ${formatDuration(stats.breakGapTotal * 60000)}</span>` : '',
     stats.lunchGapTotal > 0 ? ui`<span class="tag cyan" title="Tiempo de Lunch tomado hoy">Lunch: ${formatDuration(stats.lunchGapTotal * 60000)}</span>` : '',
     stats.otherGapTotal > 0 ? ui`<span class="tag" title="Tiempo clasificado como Otro (huecos largos sin Break/Lunch real)">Otro: ${formatDuration(stats.otherGapTotal * 60000)}</span>` : '',

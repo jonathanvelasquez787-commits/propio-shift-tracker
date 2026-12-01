@@ -3150,7 +3150,7 @@ html.theme-light #scheduleConfigAccordion .sched-bk-name-select { color-scheme: 
 @media(min-width:506px) and (max-width:760px){.hero-top-row .hero-top-actions .hero-action-btn.hero-action-btn-icon{width:32px;height:32px}.hero-top-row .hero-top-actions,.hero-top-row .hero-ajustes-reset-group{gap:6px}}
 
 /* acw junto a las pildoras */
-#earningsTagsRow>#acwLiveChip{min-height:0;font-size:10.5px;padding:5px 8px;gap:5px;line-height:normal}
+#earningsTagsRow>#acwLiveChip{min-height:0;font-size:10px;padding:4px 6px;gap:4px;line-height:normal}
 
 /* hora y fecha arriba */
 @media(min-width:506px){.title-row{row-gap:0}.title-row>div:first-child{grid-row:1 / span 2;align-self:start}.title-row .hero-meta-row #clockNow{grid-row:1;align-self:start;transform:none}.title-row .hero-meta-row .clock-date-controls{grid-row:2;align-self:start}}
