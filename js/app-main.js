@@ -6756,13 +6756,18 @@ export function render() {
       settings.collapseCompletedBlocks = !settings.collapseCompletedBlocks;
       if (settings.collapseCompletedBlocks) releaseDoneBlockChoices();
       saveSettingsOnly();
-      syncCollapseCompletedBlocksUI();
+      syncCollapseCompletedBlocksUI(true);
       renderSchedule();
     }
 
-    function syncCollapseCompletedBlocksUI() {
+    function syncCollapseCompletedBlocksUI(animate = false) {
       const btn = document.getElementById('collapseCompletedBlocksBtn');
-      if (btn) btn.setAttribute('aria-pressed', settings.collapseCompletedBlocks ? 'true' : 'false');
+      if (!btn) return;
+      const root = document.documentElement;
+      const instant = !animate && !!(root && root.classList);
+      if (instant) root.classList.add('toggle-instant');
+      btn.setAttribute('aria-pressed', settings.collapseCompletedBlocks ? 'true' : 'false');
+      if (instant) { void root.offsetWidth; root.classList.remove('toggle-instant'); }
     }
 
     // Tarjeta "Mi progreso" (anillo de %) en el sidebar.
