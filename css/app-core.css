@@ -2093,7 +2093,7 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      align-items: baseline;
+      align-items: flex-start;
     }
 
     .earnings-mode-toggle {
