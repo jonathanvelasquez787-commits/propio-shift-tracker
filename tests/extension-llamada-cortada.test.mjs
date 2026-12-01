@@ -133,7 +133,7 @@ test('el listener de pestañas cerradas usa la misma función y la app guarda y 
   assert.match(main, /options\.endedBy \? \{ \.\.\.state\.activeCall, propioBridge: \{ \.\.\.state\.activeCall\.propioBridge, endedBy: options\.endedBy \} \}/);
   assert.match(main, /\.\.\.\(event\.endedBy \? \{ endedBy: event\.endedBy \} : \{\}\)/);
   const view = read('js/call-records-view.js');
-  assert.equal((view.match(/\$\{approxEndHtml\(tool, translateText, esc\)\}/g) || []).length, 2, 'detalle y vista de "juntar" muestran la nota');
+  assert.equal((view.match(/\$\{approxEndHtml\(tool, translateText, esc\)\}/g) || []).length, 3, 'detalle (tarjeta completa y tarjeta chica) y vista de "juntar" muestran la nota');
   assert.match(read('js/call-table-view.js'), /Fin aproximado/);
 });
 

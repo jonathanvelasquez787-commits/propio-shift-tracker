@@ -2382,12 +2382,6 @@
       "js/call-table-view.js"
     ]
   },
-  "s_2a5ef6b7": {
-    "source": "Tu respaldo se conserva mientras esperamos el historial.",
-    "files": [
-      "js/call-records-view.js"
-    ]
-  },
   "s_2a734315": {
     "source": "Beep clásico",
     "files": [
@@ -6415,12 +6409,6 @@
     "source": "🌙 Oscuro",
     "files": [
       "js/app-main.js"
-    ]
-  },
-  "s_7274c782": {
-    "source": "Aún no aparece",
-    "files": [
-      "js/call-records-view.js"
     ]
   },
   "s_72853c78": {
