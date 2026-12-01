@@ -3139,7 +3139,8 @@ html.theme-light #scheduleConfigAccordion .sched-bk-name-select { color-scheme: 
 #callEditModal .call-edit-field .mc-pill-row{padding:2px;border-radius:10px;justify-self:start}
 #callEditModal .call-edit-field .mc-pill-btn{padding:4px 12px;font-size:11.5px;border-radius:8px}
 #callEditModal .mc-info-box,#callEditModal .mc-warning-box{margin-top:8px;padding:7px 10px;border-radius:10px}
-#callEditModal .mc-warning-box span,#callEditModal .mc-info-box span{font-size:11px;line-height:1.4}
+#callEditModal .mc-info-box span{font-size:11px;line-height:1.4}
+#callEditModal .mc-warning-box span{font-size:10px;line-height:1.35}
 #callEditModal .mc-warning-box .ic-svg,#callEditModal .mc-info-box .ic-svg{width:14px;height:14px}
 #callEditModal .call-edit-block .note{margin:8px 0 0;font-size:10.5px;line-height:1.4}
 #callEditModal .call-edit-block .mc-action-row{margin-top:10px;flex-wrap:nowrap}
