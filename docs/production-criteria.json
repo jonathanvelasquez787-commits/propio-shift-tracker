@@ -2433,7 +2433,10 @@
             "manual acceptance during cooldown creates one new wait after that call ends",
             "closing and reopening the same scheduled shift does not repeat its first-call initiator",
             "overnight cooldown survives midnight and a late pause return still respects shift end",
-            "official-history changes follow the visible ACW instead of an independent elapsed timer"
+            "official-history changes follow the visible ACW instead of an independent elapsed timer",
+            "Start Calls waits five minutes after five confirmed attempts that never make you available",
+            "unconfirmed attempts, a call or being available again do not count toward the Start Calls limit",
+            "the Chrome icon warns only after the Start Calls control stays missing for three minutes"
           ]
         }
       ]
