@@ -356,3 +356,23 @@ test('discarding reviewed signals is refused during a live portal call and works
   assert.deepEqual(await f.send({ kind: 'clear-reviewed' }), { ok: true });
   assert.equal(f.storage['bridge-v1'].mode, 'observe');
 });
+
+test('a popup pause keeps lasting until resumed even when Stop Calls is also clicked in Propio', async () => {
+  const day = 86400000, nextDay = { startAt: new Date(start + day).toISOString(), endAt: new Date(start + day + 8 * 3600000).toISOString(), hasCall: false };
+  const f = fixture(); await f.enable();
+  const prep = () => f.storage['bridge-v1'].preparation;
+  await f.observe({ offline: false, available: true });
+  assert.equal((await f.send({ kind: 'pause-availability', paused: true })).ok, true);
+  assert.equal((await f.native('stop')).ok, true);
+  assert.deepEqual([prep().availabilityPaused, prep().manualStopDay], [true, null], 'the Stop click does not turn the popup pause into a one-day pause');
+  f.advance(day); f.plan(nextDay); await f.observe();
+  assert.equal(prep().availabilityPaused, true, 'the popup pause survives the next shift day');
+  assert.equal(prep().waitReason, 'manual-paused');
+  assert.equal((await f.native('start')).ok, true);
+  assert.equal(prep().availabilityPaused, false, 'a manual Start in Propio still ends the pause');
+  const other = fixture(); await other.enable();
+  await other.observe({ offline: false, available: true });
+  await other.send({ kind: 'pause-availability', paused: true }); await other.native('stop');
+  await other.send({ kind: 'pause-availability', paused: false });
+  assert.deepEqual([other.storage['bridge-v1'].preparation.availabilityPaused, other.storage['bridge-v1'].preparation.manualStopDay], [false, null], 'Resume from the popup still works');
+});

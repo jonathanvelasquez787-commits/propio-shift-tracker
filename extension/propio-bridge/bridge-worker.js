@@ -299,8 +299,9 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
     return Number.isFinite(date.getTime()) ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}` : null;
   }
   function setAvailabilityPaused(state, paused, fromPortal = false) {
+    const popupPause = paused && fromPortal && state.preparation.availabilityPaused === true && !state.preparation.manualStopDay;
     state.preparation.availabilityPaused = paused;
-    state.preparation.manualStopDay = paused && fromPortal ? dayOf(state.preparation.plan?.startAt) || dayOf(now()) : null;
+    state.preparation.manualStopDay = paused && fromPortal && !popupPause ? dayOf(state.preparation.plan?.startAt) || dayOf(now()) : null;
     if (!paused) { state.preparation.startTries = { count: 0, lastAt: 0 }; return; }
     state.queue = state.queue.filter(item => item.event.type !== 'pause-end');
     if (state.preparation.pendingPause) state.preparation.pendingPause.requestId = null;
