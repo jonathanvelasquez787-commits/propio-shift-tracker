@@ -40,7 +40,7 @@ const cloud = ({ updated = UPDATED, state = { shiftStartedAt: 'x' }, settings = 
 test('datos del worker: el id de usuario sale del token y la llamada se reduce a lo que mira el plan', () => {
   assert.equal(userIdFromToken(TOKEN), USER);
   assert.equal(userIdFromToken('basura'), null);
-  assert.deepEqual(projectCall(callRow(7, 'a').payload), { id: 7, startISO: 'a', endISO: 'a', propioEndISO: 'a' });
+  assert.deepEqual(projectCall(callRow(7, 'a').payload), { id: 7, startISO: 'a', endISO: 'a', propioEndISO: 'a', callDate: null, toolEndISO: null });
 });
 
 test('datos del worker: baja ajustes, estado y llamadas recientes con la sesion del worker y guarda una copia chica', async () => {
@@ -58,7 +58,7 @@ test('datos del worker: baja ajustes, estado y llamadas recientes con la sesion 
   const saved = r.store[DATA_KEY];
   assert.equal(saved.result, 'ok'); assert.equal(saved.updatedAt, UPDATED);
   assert.deepEqual(saved.settings, { goal: 360 }); assert.deepEqual(saved.state, { shiftStartedAt: 'x' });
-  assert.deepEqual(saved.calls, [{ id: 1, startISO: '2026-11-23T13:00:00.000Z', endISO: '2026-11-23T13:00:00.000Z', propioEndISO: '2026-11-23T13:00:00.000Z' }]);
+  assert.deepEqual(saved.calls, [{ id: 1, startISO: '2026-11-23T13:00:00.000Z', endISO: '2026-11-23T13:00:00.000Z', propioEndISO: '2026-11-23T13:00:00.000Z', callDate: null, toolEndISO: null }]);
   assert.equal(JSON.stringify(saved).includes('secreto'), false);
   assert.deepEqual(await r.data.status(), { state: 'ok', updatedAt: UPDATED, fetchedAt: T0, checkedAt: T0, calls: 1 });
   assert.equal((await r.data.snapshot()).settings.goal, 360);

@@ -11,6 +11,7 @@ import { extensionWorkerPlanModel } from '../js/extension-box.js';
 
 // Lunes 16-nov-2026: el horario normal empieza a las 07:00 (hora de la PC de prueba).
 const at = (hh, mm = 0, day = 16) => new Date(2026, 10, day, hh, mm, 0, 0);
+const atSec = (hh, mm, ss) => new Date(2026, 10, 16, hh, mm, ss, 0);
 const OWNER = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
 // checkedAt = ahora (el reloj de la prueba esta fijado con withClock): la nube se revisó hace un instante.
 const data = (state = {}, settings = {}, calls = []) => ({ result: 'ok', state, settings, calls, checkedAt: Date.now() });
@@ -103,6 +104,14 @@ test('plan del worker: las llamadas de la nube (forma reducida) cuentan para el 
     const b = buildWorkerPlan({ data: data({ shiftStartedAt: at(7).toISOString() }, {}, calls), owner: OWNER, leaseExpiresAt: now.getTime() + 80000, now: now.getTime() });
     assert.equal(b.plan.hasCall, true);
     assert.equal(b.plan.lastCallEndedAt, ended.toISOString());
+    assert.equal(b.plan.acw.startedAt, ended.toISOString(), 'el fin guardado en la nube cuenta para el inicio del ACW');
+    // Propio corrigio el fin (10:02:20) y la herramienta midio 10:03:00: el worker vio 10:03:00, pero manda el de la nube, igual que la ventanita.
+    const corrected = [{ id: 'c2', startISO: at(9, 50).toISOString(), endISO: atSec(10, 2, 20).toISOString(), propioEndISO: atSec(10, 2, 20).toISOString(), toolEndISO: at(10, 3).toISOString(), callDate: '11/16/2026' }];
+    const same = buildWorkerPlan({ data: data({ shiftStartedAt: at(7).toISOString(), lastCallEndedAt: at(10, 3).toISOString() }, {}, corrected), owner: OWNER, leaseExpiresAt: now.getTime() + 80000, lastEndedAt: at(10, 3).toISOString(), now: now.getTime() });
+    assert.equal(same.plan.acw.startedAt, atSec(10, 2, 20).toISOString());
+    // Si la nube aun no tiene esa llamada, sigue mandando lo que el worker vio.
+    const notYet = buildWorkerPlan({ data: data({ shiftStartedAt: at(7).toISOString() }, {}, calls), owner: OWNER, leaseExpiresAt: now.getTime() + 80000, lastEndedAt: at(10, 4).toISOString(), now: now.getTime() });
+    assert.equal(notYet.plan.acw.startedAt, at(10, 4).toISOString());
   });
 });
 

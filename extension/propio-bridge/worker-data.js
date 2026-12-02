@@ -18,8 +18,9 @@ export function userIdFromToken(token) {
     return typeof sub === 'string' && /^[a-f0-9-]{36}$/i.test(sub) ? sub : null;
   } catch { return null; }
 }
-// Solo lo que el plan mira de cada llamada (js/app-main.js getPropioBridgePlan: startISO, endISO, records.propio.endISO).
-export const projectCall = call => ({ id: call?.id ?? null, startISO: call?.startISO ?? null, endISO: call?.endISO ?? null, propioEndISO: call?.records?.propio?.endISO ?? null });
+// Solo lo que el plan mira de cada llamada (js/bridge-plan.js: callDate, startISO, endISO, records.propio.endISO, records.tool.endISO).
+export const projectCall = call => ({ id: call?.id ?? null, startISO: call?.startISO ?? null, endISO: call?.endISO ?? null, propioEndISO: call?.records?.propio?.endISO ?? null,
+  callDate: call?.callDate ?? null, toolEndISO: call?.records?.tool?.endISO ?? null });
 
 export function createWorkerData(api, session, { fetchImpl = (...args) => fetch(...args), now = () => Date.now(), supabaseUrl = SUPABASE_URL, anonKey = SUPABASE_ANON_KEY } = {}) {
   let running = null;
