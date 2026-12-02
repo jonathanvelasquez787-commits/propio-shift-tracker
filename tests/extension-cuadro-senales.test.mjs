@@ -15,11 +15,11 @@ test('cuadro de señales: muestra pendientes, vencimiento y botones como la vent
   assert.equal(m.queued, 2);
   assert.equal(m.deadline, 'La señal más antigua vence en 5 h 22 min.');
   assert.deepEqual(m.items.map(i => i.name), ['Historial de llamadas', 'Señal']);
-  assert.deepEqual([m.showDiscard, m.showResume, m.showRefresh, m.refreshLocked], [false, true, true, false]);
+  assert.deepEqual([m.showDiscard, m.showResume, m.showRefresh, m.callLocked], [false, true, true, false]);
   assert.deepEqual([m.problem, m.problemText], [false, '']);
   assert.equal(extensionQueueModel({ ...state, queueSummary: { expiresAt: '2026-11-22T10:00:00.000Z', expired: true } }, now).deadline, 'Hay señales vencidas; el registro necesita revisión.');
   assert.equal(extensionQueueModel({ ...state, queueSummary: {} }, now).deadline, 'Pendientes sin fecha confirmada; requieren revisión.');
-  assert.equal(extensionQueueModel({ ...state, call: 'connected' }, now).refreshLocked, true);
+  assert.equal(extensionQueueModel({ ...state, call: 'connected' }, now).callLocked, true);
   const verified = extensionQueueModel({ ...state, queued: 0, preparation: { spacing: { enabled: false }, plan: { scheduleVerified: true } } }, now);
   assert.deepEqual([verified.showDiscard, verified.showResume, verified.showRefresh], [false, false, false]);
   assert.equal(extensionQueueModel({ ...state, queued: 0, active: true }, now).showDiscard, false);
@@ -46,6 +46,7 @@ test('cuadro de señales: sin problema no sale nada; con problema una tarjeta y 
   assert.ok(src.includes("[{ kind: 'clear-reviewed' }, { kind: 'mode', mode: 'auto' }]"));
   assert.ok(src.includes('queueBox.hidden = !q.problem'));
   assert.ok(!src.includes("'Descartar señales revisadas'"));
+  assert.ok(src.includes('discard.disabled = busy || q.callLocked;') && src.includes('refreshBtn.disabled = busy || q.callLocked;'));
 });
 
 test('cuadro de señales: Eventos pendientes se oculta en 0 y los tres botones van chicos en una linea', () => {

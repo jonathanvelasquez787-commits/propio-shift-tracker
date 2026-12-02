@@ -871,6 +871,8 @@ test('reviewed pending signals require a popup action and return to observation'
   const f = workerFixture(); await activate(f); f.targets([]); await f.signal('accepted-by-local');
   assert.equal(await f.worker.message({kind:'clear-reviewed'}, {...sender,url:TRACKER_ORIGIN+'/'}), null);
   assert.equal((await f.worker.message({kind:'status'}, sender)).queued, 1);
+  assert.equal((await f.worker.message({kind:'clear-reviewed'}, sender)).reason, 'active-portal-call');
+  f.advance(60000); await f.signal('disconnected-by-local');
   assert.equal((await f.worker.message({kind:'clear-reviewed'}, sender)).ok, true);
   const status = await f.worker.message({kind:'status'}, sender); assert.equal(status.queued, 0); assert.equal(status.mode, 'observe');
 });

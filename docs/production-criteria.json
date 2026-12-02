@@ -2436,7 +2436,8 @@
             "official-history changes follow the visible ACW instead of an independent elapsed timer",
             "Start Calls waits five minutes after five confirmed attempts that never make you available",
             "unconfirmed attempts, a call or being available again do not count toward the Start Calls limit",
-            "the Chrome icon warns only after the Start Calls control stays missing for three minutes"
+            "the Chrome icon warns only after the Start Calls control stays missing for three minutes",
+            "discarding reviewed signals is refused during a live portal call and works again afterwards"
           ]
         }
       ]
