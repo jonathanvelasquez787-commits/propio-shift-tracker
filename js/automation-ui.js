@@ -65,6 +65,7 @@ function statusMessages(key, snapshot) {
     available: [translateText('Ya estás disponible en Propio'), translateText('La próxima llamada queda a tu elección. La extensión no acepta llamadas por vos.')],
     'offline-control': [translateText('Esperando el control Start Calls'), translateText('Propio debe confirmar Offline o Not Available y habilitar el botón antes del próximo intento.')],
     retry: [translateText('Esperando para reintentar'), translateText('La extensión deja un intervalo entre intentos de disponibilidad.')],
+    'start-failing': [translateText('Propio no respondió a Start Calls'), translateText('La extensión lo intentó varias veces sin éxito y espera unos minutos. Podés pulsar Start Calls vos.')],
     starting: [translateText('Intentando ponerte disponible'), translateText('La extensión ha solicitado Start Calls. Esperamos la confirmación de Propio.')],
     confirming: [translateText('Confirmando la próxima acción'), translateText('Ya se alcanzó la hora prevista. La extensión vuelve a comprobar las condiciones antes de actuar.')],
   };

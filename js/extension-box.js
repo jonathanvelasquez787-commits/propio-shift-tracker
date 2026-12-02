@@ -18,6 +18,7 @@ const AVAILABILITY_REASONS = {
   off: 'No hay un iniciador pendiente.', available: 'Ya estás disponible en Propio.',
   'offline-control': 'Esperando Offline o Not Available con Start Calls disponible.',
   retry: 'Esperando un momento antes de reintentar Start Calls.', starting: 'Pulsando Start Calls para ponerte disponible.',
+  'start-failing': 'Propio no respondió a Start Calls tras varios intentos. La extensión espera unos minutos; podés pulsarlo vos.',
   stale: 'Lectura atrasada. Esperando confirmar Propio de nuevo; no se pulsa Start Calls ni Stop Calls.',
   'recording-off': 'El registro automático está apagado.',
   'device-passive': 'Solo registro en esta PC. No pulsa Start Calls ni Stop Calls ni termina pausas automáticamente.',

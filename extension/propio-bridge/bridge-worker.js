@@ -13,7 +13,8 @@ const SIGN_OUT_DESTINATIONS = new Set(['https://propio.com', 'https://www.propio
 const fresh = () => ({ mode: 'observe', accountScope: null, tabs: {}, session: null, queue: [], completed: 0, last: [], attention: null,
   preparation: { enabled: false, availabilityPaused: false, manualStopDay: null, skippedPauses: [], plan: null, doneFor: null, lastAttemptAt: 0,
     spacing: { enabled: false, minutes: 2, lastEndedAt: null }, waitReason: null,
-    resume: { break: false, lunch: false, mode: 'manual' }, pendingPause: null, resumedPauses: [], reinforcement: null } });
+    resume: { break: false, lunch: false, mode: 'manual' }, pendingPause: null, resumedPauses: [], reinforcement: null,
+    startTries: { count: 0, lastAt: 0 }, controlLost: { since: 0, seenAt: 0 } } });
 const BADGE_PROBLEMS = new Set(['queue-full', 'expired-event', 'event-rejected', 'tracker-needs-review']);
 const BADGE_TITLE = 'Propio · Tracker y vista original';
 // Cuantos eventos de llamadas seguidos (HTTP 2xx) sin un "name" legible hacen pensar que Propio cambio sus señales.
@@ -28,12 +29,20 @@ export const SILENT_LIMIT_MS = 5 * 60000;
 // Margen para retomar las llamadas tras un Break/Lunch que terminó antes de que el worker se enterara (PC dormida, plan tardío).
 export const LATE_RESUME_LIMIT_MS = 30 * 60000;
 export const CALL_MAX_MS = 250 * 60000;
+// Start Calls confirmado START_ATTEMPTS_MAX veces seguidas sin que Propio te ponga disponible: espera START_BACKOFF_MS antes de otra tanda.
+export const START_ATTEMPTS_MAX = 5;
+export const START_BACKOFF_MS = 5 * 60000;
+// Tiempo queriendo pulsar Start Calls sin encontrar el control en el portal antes de avisar con la "!".
+export const CONTROL_LOST_LIMIT_MS = 3 * 60000;
 // Marca "!" en el icono de Chrome cuando la extension esta vinculada y NO esta registrando (o hay llamadas trabadas).
 // "tracker-closed" NO cuenta: con la ventanita cerrada las llamadas esperan en la cola y no se pierden.
 export function badgeFor(state, extra = {}) {
   if (!state?.accountScope) return { text: '', title: BADGE_TITLE };
   if (state.mode !== 'auto' || BADGE_PROBLEMS.has(state.attention)) return { text: '!', title: 'Propio: la extensión NO está registrando. Abrí la ventanita para ver por qué.' };
   if (Number(state.diagnostic?.oddRun) >= SIGNALS_ODD_LIMIT) return { text: '!', title: 'Propio: parece que cambió sus señales de llamadas y la extensión podría no registrarlas. Abrí la ventanita.' };
+  const prep = state.preparation || {}, nowMs = Number.isFinite(extra.now) ? extra.now : Date.now();
+  if (Number(prep.startTries?.count) >= START_ATTEMPTS_MAX && nowMs - Number(prep.startTries.lastAt) < START_BACKOFF_MS) return { text: '!', title: 'Propio: la extensión intentó ponerte disponible varias veces y Propio no respondió a Start Calls. Revisá el portal o pulsalo vos.' };
+  if (prep.controlLost?.since && nowMs - prep.controlLost.since >= CONTROL_LOST_LIMIT_MS && nowMs - prep.controlLost.seenAt < 60000) return { text: '!', title: 'Propio: la extensión no encuentra el botón Start Calls en el portal. Si Propio cambió sus textos, abrí la ventanita.' };
   // Parte 5: sin sesion propia del worker (falta, vencida o de otra cuenta) NO puede trabajar con todo cerrado; el resto de fallas del modo todo cerrado se ven solo en el cuadro.
   if (extra.workerSession) return { text: '!', title: 'Propio: la extensión no puede trabajar con todo cerrado porque falta la sesión propia del worker. Abrí la ventanita y tocá «Conectar sesión del worker».' };
   // Sesion de Propio cerrada: hay una pestaña del portal con la sesion cerrada y ninguna con la sesion abierta.
@@ -56,7 +65,7 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
   let serial = Promise.resolve(), flushing = null, acceptedLease = null, leaseDeadline = 0;
   let shownBadge = null, workerSessionProblem = false;
   const showBadge = async state => {
-    const badge = badgeFor(state, { workerSession: workerSessionProblem }), key = `${badge.text}|${badge.title}`;
+    const badge = badgeFor(state, { workerSession: workerSessionProblem, now: now() }), key = `${badge.text}|${badge.title}`;
     if (shownBadge === key) return;
     try {
       await api.action?.setBadgeText?.({ text: badge.text });
@@ -131,6 +140,7 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
       state.preparation.doneFor = state.preparation.plan.startAt;
       if (state.preparation.pendingPause) finishResume(state);
     }
+    if (event?.type === 'call-start') state.preparation.startTries = { count: 0, lastAt: 0 };
     if (event?.type === 'call-end' && validateBridgeEvent(event, now())) state.completed++;
     if (event?.type === 'call-end' && validateBridgeEvent(event, now())) state.preparation.spacing.lastEndedAt = event.at;
     // Latido: la hora de inicio cuenta como "ultimo momento visto" de la llamada.
@@ -291,7 +301,7 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
   function setAvailabilityPaused(state, paused, fromPortal = false) {
     state.preparation.availabilityPaused = paused;
     state.preparation.manualStopDay = paused && fromPortal ? dayOf(state.preparation.plan?.startAt) || dayOf(now()) : null;
-    if (!paused) return;
+    if (!paused) { state.preparation.startTries = { count: 0, lastAt: 0 }; return; }
     state.queue = state.queue.filter(item => item.event.type !== 'pause-end');
     if (state.preparation.pendingPause) state.preparation.pendingPause.requestId = null;
   }
@@ -353,6 +363,8 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
   function prepareFirst(state, tabId, packet) {
     const prep = state.preparation, plan = validateBridgePlan(prep.plan, now());
     prep.spacing.waitUntil = null;
+    const lost = prep.controlLost || { since: 0, seenAt: 0 };
+    prep.controlLost = { since: 0, seenAt: 0 };
     if (plan?.hasCall || plan?.ended || state.tabs[tabId]?.call === 'connected') { if (plan) prep.doneFor = plan.startAt; }
     const hold = reason => { prep.waitReason = reason; return { prepare: false, stopCalls: false }; };
     const command = action => {
@@ -399,7 +411,15 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
       return command('stop');
     }
     if (!firstReady && !resumeReady && !spacingReady) return hold(prep.enabled && (prep.doneFor === plan.startAt || plan.hasCall) ? 'first-done' : !prep.enabled && spacing.enabled === true && !plan.hasCall ? 'first-call-wait' : 'off');
-    if (packet.offline !== true) return hold(packet.available === true ? 'available' : 'offline-control');
+    if (packet.offline !== true) {
+      if (packet.available === true) prep.startTries = { count: 0, lastAt: 0 };
+      else prep.controlLost = { since: lost.since && now() - lost.seenAt < 60000 ? lost.since : now(), seenAt: now() };
+      return hold(packet.available === true ? 'available' : 'offline-control');
+    }
+    if ((prep.startTries?.count || 0) >= START_ATTEMPTS_MAX) {
+      if (now() - prep.startTries.lastAt < START_BACKOFF_MS) return hold('start-failing');
+      prep.startTries = { count: 0, lastAt: 0 };
+    }
     if (now() - prep.lastAttemptAt < 15000) return hold('retry');
     prep.lastAttemptAt = now();
     prep.waitReason = 'starting';
@@ -552,6 +572,7 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
             !tab || tab.documentId !== packet.documentId || tab.session !== 'authenticated' || tab.call !== 'idle' ||
             Object.values(state.tabs).some(item => item.active || ['incoming','connected'].includes(item.call))) return { ok: false };
         prep.command = null;
+        if (command.action === 'start') prep.startTries = { count: (prep.startTries?.count || 0) + 1, lastAt: now() };
         return { ok: true, authorizationUntil: acceptedLease.expiresAt };
       });
     }

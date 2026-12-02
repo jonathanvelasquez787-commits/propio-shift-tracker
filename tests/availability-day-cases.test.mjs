@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createBridgeWorker } from '../extension/propio-bridge/bridge-worker.js';
+import { createBridgeWorker, badgeFor } from '../extension/propio-bridge/bridge-worker.js';
 import { PORTAL_ORIGIN, TRACKER_ORIGIN } from '../js/propio-bridge-rules.js';
 
 const start = Date.parse('2026-10-15T14:00:00Z'), scope = 'a'.repeat(64);
@@ -30,6 +30,7 @@ function fixture(offset = 600000) {
   return { storage, events, iso, send, observe, portal, documentId, now: () => clock,
     plan: update => { plan = update; }, advance: amount => { clock += amount; }, targets: values => { targets = values; },
     ack: value => { result = value; }, restart: () => { worker = create(); },
+    confirm: (commandId, sender = portal) => worker.message({ kind: 'confirm-automation-action', commandId, documentId }, sender),
     native: (action, sender = portal, doc = documentId) => worker.message({ kind: 'portal-manual-availability', action, documentId: doc }, sender),
     async enable() { await send({ kind: 'pair' }); await send({ kind: 'mode', mode: 'auto' }); await send({ kind: 'spacing', enabled: true, minutes: 3 }); } };
 }
@@ -282,4 +283,63 @@ test('official-history changes follow the visible ACW instead of an independent 
   f.advance(120001);
   f.plan({ acw: { startedAt: f.iso(start + 60000), observedAt: f.iso(f.now()) } });
   assert.equal((await f.observe()).prepare, true);
+});
+
+const tries = f => f.storage['bridge-v1'].preparation.startTries;
+
+test('Start Calls waits five minutes after five confirmed attempts that never make you available', async () => {
+  const f = fixture(); await f.enable();
+  const badge = () => badgeFor(f.storage['bridge-v1'], { now: f.now() });
+  for (let i = 0; i < 5; i++) {
+    const answer = await f.observe();
+    assert.equal(answer.prepare, true, `attempt ${i + 1} is authorized`);
+    assert.equal((await f.confirm(answer.commandId)).ok, true);
+    f.advance(16000);
+  }
+  assert.equal((await f.observe()).prepare, false);
+  assert.equal(f.storage['bridge-v1'].preparation.waitReason, 'start-failing');
+  assert.equal(badge().text, '!');
+  assert.match(badge().title, /Start Calls/);
+  f.advance(240000);
+  assert.equal((await f.observe()).prepare, false, 'still waiting inside the five minutes');
+  f.advance(120000);
+  assert.equal((await f.observe()).prepare, true, 'after the wait a fresh batch of attempts starts');
+  assert.equal(badge().text, '');
+});
+
+test('unconfirmed attempts, a call or being available again do not count toward the Start Calls limit', async () => {
+  const f = fixture(); await f.enable();
+  for (let i = 0; i < 8; i++) { assert.equal((await f.observe()).prepare, true); f.advance(16000); }
+  assert.equal(tries(f).count, 0, 'an authorization whose click was never confirmed is not an attempt');
+  for (let i = 0; i < 4; i++) { const answer = await f.observe(); await f.confirm(answer.commandId); f.advance(16000); }
+  assert.equal(tries(f).count, 4);
+  await f.observe({ offline: false, available: true });
+  assert.equal(tries(f).count, 0, 'being available again clears the count');
+  for (let i = 0; i < 4; i++) { const answer = await f.observe(); await f.confirm(answer.commandId); f.advance(16000); }
+  await f.observe({ call: 'connected', offline: false, signal: 'accepted' });
+  assert.equal(tries(f).count, 0, 'a started call clears the count');
+  for (let i = 0; i < 5; i++) { const answer = await f.observe({ call: 'idle' }); await f.confirm(answer.commandId); f.advance(16000); }
+  assert.equal((await f.send({ kind: 'pause-availability', paused: true })).ok, true);
+  await f.send({ kind: 'pause-availability', paused: false });
+  assert.equal(tries(f).count, 0, 'resuming starts a fresh batch');
+});
+
+test('the Chrome icon warns only after the Start Calls control stays missing for three minutes', async () => {
+  const f = fixture(); await f.enable();
+  const badge = () => badgeFor(f.storage['bridge-v1'], { now: f.now() });
+  const missing = () => f.observe({ offline: false, available: false });
+  for (let i = 0; i < 8; i++) { await missing(); f.advance(20000); }
+  assert.equal(f.storage['bridge-v1'].preparation.waitReason, 'offline-control');
+  assert.equal(badge().text, '', 'two minutes forty seconds is still normal');
+  for (let i = 0; i < 4; i++) { await missing(); f.advance(20000); }
+  assert.equal(badge().text, '!');
+  assert.match(badge().title, /Start Calls/);
+  f.advance(61000);
+  assert.equal(badge().text, '', 'without new readings the warning does not outlive the portal');
+  await missing();
+  assert.equal(badge().text, '', 'a new episode starts counting from zero');
+  for (let i = 0; i < 10; i++) { f.advance(20000); await missing(); }
+  assert.equal(badge().text, '!');
+  await f.observe();
+  assert.equal(badge().text, '', 'finding the control again clears the warning');
 });

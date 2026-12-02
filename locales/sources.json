@@ -5984,6 +5984,12 @@
       "js/detail-views.js"
     ]
   },
+  "s_6b6521ca": {
+    "source": "La extensión lo intentó varias veces sin éxito y espera unos minutos. Podés pulsar Start Calls vos.",
+    "files": [
+      "js/automation-ui.js"
+    ]
+  },
   "s_6b75c5eb": {
     "source": "Han pasado {minutes} minutos de trabajo sin llamadas · puedes retomar a tu ritmo",
     "files": [
@@ -7994,6 +8000,12 @@
   },
   "s_8c626ae6": {
     "source": "Sin confirmar",
+    "files": [
+      "js/automation-ui.js"
+    ]
+  },
+  "s_8c668a90": {
+    "source": "Propio no respondió a Start Calls",
     "files": [
       "js/automation-ui.js"
     ]
