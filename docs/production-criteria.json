@@ -1973,7 +1973,7 @@
           ]
         },
         {
-          "file": "tests/bridge-plan-modulo.test.mjs", "namedCases": ["el modulo del plan se importa y calcula sin pantalla ni sistema de idiomas", "el ACW del plan arranca en el fin de la ultima llamada y se renueva al instante", "dia libre y modo freelancer sin turno no tienen plan; freelancer con turno usa el turno real", "el guardia de pestana al dia y el estado del turno siguen funcionando fuera de la app"]},
+          "file": "tests/bridge-plan-modulo.test.mjs", "namedCases": ["el modulo del plan se importa y calcula sin pantalla ni sistema de idiomas", "el ACW del plan arranca en el fin de la ultima llamada y se renueva al instante", "dia libre y modo freelancer sin turno no tienen plan; freelancer con turno usa el turno real", "el guardia de pestana al dia y el estado del turno siguen funcionando fuera de la app", "un break o lunch ya tomado antes de la hora planeada ya no se espera, aunque no se toque con el horario"]},
         {
           "file": "tests/propio-acw-plan.test.mjs",
           "namedCases": [

@@ -1019,7 +1019,23 @@ export function getPropioBridgePlan() {
   const pauseDuration = state.activePause ? referenceDurationMinForActivePause(currentShiftAccountingDayKey(day)) : null;
   const lastPause = state.pauseHistory.filter(pause => Date.parse(pause.endedAt) >= since && Date.parse(pause.endedAt) <= day.getTime())
     .sort((a, b) => Date.parse(b.endedAt) - Date.parse(a.endedAt))[0];
-  const scheduledPauses = freelance ? [] : reinforcementScheduleIntervals(accountingDay).filter(slot => ['break','lunch'].includes(String(slot.type).toLowerCase()))
+  const takenPauses = state.pauseHistory.filter(pause => ['break','lunch'].includes(String(pause.type).toLowerCase()) &&
+    Date.parse(pause.endedAt) >= since && Date.parse(pause.endedAt) <= day.getTime());
+  const plannedSlots = freelance ? [] : reinforcementScheduleIntervals(accountingDay).filter(slot => ['break','lunch'].includes(String(slot.type).toLowerCase()));
+  // Un Break/Lunch ya terminado cuenta como el planeado más cercano de su tipo (uno por uno, hasta
+  // PAUSE_SLOT_MAX_DISTANCE_MIN), aunque se haya tomado antes y no se toque con el horario.
+  const takenPairs = [];
+  plannedSlots.forEach((slot, si) => takenPauses.forEach((pause, pi) => {
+    const dist = Math.abs(Date.parse(pause.startedAt) - Date.parse(slot.startedAt));
+    if (String(pause.type).toLowerCase() === String(slot.type).toLowerCase() && dist <= PAUSE_SLOT_MAX_DISTANCE_MIN * 60000) takenPairs.push({ si, pi, dist });
+  }));
+  takenPairs.sort((a, b) => a.dist - b.dist);
+  const takenSlots = new Set(), takenUsed = new Set();
+  for (const pair of takenPairs) {
+    if (takenSlots.has(pair.si) || takenUsed.has(pair.pi)) continue;
+    takenSlots.add(pair.si); takenUsed.add(pair.pi);
+  }
+  const scheduledPauses = plannedSlots.filter((slot, si) => !takenSlots.has(si))
     .map(slot => ({ type: String(slot.type).toLowerCase(), startedAt: Math.max(start.getTime(), Date.parse(slot.startedAt)), endedAt: Math.min(end.getTime(), Date.parse(slot.endedAt)) }))
     .filter(slot => slot.startedAt < slot.endedAt)
     .map(slot => ({ type: slot.type, startedAt: new Date(slot.startedAt).toISOString(), endedAt: new Date(slot.endedAt).toISOString() }));
