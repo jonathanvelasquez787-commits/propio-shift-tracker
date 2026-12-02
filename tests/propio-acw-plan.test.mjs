@@ -20,7 +20,7 @@ function fixture() {
     getShiftWindow: () => ({ start: '18:00', end: '22:00' }), getDayNote: () => null,
     callDateToDate: () => new Date(iso('00:00:00')), dateAtTime: (date, time) => new Date(iso(time + ':00')),
     referenceDurationMinForActivePause: () => 10, currentShiftAccountingDayKey: () => '10/15/2026',
-    reinforcementScheduleIntervals: () => [], callsForDay: () => h.calls,
+    reinforcementScheduleIntervals: () => [], PAUSE_MIN_COUNTED_MIN: 5, callsForDay: () => h.calls,
     dayShiftBounds: () => ({ live: !h.state.shiftEndedAt, start: new Date(h.state.shiftStartedAt) }),
     dayPauseIntervals: () => h.state.pauseHistory.map(p => ({ start: new Date(p.startedAt), end: new Date(p.endedAt) })) };
   h.dayWorkBounds = () => h.dayShiftBounds();

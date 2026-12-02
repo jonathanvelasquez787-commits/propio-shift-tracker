@@ -11,7 +11,7 @@ const KEY = 'bridge-v1';
 const URLS = [`${PORTAL_ORIGIN}/*`, ...TWILIO_EVENT_ORIGINS.map(origin => `${origin}/v4/EndpointEvents*`)];
 const SIGN_OUT_DESTINATIONS = new Set(['https://propio.com', 'https://www.propio.com']);
 const fresh = () => ({ mode: 'observe', accountScope: null, tabs: {}, session: null, queue: [], completed: 0, last: [], attention: null,
-  preparation: { enabled: false, availabilityPaused: false, plan: null, doneFor: null, lastAttemptAt: 0,
+  preparation: { enabled: false, availabilityPaused: false, manualStopDay: null, plan: null, doneFor: null, lastAttemptAt: 0,
     spacing: { enabled: false, minutes: 2, lastEndedAt: null }, waitReason: null,
     resume: { break: false, lunch: false, mode: 'manual' }, pendingPause: null, resumedPauses: [], reinforcement: null } });
 const BADGE_PROBLEMS = new Set(['queue-full', 'expired-event', 'event-rejected', 'tracker-needs-review']);
@@ -270,8 +270,13 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
     if (prep.pendingPause) prep.resumedPauses = [...prep.resumedPauses, prep.pendingPause.startedAt].slice(-100);
     prep.pendingPause = null;
   }
-  function setAvailabilityPaused(state, paused) {
+  function dayOf(value) {
+    const date = new Date(value);
+    return Number.isFinite(date.getTime()) ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}` : null;
+  }
+  function setAvailabilityPaused(state, paused, fromPortal = false) {
     state.preparation.availabilityPaused = paused;
+    state.preparation.manualStopDay = paused && fromPortal ? dayOf(state.preparation.plan?.startAt) || dayOf(now()) : null;
     if (!paused) return;
     state.queue = state.queue.filter(item => item.event.type !== 'pause-end');
     if (state.preparation.pendingPause) state.preparation.pendingPause.requestId = null;
@@ -291,6 +296,8 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
     const nextDeadline = acceptedLease ? performance.now() + Date.parse(acceptedLease.expiresAt) - now() : 0;
     leaseDeadline = sameLease ? Math.min(leaseDeadline, nextDeadline) : nextDeadline;
     if (!plan) return;
+    const planDay = prep.availabilityPaused && prep.manualStopDay ? dayOf(validateBridgePlan(plan, now())?.startAt) : null;
+    if (planDay && planDay > prep.manualStopDay) { prep.availabilityPaused = false; prep.manualStopDay = null; }
     if (plan.ended) { cancelPending(); return; }
     const active = plan.pause;
     const pending = prep.pendingPause;
@@ -562,7 +569,7 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
         const tab = state.tabs[sender.tab.id];
         if (!state.session || tab?.session !== 'authenticated' || tab.documentId !== packet.documentId || tab.blockedDocument === packet.documentId ||
             now() < Date.parse(tab.seenAt) || now() - Date.parse(tab.seenAt) > 15000) return { ok: false, reason: 'session-not-confirmed' };
-        setAvailabilityPaused(state, packet.action === 'stop');
+        setAvailabilityPaused(state, packet.action === 'stop', true);
         record(state, packet.action === 'stop' ? 'manual-stop' : 'manual-start', new Date(now()).toISOString(), null);
         return { ok: true };
       });

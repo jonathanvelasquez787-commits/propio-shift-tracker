@@ -93,4 +93,10 @@ test('un break o lunch ya tomado antes de la hora planeada ya no se espera, aunq
   try { assert.deepEqual(starts(getPropioBridgePlan()), ['break 9:10']); } finally { done(); }
   load({ now: at(16, 11, 45), state: { ...shift, pauseHistory: [pause('lunch', [11, 10], [11, 35])] } });
   try { assert.deepEqual(starts(getPropioBridgePlan()), ['break 9:10', 'break 11:40']); } finally { done(); }
+  // Una pausa de segundos (tocada por error) no libera el planeado; una de 5 minutos si.
+  const brief = (type, from, ms) => ({ id: `${type}-brief`, type, startedAt: at(16, ...from).toISOString(), endedAt: new Date(at(16, ...from).getTime() + ms).toISOString() });
+  load({ now: at(16, 12, 30), state: { ...shift, pauseHistory: [brief('lunch', [12, 0], 20000)] } });
+  try { assert.deepEqual(starts(getPropioBridgePlan()), ['break 9:10', 'break 11:40', 'lunch 13:05']); } finally { done(); }
+  load({ now: at(16, 12, 30), state: { ...shift, pauseHistory: [brief('lunch', [12, 0], 5 * 60000)] } });
+  try { assert.deepEqual(starts(getPropioBridgePlan()), ['break 9:10', 'break 11:40']); } finally { done(); }
 });
