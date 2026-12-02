@@ -126,6 +126,35 @@ test('a manual Stop in Propio lasts the rest of that shift day only, while a pop
   assert.equal(f.storage['bridge-v1'].preparation.availabilityPaused, true, 'the popup pause is explicit and waits for Resume');
 });
 
+test('a manual Start Calls inside a planned Break or Lunch skips that block only', async () => {
+  const f = fixture(); await f.enable();
+  const slot = { type: 'break', startedAt: f.iso(start + 300000), endedAt: f.iso(start + 1800000) };
+  const later = { type: 'lunch', startedAt: f.iso(start + 7200000), endedAt: f.iso(start + 10800000) };
+  f.plan({ scheduledPauses: [slot, later] });
+  assert.equal((await f.observe()).prepare, false);
+  assert.equal(f.storage['bridge-v1'].preparation.waitReason, 'pause', 'without a choice the planned block is waited for');
+  assert.equal((await f.native('start')).ok, true);
+  assert.equal((await f.observe()).prepare, true, 'the user chose to take calls, so the planned block no longer holds availability');
+  assert.equal(f.storage['bridge-v1'].preparation.skippedPauses.length, 1);
+  assert.equal(f.storage['bridge-v1'].preparation.plan.scheduledPauses.length, 1);
+  f.restart(); f.advance(7200000 - 600000 + 60000); f.plan({ scheduledPauses: [slot, later] });
+  assert.equal((await f.observe()).prepare, false);
+  assert.equal(f.storage['bridge-v1'].preparation.waitReason, 'pause', 'the next planned block is still waited for');
+  const g = fixture(); await g.enable(); g.plan({ scheduledPauses: [{ ...slot, startedAt: g.iso(start + 3600000), endedAt: g.iso(start + 4500000) }] });
+  await g.observe(); assert.equal((await g.native('start')).ok, true);
+  assert.deepEqual(g.storage['bridge-v1'].preparation.skippedPauses, [], 'a Start outside any planned block skips nothing');
+});
+
+test('a Break that ended while the worker was away still resumes calls within the late margin', async () => {
+  for (const [late, expected] of [[20 * 60000, true], [40 * 60000, false]]) {
+    const f = fixture(3600000); await f.enable();
+    await f.send({ kind: 'resume-options', break: true, lunch: true, mode: 'manual' });
+    const pause = { type: 'break', startedAt: f.iso(start + 300000), endedAt: f.iso(f.now() - late) };
+    f.plan({ lastPause: pause, acw: { startedAt: pause.endedAt, observedAt: pause.endedAt } });
+    assert.equal((await f.observe()).prepare, expected, `a Break that ended ${late / 60000} minutes ago`);
+  }
+});
+
 test('manual availability messages require this authenticated top-level portal document', async () => {
   const f = fixture(); await f.enable(); await f.observe({ call: 'incoming', offline: false });
   for (const sender of [{ ...f.portal, frameId: 1 }, { ...f.portal, url: TRACKER_ORIGIN }, { ...f.portal, id: 'foreign-id' }]) {

@@ -11,7 +11,7 @@ const KEY = 'bridge-v1';
 const URLS = [`${PORTAL_ORIGIN}/*`, ...TWILIO_EVENT_ORIGINS.map(origin => `${origin}/v4/EndpointEvents*`)];
 const SIGN_OUT_DESTINATIONS = new Set(['https://propio.com', 'https://www.propio.com']);
 const fresh = () => ({ mode: 'observe', accountScope: null, tabs: {}, session: null, queue: [], completed: 0, last: [], attention: null,
-  preparation: { enabled: false, availabilityPaused: false, manualStopDay: null, plan: null, doneFor: null, lastAttemptAt: 0,
+  preparation: { enabled: false, availabilityPaused: false, manualStopDay: null, skippedPauses: [], plan: null, doneFor: null, lastAttemptAt: 0,
     spacing: { enabled: false, minutes: 2, lastEndedAt: null }, waitReason: null,
     resume: { break: false, lunch: false, mode: 'manual' }, pendingPause: null, resumedPauses: [], reinforcement: null } });
 const BADGE_PROBLEMS = new Set(['queue-full', 'expired-event', 'event-rejected', 'tracker-needs-review']);
@@ -25,6 +25,8 @@ export const SLEEP_GAP_MS = 3 * 60000;
 // SILENT: la pestaña no reporta nada durante tanto tiempo (pagina congelada).
 export const IDLE_LIMIT_MS = 2 * 60000;
 export const SILENT_LIMIT_MS = 5 * 60000;
+// Margen para retomar las llamadas tras un Break/Lunch que terminó antes de que el worker se enterara (PC dormida, plan tardío).
+export const LATE_RESUME_LIMIT_MS = 30 * 60000;
 export const CALL_MAX_MS = 250 * 60000;
 // Marca "!" en el icono de Chrome cuando la extension esta vinculada y NO esta registrando (o hay llamadas trabadas).
 // "tracker-closed" NO cuenta: con la ventanita cerrada las llamadas esperan en la cola y no se pierden.
@@ -270,6 +272,18 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
     if (prep.pendingPause) prep.resumedPauses = [...prep.resumedPauses, prep.pendingPause.startedAt].slice(-100);
     prep.pendingPause = null;
   }
+  const slotKey = slot => `${slot.type}|${slot.startedAt}`;
+  const withoutSkipped = (plan, skipped) => plan && skipped?.length && Array.isArray(plan.scheduledPauses)
+    ? { ...plan, scheduledPauses: plan.scheduledPauses.filter(slot => !skipped.includes(slotKey(slot))) } : plan;
+  // Un Start Calls tocado a mano dentro de un Break/Lunch planeado lo da por saltado: la extensión deja de esperarlo.
+  function skipActivePlannedPauses(state) {
+    const prep = state.preparation;
+    if (!validateBridgePlan(prep.plan, now())) return;
+    const active = (prep.plan.scheduledPauses || []).filter(slot => now() >= Date.parse(slot.startedAt) && now() < Date.parse(slot.endedAt));
+    if (!active.length) return;
+    prep.skippedPauses = [...(prep.skippedPauses || []), ...active.map(slotKey)].slice(-20);
+    prep.plan = withoutSkipped(prep.plan, prep.skippedPauses);
+  }
   function dayOf(value) {
     const date = new Date(value);
     return Number.isFinite(date.getTime()) ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}` : null;
@@ -289,7 +303,7 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
       if (requestId) state.queue = state.queue.filter(item => item.event.id !== requestId);
       prep.pendingPause = null;
     };
-    prep.plan = plan;
+    prep.plan = withoutSkipped(plan, prep.skippedPauses);
     const lease = validateAutomationLease(plan?.automationLease, now());
     const sameLease = lease && JSON.stringify(lease) === JSON.stringify(acceptedLease);
     acceptedLease = lease && lease.owner === state.coordinationOwner ? lease : null;
@@ -314,7 +328,7 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
       if (plan.lastPause?.startedAt === prep.pendingPause.startedAt && plan.lastPause.endedAt) prep.pendingPause.endedAt = plan.lastPause.endedAt;
       else if (!prep.pendingPause.endedAt) cancelPending();
     } else if (plan.lastPause?.endedAt && prep.resume[plan.lastPause.type] && !prep.resumedPauses.includes(plan.lastPause.startedAt) &&
-        now() - Date.parse(plan.lastPause.endedAt) <= 300000 && (!plan.lastCallEndedAt || Date.parse(plan.lastCallEndedAt) <= Date.parse(plan.lastPause.endedAt))) {
+        now() - Date.parse(plan.lastPause.endedAt) <= LATE_RESUME_LIMIT_MS && (!plan.lastCallEndedAt || Date.parse(plan.lastCallEndedAt) <= Date.parse(plan.lastPause.endedAt))) {
       prep.pendingPause = { ...plan.lastPause, endsAt: null, requestId: null };
     }
   }
@@ -570,6 +584,7 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
         if (!state.session || tab?.session !== 'authenticated' || tab.documentId !== packet.documentId || tab.blockedDocument === packet.documentId ||
             now() < Date.parse(tab.seenAt) || now() - Date.parse(tab.seenAt) > 15000) return { ok: false, reason: 'session-not-confirmed' };
         setAvailabilityPaused(state, packet.action === 'stop', true);
+        if (packet.action === 'start') skipActivePlannedPauses(state);
         record(state, packet.action === 'stop' ? 'manual-stop' : 'manual-start', new Date(now()).toISOString(), null);
         return { ok: true };
       });
