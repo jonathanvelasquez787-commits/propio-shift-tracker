@@ -25,7 +25,7 @@ test('approved placements keep the existing Home controls and one copy of each d
  for(const id of ['callsSection','earningsAccordion','scheduleAccordion','blocksView','blocksCallsView'])assert.equal(within(id,'pageHome'),true,id);
  for(const id of ['earningsDayBreakdown','earningsCycleBreakdown','workDayReviewDetails'])assert.equal(within(id,'pageReports'),true,id);
  assert.equal(ids.has('automationPanel'),false);
- assert.match(fs.readFileSync(new URL('../extension/propio-bridge/popup.html',import.meta.url),'utf8'),/id="automationPanel"/);
+ assert.match(fs.readFileSync(new URL('../js/extension-box.js',import.meta.url),'utf8'),/'automationPanel'/);
  assert.equal(ids.has('automationStatusBtn'),false);
  assert.equal(ids.has('workDayReviewBtn'),false);
  assert.equal(within('acwLiveChip','heroSection'),true);

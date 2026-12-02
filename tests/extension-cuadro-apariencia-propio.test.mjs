@@ -5,11 +5,11 @@ import { readFileSync } from 'node:fs';
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const box = read('js/extension-box.js');
 
-test('apariencia de Propio: el cuadro usa las mismas claves que la ventanita vieja', () => {
-  const popup = read('extension/propio-bridge/popup.js');
+test('apariencia de Propio: el cuadro usa las mismas claves que el portal', () => {
+  const pill = read('extension/propio-bridge/acw-pill.js');
   const dark = read('extension/propio-bridge/portal-dark-mode.js');
   const layoutKey = box.match(/LAYOUT_KEY = '([^']+)'/)[1], darkKey = box.match(/DARK_KEY = '([^']+)'/)[1];
-  assert.ok(popup.includes(`const layoutKey = '${layoutKey}'`));
+  assert.ok(pill.includes(`originalLayoutKey = '${layoutKey}'`));
   assert.ok(dark.includes(`portalDarkKey = '${darkKey}'`));
   assert.match(box, /\{ enabled, revision: globalThis\.crypto\.randomUUID\(\) \}/);
   assert.match(box, /set\(\{ \[DARK_KEY\]: \{ enabled \} \}\)/);

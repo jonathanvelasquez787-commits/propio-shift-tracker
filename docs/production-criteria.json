@@ -993,7 +993,6 @@
             "una app vieja sin soporte responde update-tracker y no manda ajustes inventados",
             "el worker guarda el estado que avisa la app y el popup lo manda a la pestaña vinculada",
             "el worker rechaza valores raros, cuentas sin vincular, remitentes ajenos y respuestas fallidas",
-            "el popup tiene su tarjeta entre ACW y Apariencia, apagada y deshabilitada sin vínculo",
             "el script de contenido de la extensión reenvía los ajustes solo a la pestaña vinculada"
           ]
         },
@@ -1024,7 +1023,7 @@
         {
           "file": "tests/extension-cuadro-que-hara.test.mjs",
           "namedCases": [
-            "cuadro «Qué hará la extensión ahora»: usa el mismo motor y los mismos ids que la ventanita vieja",
+            "cuadro «Qué hará la extensión ahora»: usa el motor de estado y trae todos sus ids",
             "cuadro «Qué hará la extensión ahora»: empieza abierta y recuerda si la cierran"
           ]
         },
@@ -1116,7 +1115,7 @@
         {
           "file": "tests/extension-cuadro-apariencia-propio.test.mjs",
           "namedCases": [
-            "apariencia de Propio: el cuadro usa las mismas claves que la ventanita vieja",
+            "apariencia de Propio: el cuadro usa las mismas claves que el portal",
             "apariencia de Propio: los dos interruptores salen justo debajo de Registrar mi actividad"
           ]
         },
@@ -1125,18 +1124,6 @@
           "namedCases": [
             "cuadro de disponibilidad: los valores salen igual que en la ventanita vieja",
             "cuadro de disponibilidad: cada control manda el mismo paquete que la ventanita vieja"
-          ]
-        },
-        {
-          "file": "tests/popup-pause-text.test.mjs",
-          "namedCases": [
-            "popup: \"Pausar disponibilidad automática\" se explica sin jerga",
-            "popup: las opciones de volver a estar disponible dicen \"Estar disponible\"",
-            "popup: \"Abrir Shift Tracker\" queda a la derecha de \"Revisar conexión\"",
-            "popup: \"Revisar conexión\" muestra un aviso cuando termina bien",
-            "popup: los textos de Más opciones son cortos",
-            "popup: ya no tiene \"Solo registrar en esta PC\" ni \"Cómo funciona la espera\"",
-            "popup: ya no tiene la tarjeta \"Más sobre la disponibilidad\""
           ]
         }
       ]
@@ -1611,9 +1598,7 @@
         {
           "file": "tests/senales-pendientes-lista.test.mjs",
           "namedCases": [
-            "el recuadro de eventos pendientes tiene la lista de senales y el boton de descartar",
-            "el trabajador manda el tipo y la hora de cada senal pendiente, sin mas datos",
-            "descartar desde el recuadro avisa que quedo listo"
+            "el trabajador manda el tipo y la hora de cada senal pendiente, sin mas datos"
           ]
         },
         {
@@ -1851,12 +1836,6 @@
             "Avisos: una sola lista unida, sin plegables ni tarjetas anidadas por grupo",
             "Avisos: la lista unida no deja fondo ni borde propio en cada aviso",
             "Avisos: se conservan los campos de cada aviso"
-          ]
-        },
-        {
-          "file": "tests/extension-popup-simple.test.mjs",
-          "namedCases": [
-            "popup de la extensión: estado, registro y disponibilidad a la vista; el resto en \"Más opciones\""
           ]
         },
         {
@@ -2315,8 +2294,7 @@
         "extension/propio-bridge/classic-portal.js",
         "extension/propio-bridge/original-portal-content.js",
         "extension/propio-bridge/original-portal-entry.js",
-        "extension/propio-bridge/bridge-worker.js",
-        "extension/propio-bridge/popup.js"
+        "extension/propio-bridge/bridge-worker.js"
       ],
       "tests": [
         {
@@ -2407,8 +2385,7 @@
       "acceptance": "Horario, pausas y elección manual preceden a ACW; tracker ausente no conserva autorización; ofertas y llamadas no se interrumpen.",
       "sources": [
         "extension/propio-bridge/bridge-worker.js",
-        "extension/propio-bridge/portal-observer.js",
-        "extension/propio-bridge/popup.js"
+        "extension/propio-bridge/portal-observer.js"
       ],
       "tests": [
         {

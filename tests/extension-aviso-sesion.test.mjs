@@ -15,7 +15,7 @@ function chrome() {
     tabs: { onRemoved: { addListener() {} }, get: async () => { throw new Error('no tab'); }, query: async () => [{ id: 10 }], sendMessage: async (_id, message) => message.kind === 'identify-tracker' ? { accountScope } : { status: 'ok' } },
     action: { setBadgeText: async ({ text }) => { icon.text = text; }, setBadgeBackgroundColor: async () => {}, setTitle: async ({ title }) => { icon.title = title; } } };
   const worker = createBridgeWorker(api, { now: () => Date.parse('2026-11-22T15:00:00.000Z'), randomId: () => 'ses-event-0000000001' });
-  const sender = { id: 'ses-extension', url: api.runtime.getURL('popup.html') };
+  const sender = { id: 'ses-extension', url: api.runtime.getURL('panel.html') };
   const portal = tabId => ({ id: 'ses-extension', frameId: 0, tab: { id: tabId }, url: `${PORTAL_ORIGIN}/` });
   const observe = (tabId, session) => worker.message({ kind: 'portal-observation', session, call: 'idle', documentId: `doc-${tabId}-abcdefghij`, observedAt: new Date(Date.parse('2026-11-22T15:00:00.000Z')).toISOString() }, portal(tabId));
   return { worker, sender, icon, store, observe };

@@ -71,6 +71,6 @@ test('opening the tracker reuses an existing tab rather than adding another writ
   const actions=[],api={runtime:{id:'extension',getURL:name=>'chrome-extension://extension/'+name},
     tabs:{query:async()=>[{id:7,windowId:9}],update:async(id,options)=>actions.push({id,options}),create:async()=>{throw Error('Duplicate tab');}},
     windows:{update:async(id,options)=>actions.push({id,options})}};
-  const worker=createBridgeWorker(api);const result=await worker.message({kind:'open-tracker'},{id:'extension',url:api.runtime.getURL('popup.html')});
+  const worker=createBridgeWorker(api);const result=await worker.message({kind:'open-tracker'},{id:'extension',url:api.runtime.getURL('panel.html')});
   assert.equal(result.ok,true);assert.deepEqual(actions,[{id:7,options:{active:true}},{id:9,options:{focused:true}}]);
 });

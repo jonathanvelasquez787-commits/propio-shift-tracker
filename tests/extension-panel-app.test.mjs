@@ -34,6 +34,6 @@ test('dentro de la extension la app muestra el boton de Google en vez de irse a 
 });
 
 test('la ventanita de la extension tiene el boton para abrir el panel lateral', () => {
-  assert.ok(read('extension/propio-bridge/popup.html').includes('id="openPanel"'));
-  assert.ok(read('extension/propio-bridge/popup.js').includes('chrome.sidePanel.open'));
+  const box = read('js/extension-box.js');
+  assert.ok(box.includes("'extBoxSide'") && box.includes('sidePanel.open'));
 });

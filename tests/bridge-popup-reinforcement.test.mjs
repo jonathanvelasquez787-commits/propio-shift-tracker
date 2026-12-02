@@ -7,7 +7,7 @@ import { createBridgeWorker } from '../extension/propio-bridge/bridge-worker.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const scope = 'c'.repeat(64);
-const popupSender = { id: 'extension-id', url: 'chrome-extension://extension-id/popup.html' };
+const popupSender = { id: 'extension-id', url: 'chrome-extension://extension-id/panel.html' };
 const trackerSender = { id: 'extension-id', frameId: 0, tab: { id: 10 }, url: `${TRACKER_ORIGIN}/app.html` };
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -88,20 +88,6 @@ test('el worker rechaza valores raros, cuentas sin vincular, remitentes ajenos y
   const failed = await f.worker.message({ kind: 'reinforcement', celebrate: true, ask: true }, popupSender);
   assert.deepEqual(failed, { ok: false, reason: 'app-timeout' });
   assert.deepEqual((await f.worker.message({ kind: 'status' }, popupSender)).preparation.reinforcement, { celebrate: false, ask: false }, 'si la app no confirma, el popup no cambia');
-});
-
-test('el popup tiene su tarjeta entre ACW y Apariencia, apagada y deshabilitada sin vínculo', () => {
-  const html = read('extension/propio-bridge/popup.html'), js = read('extension/propio-bridge/popup.js');
-  const card = html.indexOf('aria-label="Refuerzo positivo"');
-  assert.ok(card > html.indexOf('id="spacingEnabled"') && card < html.indexOf('aria-label="Apariencia de Propio"'));
-  for (const text of ['Celebrar con la extensión', 'Celebra las llamadas que la extensión registra sola.', 'Cierre breve con la extensión', 'Pregunta cómo te fue en esas llamadas.']) assert.ok(html.includes(text), text);
-  const section = html.slice(card, html.indexOf('</section>', card));
-  assert.equal((section.match(/class="toggle-row"/g) || []).length, 2);
-  assert.doesNotMatch(section, /\bchecked\b/);
-  assert.match(js, /input\.disabled = busy \|\| !state\.paired \|\| !prep\?\.reinforcement/);
-  assert.match(js, /act\(\{ kind: 'reinforcement'/);
-  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), []);
 });
 
 test('el script de contenido de la extensión reenvía los ajustes solo a la pestaña vinculada', () => {
