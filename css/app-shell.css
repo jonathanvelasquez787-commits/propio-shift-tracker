@@ -3175,3 +3175,7 @@ html.toggle-instant .earnings-mode-btn{transition:none !important}
 html:root .brand[data-state]{background:color-mix(in srgb,var(--st) 14%,transparent) !important;border-color:color-mix(in srgb,var(--st) 55%,transparent) !important}
 html:root.theme-dark .brand[data-state]{color:color-mix(in srgb,var(--st),white 28%) !important}
 html:root:not(.theme-dark) .brand[data-state]{color:color-mix(in srgb,var(--st),black 38%) !important}
+
+/* diferencia junto al acw */
+#earningsTagsRow>#acwRecordDifference{display:inline-flex;align-items:center;justify-content:center;padding:4px 6px;border-radius:999px;border:1px solid var(--line);font-size:10px;color:var(--pale-warn);background:rgba(var(--warn-rgb),.10);white-space:nowrap}
+#earningsTagsRow>#acwRecordDifference[hidden]{display:none}

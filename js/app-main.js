@@ -5679,8 +5679,10 @@ function renderHeader() {
   ].filter(Boolean);
   const earningsTagsRowEl = document.getElementById('earningsTagsRow');
   const acwChipEl = earningsTagsRowEl.querySelector('#acwLiveChip') || document.getElementById('acwLiveChip');
+  const acwDiffEl = document.getElementById('acwRecordDifference');
   earningsTagsRowEl.innerHTML = earningsTagsParts.join('');
   if (acwChipEl) earningsTagsRowEl.prepend(acwChipEl);
+  if (acwChipEl && acwDiffEl) acwChipEl.after(acwDiffEl);
   const earnBar = document.getElementById('earningsBar');
   earnBar.style.width = `${goalPct}%`;
   // Esta barra (relleno de "Ganancias de hoy") usaba var(--cyan) — en modo claro --cyan es en
