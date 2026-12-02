@@ -20,7 +20,7 @@ test('worker-to-receiver chain retries lost acknowledgments across 500 calls and
     } } };
   const makeWorker = () => createBridgeWorker(api, { now: () => clock, randomId: () => `audit-event-${String(++sequence).padStart(12, '0')}` });
   let worker = makeWorker();
-  const sender = { id: 'audit-extension', url: api.runtime.getURL('popup.html') };
+  const sender = { id: 'audit-extension', url: api.runtime.getURL('panel.html') };
   assert.equal((await worker.message({ kind: 'pair' }, sender)).ok, true);
   assert.equal((await worker.message({ kind: 'mode', mode: 'auto' }, sender)).ok, true);
   const signal = async name => {

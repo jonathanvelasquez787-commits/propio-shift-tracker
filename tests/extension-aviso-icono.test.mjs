@@ -15,7 +15,7 @@ function chrome({ badgeFails = false } = {}) {
     tabs: { onRemoved: { addListener() {} }, get: async () => { throw new Error('no tab'); }, query: async () => [{ id: 10 }], sendMessage: async (_id, message) => message.kind === 'identify-tracker' ? { accountScope } : { status: 'ok' } },
     action: { setBadgeText: async ({ text }) => { icon.calls++; if (badgeFails) throw new Error('boom'); icon.text = text; }, setBadgeBackgroundColor: async ({ color }) => { icon.color = color; }, setTitle: async ({ title }) => { icon.title = title; } } };
   const worker = createBridgeWorker(api, { now: () => Date.parse('2026-11-22T15:00:00.000Z'), randomId: () => 'badge-event-0000000001' });
-  return { api, worker, store, icon, sender: { id: 'badge-extension', url: api.runtime.getURL('popup.html') } };
+  return { api, worker, store, icon, sender: { id: 'badge-extension', url: api.runtime.getURL('panel.html') } };
 }
 async function pair(c) { assert.equal((await c.worker.message({ kind: 'pair' }, c.sender)).ok, true); }
 

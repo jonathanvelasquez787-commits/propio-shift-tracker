@@ -362,7 +362,7 @@ const start = { version: 1, id: 'test-start-12345678', type: 'call-start', callI
 const end = { version: 1, id: 'test-end-123456789', type: 'call-end', callId, startedAt: at, at: ended };
 const now = () => Date.parse(ended);
 const endpoint = 'https://eventgw.twilio.com/v4/EndpointEvents';
-const sender = { id: 'extension-id', url: 'chrome-extension://extension-id/popup.html' };
+const sender = { id: 'extension-id', url: 'chrome-extension://extension-id/panel.html' };
 
 function portalDocument() {
   const listeners = new Map(), view = { getComputedStyle: () => ({ visibility: 'visible', display: 'block' }) };

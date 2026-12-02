@@ -21,7 +21,7 @@ function fixture(offset = 600000) {
       } } };
   const create = () => createBridgeWorker(api, { now: () => clock, randomId: () => 'day-case-event-' + String(++serial).padStart(12, '0') });
   let worker = create();
-  const popup = { id: api.runtime.id, url: api.runtime.getURL('popup.html') };
+  const popup = { id: api.runtime.id, url: api.runtime.getURL('panel.html') };
   const portal = { id: api.runtime.id, url: PORTAL_ORIGIN + '/portal', tab: { id: 1 }, frameId: 0 };
   const documentId = 'day-case-document-1234';
   const send = packet => worker.message(packet, popup);

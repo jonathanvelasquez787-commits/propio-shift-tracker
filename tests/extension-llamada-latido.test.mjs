@@ -25,7 +25,7 @@ function chrome({ trackerOpen = true } = {}) {
       query: async () => flags.trackerOpen ? [{ id: 10 }] : [],
       sendMessage: async (_id, message) => { if (message.kind === 'identify-tracker') return { accountScope }; delivered.push(message.event); return { status: 'ok' }; } } };
   const make = () => createBridgeWorker(api, { now: () => clock, randomId: () => `beat-event-${String(++sequence).padStart(10, '0')}` });
-  const sender = { id: 'beat-extension', url: api.runtime.getURL('popup.html') };
+  const sender = { id: 'beat-extension', url: api.runtime.getURL('panel.html') };
   const signal = async (worker, name, tabId = 1) => {
     const requestId = String(++sequence);
     worker.beforeRequest({ requestId, tabId, method: 'POST', initiator: PORTAL_ORIGIN, timeStamp: clock, url: 'https://eventgw.twilio.com/v4/EndpointEvents',

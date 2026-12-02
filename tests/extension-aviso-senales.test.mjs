@@ -17,7 +17,7 @@ function chrome() {
     action: { setBadgeText: async ({ text }) => { icon.text = text; }, setBadgeBackgroundColor: async () => {}, setTitle: async ({ title }) => { icon.title = title; } } };
   let id = 0;
   const worker = createBridgeWorker(api, { now: () => Date.parse('2026-11-22T15:00:00.000Z'), randomId: () => `sig-event-${String(++id).padStart(10, '0')}` });
-  const sender = { id: 'sig-extension', url: api.runtime.getURL('popup.html') };
+  const sender = { id: 'sig-extension', url: api.runtime.getURL('panel.html') };
   // Un evento de llamadas de Twilio con el cuerpo dado (objeto JSON) y el codigo HTTP.
   const twilio = async (body, statusCode = 200) => {
     const requestId = String(++id);

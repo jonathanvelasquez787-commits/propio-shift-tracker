@@ -42,11 +42,11 @@ test('cuadro de la extensión: en la web normal no se crea nada', () => {
 test('cuadro de la extensión: el worker atiende al panel de la app y sigue rechazando páginas ajenas', async () => {
   const worker = workerFixture();
   const from = (url) => ({ id: 'extension-id', url: `chrome-extension://extension-id/${url}` });
-  for (const page of ['panel.html', 'panel.html?popup=1', 'popup.html']) {
+  for (const page of ['panel.html', 'panel.html?popup=1']) {
     const state = await worker.message({ kind: 'status' }, from(page));
     assert.equal(state?.mode, 'observe', page);
   }
-  for (const page of ['panel.html.evil', 'otra.html', 'workspace.html']) assert.equal(await worker.message({ kind: 'status' }, from(page)), null, page);
+  for (const page of ['panel.html.evil', 'popup.html', 'otra.html', 'workspace.html']) assert.equal(await worker.message({ kind: 'status' }, from(page)), null, page);
   assert.equal(await worker.message({ kind: 'status' }, { id: 'otra-extension', url: 'chrome-extension://extension-id/panel.html' }), null);
 });
 

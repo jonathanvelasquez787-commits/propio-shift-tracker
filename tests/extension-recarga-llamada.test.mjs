@@ -20,7 +20,7 @@ function fixture() {
     tabs: { onRemoved: { addListener() {} }, get: async () => ({ url: `${PORTAL_ORIGIN}/` }), query: async () => [{ id: 10 }],
       sendMessage: async (_id, message) => { if (message.kind === 'identify-tracker') return { accountScope }; delivered.push(message.event); return { status: 'ok' }; } } };
   const worker = createBridgeWorker(api, { now: () => clock, randomId: () => `f5-event-${String(++sequence).padStart(10, '0')}` });
-  const sender = { id: 'f5-extension', url: api.runtime.getURL('popup.html') };
+  const sender = { id: 'f5-extension', url: api.runtime.getURL('panel.html') };
   const signal = async (name, tabId = 1) => {
     const requestId = String(++sequence);
     worker.beforeRequest({ requestId, tabId, method: 'POST', initiator: PORTAL_ORIGIN, timeStamp: clock, url: 'https://eventgw.twilio.com/v4/EndpointEvents',

@@ -77,7 +77,7 @@ class Rig:
         sw = self.ctx.service_workers[0] if self.ctx.service_workers else self.ctx.wait_for_event('serviceworker')
         self.sw = sw; self.id = sw.url.split('/')[2]
         self.t0 = time.time()
-        self.ctl = self.ctx.new_page(); self.ctl.goto(f'chrome-extension://{self.id}/popup.html', wait_until='commit'); time.sleep(1)
+        self.ctl = self.ctx.new_page(); self.ctl.goto(f'chrome-extension://{self.id}/panel.html?popup=1', wait_until='commit'); time.sleep(1)
     def say(self, *a): print('[%5.1fs]' % (time.time() - self.t0), *a, flush=True)
     def status(self):
         return self.ctl.evaluate("chrome.runtime.sendMessage({kind:'status'})")
