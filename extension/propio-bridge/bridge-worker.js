@@ -856,6 +856,7 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
       });
     }
     if (packet?.kind === 'clear-reviewed') return transact(state => {
+      if (Object.values(state.tabs).some(tab => tab.active || ['connected','incoming'].includes(tab.call))) return { ok: false, reason: 'active-portal-call' };
       state.mode = 'observe'; state.recordingPreference = false; state.queue = []; state.tabs = {}; state.session = null; state.attention = null; return { ok: true };
     });
     return null;

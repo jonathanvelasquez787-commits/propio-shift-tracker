@@ -114,7 +114,7 @@ export function extensionQueueModel(state, now = Date.now()) {
   return { queued, deadline, items, problem: Boolean(problemText), problemText, showDiscard: Boolean(problemText),
     showResume: paired && prep?.availabilityPaused === true,
     showRefresh: paired && Boolean(plan) && !(plan.scheduleVerified === true && !(spacing.enabled && plan.acwVerified === false)),
-    refreshLocked: Boolean(inCall) };
+    callLocked: Boolean(inCall) };
 }
 
 const SIGNAL_LABELS = { history: 'Historial oficial recuperado', 'session-start': 'Sesión iniciada · Shift', 'session-end': 'Sesión cerrada · Shift', incoming: 'Llamada entrante', accepted: 'Llamada aceptada', rejected: 'Llamada rechazada', disconnected: 'Llamada terminada', available: 'Disponible', unavailable: 'Fuera de línea' };
@@ -508,9 +508,9 @@ export function initExtensionBox(doc = globalThis.document, chromeApi = globalTh
     sigList.replaceChildren();
     for (const it of q.items) { const li = el('li', '', it.name); li.append(el('span', '', it.when)); sigList.append(li); }
     sigList.hidden = !q.items.length;
-    discard.disabled = busy;
+    discard.disabled = busy || q.callLocked;
     resumeBtn.hidden = !q.showResume; resumeBtn.disabled = busy;
-    refreshBtn.hidden = !q.showRefresh; refreshBtn.disabled = busy || q.refreshLocked;
+    refreshBtn.hidden = !q.showRefresh; refreshBtn.disabled = busy || q.callLocked;
     if (q.showResume) { status.textContent = 'Disponibilidad en pausa'; if (!feedback && !m.attention) detail.textContent = 'Sigue registrando. Reanuda desde aquí o con Start Calls en Propio.'; }
     const a = extensionAvailabilityModel(state);
     const lock = busy || !a.paired;

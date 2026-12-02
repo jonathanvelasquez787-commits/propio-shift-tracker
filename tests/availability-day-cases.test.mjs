@@ -343,3 +343,16 @@ test('the Chrome icon warns only after the Start Calls control stays missing for
   await f.observe();
   assert.equal(badge().text, '', 'finding the control again clears the warning');
 });
+
+test('discarding reviewed signals is refused during a live portal call and works again afterwards', async () => {
+  const f = fixture(); await f.enable();
+  await f.observe({ call: 'connected', offline: false, signal: 'accepted' });
+  const before = structuredClone(f.storage['bridge-v1']);
+  assert.deepEqual(await f.send({ kind: 'clear-reviewed' }), { ok: false, reason: 'active-portal-call' });
+  const during = f.storage['bridge-v1'];
+  assert.deepEqual([during.mode, during.queue, during.tabs, during.session], [before.mode, before.queue, before.tabs, before.session]);
+  f.advance(60000); await f.observe({ signal: 'disconnected' });
+  assert.equal(f.events.filter(packet => packet.event?.type === 'call-end').length, 1, 'the end of the call still reaches the tracker');
+  assert.deepEqual(await f.send({ kind: 'clear-reviewed' }), { ok: true });
+  assert.equal(f.storage['bridge-v1'].mode, 'observe');
+});
