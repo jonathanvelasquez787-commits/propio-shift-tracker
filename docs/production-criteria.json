@@ -2419,6 +2419,7 @@
             "explicitly ending a matching pause early overrides that scheduled block only",
             "manual Stop pauses availability across reload and worker restart without stopping call recording",
             "explicit popup pause preserves all preferences and blocks timed pause completion until resumed",
+            "a manual Stop in Propio lasts the rest of that shift day only, while a popup pause stays until resumed",
             "manual availability messages require this authenticated top-level portal document",
             "pausing availability cancels an undelivered timed pause closure while preserving call events",
             "closing or switching the tracker discards cached readiness even with an empty delivery queue",

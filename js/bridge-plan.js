@@ -23,6 +23,7 @@ export const GAP_AUTO_OTHER_THRESHOLD_MIN = 90;
 // (botón o hueco manual) con un slot planeado (Break1/Break2/Lunch) si quedan a más de esta
 // cantidad de minutos de diferencia.
 export const PAUSE_SLOT_MAX_DISTANCE_MIN = 180;
+export const PAUSE_MIN_COUNTED_MIN = 5;
 // Margen de inactividad para el fallback de HOY sin click en "Iniciar shift"
 export const CONNECTED_LIVE_GRACE_MIN = 90;
 
@@ -1020,10 +1021,11 @@ export function getPropioBridgePlan() {
   const lastPause = state.pauseHistory.filter(pause => Date.parse(pause.endedAt) >= since && Date.parse(pause.endedAt) <= day.getTime())
     .sort((a, b) => Date.parse(b.endedAt) - Date.parse(a.endedAt))[0];
   const takenPauses = state.pauseHistory.filter(pause => ['break','lunch'].includes(String(pause.type).toLowerCase()) &&
-    Date.parse(pause.endedAt) >= since && Date.parse(pause.endedAt) <= day.getTime());
+    Date.parse(pause.endedAt) >= since && Date.parse(pause.endedAt) <= day.getTime() &&
+    Date.parse(pause.endedAt) - Date.parse(pause.startedAt) >= PAUSE_MIN_COUNTED_MIN * 60000);
   const plannedSlots = freelance ? [] : reinforcementScheduleIntervals(accountingDay).filter(slot => ['break','lunch'].includes(String(slot.type).toLowerCase()));
-  // Un Break/Lunch ya terminado cuenta como el planeado más cercano de su tipo (uno por uno, hasta
-  // PAUSE_SLOT_MAX_DISTANCE_MIN), aunque se haya tomado antes y no se toque con el horario.
+  // Un Break/Lunch ya terminado (de PAUSE_MIN_COUNTED_MIN minutos o más) cuenta como el planeado más cercano de su
+  // tipo (uno por uno, hasta PAUSE_SLOT_MAX_DISTANCE_MIN), aunque se haya tomado antes y no se toque con el horario.
   const takenPairs = [];
   plannedSlots.forEach((slot, si) => takenPauses.forEach((pause, pi) => {
     const dist = Math.abs(Date.parse(pause.startedAt) - Date.parse(slot.startedAt));

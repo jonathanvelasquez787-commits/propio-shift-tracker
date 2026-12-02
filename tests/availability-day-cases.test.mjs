@@ -108,6 +108,24 @@ test('explicit popup pause preserves all preferences and blocks timed pause comp
   assert.equal(f.events.filter(packet => packet.event.type === 'pause-end').length, 1);
 });
 
+test('a manual Stop in Propio lasts the rest of that shift day only, while a popup pause stays until resumed', async () => {
+  const day = 86400000, nextDay = { startAt: new Date(start + day).toISOString(), endAt: new Date(start + day + 8 * 3600000).toISOString(), hasCall: false };
+  const f = fixture(); await f.enable();
+  await f.observe({ offline: false, available: true });
+  assert.equal((await f.native('stop')).ok, true);
+  f.advance(3600000); await f.observe();
+  assert.equal(f.storage['bridge-v1'].preparation.availabilityPaused, true, 'the same shift day keeps the manual Stop');
+  f.advance(day); f.plan(nextDay); await f.observe();
+  assert.equal(f.storage['bridge-v1'].preparation.availabilityPaused, false, 'a plan for a later day clears the manual Stop');
+  assert.equal(f.storage['bridge-v1'].preparation.manualStopDay, null);
+  assert.notEqual(f.storage['bridge-v1'].preparation.waitReason, 'manual-paused');
+  f.plan({});
+  assert.equal((await f.send({ kind: 'pause-availability', paused: true })).ok, true);
+  f.advance(day); f.plan({ startAt: new Date(start + 2 * day).toISOString(), endAt: new Date(start + 2 * day + 8 * 3600000).toISOString(), hasCall: false });
+  await f.observe();
+  assert.equal(f.storage['bridge-v1'].preparation.availabilityPaused, true, 'the popup pause is explicit and waits for Resume');
+});
+
 test('manual availability messages require this authenticated top-level portal document', async () => {
   const f = fixture(); await f.enable(); await f.observe({ call: 'incoming', offline: false });
   for (const sender of [{ ...f.portal, frameId: 1 }, { ...f.portal, url: TRACKER_ORIGIN }, { ...f.portal, id: 'foreign-id' }]) {
