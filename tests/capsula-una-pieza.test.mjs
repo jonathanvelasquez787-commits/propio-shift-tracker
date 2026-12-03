@@ -5,9 +5,10 @@ import { readFileSync } from 'node:fs';
 const css = readFileSync(new URL('../css/app-shell.css', import.meta.url), 'utf8');
 const bloque = css.split('/* capsula una pieza */')[1]?.split('/* fin capsula una pieza */')[0] || '';
 
-test('la capsula una pieza solo vale de 480 px para arriba', () => {
+test('la capsula una pieza vale en cualquier ancho', () => {
   assert.ok(bloque.length > 0, 'falta el bloque capsula una pieza');
-  assert.match(bloque, /@media \(min-width: 480px\)/);
+  assert.doesNotMatch(bloque, /@media \(min-width: 480px\)/);
+  assert.match(bloque, /html:root \.chips > \.hero-shift-actions\[data-live-type="break"\] \.action-slot\[data-slot="break"\] \.action-btn \{ box-shadow: none !important;/);
 });
 
 test('Break, Lunch, Llamada y pendiente quitan la linea de en medio entre boton y pildora', () => {

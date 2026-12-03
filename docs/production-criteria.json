@@ -1534,7 +1534,7 @@
           "file": "tests/capsula-rango-medio.test.mjs",
           "namedCases": [
             "capsula rango medio: de 761 a 1179 px los otros botones conservan su nombre y se achican poco a poco, y la barra no crece",
-            "capsula rango medio: no queda ningun ancho desde 480 px sin capsula ni pildora en fila propia",
+            "capsula rango medio: ningun ancho deja la capsula ni la pildora en fila propia",
             "capsula rango medio: el hover sube junto tambien desde 761 px"
           ]
         },
@@ -1581,7 +1581,7 @@
         {
           "file": "tests/capsula-una-pieza.test.mjs",
           "namedCases": [
-            "la capsula una pieza solo vale de 480 px para arriba",
+            "la capsula una pieza vale en cualquier ancho",
             "Break, Lunch, Llamada y pendiente quitan la linea de en medio entre boton y pildora",
             "el borde del mouse rodea boton + pildora y el basurero conserva su propio borde",
             "el CSS de la capsula una pieza tiene las llaves balanceadas"

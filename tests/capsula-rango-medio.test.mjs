@@ -19,17 +19,24 @@ test('capsula rango medio: de 761 a 1179 px los otros botones conservan su nombr
   assert.doesNotMatch(block, /#[0-9a-fA-F]{3,8}\b/);
 });
 
-test('capsula rango medio: no queda ningun ancho desde 480 px sin capsula ni pildora en fila propia', () => {
-  assert.match(css, /\/\* capsula larga \*\/[\s\S]*@media \(min-width: 480px\) \{/);
+test('capsula rango medio: ningun ancho deja la capsula ni la pildora en fila propia', () => {
+  assert.match(css, /\/\* capsula larga \*\/[\s\S]*\.chips > \.hero-shift-actions\[data-live-type="break"\] > \.hbc \{ order: 21;/);
+  assert.doesNotMatch(css, /@media \(min-width: 480px\) \{\s*\.chips > \.hero-shift-actions\[data-live-type="break"\] > \.hbc \{ order: 21;/);
   assert.doesNotMatch(css, /max-width: 959px/);
   assert.doesNotMatch(css, /\(min-width: 960px\) and \(max-width: 1179px\)/);
   const stack = css.slice(css.indexOf('/* tarjeta de bloques en inicio */'), css.indexOf('/* fin tarjeta de bloques en inicio */'));
-  assert.match(stack, /@media \(max-width: 479px\) \{\s*\.chips > \.hero-shift-actions \{ position: relative; padding-bottom: 64px; \}/);
+  assert.doesNotMatch(stack, /position: relative; padding-bottom: 64px;/);
+  assert.doesNotMatch(stack, /\.hbc \{ position: absolute; left: 10px; right: 10px; bottom: 6px;/);
+  const fila = css.slice(css.indexOf('/* tarjeta en curso en una fila */'));
+  assert.match(fila, /@media \(max-width: 479px\)[\s\S]*container: hbc-live \/ inline-size; flex: 0 8 112px; min-width: 56px;/);
+  assert.match(fila, /@container hbc-live \(max-width: 109px\)[\s\S]*\.hbc-live-n, \.hbc-live \.hbc-live-r2 \{ display: none !important; \}/);
+  assert.match(fila, /@media \(max-width: 429px\)[\s\S]*\.hero-shift-sep \{ display: none; \}/);
 });
 
 test('capsula rango medio: el hover sube junto tambien desde 761 px', () => {
   const h = css.slice(css.indexOf('/* capsula sube junta */'), css.indexOf('/* fin capsula sube junta */'));
-  assert.match(h, /\(hover: hover\) and \(pointer: fine\) and \(min-width: 480px\)/);
+  assert.match(h, /@media \(hover: hover\) and \(pointer: fine\) \{/);
+  assert.doesNotMatch(h, /min-width: 480px/);
 });
 
 test('capsula rango medio: desde 761 px la pildora de Break y Lunch muestra nombre, cronometro, horario y barra como en celular', () => {
