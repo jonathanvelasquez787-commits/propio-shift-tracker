@@ -333,6 +333,11 @@ test('promotion list opens its single editor and the editor previews the selecte
   assert.match(clickHandler, /saveHigherRateWindowDraft\(/);
   assert.doesNotMatch(higherRate, /data-save-hr-window|data-review-hr-window/);
   assert.doesNotMatch(clickHandler, /saveHigherRateWindowsFromEditor\(\)/);
+  const modalEvents = appMain.slice(appMain.indexOf("document.getElementById('higherRateModal').addEventListener('change'"), appMain.indexOf("document.getElementById('daySelector').addEventListener('click'"));
+  const changeHandler = modalEvents.slice(0, modalEvents.indexOf("addEventListener('focusout'"));
+  assert.match(changeHandler, /hr-window-time-input'\)\) \{[^}]*hrTimePending = '1'[^}]*return; \}/);
+  assert.match(modalEvents, /addEventListener\('focusout'/);
+  assert.match(modalEvents, /e\.key !== 'Enter'/);
   const editor=read('js/higher-rate-review.js');
   assert.match(editor,/data-hr-field="date"/); assert.match(editor,/data-hr-field="tier"/);
   assert.match(editor,/data-hr-mode/); assert.match(editor,/context\.apply\(windowId, current.value, current.stamp, current.mode\)/);

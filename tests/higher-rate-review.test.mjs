@@ -4,7 +4,7 @@ import { parse } from 'acorn';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { higherRateWindowReview, higherRateCorrectionPlan } from '../js/higher-rate-review.js';
-import { configureHigherRateContext, higherRateWindowBounds, callQualifiesForHigherRateWindow, higherRateBonusForCall, applyHigherRateCorrection } from '../js/higher-rate.js';
+import { configureHigherRateContext, higherRateWindowBounds, callQualifiesForHigherRateWindow, higherRateBonusForCall, applyHigherRateCorrection, higherRateEndsNextDay } from '../js/higher-rate.js';
 import { settings, calls, setAppCalls, setAppSettings } from '../js/app-context.js';
 import { partitionLocaleResources } from '../scripts/locale-bundle.mjs';
 
@@ -200,6 +200,11 @@ test('restored inline promotion editor rejects stale drafts and invalid times wi
   fresh.values['.hr-window-end-input'] = '10:00';
   assert.equal(await fresh.save(), false);
   assert.equal(h.writes, 0);
+  assert.equal(higherRateEndsNextDay('14:00', '11:30'), true);
+  assert.equal(higherRateEndsNextDay('22:00', '02:00'), true);
+  assert.equal(higherRateEndsNextDay('14:00', '15:00'), false);
+  assert.equal(higherRateEndsNextDay('14:00', '14:00'), false);
+  assert.equal(higherRateEndsNextDay('14:00', ''), false);
 });
 
 test('restored inline promotion editor rolls back rejected saves without losing recorded money', async t => {
