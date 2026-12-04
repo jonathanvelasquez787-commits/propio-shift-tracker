@@ -2594,6 +2594,12 @@
       "js/app-main.js"
     ]
   },
+  "s_2e2300f6": {
+    "source": "Marcar día libre o trabajado",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_2e2526dd": {
     "source": "Reemplazan llamadas, turnos, pausas y notas.",
     "files": [
@@ -9265,12 +9271,6 @@
       "js/app-main.js"
     ]
   },
-  "s_a18f3848": {
-    "source": "Corregir días de la semana",
-    "files": [
-      "app.html"
-    ]
-  },
   "s_a1a22567": {
     "source": "Elegir {{v0}}",
     "files": [
@@ -9482,12 +9482,6 @@
     "source": "Luz",
     "files": [
       "js/finance.js"
-    ]
-  },
-  "s_a545c28b": {
-    "source": "Corregir días",
-    "files": [
-      "app.html"
     ]
   },
   "s_a565e966": {
@@ -12096,6 +12090,12 @@
     "source": "El historial oficial de Propio no se borra; una sincronización posterior puede volver a incorporarlo.",
     "files": [
       "js/backup-recovery.js"
+    ]
+  },
+  "s_d4b98cec": {
+    "source": "Libre o trabajado",
+    "files": [
+      "app.html"
     ]
   },
   "s_d4c84061": {

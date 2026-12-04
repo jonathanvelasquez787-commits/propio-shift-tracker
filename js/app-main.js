@@ -7011,7 +7011,7 @@ export function render() {
       navigateToPage('schedule');
     });
 
-    // "Corregir días ›" (Inicio y menú): abre Reportes > Semana con el resumen abierto
+    // "Libre o trabajado ›" (Inicio y menú): abre Reportes > Semana con el resumen abierto
     document.addEventListener('click', (e) => {
       const btn = e.target instanceof Element ? e.target.closest('[data-open-week-edit]') : null;
       if (!btn) return;
