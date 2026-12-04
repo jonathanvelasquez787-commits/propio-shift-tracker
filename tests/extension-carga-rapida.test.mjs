@@ -15,7 +15,7 @@ const bootBody = bootSource.slice(bootSource.indexOf('async function boot()'), b
 const base = '2026-10-08T10:00:00Z', newer = '2026-10-08T10:05:00Z';
 const noop = () => {};
 
-function harness({ protocol = 'chrome-extension:', dirty = false, cloudAt = base } = {}) {
+function harness({ protocol = 'chrome-extension:', dirty = false, cloudAt = base, handoff = false } = {}) {
   const values = new Map(), sessionValues = new Map(), order = [];
   const storage = { getItem: k => values.get(k) ?? null, setItem: (k, v) => values.set(k, v), removeItem: k => values.delete(k) };
   const session = { getItem: k => sessionValues.get(k) ?? null, setItem: (k, v) => sessionValues.set(k, v), removeItem: k => sessionValues.delete(k) };
@@ -40,7 +40,7 @@ function harness({ protocol = 'chrome-extension:', dirty = false, cloudAt = base
     getProfile: async () => ({}), injectAccountPanel: noop, injectDeleteAccount: noop, injectCycleProjection: noop,
     injectRecoveryCopies: noop, readOfflineOwner: () => null, watchProductionHealth: noop, mountOfflineApp: async () => {} });
   vm.runInContext(syncSource, context);
-  vm.runInContext('startAutoSync = () => {}; startSessionNote = () => {}; resolveSessionGate = async () => "open"; startSessionPause = () => {}; applyLoginLanguagePreference = () => {}; applyLightThemeDefault = () => {}; syncThemeClass = () => {};', context);
+  vm.runInContext('startAutoSync = () => {}; startSessionNote = () => {}; resolveSessionGate = async (o) => { if (' + handoff + ') o.onHandoff(); return "open"; }; startSessionPause = () => {}; applyLoginLanguagePreference = () => {}; applyLightThemeDefault = () => {}; syncThemeClass = () => {};', context);
   vm.runInContext(`writeLocalSnapshot({state:{local:true},calls:[{id:'local'}],settings:{}}); writeMeta({userId:'audit', dirty:${dirty}, lastSyncedUpdatedAt:'${base}'});`, context);
   return { order, run: code => vm.runInContext(code, context), boot: () => vm.runInContext(bootBody + '\nboot()', context), flag: () => session.getItem('propio_slow_boot_once_v1') };
 }
@@ -49,6 +49,14 @@ test('carga rápida: la ventanita abre con lo local antes de consultar la nube',
   const h = harness();
   await h.boot();
   assert.deepEqual(h.order, ['mount', 'cloud']);
+});
+
+test('carga rápida: tras un traspaso la ventanita lee primero la nube y no abre con su copia vieja', async () => {
+  const h = harness({ handoff: true });
+  await h.boot();
+  assert.equal(h.order[0], 'cloud');
+  assert.ok(h.order.indexOf('mount') > h.order.indexOf('cloud'), 'monta la app despues de leer la nube');
+  assert.equal(h.flag(), null, 'no deja marca de arranque lento: no hubo recarga');
 });
 
 test('carga rápida: con cambios sin subir sigue el arranque normal (primero la nube)', async () => {

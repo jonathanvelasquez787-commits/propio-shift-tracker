@@ -124,7 +124,7 @@ export function createSessionSwitch({
     });
   }
   // Antes de montar la app. Devuelve 'open' (seguir con el arranque) o 'stay' (se queda la pantalla).
-  async function gate(userId) {
+  async function gate(userId, { onHandoff = () => {} } = {}) {
     const mark = readMark();
     const peek = await findOtherSessions({ getClient, deviceId: getDeviceId(), kind });
     const others = peek.ok ? peek.others : [];
@@ -150,6 +150,7 @@ export function createSessionSwitch({
     if (!others.length) return finish();
 
     async function takeOver({ waitMs } = {}) {
+      try { onHandoff(); } catch { /* el aviso nunca frena el traspaso */ }
       screens.waiting();
       let expired = false;
       const steps = (async () => {
@@ -229,5 +230,5 @@ export function createSessionSwitch({
 let singleton = null;
 function instance(getClient) { return singleton || (singleton = createSessionSwitch({ getClient })); }
 
-export function resolveSessionGate({ getClient, userId }) { return instance(getClient).gate(userId); }
+export function resolveSessionGate({ getClient, userId, onHandoff }) { return instance(getClient).gate(userId, { onHandoff }); }
 export function startSessionPause({ getClient, startedAt, onBeforePause, userId }) { return instance(getClient).watch({ startedAt, onBeforePause, userId }); }

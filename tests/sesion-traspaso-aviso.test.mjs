@@ -158,8 +158,10 @@ function switchRig({ client, mark = null, kind = 'web', yieldOk = true } = {}) {
 
 test('sin otra sesion se abre normal y no se muestra ningun aviso', async () => {
   const { rig, log } = switchRig({ client: fakeClient() });
-  assert.equal(await rig.gate('u1'), 'open');
+  let handoffs = 0;
+  assert.equal(await rig.gate('u1', { onHandoff: () => { handoffs++; } }), 'open');
   assert.deepEqual(log, []);
+  assert.equal(handoffs, 0, 'sin traspaso no se avisa');
 });
 
 test('si la nube falla o no contesta, se abre normal (nunca se bloquea a la persona)', async () => {
@@ -171,12 +173,15 @@ test('si la nube falla o no contesta, se abre normal (nunca se bloquea a la pers
 test('con otra sesion abierta: aviso, y "Abrir aqui" pide el traspaso, espera la confirmacion y abre', async () => {
   const client = fakeClient({ others: [{ kind: 'web' }] });
   const { rig, log, store } = switchRig({ client, kind: 'extension' });
-  const opening = rig.gate('u1');
+  let handoffs = 0;
+  const opening = rig.gate('u1', { onHandoff: () => { handoffs++; } });
   await tick(); await tick();
   assert.deepEqual(log, ['prompt:web']);
+  assert.equal(handoffs, 0, 'no se avisa de traspaso hasta que toque Abrir aqui');
   assert.equal(client.calls.some(c => c.name === 'session_takeover_request'), false, 'no pide nada hasta que toque Abrir aqui');
   store.prompt.onHere();
   await tick(); await tick();
+  assert.equal(handoffs, 1, 'al pedir el traspaso se avisa una vez');
   assert.equal(client.calls.filter(c => c.name === 'session_takeover_request').length, 1);
   client.state.takeover.acked = true;
   assert.equal(await opening, 'open');
@@ -186,11 +191,13 @@ test('con otra sesion abierta: aviso, y "Abrir aqui" pide el traspaso, espera la
 test('si la otra sesion no confirma en 15 s se abre igual con lo de la nube', async () => {
   const client = fakeClient({ others: [{ kind: 'extension' }] });
   const { rig, log, store } = switchRig({ client });
-  const opening = rig.gate('u1');
+  let handoffs = 0;
+  const opening = rig.gate('u1', { onHandoff: () => { handoffs++; } });
   await tick(); await tick();
   assert.deepEqual(log, ['prompt:extension']);
   store.prompt.onHere();
   assert.equal(await opening, 'open');
+  assert.equal(handoffs, 1, 'aunque no confirme, se lee la nube');
   assert.ok(client.calls.filter(c => c.name === 'session_takeover_get').length >= 2);
 });
 

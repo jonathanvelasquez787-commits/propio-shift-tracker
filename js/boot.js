@@ -743,13 +743,15 @@ async function boot() {
   const userId = session.user.id;
   // Una sola sesion a la vez: si hay otra abierta en otro lugar, se pregunta ANTES de leer o escribir
   // nada. Si la nube falla o tarda, se abre normal.
+  let handedOver = false;
   if (navigator.onLine !== false) {
-    const gate = await resolveSessionGate({ getClient: getSupabase, userId });
+    const gate = await resolveSessionGate({ getClient: getSupabase, userId, onHandoff: () => { handedOver = true; } });
     if (gate === 'stay' || bridgeUserId !== userId) return;
   }
   // Ventanita/panel de la extension: si no hay nada pendiente se abre ya con lo
-  // guardado aqui y la nube se revisa despues, en segundo plano.
-  const fastOpen = window.location.protocol === 'chrome-extension:' && canOpenFast(userId);
+  // guardado aqui y la nube se revisa despues, en segundo plano. Tras un traspaso
+  // la otra sesion acaba de subir y lo guardado aqui esta viejo: se lee la nube.
+  const fastOpen = window.location.protocol === 'chrome-extension:' && canOpenFast(userId) && !handedOver;
   if (!fastOpen) setBootMessage(translateText('Buscando tus datos…'));
 
   let decision;
