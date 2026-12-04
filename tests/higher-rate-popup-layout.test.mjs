@@ -46,6 +46,8 @@ test('popup Higher Rate: cada ventana ocupa dos líneas y sigue siendo editable'
   for (const cls of ['hr-window-date-input', 'hr-window-start-input', 'hr-window-end-input']) assert.match(top, new RegExp(cls));
   assert.match(bottom, /hr-window-tier-row/);
   assert.match(bottom, /data-remove-hr-window/);
+  assert.match(bottom, /data-hr-review-btn/);
+  assert.doesNotMatch(top, /data-hr-review-btn/);
   assert.match(rowSource, /hr-window-tier-input/);
   assert.match(rowSource, /hr-window-day-name/);
   assert.match(rowSource, /class="hr-next-day"/);

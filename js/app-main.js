@@ -91,6 +91,7 @@ import {
   saveHigherRateWindowsFromEditor,
   syncHigherRateModalFields,
   syncHigherRateNextDayTag,
+  openHigherRateReview,
   configureHigherRateContext,
 } from './higher-rate.js';
 
@@ -7574,6 +7575,12 @@ export function render() {
         });
         delete row.dataset.hrTimePending;
         void saveHigherRateWindowDraft(row);
+        return;
+      }
+      const reviewBtn = e.target instanceof Element ? e.target.closest('[data-hr-review-btn]') : null;
+      if (reviewBtn) {
+        const reviewId = reviewBtn.closest('.hr-window-card')?.getAttribute('data-hr-window-id');
+        if (reviewId) void openHigherRateReview(reviewId);
         return;
       }
       const btn = e.target instanceof Element ? e.target.closest('[data-remove-hr-window]') : null;

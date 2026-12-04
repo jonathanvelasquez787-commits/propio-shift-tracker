@@ -331,6 +331,8 @@ test('promotion list opens its single editor and the editor previews the selecte
   assert.match(appMain, /hrWindowWeekdayLabel,/);
   const clickHandler = appMain.slice(appMain.indexOf("document.getElementById('higherRateModal').addEventListener('click'"), appMain.indexOf("document.getElementById('daySelector').addEventListener('change'"));
   assert.match(clickHandler, /saveHigherRateWindowDraft\(/);
+  assert.match(clickHandler, /data-hr-review-btn[\s\S]*openHigherRateReview\(reviewId\)/);
+  assert.match(appMain, /openHigherRateReview,\n  configureHigherRateContext,/);
   assert.doesNotMatch(higherRate, /data-save-hr-window|data-review-hr-window/);
   assert.doesNotMatch(clickHandler, /saveHigherRateWindowsFromEditor\(\)/);
   const modalEvents = appMain.slice(appMain.indexOf("document.getElementById('higherRateModal').addEventListener('change'"), appMain.indexOf("document.getElementById('daySelector').addEventListener('click'"));

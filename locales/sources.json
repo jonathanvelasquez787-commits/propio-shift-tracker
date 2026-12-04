@@ -1585,6 +1585,12 @@
       "js/app-main.js"
     ]
   },
+  "s_1b68b60d": {
+    "source": "Revisar llamadas de la ventana",
+    "files": [
+      "js/higher-rate.js"
+    ]
+  },
   "s_1b9ae0bb": {
     "source": "English",
     "files": [
