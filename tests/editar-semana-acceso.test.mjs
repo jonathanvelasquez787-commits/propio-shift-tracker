@@ -24,6 +24,17 @@ test('editar semana: al tocarlo abre Reportes > Semana con el resumen abierto si
   assert.match(b, /setReportsTab\('semana'\)/);
   assert.match(b, /weekSummaryAccordion/);
   assert.match(b, /acc\.open = true/);
+  const modal = html.slice(html.indexOf('id="dayNoteModal"'), html.indexOf('id="callEditModal"'));
+  assert.match(modal, /id="dayNoteCategoryChips"/);
+  for (const v of ['rest', 'holiday', 'sick', 'burnout', 'power_outage', 'internet_outage', 'platform_issues', 'other']) {
+    assert.ok(modal.includes('data-daynote-cat="' + v + '"'), v);
+  }
+  assert.equal((modal.match(/dn-chip is-free/g) || []).length, 3);
+  assert.match(main, /DAY_NOTE_FREE_CATEGORIES = \['rest', 'holiday', 'sick'\]/);
+  const h = main.slice(main.indexOf("getElementById('dayNoteCategoryChips').addEventListener"), main.indexOf("getElementById('weekSummaryTipDismissBtn')"));
+  assert.match(h, /statusSelect\.value === ''\) \{ statusSelect\.value = 'off'; dayNoteAutoOff = true/);
+  assert.match(h, /dayNoteAutoOff && statusSelect\.value === 'off'/);
+  assert.match(css, /\/\* editar dia categorias \*\//);
 });
 
 test('editar semana: estilo discreto con variables del tema', () => {

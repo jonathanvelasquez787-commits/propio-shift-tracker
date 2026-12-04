@@ -2138,6 +2138,12 @@
       "app.html"
     ]
   },
+  "s_2677a9e0": {
+    "source": "Pasa el día a Libre",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_26813a20": {
     "source": "No se pudo conservar la copia anterior. No se cambiaron tus datos.",
     "files": [
@@ -2966,12 +2972,6 @@
     "source": "Faltan {{v0}}{{v1}} y ya no quedan días laborales en este ciclo.",
     "files": [
       "js/boot.js"
-    ]
-  },
-  "s_338abe68": {
-    "source": "Categoría y nota son solo para tu registro. Estado sí cambia cómo se cuenta el día.",
-    "files": [
-      "app.html"
     ]
   },
   "s_33af1166": {
@@ -5937,6 +5937,12 @@
   },
   "s_6a7321b4": {
     "source": "#09090B",
+    "files": [
+      "app.html"
+    ]
+  },
+  "s_6a816c8d": {
+    "source": "Solo el Estado cambia cómo se cuenta el día.",
     "files": [
       "app.html"
     ]
