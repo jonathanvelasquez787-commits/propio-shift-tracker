@@ -6065,7 +6065,9 @@ function renderSchedule() {
       const wrap = document.getElementById('scheduleList');
       const subtitle = document.getElementById('scheduleSubtitle');
       const dayCfg = dayConfigFor(dayKey);
-      const plannedSlots = getEffectiveScheduleForDay(dayKey);
+      const noDataDay = dayIsEffectivelyOff(dayKey);
+      const effectiveSlots = getEffectiveScheduleForDay(dayKey);
+      const plannedSlots = (noDataDay && !effectiveSlots.length && dayCfg) ? buildPlannedSlots({ ...dayCfg, off: false }) : effectiveSlots;
       // Slots originales (sin correr) para la adherencia por bloque: mismo orden e índices que
       // plannedSlots.
       const originalPlannedSlots = originalPlannedSlotsForDay(dayKey);
@@ -6101,8 +6103,7 @@ function renderSchedule() {
       const freelancerBlocksOn = settings.freelancer?.enabled === true && !(settings.freelancer.since && callDateToDate(settings.freelancer.since) > callDateToDate(dayKey));
       if (scheduleAccordionEl) scheduleAccordionEl.classList.toggle('sched-freelancer-list', freelancerBlocksOn);
       const freeByScheduleOnly = !!(dayCfg && dayCfg.off) && getDayNote(dayKey)?.forcedStatus !== 'work';
-      const noDataDay = getDayNote(dayKey)?.forcedStatus === 'off';
-      renderHomeBlocksFold({ slots: (freelancerBlocksOn || freeByScheduleOnly) ? [] : plannedSlots, isToday: dayKey === todayCallDateKey(), noData: noDataDay });
+      renderHomeBlocksFold({ slots: (freelancerBlocksOn || (freeByScheduleOnly && !noDataDay)) ? [] : plannedSlots, isToday: dayKey === todayCallDateKey(), noData: noDataDay });
       if (freelancerBlocksOn) {
         const offNote = document.getElementById('scheduleOffWorkedNote');
         if (offNote) offNote.style.display = 'none';

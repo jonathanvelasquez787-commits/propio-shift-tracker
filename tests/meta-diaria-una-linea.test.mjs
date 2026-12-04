@@ -64,7 +64,7 @@ test('meta diaria una linea: la franja de bloques usa los bloques del dia y se e
   assert.deepEqual(toggles, [['has-blocks-fold', true], ['has-blocks-fold', false]]);
   const main = readFileSync(new URL('../js/app-main.js', import.meta.url), 'utf8');
   assert.match(main, /const freeByScheduleOnly = !!\(dayCfg && dayCfg\.off\) && getDayNote\(dayKey\)\?\.forcedStatus !== 'work';/);
-  assert.match(main, /renderHomeBlocksFold\(\{ slots: \(freelancerBlocksOn \|\| freeByScheduleOnly\) \? \[\] : plannedSlots/);
+  assert.match(main, /renderHomeBlocksFold\(\{ slots: \(freelancerBlocksOn \|\| \(freeByScheduleOnly && !noDataDay\)\) \? \[\] : plannedSlots/);
   const tarjeta = css.slice(css.indexOf('/* bloques bajo meta */'), css.indexOf('/* fin bloques bajo meta */'));
   assert.match(tarjeta, /#homeBlocksFold > summary \{ position: absolute; top: -8px/);
   assert.match(tarjeta, /#homeBlocksFold:not\(\[open\]\) \{ height: 26px/);
@@ -79,7 +79,8 @@ test('meta diaria una linea: la franja de bloques usa los bloques del dia y se e
   renderHomeBlocksFold({ slots, isToday: true });
   assert.equal(titulo(), translateText('Bloques de hoy'));
   assert.deepEqual(sinDatos, [['is-nodata', true], ['is-nodata', true], ['is-nodata', false]]);
-  assert.match(main, /const noDataDay = getDayNote\(dayKey\)\?\.forcedStatus === 'off';/);
+  assert.match(main, /const noDataDay = dayIsEffectivelyOff\(dayKey\);/);
+  assert.match(main, /const plannedSlots = \(noDataDay && !effectiveSlots\.length && dayCfg\) \? buildPlannedSlots\(\{ \.\.\.dayCfg, off: false \}\) : effectiveSlots;/);
   assert.match(main, /isToday: dayKey === todayCallDateKey\(\), noData: noDataDay \}\);/);
   assert.match(main, /class="sblk-item\$\{noDataDay \? ' is-nodata' : ''\}"/);
   assert.match(main, /translateText\('Sin datos · Libre'\)/);
