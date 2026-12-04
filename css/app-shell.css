@@ -3202,3 +3202,17 @@ html:root .sblk-item.is-nodata .sblk-icon{color:#8b93ab}
 .hr-window-review-btn{width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(var(--blue-rgb),.45);background:transparent;color:var(--blue);display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer;padding:0}
 .hr-window-review-btn:hover{background:rgb(var(--blue-rgb));border-color:rgb(var(--blue-rgb));color:#fff}
 .hr-window-review-btn .ic-svg{width:12px;height:12px}
+
+/* editar dia categorias */
+html:root #dayNoteModal .mc-modal-head > div:nth-child(2) { flex: 1; min-width: 0; text-align: left; }
+html:root #dayNoteModal .dn-cat-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+html:root #dayNoteModal .dn-free-legend { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; color: var(--muted); }
+html:root #dayNoteModal .dn-free-legend i { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+html:root #dayNoteModal .dn-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+html:root #dayNoteModal .dn-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 11px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; }
+html:root #dayNoteModal .dn-chip.is-free::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+html:root #dayNoteModal .dn-chip.active { background: var(--blue); border-color: transparent; color: #07101f; font-weight: 900; }
+html:root #dayNoteModal .dn-chip.active.is-free::before { background: #07101f; }
+html:root.theme-light #dayNoteModal .dn-chip.active { background: var(--text); color: #fff; }
+html:root.theme-light #dayNoteModal .dn-chip.active.is-free::before { background: #fff; }
+html:root #dayNoteModal .dn-chip:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }

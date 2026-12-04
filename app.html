@@ -2123,13 +2123,12 @@ $0.72"></textarea>
 <div class="mc-header-icon" aria-hidden="true"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
 <div>
 <h3 id="dayNoteModalTitle">Editar día</h3>
-<p>Categoría y nota son solo para tu registro. Estado sí cambia cómo se cuenta el día.</p>
+<p>Solo el Estado cambia cómo se cuenta el día.</p>
 </div>
 <button aria-label="Cerrar" class="modal-close" data-close-modal="dayNoteModal" type="button">×</button>
 </div>
 
 <div class="goals-section">
-<div class="goals-section-title"><svg class="goals-section-icon ic-svg good" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Estado</div>
 <div class="goals-field">
 <label for="dayNoteStatusInput">¿Este día contó como Trabajado o Libre?</label>
 <select id="dayNoteStatusInput" style="display:none;">
@@ -2147,15 +2146,9 @@ $0.72"></textarea>
 <span id="dayNoteStatusHint"></span>
 </div>
 </div>
-</div>
-
-<div class="divider"></div>
-
-<div class="goals-section">
-<div class="goals-section-title"><svg class="goals-section-icon ic-svg cyan" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.41l8.7 8.71a2.43 2.43 0 0 0 3.42 0l6.59-6.59a2.43 2.43 0 0 0 0-3.42Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Categoría</div>
 <div class="goals-field">
-<label for="dayNoteCategoryInput">Categoría</label>
-<select id="dayNoteCategoryInput">
+<div class="dn-cat-head"><label for="dayNoteCategoryInput">Categoría</label><span class="dn-free-legend"><i aria-hidden="true"></i>Pasa el día a Libre</span></div>
+<select id="dayNoteCategoryInput" style="display:none;">
 <option value="">Sin categoría</option>
 <option value="rest">Descanso</option>
 <option value="holiday">Día festivo</option>
@@ -2166,14 +2159,21 @@ $0.72"></textarea>
 <option value="burnout">Agotamiento</option>
 <option value="other">Otro</option>
 </select>
+<div class="dn-chips" id="dayNoteCategoryChips" role="group" aria-label="Categoría">
+<button type="button" class="dn-chip is-free" data-daynote-cat="rest" aria-pressed="false">Descanso</button>
+<button type="button" class="dn-chip is-free" data-daynote-cat="holiday" aria-pressed="false">Día festivo</button>
+<button type="button" class="dn-chip is-free" data-daynote-cat="sick" aria-pressed="false">Enfermedad</button>
+<button type="button" class="dn-chip" data-daynote-cat="burnout" aria-pressed="false">Agotamiento</button>
+<button type="button" class="dn-chip" data-daynote-cat="power_outage" aria-pressed="false">Corte de luz</button>
+<button type="button" class="dn-chip" data-daynote-cat="internet_outage" aria-pressed="false">Corte de internet</button>
+<button type="button" class="dn-chip" data-daynote-cat="platform_issues" aria-pressed="false">Problemas de la plataforma</button>
+<button type="button" class="dn-chip" data-daynote-cat="other" aria-pressed="false">Otro</button>
 </div>
 </div>
-
-<div class="divider"></div>
-
-<div class="goals-section">
-<div class="goals-section-title"><svg class="goals-section-icon ic-svg cyan" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Nota (opcional)</div>
+<div class="goals-field">
+<label for="dayNoteCommentInput">Nota (opcional)</label>
 <textarea class="mc-textarea-cyan" id="dayNoteCommentInput" placeholder="Más detalles, si quieres..." style="min-height:64px;"></textarea>
+</div>
 </div>
 
 <div class="modal-actions mc-action-row">

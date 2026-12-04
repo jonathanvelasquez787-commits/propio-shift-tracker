@@ -5815,6 +5815,17 @@ function saveGapEditor() {
 
 // Editar día (Resumen semanal)
 let editingDayNoteKey = null;
+const DAY_NOTE_FREE_CATEGORIES = ['rest', 'holiday', 'sick'];
+let dayNoteAutoOff = false;
+
+function syncDayNoteCategoryUI() {
+  const current = document.getElementById('dayNoteCategoryInput')?.value || '';
+  document.querySelectorAll('#dayNoteCategoryChips [data-daynote-cat]').forEach(btn => {
+    const on = btn.getAttribute('data-daynote-cat') === current;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
 let dayNoteEditValid = () => false;
 
 const DAY_NOTE_STATUS_HINTS = {
@@ -5850,7 +5861,9 @@ function openDayNoteModal(dayKey, focusTarget = null) {
   if (statusInput) statusInput.value = note ? (note.forcedStatus || '') : '';
   if (categoryInput) categoryInput.value = note ? note.category : '';
   if (commentInput) commentInput.value = note ? note.comment : '';
+  dayNoteAutoOff = false;
   syncDayNoteStatusUI();
+  syncDayNoteCategoryUI();
   openModal('dayNoteModal');
   // openModal ya enfoca con setTimeout(...,0); este retraso mayor lo pisa a propósito.
   if (focusTarget === 'status') setTimeout(() => document.querySelector('#dayNoteStatusTabs .day-tab.active')?.focus(), 30);
@@ -7780,6 +7793,24 @@ export function render() {
       if (!btn) return;
       const select = document.getElementById('dayNoteStatusInput');
       if (select) select.value = btn.getAttribute('data-daynote-status');
+      dayNoteAutoOff = false;
+      syncDayNoteStatusUI();
+    });
+    document.getElementById('dayNoteCategoryChips').addEventListener('click', (e) => {
+      const btn = e.target instanceof Element ? e.target.closest('[data-daynote-cat]') : null;
+      const catSelect = document.getElementById('dayNoteCategoryInput');
+      const statusSelect = document.getElementById('dayNoteStatusInput');
+      if (!btn || !catSelect || !statusSelect) return;
+      const picked = btn.getAttribute('data-daynote-cat');
+      const next = catSelect.value === picked ? '' : picked;
+      catSelect.value = next;
+      if (DAY_NOTE_FREE_CATEGORIES.includes(next)) {
+        if (statusSelect.value === '') { statusSelect.value = 'off'; dayNoteAutoOff = true; }
+      } else if (dayNoteAutoOff && statusSelect.value === 'off') {
+        statusSelect.value = '';
+        dayNoteAutoOff = false;
+      }
+      syncDayNoteCategoryUI();
       syncDayNoteStatusUI();
     });
     document.getElementById('weekSummaryTipDismissBtn').addEventListener('click', () => {
