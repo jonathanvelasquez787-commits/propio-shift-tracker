@@ -2340,7 +2340,7 @@ html:root[data-palette]:not([data-palette="original"]) .hbc-slide[data-accent="c
 .cb-seg .ic-svg { width: 12px; height: 12px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
 .cb-seg-all.is-expand .ic-svg { transform: rotate(180deg); }
 :root.theme-light .cb-pill { background: var(--surface-sunken); }
-/* La cápsula va en la misma línea que los enlaces "Corregir días" y "Cambiar horario". */
+/* La cápsula va en la misma línea que los enlaces "Libre o trabajado" y "Cambiar horario". */
 #scheduleAccordion .sched-quick-row .cb-pill { margin-left: 4px; }
 #scheduleAccordion.is-calls-view .sched-quick-row .cb-pill { display: none; }
 #scheduleAccordion.sched-freelancer-list .cb-pill { display: none; }
