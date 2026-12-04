@@ -348,7 +348,7 @@ export function configureScheduleContext(context) {
     }
 
     // Franja de bloques bajo "Meta diaria" (Inicio): mismos tramos que la barra del Horario, con los bloques efectivos del día activo.
-    export function renderHomeBlocksFold({ slots, isToday }) {
+    export function renderHomeBlocksFold({ slots, isToday, noData }) {
       const fold = document.getElementById('homeBlocksFold');
       const bar = document.getElementById('homeDayBar');
       if (!fold || !bar) return;
@@ -358,7 +358,11 @@ export function configureScheduleContext(context) {
       fold.style.display = segs.length ? '' : 'none';
       fold.parentElement?.classList?.toggle('has-blocks-fold', segs.length > 0);
       const title = document.getElementById('homeBlocksTitle');
-      if (title) title.textContent = isToday ? translateText('Bloques de hoy') : translateText('Bloques del día');
+      if (title) {
+        if (noData) title.textContent = isToday ? translateText('Bloques de hoy · sin datos: día libre') : translateText('Bloques del día · sin datos: día libre');
+        else title.textContent = isToday ? translateText('Bloques de hoy') : translateText('Bloques del día');
+      }
+      fold.classList?.toggle('is-nodata', !!noData);
       const sig = segs.map(s => `${s.type}:${s.startMin}:${s.dur}`).join('|');
       if (bar.dataset.sig === sig) return;
       bar.dataset.sig = sig;
