@@ -3179,3 +3179,19 @@ html:root:not(.theme-dark) .brand[data-state]{color:color-mix(in srgb,var(--st),
   .chips > .hero-shift-actions:is([data-live-type="break"],[data-live-type="lunch"],[data-live-type="call"],[data-live-type="pending"]) .action-slot:not([data-slot="shift"]):has(> .action-btn:is(.is-active,.is-pending)) { flex: 0 1 40px !important; width: auto !important; min-width: 34px !important; }
   .chips > .hero-shift-actions[data-live-type] .action-slot { flex: 0 1 40px !important; width: auto !important; min-width: 34px !important; }
 }
+
+/* bloques sin datos */
+html:root #homeBlocksFold.is-nodata .sched-bar-seg{background:#cdd2df;color:#5b6482}
+html:root.theme-dark #homeBlocksFold.is-nodata .sched-bar-seg{background:#3b4156;color:#98a0ba}
+html:root .sblk-item.is-nodata .sblk-card{background:#e4e6ec;border-color:#cdd2df;border-left-color:#aab1c4 !important;box-shadow:none}
+html:root.theme-dark .sblk-item.is-nodata .sblk-card{background:#2b3042;border-color:#3b4156;border-left-color:#5b6482 !important}
+html:root .sblk-item.is-nodata .sblk-dot{border-color:#aab1c4 !important}
+html:root.theme-dark .sblk-item.is-nodata .sblk-dot{border-color:#5b6482 !important}
+html:root .sblk-item.is-nodata .sblk-rail::before{background:#cdd2df !important}
+html:root.theme-dark .sblk-item.is-nodata .sblk-rail::before{background:#3b4156 !important}
+html:root .sblk-item.is-nodata .sblk-fill,html:root .sblk-item.is-nodata .sblk-extra,html:root .sblk-item.is-nodata .sblk-card:not(.is-collapsed) .sblk-subs .sblk-sub-line{display:none !important}
+html:root .sblk-item.is-nodata .sblk-status{background:#cdd2df;color:#5b6482}
+html:root.theme-dark .sblk-item.is-nodata .sblk-status{background:#3b4156;color:#98a0ba}
+html:root .sblk-item.is-nodata .sblk-name,html:root .sblk-item.is-nodata .sblk-range,html:root .sblk-item.is-nodata .sblk-hour{color:#6f7690}
+html:root.theme-dark .sblk-item.is-nodata .sblk-name,html:root.theme-dark .sblk-item.is-nodata .sblk-range,html:root.theme-dark .sblk-item.is-nodata .sblk-hour{color:#98a0ba}
+html:root .sblk-item.is-nodata .sblk-icon{color:#8b93ab}

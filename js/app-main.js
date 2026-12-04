@@ -6099,7 +6099,8 @@ function renderSchedule() {
       const freelancerBlocksOn = settings.freelancer?.enabled === true && !(settings.freelancer.since && callDateToDate(settings.freelancer.since) > callDateToDate(dayKey));
       if (scheduleAccordionEl) scheduleAccordionEl.classList.toggle('sched-freelancer-list', freelancerBlocksOn);
       const freeByScheduleOnly = !!(dayCfg && dayCfg.off) && getDayNote(dayKey)?.forcedStatus !== 'work';
-      renderHomeBlocksFold({ slots: (freelancerBlocksOn || freeByScheduleOnly) ? [] : plannedSlots, isToday: dayKey === todayCallDateKey() });
+      const noDataDay = getDayNote(dayKey)?.forcedStatus === 'off';
+      renderHomeBlocksFold({ slots: (freelancerBlocksOn || freeByScheduleOnly) ? [] : plannedSlots, isToday: dayKey === todayCallDateKey(), noData: noDataDay });
       if (freelancerBlocksOn) {
         const offNote = document.getElementById('scheduleOffWorkedNote');
         if (offNote) offNote.style.display = 'none';
@@ -6144,8 +6145,8 @@ function renderSchedule() {
         const extendStart = slotIdx === firstWorkIndex ? shiftStart : null;
         const extendEnd = slotIdx === lastWorkIndex ? shiftEnd : null;
         const stats = slotStats(slot, dayCalls, dayPauses, shiftStart, shiftEnd, dayKey, extendStart, extendEnd, blockGaps);
-        const active = now >= stats.slotStart && now < stats.slotEnd;
-        const done = live ? now >= stats.slotEnd : !!(shiftEnd && shiftEnd >= stats.slotEnd);
+        const active = !noDataDay && now >= stats.slotStart && now < stats.slotEnd;
+        const done = !noDataDay && (live ? now >= stats.slotEnd : !!(shiftEnd && shiftEnd >= stats.slotEnd));
         const blockAcwMin = slot.type === 'Work'
           ? stats.acwMin
           : 0;
@@ -6269,12 +6270,13 @@ function renderSchedule() {
           sblkPct = isFutureDay ? 0 : 100;
         }
         // typeof: las pruebas con documento falso cortan esta funcion sin las variables del modulo.
+        if (noDataDay) sblkPct = 0;
         const collapseKey = `${dayKey}|${slot.type}|${slot.start}-${slot.end}`;
-        const isCollapsed = typeof resolveBlockCollapsed === 'function' ? resolveBlockCollapsed(collapseKey, done) : false;
+        const isCollapsed = !noDataDay && (typeof resolveBlockCollapsed === 'function' ? resolveBlockCollapsed(collapseKey, done) : false);
         if (isCollapsed) collapsedCardCount += 1;
 
         return ui`
-          <div class="sblk-item" data-block-type="${slot.type.toLowerCase()}">
+          <div class="sblk-item${noDataDay ? ' is-nodata' : ''}" data-block-type="${slot.type.toLowerCase()}">
             <div class="sblk-hour">${slot.start}</div>
             <div class="sblk-rail" aria-hidden="true"><span class="sblk-dot" style="top:${sblkPct}%"></span></div>
             <div class="sblk-card ${active ? 'is-active' : ''} ${done ? 'is-done' : ''} ${isCollapsed ? 'is-collapsed' : ''}" data-accent="${slotAccent}" style="--sblk-pct:${sblkPct}%">
@@ -6286,7 +6288,7 @@ function renderSchedule() {
                   <div class="sblk-range">${slot.start} – ${slot.end}</div>
                   <div class="sblk-subs">${progressLineHtml}${statusDetailLine}</div>
                 </div>
-                <span class="sblk-status ${badgeToneClass}">${escapeHtml(statusText)}</span>
+                <span class="sblk-status ${badgeToneClass}">${escapeHtml(noDataDay ? translateText('Sin datos · Libre') : statusText)}</span>
               </div>
               <div class="sblk-extra">
                 <div class="sblk-bar-row">
