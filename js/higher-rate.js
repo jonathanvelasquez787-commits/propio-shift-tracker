@@ -259,6 +259,16 @@ export async function applyHigherRateCorrection(windowId, draft, stamp, mode = '
       return active ? `${meta.label} +${money(meta.bonusPerMin)}` : meta.label;
     }
 
+    // Fin antes que Inicio = la ventana termina mañana (igual que higherRateWindowBounds); Inicio === Fin no es válida.
+    export function higherRateEndsNextDay(start, end) {
+      const valid = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+      return valid.test(start) && valid.test(end) && end < start;
+    }
+    export function syncHigherRateNextDayTag(row) {
+      const tag = row.querySelector('.hr-next-day');
+      if (tag) tag.hidden = !higherRateEndsNextDay(row.querySelector('.hr-window-start-input')?.value, row.querySelector('.hr-window-end-input')?.value);
+    }
+
     // Los límites de fecha del editor coinciden con la validación de la transacción.
     function renderHigherRateWindowRow(w) {
       const tier = HIGHER_RATE_TIERS[w.tier] ? w.tier : 'bronze';
@@ -277,6 +287,7 @@ export async function applyHigherRateCorrection(windowId, draft, stamp, mode = '
               <input type="time" class="hr-window-start-input hr-window-time-input" value="${formatHHMM(w.start)}" title="Hora de inicio"/>
               <span class="hr-time-sep" aria-hidden="true">–</span>
               <input type="time" class="hr-window-end-input hr-window-time-input" value="${formatHHMM(w.end)}" title="Hora de fin"/>
+              <span class="hr-next-day"${higherRateEndsNextDay(formatHHMM(w.start), formatHHMM(w.end)) ? '' : ' hidden'}>mañana</span>
             </div>
           </div>
           <select class="alert-select hr-window-tier-input" style="display:none;">

@@ -3195,3 +3195,6 @@ html:root.theme-dark .sblk-item.is-nodata .sblk-status{background:#3b4156;color:
 html:root .sblk-item.is-nodata .sblk-name,html:root .sblk-item.is-nodata .sblk-range,html:root .sblk-item.is-nodata .sblk-hour{color:#6f7690}
 html:root.theme-dark .sblk-item.is-nodata .sblk-name,html:root.theme-dark .sblk-item.is-nodata .sblk-range,html:root.theme-dark .sblk-item.is-nodata .sblk-hour{color:#98a0ba}
 html:root .sblk-item.is-nodata .sblk-icon{color:#8b93ab}
+/* ventana higher rate manana */
+.hr-next-day{display:inline-flex;align-items:center;margin-left:6px;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:800;line-height:1;background:rgba(255,209,92,.16);border:1px solid rgba(255,209,92,.4);color:var(--warn);white-space:nowrap}
+.hr-next-day[hidden]{display:none}

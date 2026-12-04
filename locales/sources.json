@@ -9550,6 +9550,12 @@
       "js/call-table-view.js"
     ]
   },
+  "s_a6b1b608": {
+    "source": "mañana",
+    "files": [
+      "js/higher-rate.js"
+    ]
+  },
   "s_a6c5442b": {
     "source": "{{v16}}/{{v17}} días transcurridos",
     "files": [

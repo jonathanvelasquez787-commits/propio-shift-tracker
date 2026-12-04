@@ -90,6 +90,7 @@ import {
   renderHigherRateLiveCard,
   saveHigherRateWindowsFromEditor,
   syncHigherRateModalFields,
+  syncHigherRateNextDayTag,
   configureHigherRateContext,
 } from './higher-rate.js';
 
@@ -7539,9 +7540,28 @@ export function render() {
     document.getElementById('purgeHigherRateWindowsBtn').addEventListener('click', purgePastHigherRateWindows);
     // Delegado en el modal completo: las filas viven en 2 listas distintas (#higherRateWindowsList
     // y #higherRateHistoryList).
+    // Las horas se guardan al terminar de escribirlas (salir de las dos horas de la fila o Enter), no con cada número.
     document.getElementById('higherRateModal').addEventListener('change', (e) => {
       const row = e.target instanceof Element ? e.target.closest('.hr-window-card') : null;
-      if (row) void saveHigherRateWindowDraft(row);
+      if (!row) return;
+      if (e.target.closest('.hr-window-time-input')) { row.dataset.hrTimePending = '1'; syncHigherRateNextDayTag(row); return; }
+      delete row.dataset.hrTimePending;
+      void saveHigherRateWindowDraft(row);
+    });
+    document.getElementById('higherRateModal').addEventListener('focusout', (e) => {
+      const row = e.target instanceof Element && e.target.closest('.hr-window-time-input') ? e.target.closest('.hr-window-card') : null;
+      if (!row || row.dataset.hrTimePending !== '1') return;
+      const next = e.relatedTarget;
+      if (next instanceof Element && next.closest('.hr-window-time-input') && next.closest('.hr-window-card') === row) return;
+      delete row.dataset.hrTimePending;
+      void saveHigherRateWindowDraft(row);
+    });
+    document.getElementById('higherRateModal').addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || !(e.target instanceof Element) || !e.target.closest('.hr-window-time-input')) return;
+      const row = e.target.closest('.hr-window-card');
+      if (!row || row.dataset.hrTimePending !== '1') return;
+      delete row.dataset.hrTimePending;
+      void saveHigherRateWindowDraft(row);
     });
     document.getElementById('higherRateModal').addEventListener('click', (e) => {
       const tierButton = e.target instanceof Element ? e.target.closest('[data-hr-tier-btn]') : null;
@@ -7552,6 +7572,7 @@ export function render() {
           button.setAttribute('aria-pressed', String(button === tierButton));
           button.textContent = hrTierButtonLabel(button.getAttribute('data-tier'), button === tierButton);
         });
+        delete row.dataset.hrTimePending;
         void saveHigherRateWindowDraft(row);
         return;
       }

@@ -48,6 +48,7 @@ test('popup Higher Rate: cada ventana ocupa dos líneas y sigue siendo editable'
   assert.match(bottom, /data-remove-hr-window/);
   assert.match(rowSource, /hr-window-tier-input/);
   assert.match(rowSource, /hr-window-day-name/);
+  assert.match(rowSource, /class="hr-next-day"/);
 });
 
 test('popup Higher Rate: el historial sigue plegado y conserva "Limpiar historial"', () => {
