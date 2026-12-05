@@ -62,7 +62,6 @@ export function renderCalendarMonth() {
   const year = monthDate.getFullYear();
   const month = monthDate.getMonth();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const goalMin = Number(settings.productiveGoalMin) || 0;
   // Cada día del mes también muestra cuánto ganó ese día en $ y en la moneda secundaria — mismo par
   // settings.exchangeRate/ currencyLabel que ya usa convertedAmountText, leído una sola vez fuera
   // del loop de días (es constante para todo el mes).
@@ -70,32 +69,26 @@ export function renderCalendarMonth() {
   const calCurrencyLabel = String(settings.currencyLabel || '').trim();
   const calHasCurrency = Number.isFinite(calExchangeRate) && calExchangeRate > 0 && !!calCurrencyLabel;
 
-  // Los umbrales de color son relativos a TU meta (ver calTierForDay), no a "8 horas" fijas — el
-  // texto de la leyenda se arma con tus minutos reales para que no confunda a quien tiene una meta
-  // distinta de 8hrs.
-  const nearFloor = Math.max(0, goalMin - 60);
+  // Cada día se mide contra SU meta (ver calTierForDay): la leyenda no lleva minutos fijos.
   const legendTopEl = document.getElementById('calLegendTop');
   const legendGoodEl = document.getElementById('calLegendGood');
   const legendNearEl = document.getElementById('calLegendNear');
   const legendBadEl = document.getElementById('calLegendBad');
-  const nearCeil = Math.max(nearFloor, goalMin - 1);
-  // Los 4 textos se veían "muy largos, no se entienden" (frases completas tipo "Más de X min ·
-  // superaste tu meta" dentro de un chip chico, sobre todo en mobile).
   if (legendTopEl) {
-    legendTopEl.textContent = ui`>${formatMinutes(goalMin)}m · Superó meta`;
-    legendTopEl.closest('.cal-legend-chip').title = ui`Más de ${formatMinutes(goalMin)} min productivos — superaste tu meta`;
+    legendTopEl.textContent = translateText('Superó meta');
+    legendTopEl.closest('.cal-legend-chip').title = translateText('Más minutos que la meta de ese día');
   }
   if (legendGoodEl) {
-    legendGoodEl.textContent = ui`${formatMinutes(goalMin)}m · Cumplida`;
-    legendGoodEl.closest('.cal-legend-chip').title = ui`${formatMinutes(goalMin)} min productivos — meta cumplida`;
+    legendGoodEl.textContent = translateText('Cumplida');
+    legendGoodEl.closest('.cal-legend-chip').title = translateText('Justo la meta de ese día');
   }
   if (legendNearEl) {
-    legendNearEl.textContent = ui`${formatMinutes(nearFloor)}–${formatMinutes(nearCeil)}m · Cerca`;
-    legendNearEl.closest('.cal-legend-chip').title = ui`Entre ${formatMinutes(nearFloor)} y ${formatMinutes(nearCeil)} min productivos — cerca de tu meta`;
+    legendNearEl.textContent = translateText('Cerca');
+    legendNearEl.closest('.cal-legend-chip').title = translateText('Hasta 60 min menos que la meta de ese día');
   }
   if (legendBadEl) {
-    legendBadEl.textContent = ui`<${formatMinutes(nearFloor)}m · Lejos`;
-    legendBadEl.closest('.cal-legend-chip').title = ui`Menos de ${formatMinutes(nearFloor)} min productivos — lejos de tu meta`;
+    legendBadEl.textContent = translateText('Lejos');
+    legendBadEl.closest('.cal-legend-chip').title = translateText('Más de 60 min menos que la meta de ese día');
   }
 
   if (label) {

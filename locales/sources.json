@@ -1469,6 +1469,12 @@
       "js/app-main.js"
     ]
   },
+  "s_1a1191ee": {
+    "source": "Justo la meta de ese día",
+    "files": [
+      "js/calendar.js"
+    ]
+  },
   "s_1a175ebb": {
     "source": "Sonido",
     "files": [
@@ -2633,12 +2639,6 @@
       "js/accounting-export.js"
     ]
   },
-  "s_2e95a2fa": {
-    "source": "{{v0}}m · Lejos",
-    "files": [
-      "js/calendar.js"
-    ]
-  },
   "s_2e98c56e": {
     "source": "llamadas y ganancias.",
     "files": [
@@ -3242,6 +3242,12 @@
       "js/sync.js"
     ]
   },
+  "s_382d0e88": {
+    "source": "Más minutos que la meta de ese día",
+    "files": [
+      "js/calendar.js"
+    ]
+  },
   "s_384fbd4f": {
     "source": "Cómo registrar tu turno de interpretación",
     "files": [
@@ -3611,12 +3617,6 @@
     "source": "Estimar aporte mensual",
     "files": [
       "js/finance-planning.js"
-    ]
-  },
-  "s_3efdd8c6": {
-    "source": ">{{v0}}m · Superó meta",
-    "files": [
-      "js/calendar.js"
     ]
   },
   "s_3f16d319": {
@@ -4733,6 +4733,12 @@
       "app.html"
     ]
   },
+  "s_52e7c66e": {
+    "source": "Más de 60 min menos que la meta de ese día",
+    "files": [
+      "js/calendar.js"
+    ]
+  },
   "s_52ef7275": {
     "source": "días restantes",
     "files": [
@@ -4879,6 +4885,12 @@
     "source": "Un botón borra tu cuenta y todos tus datos, aquí y en la nube.",
     "files": [
       "index.html"
+    ]
+  },
+  "s_554babd2": {
+    "source": "Superó meta",
+    "files": [
+      "js/calendar.js"
     ]
   },
   "s_5561fd0b": {
@@ -5725,12 +5737,6 @@
       "js/app-main.js"
     ]
   },
-  "s_6510e7a4": {
-    "source": "Menos de {{v0}} min productivos — lejos de tu meta",
-    "files": [
-      "js/calendar.js"
-    ]
-  },
   "s_652e1f4a": {
     "source": "Solo hoy",
     "files": [
@@ -6391,6 +6397,12 @@
     "source": "Cómo se aplican tarifa y moneda",
     "files": [
       "app.html"
+    ]
+  },
+  "s_7146f7aa": {
+    "source": "Lejos",
+    "files": [
+      "js/calendar.js"
     ]
   },
   "s_714f85e9": {
@@ -7092,12 +7104,6 @@
       "js/app-main.js"
     ]
   },
-  "s_7dbaef64": {
-    "source": "Entre {{v0}} y {{v1}} min productivos — cerca de tu meta",
-    "files": [
-      "js/calendar.js"
-    ]
-  },
   "s_7dbc0735": {
     "source": "8 temas",
     "files": [
@@ -7485,12 +7491,6 @@
     "source": "Estás en llamada",
     "files": [
       "js/automation-ui.js"
-    ]
-  },
-  "s_843bcd9f": {
-    "source": "{{v0}} min productivos — meta cumplida",
-    "files": [
-      "js/calendar.js"
     ]
   },
   "s_843dc624": {
@@ -8398,12 +8398,6 @@
       "js/call-records-view.js"
     ]
   },
-  "s_91c20a20": {
-    "source": "{{v0}}m · Cumplida",
-    "files": [
-      "js/calendar.js"
-    ]
-  },
   "s_91cae9c1": {
     "source": "Eliminar ventana",
     "files": [
@@ -8462,12 +8456,6 @@
     "source": "Tu app",
     "files": [
       "app.html"
-    ]
-  },
-  "s_92fd1f27": {
-    "source": "{{v0}}–{{v1}}m · Cerca",
-    "files": [
-      "js/calendar.js"
     ]
   },
   "s_932b0549": {
@@ -12510,12 +12498,6 @@
       "js/backup-recovery.js"
     ]
   },
-  "s_dbc5074d": {
-    "source": "Más de {{v0}} min productivos — superaste tu meta",
-    "files": [
-      "js/calendar.js"
-    ]
-  },
   "s_dc02ff7e": {
     "source": "{{v7}} → {{v8}}",
     "files": [
@@ -12953,6 +12935,12 @@
       "app.html"
     ]
   },
+  "s_e21753c9": {
+    "source": "Cerca",
+    "files": [
+      "js/calendar.js"
+    ]
+  },
   "s_e232a8ea": {
     "source": "Ajustar turno completo",
     "files": [
@@ -13180,6 +13168,12 @@
     "source": "META ANUAL",
     "files": [
       "app.html"
+    ]
+  },
+  "s_e662e729": {
+    "source": "Hasta 60 min menos que la meta de ese día",
+    "files": [
+      "js/calendar.js"
     ]
   },
   "s_e68e1c6e": {
@@ -13463,6 +13457,7 @@
   "s_eb9a5910": {
     "source": "Cumplida",
     "files": [
+      "js/calendar.js",
       "js/finance.js"
     ]
   },
