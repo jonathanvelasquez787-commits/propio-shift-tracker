@@ -1,5 +1,6 @@
 import { PORTAL_ORIGIN, TRACKER_ORIGIN, TWILIO_EVENT_ORIGINS, BRIDGE_MAX_AGE, accountScopeValid, readPropioSignal, readPropioRequestBody, propioRequestKind, validateBridgeEvent, validateBridgePlan, validateBridgeReinforcement, createPropioReducer } from '../../js/propio-bridge-rules.js';
 import { validatePortalRecord, portalRecordKey } from '../../js/propio-history-records.js';
+import { validateFetchRange, splitRecordsByRange } from '../../js/propio-history-range.js';
 import { createAutomationStatus } from '../../js/automation-status.js';
 import { validateAutomationLease } from '../../js/automation-lease.js';
 import { createWorkerSession } from './worker-session.js';
@@ -755,6 +756,30 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
         setAvailabilityPaused(state, packet.paused);
         return { ok: true };
       });
+    }
+    if (packet?.kind === 'fetch-propio-history') {
+      const d = new Date(now()), today = `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}/${d.getFullYear()}`;
+      const range = validateFetchRange(packet.from, packet.to, today);
+      if (!range.ok) return { ok: false, reason: range.reason };
+      const gate = await transact(state => !state.accountScope ? 'account-needed' : Object.values(state.tabs).some(tab => tab.active) ? 'active-portal-call' : '');
+      if (gate) return { ok: false, reason: gate };
+      const tabs = (await api.tabs.query({ url: `${PORTAL_ORIGIN}/*` })).filter(tab => Number.isInteger(tab.id) && !tab.discarded);
+      if (!tabs.length) return { ok: false, reason: 'no-portal' };
+      tabs.sort((a, b) => Number(Boolean(b.active)) - Number(Boolean(a.active)));
+      let answer = null;
+      for (const tab of tabs) {
+        let timer;
+        try {
+          answer = await Promise.race([api.tabs.sendMessage(tab.id, { kind: 'collect-history', from: packet.from, to: packet.to }, { frameId: 0 }),
+            new Promise(resolve => { timer = setTimeout(() => resolve({ ok: false, reason: 'timeout' }), 240000); })]);
+        } catch { answer = null; } finally { clearTimeout(timer); }
+        if (answer?.ok || (answer?.reason && answer.reason !== 'no-history')) break;
+      }
+      if (!answer?.ok) return { ok: false, reason: answer?.reason || 'no-history' };
+      if (!Array.isArray(answer.records) || answer.records.length > 5000) return { ok: false, reason: 'scan-failed' };
+      const valid = answer.records.map(record => validatePortalRecord(record, now()));
+      const { inside, outside } = splitRecordsByRange(valid.filter(Boolean), packet.from, packet.to);
+      return { ok: true, records: inside, outside, invalid: valid.filter(record => !record).length + (Number(answer.invalid) || 0), total: Number(answer.total) || 0 };
     }
     if (packet?.kind === 'status') {
       const state = await transact(state => ({ ...state }));

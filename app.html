@@ -1823,6 +1823,16 @@ $0.72"></textarea>
 <button class="mc-btn-warn-pill" id="clearCallsBtn" type="button"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><path d="M6 7V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v3"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/></svg> Limpiar</button>
 </div>
 <div class="note">Después de importar, el campo se vacía y las filas se guardan localmente en el navegador.</div>
+<div class="calls-fetch" id="callsFetchBox" hidden>
+<div class="calls-fetch-title">Traer de Propio</div>
+<div class="calls-fetch-row">
+<input id="callsFetchFromInput" type="date" aria-label="Desde" min="2000-01-01" max="2099-12-31"/>
+<svg class="ic-svg calls-fetch-arrow" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
+<input id="callsFetchToInput" type="date" aria-label="Hasta" min="2000-01-01" max="2099-12-31"/>
+<button class="calls-fetch-btn" id="callsFetchBtn" type="button">Traer</button>
+</div>
+<div class="note" id="callsFetchStatus" role="status" aria-live="polite" hidden></div>
+</div>
 <div class="note" id="importSkippedSummary" style="display:none;"></div>
 <button class="mc-btn-secondary" id="importResultRetryBtn" type="button" hidden>Reintentar detalle de importación</button>
 

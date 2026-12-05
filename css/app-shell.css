@@ -3215,3 +3215,16 @@ html:root #homeBlocksFold[data-bar-style="right"]:not(.is-nodata) .sched-bar-seg
 html:root #homeBlocksFold[data-bar-style="left"]:not(.is-nodata) .sched-bar-seg{ padding: 0 0 0 4px; box-shadow: inset 4px 0 0 var(--seg-c), inset 0 0 0 1px var(--seg-line); }
 html:root #homeBlocksFold[data-bar-style="bottom"]:not(.is-nodata) .sched-bar-seg{ padding: 0 0 6px 0; box-shadow: inset 0 -4px 0 var(--seg-c), inset 0 0 0 1px var(--seg-line); }
 html:root #homeBlocksFold[data-bar-style="frame"]:not(.is-nodata) .sched-bar-seg{ padding: 0; box-shadow: inset 0 0 0 2px var(--seg-c); }
+/* traer de propio */
+html:root .calls-fetch{display:grid;gap:10px;margin-top:12px}
+html:root .calls-fetch[hidden],html:root .calls-fetch .note[hidden]{display:none}
+html:root .calls-fetch-title{display:flex;align-items:center;gap:10px;color:var(--text);font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+html:root .calls-fetch-title::before,html:root .calls-fetch-title::after{content:"";flex:1 1 0;height:1px;background:var(--line-2)}
+html:root .calls-fetch-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+html:root .calls-fetch-row input{flex:1 1 128px;min-width:0;height:40px;border:1px solid var(--line-2);border-radius:12px;background:transparent;color:var(--text);font-size:14px;font-weight:700;padding:0 10px}
+html:root .calls-fetch-row input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+html:root .calls-fetch-arrow{flex:0 0 auto;width:16px;height:16px;color:var(--muted)}
+html:root .calls-fetch-btn{flex:0 0 auto;height:40px;border:1px solid var(--line-2);border-radius:12px;background:transparent;color:var(--text);font-size:13px;font-weight:800;padding:0 16px;cursor:pointer}
+html:root .calls-fetch-btn:hover,html:root .calls-fetch-btn:focus-visible{filter:brightness(1.08);outline:none}
+html:root .calls-fetch-btn:disabled{opacity:.55;cursor:default}
+@media (max-width:420px){html:root .calls-fetch-arrow{display:none}html:root .calls-fetch-row input{font-size:13px;padding:0 8px}html:root .calls-fetch-btn{flex:1 1 100%}}
