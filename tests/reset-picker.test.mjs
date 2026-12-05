@@ -12,12 +12,12 @@ function harness(boxes) {
   const opened = [];
   const context = vm.createContext({
     state: { shiftStartedAt: 'viejo', productiveGoalMin: 99, earningsGoal: 9 }, calls: [{ id: 'c1' }],
-    settings: { shiftStart: '07:00', userName: 'Jonathan', theme: 'dark', financePayments: [{ id: 'p1' }] },
+    settings: { shiftStart: '07:00', userName: 'Jonathan', theme: 'dark', financePayments: [{ id: 'p1' }], higherRateWindows: [{ id: 'w1' }] },
     useSnapshotTools: (_a, _k, change) => change(),
     canPersistLocalChanges: () => true,
     setAppState: v => { context.state = v; }, setAppCalls: v => { context.calls = v; }, setAppSettings: v => { context.settings = v; },
     defaultState: () => ({ shiftStartedAt: null, productiveGoalMin: 59, earningsGoal: 7.08 }),
-    defaultSettings: () => ({ shiftStart: '06:00', userName: '', theme: 'auto' }),
+    defaultSettings: () => ({ shiftStart: '06:00', userName: '', theme: 'auto', higherRateWindows: [] }),
     ensureCurrencySettings() {}, persistFullSnapshot: () => true, render() {}, toast() {},
     translateText, closeModal() {}, openModal: id => opened.push(id), renderEmojiPicker() {}, setContextScheduleEditDay() {}, resetCallEditorState() {},
     weekViewOffset: 0, cycleViewOffset: 0, editingGapContext: null, DEFAULT_USER_EMOJI: 'x',
@@ -26,7 +26,7 @@ function harness(boxes) {
   vm.runInContext(body, context);
   return { context, opened };
 }
-const all = { resetEraseCallsInput: false, resetEraseScheduleInput: false, resetEraseProfileInput: false, resetEraseFinanceInput: false };
+const all = { resetEraseCallsInput: false, resetEraseScheduleInput: false, resetEraseHigherRateInput: false, resetEraseProfileInput: false, resetEraseFinanceInput: false };
 const run = boxes => { const h = harness({ ...all, ...boxes }); const result = vm.runInContext('eraseAllData()', h.context); return { ...h, result }; };
 
 test('reiniciar con solo "Llamadas y turnos" marcada deja horario, perfil y Finanzas', () => {
@@ -37,6 +37,7 @@ test('reiniciar con solo "Llamadas y turnos" marcada deja horario, perfil y Fina
   assert.equal(context.settings.shiftStart, '07:00');
   assert.equal(context.settings.userName, 'Jonathan');
   assert.deepEqual(JSON.parse(JSON.stringify(context.settings.financePayments)), [{ id: 'p1' }]);
+  assert.equal(context.settings.higherRateWindows.length, 1);
 });
 
 test('reiniciar con solo "Horario y metas" marcada conserva llamadas y perfil', () => {
@@ -47,6 +48,15 @@ test('reiniciar con solo "Horario y metas" marcada conserva llamadas y perfil', 
   assert.equal(context.settings.shiftStart, '06:00');
   assert.equal(context.settings.userName, 'Jonathan');
   assert.equal(context.settings.theme, 'dark');
+  assert.equal(context.settings.higherRateWindows.length, 1);
+});
+
+test('reiniciar con solo "Higher Rate" marcada borra las ventanas y conserva horario, llamadas y perfil', () => {
+  const { context } = run({ resetEraseHigherRateInput: true });
+  assert.equal(context.settings.higherRateWindows.length, 0);
+  assert.equal(context.calls.length, 1);
+  assert.equal(context.settings.shiftStart, '07:00');
+  assert.equal(context.settings.userName, 'Jonathan');
 });
 
 test('reiniciar con solo "Perfil y ajustes" marcada borra el perfil y vuelve la bienvenida', () => {
@@ -64,11 +74,12 @@ test('reiniciar sin tocar el perfil no vuelve a pedir el nombre', () => {
   assert.deepEqual(opened, []);
 });
 
-test('reiniciar con las 4 casillas marcadas borra todo, Finanzas incluida', () => {
-  const { context } = run({ resetEraseCallsInput: true, resetEraseScheduleInput: true, resetEraseProfileInput: true, resetEraseFinanceInput: true });
+test('reiniciar con las 5 casillas marcadas borra todo, Finanzas y Higher Rate incluidas', () => {
+  const { context } = run({ resetEraseCallsInput: true, resetEraseScheduleInput: true, resetEraseHigherRateInput: true, resetEraseProfileInput: true, resetEraseFinanceInput: true });
   assert.equal(context.calls.length, 0);
   assert.equal(context.settings.userName, '');
   assert.equal(Object.hasOwn(context.settings, 'financePayments'), false);
+  assert.equal(context.settings.higherRateWindows.length, 0);
 });
 
 test('reiniciar sin ninguna casilla marcada no cambia nada', () => {
@@ -78,7 +89,7 @@ test('reiniciar sin ninguna casilla marcada no cambia nada', () => {
   assert.equal(context.settings.userName, 'Jonathan');
 });
 
-test('el aviso de reiniciar trae 4 casillas: tres marcadas y Finanzas sin marcar', () => {
+test('el aviso de reiniciar trae 5 casillas: tres marcadas, Higher Rate y Finanzas sin marcar', () => {
   const details = { innerHTML: '', className: '' };
   const prior = globalThis.document;
   globalThis.document = { getElementById: id => (id === 'confirmModalDetails' ? details : null) };
@@ -88,6 +99,7 @@ test('el aviso de reiniciar trae 4 casillas: tres marcadas y Finanzas sin marcar
   } finally { if (prior === undefined) delete globalThis.document; else globalThis.document = prior; }
   for (const id of ['resetEraseCallsInput', 'resetEraseScheduleInput', 'resetEraseProfileInput']) assert.match(details.innerHTML, new RegExp(`id="${id}" type="checkbox" checked/>`));
   assert.match(details.innerHTML, /id="resetEraseFinanceInput" type="checkbox"\/>/);
+  assert.match(details.innerHTML, /id="resetEraseHigherRateInput" type="checkbox"\/>/);
   assert.match(details.innerHTML, /id="resetHowBtn"/);
   assert.doesNotMatch(details.innerHTML, /También borrar Finanzas|Also delete Finance/);
 });
