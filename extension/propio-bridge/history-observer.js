@@ -1,7 +1,7 @@
 import { readPortalHistory } from '../../js/propio-history.js';
 import { readPortalRecords } from '../../js/propio-history-records.js';
 import { readPortalPaginator, portalRangeContext, collectPortalPages } from '../../js/propio-history-pages.js';
-import { portalFieldShows } from '../../js/propio-history-range.js';
+import { portalFieldShows, portalTypingForms } from '../../js/propio-history-range.js';
 
 export function createHistoryObserver({ document, documentId, send, now = () => Date.now() }) {
   const visible = element => !element.hidden && element.getClientRects().length > 0 && document.defaultView.getComputedStyle(element).visibility !== 'hidden';
@@ -84,7 +84,6 @@ export function createHistoryObserver({ document, documentId, send, now = () => 
       for (const kind of ['input', 'change', 'blur']) input.dispatchEvent(new document.defaultView.Event(kind, { bubbles: true }));
     } finally { internal--; }
   }
-  const shortDay = value => value.split('/').map((part, index) => index < 2 ? String(Number(part)) : part).join('/');
   function pressApply(fields) {
     let scope = fields[0].parentElement;
     for (let i = 0; i < 6 && scope && !scope.contains(fields[1]); i++) scope = scope.parentElement;
@@ -97,10 +96,17 @@ export function createHistoryObserver({ document, documentId, send, now = () => 
     const fields = dateFields();
     if (fields.length !== 2) return 'no-date-fields';
     if (!(portalFieldShows(fields[0], from) && portalFieldShows(fields[1], to))) {
-      for (let attempt = 0; attempt < 2 && !(portalFieldShows(fields[0], from) && portalFieldShows(fields[1], to)); attempt++) {
-        typeDay(fields[0], shortDay(from)); typeDay(fields[1], shortDay(to));
+      const forms = [portalTypingForms(from, fields[0].value), portalTypingForms(to, fields[1].value)];
+      for (let attempt = 0; attempt < forms[0].length; attempt++) {
+        const live = dateFields();
+        if (live.length !== 2) break;
+        typeDay(live[0], forms[0][attempt]); typeDay(live[1], forms[1][Math.min(attempt, forms[1].length - 1)]);
+        await pause(250);
+        const after = dateFields();
+        if (after.length === 2 && portalFieldShows(after[0], from) && portalFieldShows(after[1], to)) break;
       }
-      pressApply(fields);
+      const ready = dateFields();
+      if (ready.length === 2) pressApply(ready);
     }
     let changedAt = now();
     const table = readPortalHistory(document, visible)?.table;

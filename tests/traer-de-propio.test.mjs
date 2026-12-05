@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createBridgeWorker } from '../extension/propio-bridge/bridge-worker.js';
 import { PORTAL_ORIGIN } from '../js/propio-bridge-rules.js';
-import { isoDayToUs, validateFetchRange, splitRecordsByRange, portalDayForms, portalFieldShows } from '../js/propio-history-range.js';
+import { isoDayToUs, validateFetchRange, splitRecordsByRange, portalDayForms, portalFieldShows, portalTypingForms } from '../js/propio-history-range.js';
 import { callsFetchMessage, initCallsFetch } from '../js/calls-fetch.js';
 import { setLanguage } from '../js/i18n.js';
 
@@ -35,6 +35,13 @@ test('traer de Propio: solo se quedan las llamadas de las fechas elegidas y las 
   assert.ok(portalDayForms('12/05/2026').includes('December 5, 2026'));
   assert.equal(portalFieldShows({ value: ' 12/5/2026 ' }, '12/05/2026'), true);
   assert.equal(portalFieldShows({ value: '12/6/2026' }, '12/05/2026'), false);
+  assert.equal(portalTypingForms('11/05/2026', 'December 5, 2026')[0], 'November 5, 2026');
+  assert.equal(portalTypingForms('11/05/2026', '12/5/2026')[0], '11/5/2026');
+  assert.equal(portalTypingForms('11/05/2026', '12/05/2026')[0], '11/05/2026');
+  assert.equal(portalTypingForms('11/05/2026', '2026-12-05')[0], '2026-11-05');
+  assert.equal(portalTypingForms('11/05/2026', '')[0], 'November 5, 2026');
+  assert.deepEqual([...portalTypingForms('11/05/2026', 'December 5, 2026')].sort(), ['11/05/2026', '11/5/2026', '2026-11-05', 'November 5, 2026']);
+  assert.deepEqual(portalTypingForms('mañana', 'December 5, 2026'), []);
 });
 
 function workerFixture({ tabs = [{ id: 7, active: true }], answers = {}, scope = 'a'.repeat(64), portalTabs = {} } = {}) {
@@ -148,6 +155,7 @@ test('traer de Propio: el cuadro Pegar Llamadas trae la franja, el lector del po
   assert.ok(css.includes('/* traer de propio */') && css.includes('.calls-fetch[hidden]'));
   assert.ok(observer.includes('if (!internal && running &&'));
   assert.ok(observer.includes('collectRange'));
+  assert.ok(observer.includes('portalTypingForms(from, fields[0].value)') && !observer.includes('shortDay'));
   assert.ok(observer.includes('(found.range.total ? found.range.end - found.range.start + 1 : 0)'));
   assert.ok(content.includes("message?.kind === 'collect-history'"));
   assert.ok(app.includes('initCallsFetch(document, globalThis.chrome, globalThis.location);'));

@@ -48,6 +48,15 @@ export function portalDayForms(value) {
   return [`${month}/${day}/${year}`, `${match[1]}/${match[2]}/${year}`, `${year}-${match[1]}-${match[2]}`, long];
 }
 
+// Formas en que se prueba escribir un día; primero la que el portal ya usa en ese campo.
+export function portalTypingForms(value, current) {
+  const forms = portalDayForms(value);
+  if (!forms.length) return [];
+  const text = String(current ?? '').trim();
+  const first = /^[A-Za-z]+\.?\s+\d{1,2},?\s+\d{4}$/.test(text) ? 3 : /^\d{4}-\d{2}-\d{2}$/.test(text) ? 2 : /^\d{2}\/\d{2}\/\d{4}$/.test(text) ? 1 : /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(text) ? 0 : 3;
+  return [first, 3, 0, 1, 2].map(index => forms[index]).filter((form, at, list) => list.indexOf(form) === at);
+}
+
 export function portalFieldShows(input, value) {
   return portalDayForms(value).includes(String(input.value).trim());
 }
