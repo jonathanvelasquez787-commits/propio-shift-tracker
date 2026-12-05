@@ -372,6 +372,8 @@
             "reiniciar con solo \"Llamadas y turnos\" marcada deja horario, perfil y Finanzas",
             "reiniciar con solo \"Horario y metas\" marcada conserva llamadas y perfil",
             "reiniciar con solo \"Higher Rate\" marcada borra las ventanas y conserva horario, llamadas y perfil",
+            "reiniciar con solo \"Higher Rate\" marcada quita el bono guardado de las llamadas que se conservan",
+            "reiniciar sin la casilla \"Higher Rate\" o sin poder guardar deja el bono guardado de las llamadas",
             "reiniciar con solo \"Perfil y ajustes\" marcada borra el perfil y vuelve la bienvenida",
             "reiniciar sin tocar el perfil no vuelve a pedir el nombre",
             "reiniciar con las 5 casillas marcadas borra todo, Finanzas y Higher Rate incluidas",

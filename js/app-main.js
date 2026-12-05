@@ -3920,6 +3920,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
           const erase = group === 'finance' ? eraseFinance : group === 'higherRate' ? eraseHigherRate : group === 'schedule' ? eraseSchedule : eraseProfile;
           if (!erase) nextSettings[key] = JSON.parse(JSON.stringify(previous.settings[key]));
         });
+        if (eraseHigherRate && !eraseCalls) setAppCalls(previous.calls.map(call => { if (!call.frozenHigherRateBonus) return call; const { frozenHigherRateBonus, ...rest } = call; return rest; }));
         // El tema que ya tenías no se borra al reiniciar: si no, volvería a "automático" y la app abriría en claro.
         if (previous.settings.theme === 'light' || previous.settings.theme === 'dark') nextSettings.theme = previous.settings.theme;
         ensureCurrencySettings();
