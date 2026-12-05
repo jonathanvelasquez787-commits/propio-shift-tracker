@@ -67,7 +67,7 @@ function resetPickerHtml(context, effects) {
   const picks = [
     [RESET_PICK_IDS[0], translateText('Llamadas y turnos'), translateText('Llamadas, turnos y pausas de todos los días'), true],
     [RESET_PICK_IDS[1], translateText('Horario y metas'), translateText('Tu horario de siempre y tus metas'), true],
-    [RESET_PICK_IDS[2], translateText('Higher Rate'), translateText('Tus ventanas y su historial'), false],
+    [RESET_PICK_IDS[2], translateText('Higher Rate'), translateText('Ventanas, historial y bonos de llamadas'), false],
     [RESET_PICK_IDS[3], translateText('Perfil y ajustes'), translateText('Nombre, apariencia y avisos'), true],
     [RESET_PICK_IDS[4], translateText('Finanzas'), translateText('Categorías, pagos, plan y recibos'), false],
   ];

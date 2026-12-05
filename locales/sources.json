@@ -3529,12 +3529,6 @@
       "app.html"
     ]
   },
-  "s_3d2bc74f": {
-    "source": "Tus ventanas y su historial",
-    "files": [
-      "js/backup-recovery.js"
-    ]
-  },
   "s_3d4ca758": {
     "source": "Estado del día",
     "files": [
@@ -4909,6 +4903,12 @@
     "source": "El ritmo para llegar a la meta usa los días laborales restantes; es un cálculo distinto.",
     "files": [
       "js/reports.js"
+    ]
+  },
+  "s_55caeff2": {
+    "source": "Ventanas, historial y bonos de llamadas",
+    "files": [
+      "js/backup-recovery.js"
     ]
   },
   "s_55dae620": {
