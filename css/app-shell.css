@@ -3200,16 +3200,16 @@ html:root.theme-light #dayNoteModal .dn-chip.active.is-free::before { background
 html:root #dayNoteModal .dn-chip:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 
 /* bloques mini-tarjetas */
-html:root #homeBlocksFold{ --seg-bg: rgba(255,255,255,.06); --seg-line: rgba(255,255,255,.09); --seg-ink: #fff; --seg-sub: #aab3d6; --seg-work: #818cf8; --seg-break: #c084fc; --seg-lunch: #4ade80; }
-html:root.theme-light #homeBlocksFold{ --seg-bg: #fff; --seg-line: #dfe4f1; --seg-ink: #0f172a; --seg-sub: #64708f; --seg-work: rgb(var(--rail-work-rgb)); --seg-break: rgb(var(--rail-break-rgb)); --seg-lunch: rgb(var(--rail-lunch-rgb)); }
+html:root #homeBlocksFold{ --seg-bg: rgba(255,255,255,.06); --seg-line: rgba(255,255,255,.09); --seg-ink: #fff; --seg-work: #818cf8; --seg-break: #c084fc; --seg-lunch: #4ade80; }
+html:root.theme-light #homeBlocksFold{ --seg-bg: #fff; --seg-line: #dfe4f1; --seg-ink: #0f172a; --seg-work: rgb(var(--rail-work-rgb)); --seg-break: rgb(var(--rail-break-rgb)); --seg-lunch: rgb(var(--rail-lunch-rgb)); }
 @media (prefers-color-scheme: light) {
-  html:root:not(.theme-dark) #homeBlocksFold{ --seg-bg: #fff; --seg-line: #dfe4f1; --seg-ink: #0f172a; --seg-sub: #64708f; --seg-work: rgb(var(--rail-work-rgb)); --seg-break: rgb(var(--rail-break-rgb)); --seg-lunch: rgb(var(--rail-lunch-rgb)); }
+  html:root:not(.theme-dark) #homeBlocksFold{ --seg-bg: #fff; --seg-line: #dfe4f1; --seg-ink: #0f172a; --seg-work: rgb(var(--rail-work-rgb)); --seg-break: rgb(var(--rail-break-rgb)); --seg-lunch: rgb(var(--rail-lunch-rgb)); }
 }
 html:root #homeBlocksFold:not(.is-nodata) .sched-bar-seg{ --seg-c: var(--seg-work); padding-top: 6px; background: var(--seg-bg); color: var(--seg-ink); box-shadow: inset 0 4px 0 var(--seg-c), inset 0 0 0 1px var(--seg-line); }
 html:root #homeBlocksFold:not(.is-nodata) .sched-bar-seg[data-bar-type="break"]{ --seg-c: var(--seg-break); }
 html:root #homeBlocksFold:not(.is-nodata) .sched-bar-seg[data-bar-type="lunch"]{ --seg-c: var(--seg-lunch); }
 html:root #homeBlocksFold:not(.is-nodata) .sched-bar-seg .ic-svg{ color: var(--seg-c); stroke: var(--seg-c); }
-html:root #homeBlocksFold:not(.is-nodata) .sched-bar-range{ color: var(--seg-sub); opacity: 1; }
+html:root #homeBlocksFold:not(.is-nodata) .sched-bar-range{ color: var(--seg-ink); opacity: 1; }
 html:root #homeBlocksFold:not(.is-nodata) .sched-bar-dur{ color: var(--seg-ink); }
 html:root #homeBlocksFold[data-bar-style="right"]:not(.is-nodata) .sched-bar-seg{ padding: 0 4px 0 0; box-shadow: inset -4px 0 0 var(--seg-c), inset 0 0 0 1px var(--seg-line); }
 html:root #homeBlocksFold[data-bar-style="left"]:not(.is-nodata) .sched-bar-seg{ padding: 0 0 0 4px; box-shadow: inset 4px 0 0 var(--seg-c), inset 0 0 0 1px var(--seg-line); }

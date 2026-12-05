@@ -609,7 +609,7 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
         // Pastilla Bloques / Llamadas de "Bloques del día": se recuerda al cerrar la pestaña y en otros navegadores.
         blocksViewMode: 'blocks',
         // Estilo del color de la franja "Bloques de hoy": top | right | left | bottom | frame (se cambia tocando un bloque).
-        homeBlocksBarStyle: 'top',
+        homeBlocksBarStyle: 'frame',
         // Estado recordado de la fila "Acciones de Hoy" (colapsada o no) y de la pastilla Hoy/Ciclo de Ganancias.
         heroActionsCollapsed: false,
         // Lado de los botones de la barra de acciones: false = turno a la izquierda y llamadas a la
@@ -691,7 +691,7 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
       if (settings.sidebarPinMigrated !== true) { settings.sidebarPinned = false; settings.sidebarPinMigrated = true; }
       delete settings.blocksCollapseSaved;
       if (settings.blocksViewMode !== 'calls') settings.blocksViewMode = 'blocks';
-      if (!homeBarStyles().includes(settings.homeBlocksBarStyle)) settings.homeBlocksBarStyle = 'top';
+      if (!homeBarStyles().includes(settings.homeBlocksBarStyle)) settings.homeBlocksBarStyle = 'frame';
       if (typeof settings.heroActionsCollapsed !== 'boolean') settings.heroActionsCollapsed = false;
       if (typeof settings.heroActionsSwapped !== 'boolean') settings.heroActionsSwapped = false;
       if (!['day', 'cycle'].includes(settings.earningsViewMode)) settings.earningsViewMode = 'day';

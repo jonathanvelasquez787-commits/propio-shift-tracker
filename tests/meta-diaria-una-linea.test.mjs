@@ -70,8 +70,8 @@ test('meta diaria una linea: la franja de bloques usa los bloques del dia y se e
   const main = readFileSync(new URL('../js/app-main.js', import.meta.url), 'utf8');
   assert.match(main, /const freeByScheduleOnly = !!\(dayCfg && dayCfg\.off\) && getDayNote\(dayKey\)\?\.forcedStatus !== 'work';/);
   assert.match(main, /renderHomeBlocksFold\(\{ slots: \(freelancerBlocksOn \|\| \(freeByScheduleOnly && !noDataDay\)\) \? \[\] : plannedSlots/);
-  assert.match(main, /homeBlocksBarStyle: 'top'/);
-  assert.match(main, /!homeBarStyles\(\)\.includes\(settings\.homeBlocksBarStyle\)\) settings\.homeBlocksBarStyle = 'top'/);
+  assert.match(main, /homeBlocksBarStyle: 'frame'/);
+  assert.match(main, /!homeBarStyles\(\)\.includes\(settings\.homeBlocksBarStyle\)\) settings\.homeBlocksBarStyle = 'frame'/);
   const ciclo = main.slice(main.indexOf('function cycleHomeBlocksBarStyle()'), main.indexOf('\n}\n', main.indexOf('function cycleHomeBlocksBarStyle()')));
   assert.match(ciclo, /is-nodata/);
   assert.match(ciclo, /settings\.homeBlocksBarStyle = next/);
@@ -79,6 +79,8 @@ test('meta diaria una linea: la franja de bloques usa los bloques del dia y se e
   assert.match(main, /getElementById\('homeDayBar'\)\?\.addEventListener\('click'/);
   const minis = css.slice(css.indexOf('/* bloques mini-tarjetas */'));
   for (const s of ['right', 'left', 'bottom', 'frame']) assert.match(minis, new RegExp('#homeBlocksFold\\[data-bar-style="' + s + '"\\]:not\\(\\.is-nodata\\) \\.sched-bar-seg\\{'));
+  assert.match(minis, /#homeBlocksFold:not\(\.is-nodata\) \.sched-bar-range\{ color: var\(--seg-ink\); opacity: 1; \}/);
+  assert.doesNotMatch(minis, /--seg-sub/);
   const tarjeta = css.slice(css.indexOf('/* bloques bajo meta */'), css.indexOf('/* fin bloques bajo meta */'));
   assert.match(tarjeta, /#homeBlocksFold > summary \{ position: absolute; top: -8px/);
   assert.match(tarjeta, /#homeBlocksFold:not\(\[open\]\) \{ height: 26px/);
