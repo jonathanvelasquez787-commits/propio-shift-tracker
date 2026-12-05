@@ -3897,11 +3897,11 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
         // Pantalla "Reiniciar todos los datos": 4 casillas. Lo que no se marca se conserva.
         const FINANCE_SETTING_KEYS = ['financeCategories', 'financeAutoFill', 'financeLastDistribution', 'financePayments', 'financePlanning', 'customFinanceCategories', 'payReceipts'];
         // Claves de Horario y metas; todo lo demás de los ajustes es "Perfil y ajustes".
-        const SCHEDULE_SETTING_KEYS = ['productiveGoalMin', 'earningsGoal', 'shiftStart', 'shiftEnd', 'lateArrivalMode', 'weeklySchedule', 'scheduleOverridesByWeek', 'adherenceGraceMin', 'adherenceGoalPct', 'acwMaxGoalMin', 'cycleGoalOverrides', 'yearGoalOverrides', 'dailyGoalOverrides', 'historyStartDateOverride', 'freelancer', 'higherRateWindows'];
+        const SCHEDULE_SETTING_KEYS = ['productiveGoalMin', 'earningsGoal', 'shiftStart', 'shiftEnd', 'lateArrivalMode', 'weeklySchedule', 'scheduleOverridesByWeek', 'adherenceGraceMin', 'adherenceGoalPct', 'acwMaxGoalMin', 'cycleGoalOverrides', 'yearGoalOverrides', 'dailyGoalOverrides', 'historyStartDateOverride', 'freelancer'];
         const erases = id => { const box = document.getElementById(id); return box ? !!box.checked : true; };
-        const eraseCalls = erases('resetEraseCallsInput'), eraseSchedule = erases('resetEraseScheduleInput'), eraseProfile = erases('resetEraseProfileInput');
+        const eraseCalls = erases('resetEraseCallsInput'), eraseSchedule = erases('resetEraseScheduleInput'), eraseProfile = erases('resetEraseProfileInput'), eraseHigherRate = erases('resetEraseHigherRateInput');
         const eraseFinance = !!document.getElementById('resetEraseFinanceInput')?.checked;
-        if (!eraseCalls && !eraseSchedule && !eraseProfile && !eraseFinance) return false;
+        if (!eraseCalls && !eraseSchedule && !eraseProfile && !eraseFinance && !eraseHigherRate) return false;
         const previous = { state, calls, settings };
         const freshState = defaultState();
 
@@ -3916,8 +3916,8 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
         const nextSettings = defaultSettings();
         setAppSettings(nextSettings);
         Object.keys(previous.settings).forEach(key => {
-          const group = FINANCE_SETTING_KEYS.includes(key) ? 'finance' : SCHEDULE_SETTING_KEYS.includes(key) ? 'schedule' : 'profile';
-          const erase = group === 'finance' ? eraseFinance : group === 'schedule' ? eraseSchedule : eraseProfile;
+          const group = FINANCE_SETTING_KEYS.includes(key) ? 'finance' : key === 'higherRateWindows' ? 'higherRate' : SCHEDULE_SETTING_KEYS.includes(key) ? 'schedule' : 'profile';
+          const erase = group === 'finance' ? eraseFinance : group === 'higherRate' ? eraseHigherRate : group === 'schedule' ? eraseSchedule : eraseProfile;
           if (!erase) nextSettings[key] = JSON.parse(JSON.stringify(previous.settings[key]));
         });
         // El tema que ya tenías no se borra al reiniciar: si no, volvería a "automático" y la app abriría en claro.

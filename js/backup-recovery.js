@@ -56,7 +56,7 @@ function comparisonHtml(context, incoming) {
 }
 
 // Pantalla "Reiniciar todos los datos": casillas para elegir qué se borra (misma lógica que eraseAllData en app-main.js).
-const RESET_PICK_IDS = ['resetEraseCallsInput', 'resetEraseScheduleInput', 'resetEraseProfileInput', 'resetEraseFinanceInput'];
+const RESET_PICK_IDS = ['resetEraseCallsInput', 'resetEraseScheduleInput', 'resetEraseHigherRateInput', 'resetEraseProfileInput', 'resetEraseFinanceInput'];
 function resetPickerHtml(context, effects) {
   const { translateText, escapeHtml } = context;
   const t = text => escapeHtml(text);
@@ -67,8 +67,9 @@ function resetPickerHtml(context, effects) {
   const picks = [
     [RESET_PICK_IDS[0], translateText('Llamadas y turnos'), translateText('Llamadas, turnos y pausas de todos los días'), true],
     [RESET_PICK_IDS[1], translateText('Horario y metas'), translateText('Tu horario de siempre y tus metas'), true],
-    [RESET_PICK_IDS[2], translateText('Perfil y ajustes'), translateText('Nombre, apariencia y avisos'), true],
-    [RESET_PICK_IDS[3], translateText('Finanzas'), translateText('Categorías, pagos, plan y recibos'), false],
+    [RESET_PICK_IDS[2], translateText('Higher Rate'), translateText('Tus ventanas y su historial'), false],
+    [RESET_PICK_IDS[3], translateText('Perfil y ajustes'), translateText('Nombre, apariencia y avisos'), true],
+    [RESET_PICK_IDS[4], translateText('Finanzas'), translateText('Categorías, pagos, plan y recibos'), false],
   ];
   const del = t(translateText('Se borra')), keep = t(translateText('Se conserva'));
   const rows = picks.map(([id, title, sub, on]) => `<label class="reset-pick" for="${id}"><input id="${id}" type="checkbox"${on ? ' checked' : ''}/><span class="reset-pick-box">${check}</span><span class="reset-pick-text"><strong>${t(title)}</strong><small>${t(sub)}</small></span><span class="reset-pick-tag reset-pick-del">${del}</span><span class="reset-pick-tag reset-pick-keep">${keep}</span></label>`).join('');

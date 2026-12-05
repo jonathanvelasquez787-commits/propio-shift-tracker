@@ -3529,6 +3529,12 @@
       "app.html"
     ]
   },
+  "s_3d2bc74f": {
+    "source": "Tus ventanas y su historial",
+    "files": [
+      "js/backup-recovery.js"
+    ]
+  },
   "s_3d4ca758": {
     "source": "Estado del día",
     "files": [
@@ -4221,6 +4227,7 @@
       "app.html",
       "index.html",
       "js/accounting-export.js",
+      "js/backup-recovery.js",
       "js/detail-views.js",
       "js/reports.js"
     ]
