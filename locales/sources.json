@@ -491,12 +491,6 @@
       "app.html"
     ]
   },
-  "s_08ed2e41": {
-    "source": "{{v12}} – {{v13}}",
-    "files": [
-      "js/app-main.js"
-    ]
-  },
   "s_092c7b6d": {
     "source": "Sin observación disponible",
     "files": [
@@ -1585,12 +1579,6 @@
       "js/call-records-view.js"
     ]
   },
-  "s_1b54bf71": {
-    "source": "{{v18}} / {{v19}}",
-    "files": [
-      "js/app-main.js"
-    ]
-  },
   "s_1b68b60d": {
     "source": "Revisar llamadas de la ventana",
     "files": [
@@ -1833,6 +1821,12 @@
       "js/app-main.js"
     ]
   },
+  "s_20cbef67": {
+    "source": "{{v17}} / {{v18}}",
+    "files": [
+      "js/app-main.js"
+    ]
+  },
   "s_20df8ec9": {
     "source": "Balance de minutos",
     "files": [
@@ -1880,13 +1874,6 @@
     "source": "En {{v0}} días",
     "files": [
       "js/pay-receipts.js"
-    ]
-  },
-  "s_22209c73": {
-    "source": "Contraer",
-    "files": [
-      "app.html",
-      "js/app-main.js"
     ]
   },
   "s_22380468": {
@@ -2058,6 +2045,12 @@
     "source": "Bosque de Salvia",
     "files": [
       "app.html"
+    ]
+  },
+  "s_24817a81": {
+    "source": "· {{v19}}%",
+    "files": [
+      "js/app-main.js"
     ]
   },
   "s_2486313b": {
@@ -4170,12 +4163,6 @@
     "source": "Borrar cuenta y datos",
     "files": [
       "js/boot.js"
-    ]
-  },
-  "s_49e50e17": {
-    "source": "{{v21}} progreso",
-    "files": [
-      "js/app-main.js"
     ]
   },
   "s_49e53544": {
@@ -6849,6 +6836,12 @@
       "js/reports.js"
     ]
   },
+  "s_795f0e3b": {
+    "source": "{{v11}} – {{v12}}",
+    "files": [
+      "js/app-main.js"
+    ]
+  },
   "s_798fd9e9": {
     "source": "{{v0}} ({{v1}}–{{v2}}) queda fuera del turno ({{v3}}–{{v4}}).",
     "files": [
@@ -7589,6 +7582,12 @@
       "js/shift-work-review.js"
     ]
   },
+  "s_8597d4b2": {
+    "source": "{{v20}} progreso",
+    "files": [
+      "js/app-main.js"
+    ]
+  },
   "s_85a04400": {
     "source": "Usá la fecha, horas y nivel del aviso de Propio. Los cambios se guardan automáticamente y conservan los bonos registrados.",
     "files": [
@@ -7849,12 +7848,6 @@
     "source": "Pagos registrados",
     "files": [
       "js/finance-planning.js"
-    ]
-  },
-  "s_89f6b3fe": {
-    "source": "Expandir",
-    "files": [
-      "js/app-main.js"
     ]
   },
   "s_89f87368": {
@@ -8914,6 +8907,12 @@
       "js/shift-work-review.js"
     ]
   },
+  "s_9bdbc90c": {
+    "source": "{{v23}}\n                {{v24}}",
+    "files": [
+      "js/app-main.js"
+    ]
+  },
   "s_9bf60754": {
     "source": "¿Este día contó como Trabajado o Libre?",
     "files": [
@@ -9627,12 +9626,6 @@
     "source": "El registro de llamadas continúa. Reanudá la disponibilidad desde la extensión o con Start Calls en Propio.",
     "files": [
       "js/automation-ui.js"
-    ]
-  },
-  "s_a75d2671": {
-    "source": "· {{v20}}%",
-    "files": [
-      "js/app-main.js"
     ]
   },
   "s_a77de2a6": {
@@ -11533,7 +11526,6 @@
   "s_cc73ddb0": {
     "source": "{{v14}}{{v15}}",
     "files": [
-      "js/app-main.js",
       "js/reports.js"
     ]
   },
@@ -13032,12 +13024,6 @@
       "js/finance-review.js"
     ]
   },
-  "s_e3db894e": {
-    "source": "{{v24}}\n                {{v25}}",
-    "files": [
-      "js/app-main.js"
-    ]
-  },
   "s_e3e7c209": {
     "source": "No se aplicó la tarifa porque no se pudo guardar.",
     "files": [
@@ -13267,6 +13253,12 @@
     "source": "Cerrar",
     "files": [
       "app.html"
+    ]
+  },
+  "s_e84c19d0": {
+    "source": "{{v13}}{{v14}}",
+    "files": [
+      "js/app-main.js"
     ]
   },
   "s_e857db13": {
@@ -13665,12 +13657,6 @@
     "source": "Elige cuánto ajustar el turno antes de aplicar.",
     "files": [
       "js/schedule.js"
-    ]
-  },
-  "s_eee7fe1a": {
-    "source": "Contraer bloques",
-    "files": [
-      "app.html"
     ]
   },
   "s_ef06ae98": {

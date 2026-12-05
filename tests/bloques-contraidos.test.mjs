@@ -16,15 +16,6 @@ test('bloques contraidos: el subtitulo del modo freelancer sin descansos solo di
   assert.doesNotMatch(js, /aquí ves los descansos que has tomado/);
 });
 
-test('bloques contraidos: la tarjeta contraida arma una linea con hora, usado y metas', () => {
-  const at = js.indexOf("wrap.innerHTML = slotRows.join('');");
-  const piece = js.slice(at, at + 1500);
-  assert.match(piece, /\.sblk-card\.is-collapsed/);
-  assert.match(piece, /sblk-collapsed-line/);
-  assert.match(piece, /\.sblk-tile/);
-  assert.match(piece, /\.sblk-bar-label-row/);
-});
-
 test('bloques contraidos: el CSS muestra la linea solo contraida y sin colores fijos', () => {
   const a = css.indexOf('/* bloques contraidos */');
   const b = css.indexOf('/* fin bloques contraidos */');

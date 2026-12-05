@@ -24,7 +24,5 @@ test('vista bloques guardada: al abrir la app se aplica la vista guardada', () =
   assert.match(fn, /settings\.blocksViewMode === 'calls'/);
   const rule = (css, sel) => { const at = css.indexOf(sel + ' {'); return css.slice(at, css.indexOf('}', at)); };
   const core = readFileSync(new URL('../css/app-core.css', import.meta.url), 'utf8');
-  const shell = readFileSync(new URL('../css/app-shell.css', import.meta.url), 'utf8');
   assert.doesNotMatch(rule(core, '.blocks-view-btn'), /transition/);
-  assert.doesNotMatch(rule(shell, '.cb-seg'), /transition/);
 });

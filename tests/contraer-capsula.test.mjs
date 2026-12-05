@@ -1,97 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
 
 const html = readFileSync(new URL('../app.html', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../css/app-shell.css', import.meta.url), 'utf8');
 const main = readFileSync(new URL('../js/app-main.js', import.meta.url), 'utf8');
 
-test('contraer capsula: una sola capsula con el boton Contraer/Expandir y sin Auto-contraer', () => {
-  assert.match(html, /id="blocksCapsule"/);
-  assert.match(html, /id="collapseAllBlocksBtn"/);
-  assert.match(html, /id="collapseAllBlocksLabel">Contraer</);
-  assert.doesNotMatch(html, /collapseCompletedBlocksBtn|Auto-contraer|cb-seg-auto|cb-switch/);
-  assert.doesNotMatch(main, /collapseCompletedBlocks|releaseDoneBlockChoices/);
-  assert.doesNotMatch(html, /sblk-collapse-row/);
-  const capsule = html.indexOf('id="blocksCapsule"');
-  const quick = html.indexOf('class="sched-quick-row"');
-  assert.ok(capsule > html.indexOf('data-open-schedule-edit') && capsule > quick && capsule < html.indexOf('id="blocksView"'), 'nace en la misma fila que los enlaces Corregir dias y Cambiar horario');
-  assert.doesNotMatch(html, /blocks-footer-row/);
-  assert.match(main, /blocksCollapseSaved: null/);
-  assert.match(main, /function hydrateBlockChoices\(\)/);
-  assert.match(main, /function persistBlockChoices\(\)/);
-  assert.match(main, /saved\.day !== getActiveDayKey\(\)/, 'la orden guardada solo vale el mismo dia');
-  assert.match(css, /\.chips > \.hero-shift-actions \{\s*display: flex; flex: 0 0 auto; width: fit-content; max-width: 100%; margin-inline: auto;/, 'la capsula de acciones se ajusta a sus botones');
-  assert.match(main, /hero\.style\.width = 'max-content'/, 'pegada arriba tambien se ajusta');
+test('contraer capsula: ya no hay boton Contraer/Expandir y las tarjetas de bloques nunca se contraen', () => {
+  assert.doesNotMatch(html, /blocksCapsule|collapseAllBlocks|cb-pill|cb-seg/);
+  assert.match(html, /class="sched-quick-row"><button[^>]*data-open-week-edit>[^]*?<\/button><button[^>]*data-open-schedule-edit>[^]*?<\/button><\/div>/, 'la fila queda con sus dos enlaces');
+  assert.doesNotMatch(css, /\.cb-pill|\.cb-seg/);
+  assert.doesNotMatch(main, /collapseAllBlocks|blocksCapsule|blocksCollapsePending|blocksCollapseChoice|resolveBlockCollapsed|hydrateBlockChoices|persistBlockChoices|isCollapsed|sblk-collapsed-line/);
+  assert.match(main, /delete settings\.blocksCollapseSaved/, 'lo que ya estaba guardado de contraer se descarta al cargar');
+  assert.doesNotMatch(main, /blocksCollapseSaved: /);
 });
 
-test('contraer capsula: estilos propios sin colores fijos, 25 px de alto y lugar en la linea de Freelancer', () => {
-  const a = css.indexOf('/* contraer capsula */');
-  const b = css.indexOf('/* fin contraer capsula */');
+test('contraer capsula: la fila de enlaces conserva su lugar de 481 a 760 px', () => {
+  const a = css.indexOf('/* fila de enlaces de bloques */');
+  const b = css.indexOf('/* fin fila de enlaces de bloques */');
   assert.ok(a >= 0 && b > a);
   const block = css.slice(a, b);
   assert.doesNotMatch(block, /#[0-9a-fA-F]{3,8}\b/);
-  assert.match(block, /\.cb-pill \{[^}]*height: 25px/);
-  assert.doesNotMatch(block, /cb-seg-auto|cb-switch|cb-seg \+ \.cb-seg/);
-  assert.match(block, /#scheduleAccordion \.sched-quick-row \.cb-pill \{ margin-left: 4px/);
-  assert.match(block, /is-calls-view \.sched-quick-row \.cb-pill \{ display: none/);
+  assert.match(block, /@media \(max-width: 760px\) \{\s*#scheduleAccordion \.sched-quick-row \{ flex-wrap: wrap; row-gap: 8px; \}/);
   assert.match(block, /@media \(min-width: 481px\) and \(max-width: 760px\) \{\s*#scheduleAccordion > summary \{ display: grid;/, 'de 481 a 760 px la fila ocupa todo el ancho de la tarjeta');
-  assert.match(block, /@media \(max-width: 480px\) \{\s*#scheduleAccordion \.sched-quick-row \.cb-pill \{ margin-left: 0/);
-});
-
-test('contraer capsula: el clic dentro del summary no pliega el acordeon y se coloca segun el ancho', () => {
-  assert.match(main, /blocksCapsule\.addEventListener\('click', \(e\) => e\.preventDefault\(\)\)/);
-  assert.match(main, /collapseAllBlocksBtn\.addEventListener\('click', toggleCollapseAllBlocks\)/);
-  assert.doesNotMatch(main, /placeBlocksCapsule|BLOCKS_CAPSULE_WIDE_QUERY/);
-});
-
-function loadCapsule() {
-  const start = main.indexOf('let blocksCollapsePending = null;');
-  const end = main.indexOf('function renderSchedule() {');
-  assert.ok(start > 0 && end > start);
-  const label = { textContent: '' };
-  const classes = new Set();
-  const btn = { classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) } };
-  const calls = [];
-  const sandbox = {
-    document: { getElementById: id => (id === 'collapseAllBlocksBtn' ? btn : id === 'collapseAllBlocksLabel' ? label : null) },
-    translateText: t => t,
-    renderSchedule: () => calls.push('render'),
-    settings: {},
-  };
-  vm.createContext(sandbox);
-  vm.runInContext(main.slice(start, end) + '\nthis.api = { syncCollapseAllBlocksUI, toggleCollapseAllBlocks, get manual() { return blocksCollapsePending; }, set all(v) { blocksAllCollapsed = v; }, resolveBlockCollapsed, endPass() { blocksCollapsePending = null; } };', sandbox);
-  return { api: sandbox.api, label, classes, calls };
-}
-
-test('contraer capsula: el boton contrae todo y, con todo contraido, pasa a Expandir', () => {
-  const { api, label, classes, calls } = loadCapsule();
-  api.toggleCollapseAllBlocks();
-  assert.equal(api.manual, 'collapsed');
-  api.all = true;
-  api.syncCollapseAllBlocksUI();
-  assert.equal(label.textContent, 'Expandir');
-  assert.ok(classes.has('is-expand'));
-  api.toggleCollapseAllBlocks();
-  assert.equal(api.manual, 'expanded');
-  api.all = false;
-  api.syncCollapseAllBlocksUI();
-  assert.equal(label.textContent, 'Contraer');
-  assert.ok(!classes.has('is-expand'));
-  assert.equal(calls.length, 2, 'cada toque vuelve a dibujar los bloques');
-});
-
-test('contraer capsula: la orden manual vale una vez y sin orden los bloques no se contraen solos', () => {
-  const { api } = loadCapsule();
-  const pass = (rows) => rows.map(([k, done]) => api.resolveBlockCollapsed(k, done));
-  assert.deepEqual(pass([['a', true], ['b', false]]), [false, false], 'sin orden nada se contrae solo, ni los terminados');
-  api.toggleCollapseAllBlocks();
-  assert.deepEqual(pass([['a', true], ['b', false]]), [true, true], 'Contraer contrae todos');
-  api.endPass();
-  api.all = true;
-  api.toggleCollapseAllBlocks();
-  assert.deepEqual(pass([['a', true], ['b', false]]), [false, false], 'Expandir abre todos');
-  api.endPass();
-  assert.deepEqual(pass([['a', true], ['b', false]]), [false, false], 'la orden se queda en esos bloques mientras no terminen');
 });

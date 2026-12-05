@@ -606,7 +606,6 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
         // En escritorio el sidebar arranca fijado por defecto.
         sidebarPinned: false,
         // Órdenes manuales de "Contraer/Expandir" del día (se restauran al recargar ese mismo día).
-        blocksCollapseSaved: null,
         // Pastilla Bloques / Llamadas de "Bloques del día": se recuerda al cerrar la pestaña y en otros navegadores.
         blocksViewMode: 'blocks',
         // Estado recordado de la fila "Acciones de Hoy" (colapsada o no) y de la pastilla Hoy/Ciclo de Ganancias.
@@ -688,7 +687,7 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
       if (typeof settings.sidebarPinned !== 'boolean') settings.sidebarPinned = false;
       // Una sola vez: el menú ya no sale fijo por defecto (se abre con el botón y se cierra al tocar afuera).
       if (settings.sidebarPinMigrated !== true) { settings.sidebarPinned = false; settings.sidebarPinMigrated = true; }
-      if (!settings.blocksCollapseSaved || typeof settings.blocksCollapseSaved !== 'object' || typeof settings.blocksCollapseSaved.day !== 'string' || !settings.blocksCollapseSaved.choices || typeof settings.blocksCollapseSaved.choices !== 'object') settings.blocksCollapseSaved = null;
+      delete settings.blocksCollapseSaved;
       if (settings.blocksViewMode !== 'calls') settings.blocksViewMode = 'blocks';
       if (typeof settings.heroActionsCollapsed !== 'boolean') settings.heroActionsCollapsed = false;
       if (typeof settings.heroActionsSwapped !== 'boolean') settings.heroActionsSwapped = false;
@@ -6011,57 +6010,6 @@ function renderBlockSummaryStrip(cards) {
   }
 }
 
-// Botón "Contraer/Expandir" (Bloques del día): cambia UNA vez los bloques que se ven ahora.
-// Una orden manual manda sobre el bloque hasta que ese bloque termina.
-let blocksCollapsePending = null;
-const blocksCollapseChoice = new Map();
-const blocksDoneSeen = new Map();
-let blocksAllCollapsed = false;
-let blocksChoicesHydrated = false;
-let blocksChoicesDirty = false;
-
-function hydrateBlockChoices() {
-  blocksChoicesHydrated = true;
-  const saved = settings.blocksCollapseSaved;
-  if (!saved || saved.day !== getActiveDayKey()) return;
-  Object.keys(saved.choices).forEach(key => {
-    const choice = saved.choices[key];
-    if (key.split('|')[0] === saved.day && (choice === 'collapsed' || choice === 'expanded')) blocksCollapseChoice.set(key, choice);
-  });
-}
-
-function persistBlockChoices() {
-  if (!blocksChoicesDirty) return;
-  blocksChoicesDirty = false;
-  const day = getActiveDayKey();
-  const choices = {};
-  blocksCollapseChoice.forEach((choice, key) => { if (key.split('|')[0] === day) choices[key] = choice; });
-  settings.blocksCollapseSaved = Object.keys(choices).length ? { day, choices } : null;
-  saveSettingsOnly();
-}
-
-function syncCollapseAllBlocksUI() {
-  const btn = document.getElementById('collapseAllBlocksBtn');
-  if (!btn) return;
-  const label = document.getElementById('collapseAllBlocksLabel');
-  if (label) label.textContent = blocksAllCollapsed ? translateText('Expandir') : translateText('Contraer');
-  if (btn.classList && typeof btn.classList.toggle === 'function') btn.classList.toggle('is-expand', blocksAllCollapsed);
-}
-
-function toggleCollapseAllBlocks() {
-  blocksCollapsePending = blocksAllCollapsed ? 'expanded' : 'collapsed';
-  renderSchedule();
-}
-
-function resolveBlockCollapsed(key, done) {
-  if (!blocksChoicesHydrated) hydrateBlockChoices();
-  const wasDone = blocksDoneSeen.get(key);
-  blocksDoneSeen.set(key, done);
-  if (done && wasDone === false && blocksCollapseChoice.delete(key)) blocksChoicesDirty = true;
-  if (blocksCollapsePending) { blocksCollapseChoice.set(key, blocksCollapsePending); blocksChoicesDirty = true; }
-  return blocksCollapseChoice.get(key) === 'collapsed';
-}
-
 function renderSchedule() {
       const dayKey = getActiveDayKey();
       const dayCalls = callsForDay(dayKey);
@@ -6157,7 +6105,6 @@ function renderSchedule() {
       const lunchBlockTimes = [];
 
       const blockGaps = dayGapRows(dayKey, dayCalls);
-      let collapsedCardCount = 0;
       const slotRows = plannedSlots.map((slot, slotIdx) => {
         const extendStart = slotIdx === firstWorkIndex ? shiftStart : null;
         const extendEnd = slotIdx === lastWorkIndex ? shiftEnd : null;
@@ -6286,17 +6233,13 @@ function renderSchedule() {
         } else {
           sblkPct = isFutureDay ? 0 : 100;
         }
-        // typeof: las pruebas con documento falso cortan esta funcion sin las variables del modulo.
         if (noDataDay) sblkPct = 0;
-        const collapseKey = `${dayKey}|${slot.type}|${slot.start}-${slot.end}`;
-        const isCollapsed = !noDataDay && (typeof resolveBlockCollapsed === 'function' ? resolveBlockCollapsed(collapseKey, done) : false);
-        if (isCollapsed) collapsedCardCount += 1;
 
         return ui`
           <div class="sblk-item${noDataDay ? ' is-nodata' : ''}" data-block-type="${slot.type.toLowerCase()}">
             <div class="sblk-hour">${slot.start}</div>
             <div class="sblk-rail" aria-hidden="true"><span class="sblk-dot" style="top:${sblkPct}%"></span></div>
-            <div class="sblk-card ${active ? 'is-active' : ''} ${done ? 'is-done' : ''} ${isCollapsed ? 'is-collapsed' : ''}" data-accent="${slotAccent}" style="--sblk-pct:${sblkPct}%">
+            <div class="sblk-card ${active ? 'is-active' : ''} ${done ? 'is-done' : ''}" data-accent="${slotAccent}" style="--sblk-pct:${sblkPct}%">
               <div class="sblk-fill" style="height:${sblkPct}%"></div>
               <div class="sblk-head">
                 <span class="sblk-icon" aria-hidden="true">${icon}</span>
@@ -6323,27 +6266,6 @@ function renderSchedule() {
       // typeof: las pruebas con documento falso cortan esta funcion sin las variables del modulo.
       if (typeof renderMiOrdenCard === 'function') renderMiOrdenCard({ dayKey });
       wrap.innerHTML = slotRows.join('');
-      // Tarjetas contraidas: una sola linea con hora, usado y metas (mismos datos de la tarjeta abierta).
-      if (typeof wrap.querySelectorAll === 'function') wrap.querySelectorAll('.sblk-card.is-collapsed').forEach(card => {
-        const titles = card.querySelector('.sblk-titles');
-        if (!titles) return;
-        const parts = [];
-        const range = card.querySelector('.sblk-range');
-        if (range) parts.push(range.textContent.trim());
-        const used = card.querySelector('.sblk-bar-label-row');
-        if (used) parts.push(Array.from(used.children).map(el => el.textContent.replace(/\s+/g, ' ').trim()).join(' '));
-        card.querySelectorAll('.sblk-tile').forEach(tile => parts.push(tile.textContent.replace(/\s+/g, ' ').trim()));
-        const line = document.createElement('div');
-        line.className = 'sblk-collapsed-line';
-        parts.filter(Boolean).forEach(text => { const span = document.createElement('span'); span.textContent = text; line.appendChild(span); });
-        titles.appendChild(line);
-      });
-      if (typeof blocksCollapsePending !== 'undefined') blocksCollapsePending = null;
-      if (typeof persistBlockChoices === 'function') persistBlockChoices();
-      if (typeof syncCollapseAllBlocksUI === 'function') {
-        blocksAllCollapsed = slotRows.length > 0 && collapsedCardCount === slotRows.length;
-        syncCollapseAllBlocksUI();
-      }
 
       const summaryCards = [];
 
@@ -7868,11 +7790,6 @@ export function render() {
     wireActiveButtonKeepFilled();
     initSidebarNav();
     initHelpPage();
-    // Cápsula "Contraer bloques": el clic dentro del summary no debe plegar el acordeón.
-    const collapseAllBlocksBtn = document.getElementById('collapseAllBlocksBtn');
-    if (collapseAllBlocksBtn) collapseAllBlocksBtn.addEventListener('click', toggleCollapseAllBlocks);
-    const blocksCapsule = document.getElementById('blocksCapsule');
-    if (blocksCapsule) blocksCapsule.addEventListener('click', (e) => e.preventDefault());
 
     // El enfoque anterior (agregar la clase `.is-pressed` y dejar que la transición CSS de siempre
     // la anime) puede chocar con la propia.
