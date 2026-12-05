@@ -1938,6 +1938,8 @@
         "js/propio-history.js",
         "js/propio-history-pages.js",
         "js/propio-history-records.js",
+        "js/propio-history-range.js",
+        "js/calls-fetch.js",
         "extension/propio-bridge/history-observer.js",
         "js/automation-status.js",
         "js/automation-ui.js",
@@ -2038,6 +2040,20 @@
             "cancel returns to the initial page and never returns a completed total",
             "changed filters or changing record count abort instead of mixing periods",
             "a skipped, stalled or incomplete page cannot become an official full-period total"
+          ]
+        },
+        {
+          "file": "tests/traer-de-propio.test.mjs",
+          "namedCases": [
+            "traer de Propio: el rango acepta una fecha o un rango y rechaza fechas malas, futuras o de más de 31 días",
+            "traer de Propio: solo se quedan las llamadas de las fechas elegidas y las demás se cuentan",
+            "traer de Propio: el worker pide el rango al portal, revalida las filas y devuelve solo las de las fechas elegidas",
+            "traer de Propio: solo la ventana de la extensión puede pedirlo y las fechas se validan antes de tocar el portal",
+            "traer de Propio: el worker avisa el motivo si no hay cuenta, hay una llamada en curso, no hay portal o no hay historial abierto",
+            "traer de Propio: con varias pestañas de Propio prueba la activa primero y sigue con la siguiente si no tiene historial",
+            "traer de Propio: el botón solo aparece dentro de la extensión y manda el rango a importar con el mismo importador de Pegar",
+            "traer de Propio: sin fechas, con texto pegado o con un fallo no se importa nada y se explica el motivo",
+            "traer de Propio: el cuadro Pegar Llamadas trae la franja, el lector del portal ignora sus propios eventos y el import de fondo no se filtra"
           ]
         },
         {

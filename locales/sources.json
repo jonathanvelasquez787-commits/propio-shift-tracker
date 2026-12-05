@@ -551,6 +551,12 @@
       "js/call-recovery.js"
     ]
   },
+  "s_0a27ea1d": {
+    "source": "Propio devolvió {{v0}} llamada(s).{{v1}}",
+    "files": [
+      "js/calls-fetch.js"
+    ]
+  },
   "s_0a59b3f2": {
     "source": "No se inició el turno",
     "files": [
@@ -828,6 +834,12 @@
       "js/app-main.js"
     ]
   },
+  "s_0e73682c": {
+    "source": "No vi llamadas de esas fechas en Propio. Revisá que Propio muestre esas fechas (quizá falta tocar Buscar) y probá otra vez.",
+    "files": [
+      "js/calls-fetch.js"
+    ]
+  },
   "s_0e74c33c": {
     "source": "Detecta filas en columnas o una por bloque, sin importar el formato.",
     "files": [
@@ -1047,6 +1059,12 @@
       "js/reports.js"
     ]
   },
+  "s_11f44911": {
+    "source": "Traer",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_12046777": {
     "source": "Categoría \"{{v0}}\" borrada",
     "files": [
@@ -1180,6 +1198,12 @@
     "source": "El reparto automático puede volver a reservar para esta fila con la próxima llamada.",
     "files": [
       "js/finance-review.js"
+    ]
+  },
+  "s_1518ef18": {
+    "source": "({{v0}} de otras fechas no se importaron)",
+    "files": [
+      "js/calls-fetch.js"
     ]
   },
   "s_1525fdcc": {
@@ -1637,6 +1661,12 @@
     "source": "Sin metas configuradas. Usa \"+ Agregar meta\" para empezar.",
     "files": [
       "js/finance.js"
+    ]
+  },
+  "s_1d184820": {
+    "source": "Hay una llamada en curso en Propio. Esperá a que termine.",
+    "files": [
+      "js/calls-fetch.js"
     ]
   },
   "s_1d1c1815": {
@@ -2306,6 +2336,12 @@
     "source": "Sin actividad",
     "files": [
       "js/app-main.js"
+    ]
+  },
+  "s_293fe2e9": {
+    "source": "Se canceló porque tocaste Propio mientras se leía. No se importó nada.",
+    "files": [
+      "js/calls-fetch.js"
     ]
   },
   "s_295a8351": {
@@ -3156,6 +3192,12 @@
       "js/app-main.js"
     ]
   },
+  "s_36d1cdc9": {
+    "source": "Ese período tiene demasiadas llamadas. Elegí menos días.",
+    "files": [
+      "js/calls-fetch.js"
+    ]
+  },
   "s_36e70e18": {
     "source": "Minutos",
     "files": [
@@ -3375,6 +3417,12 @@
       "js/reports.js"
     ]
   },
+  "s_3a611d53": {
+    "source": "No encontré los campos de fecha en Propio. Ponelos vos en el historial y tocá Traer otra vez.",
+    "files": [
+      "js/calls-fetch.js"
+    ]
+  },
   "s_3a61da0a": {
     "source": "Los registros cambiaron. Cerrá y abrí la comparación antes de vincular.",
     "files": [
@@ -3404,6 +3452,12 @@
     "files": [
       "app.html",
       "js/theme-palettes.js"
+    ]
+  },
+  "s_3af60135": {
+    "source": "Traer de Propio",
+    "files": [
+      "app.html"
     ]
   },
   "s_3af8fe61": {
@@ -3652,6 +3706,12 @@
     "source": "Lunch (min)",
     "files": [
       "app.html"
+    ]
+  },
+  "s_3fb27994": {
+    "source": "Propio tardó demasiado. No se importó nada.",
+    "files": [
+      "js/calls-fetch.js"
     ]
   },
   "s_3fb79ea5": {
@@ -4452,6 +4512,12 @@
       "js/app-main.js"
     ]
   },
+  "s_4e3b9630": {
+    "source": "Abrí el historial de llamadas en Propio, con tu sesión iniciada, y tocá Traer otra vez.",
+    "files": [
+      "js/calls-fetch.js"
+    ]
+  },
   "s_4e4a2c4e": {
     "source": "Entrar con Google",
     "files": [
@@ -4958,6 +5024,12 @@
       "js/call-records-view.js"
     ]
   },
+  "s_563feb23": {
+    "source": "No se pudo traer desde Propio. No se importó nada.",
+    "files": [
+      "js/calls-fetch.js"
+    ]
+  },
   "s_564e2e23": {
     "source": "Hoy",
     "files": [
@@ -5439,6 +5511,12 @@
     "source": "Un solo control para TODOS los sonidos: llamadas guardadas, turno/Break/Lunch y descanso por productividad, incluidos tus archivos personalizados. 0% = silencioso; los avisos escritos siguen apareciendo.",
     "files": [
       "app.html"
+    ]
+  },
+  "s_5f9cdf3f": {
+    "source": "No se pudo leer todo el historial de Propio. No se importó nada; probá otra vez.",
+    "files": [
+      "js/calls-fetch.js"
     ]
   },
   "s_5fbd0ee6": {
@@ -6842,6 +6920,12 @@
       "js/app-main.js"
     ]
   },
+  "s_797d9d26": {
+    "source": "Elegí un rango de hasta 31 días.",
+    "files": [
+      "js/calls-fetch.js"
+    ]
+  },
   "s_798fd9e9": {
     "source": "{{v0}} ({{v1}}–{{v2}}) queda fuera del turno ({{v3}}–{{v4}}).",
     "files": [
@@ -7375,6 +7459,12 @@
     "source": "si estás en la Unión Europea, puedes presentar una reclamación ante tu autoridad de protección de datos.",
     "files": [
       "privacidad.html"
+    ]
+  },
+  "s_8307a17c": {
+    "source": "Elegí fechas que ya pasaron.",
+    "files": [
+      "js/calls-fetch.js"
     ]
   },
   "s_83252091": {
@@ -8307,6 +8397,12 @@
       "js/app-main.js"
     ]
   },
+  "s_90887e3e": {
+    "source": "Primero importá o limpiá lo que pegaste arriba.",
+    "files": [
+      "js/calls-fetch.js"
+    ]
+  },
   "s_909c062f": {
     "source": "Break (min)",
     "files": [
@@ -8425,6 +8521,12 @@
     "source": "#DBDEFA",
     "files": [
       "app.html"
+    ]
+  },
+  "s_91e3fece": {
+    "source": "Trayendo llamadas de Propio… No toques Propio mientras tanto.",
+    "files": [
+      "js/calls-fetch.js"
     ]
   },
   "s_920ddf2c": {
@@ -8742,6 +8844,12 @@
       "app.html",
       "js/backup-recovery.js",
       "js/call-recovery.js"
+    ]
+  },
+  "s_98553a56": {
+    "source": "Elegí una fecha o un rango de fechas.",
+    "files": [
+      "js/calls-fetch.js"
     ]
   },
   "s_98568a5a": {
@@ -9271,6 +9379,12 @@
       "js/app-main.js"
     ]
   },
+  "s_a19a1417": {
+    "source": "Elegí fechas válidas: Desde no puede ser después de Hasta.",
+    "files": [
+      "js/calls-fetch.js"
+    ]
+  },
   "s_a1a22567": {
     "source": "Elegir {{v0}}",
     "files": [
@@ -9686,6 +9800,12 @@
     "source": "En tres pasos",
     "files": [
       "index.html"
+    ]
+  },
+  "s_a89e40e9": {
+    "source": "Propio no aceptó las fechas. Ponelas vos en el historial de Propio y tocá Traer otra vez.",
+    "files": [
+      "js/calls-fetch.js"
     ]
   },
   "s_a8a362c0": {
@@ -10991,6 +11111,12 @@
     "files": [
       "js/app-main.js",
       "js/reports.js"
+    ]
+  },
+  "s_c0def4e6": {
+    "source": "Propio está ocupado. Probá en unos segundos.",
+    "files": [
+      "js/calls-fetch.js"
     ]
   },
   "s_c122ac2a": {
@@ -12374,6 +12500,12 @@
     "source": "Vercel",
     "files": [
       "privacidad.html"
+    ]
+  },
+  "s_da55e9a4": {
+    "source": "Conectá la extensión con tu cuenta antes de traer llamadas.",
+    "files": [
+      "js/calls-fetch.js"
     ]
   },
   "s_da73fc0d": {

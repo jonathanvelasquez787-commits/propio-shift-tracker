@@ -1,5 +1,6 @@
 import { createPortalObserver } from './portal-observer.js';
 import { createHistoryObserver } from './history-observer.js';
+import { usDayNumber } from '../../js/propio-history-range.js';
 if (location.origin === 'https://interpreters.propio-ls.com' && window.top === window) {
   const context = { document, documentId: crypto.randomUUID(), send: packet => chrome.runtime.sendMessage(packet) };
   const observer = createPortalObserver(context), history = createHistoryObserver(context);
@@ -23,7 +24,13 @@ if (location.origin === 'https://interpreters.propio-ls.com' && window.top === w
     } catch { stop(); }
   }
   function onMessage(message, sender, respond) {
-    if (sender.id !== chrome.runtime.id || message?.kind !== 'sample-portal') return;
+    if (sender.id !== chrome.runtime.id) return;
+    if (message?.kind === 'collect-history') {
+      if (observer.isStopped() || usDayNumber(message.from) === null || usDayNumber(message.to) === null) { respond({ ok: false, reason: 'portal-busy' }); return; }
+      history.collectRange({ from: message.from, to: message.to }).then(respond, () => respond({ ok: false, reason: 'scan-failed' }));
+      return true;
+    }
+    if (message?.kind !== 'sample-portal') return;
     tick().then(() => respond({ ok: !observer.isStopped() }), () => respond({ ok: false }));
     return true;
   }
