@@ -3279,6 +3279,12 @@
       "js/call-records-view.js"
     ]
   },
+  "s_38f634b1": {
+    "source": "Ir a Finanzas ›",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_390d8eee": {
     "source": "El historial informa minutos, no los segundos originales.",
     "files": [
