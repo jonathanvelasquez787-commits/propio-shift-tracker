@@ -1691,11 +1691,8 @@
         {
           "file": "tests/contraer-capsula.test.mjs",
           "namedCases": [
-            "contraer capsula: una sola capsula con el boton Contraer/Expandir y sin Auto-contraer",
-            "contraer capsula: estilos propios sin colores fijos, 25 px de alto y lugar en la linea de Freelancer",
-            "contraer capsula: el clic dentro del summary no pliega el acordeon y se coloca segun el ancho",
-            "contraer capsula: el boton contrae todo y, con todo contraido, pasa a Expandir",
-            "contraer capsula: la orden manual vale una vez y sin orden los bloques no se contraen solos"
+            "contraer capsula: ya no hay boton Contraer/Expandir y las tarjetas de bloques nunca se contraen",
+            "contraer capsula: la fila de enlaces conserva su lugar de 481 a 760 px"
           ]
         },
         {
@@ -1725,7 +1722,6 @@
           "namedCases": [
             "bloques contraidos: los bloques de trabajo se llaman Bloque N",
             "bloques contraidos: el subtitulo del modo freelancer sin descansos solo dice Modo freelancer",
-            "bloques contraidos: la tarjeta contraida arma una linea con hora, usado y metas",
             "bloques contraidos: el CSS muestra la linea solo contraida y sin colores fijos"
           ]
         },
