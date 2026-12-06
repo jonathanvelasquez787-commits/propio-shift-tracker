@@ -18,6 +18,11 @@ export function configureHigherRateContext(context) {
     todayCallDateKey, todayRange, canPersistLocalChanges, convertedAmountText, openModal, closeModal } = context);
 }
 
+// Foto de los datos que protege la edición de ventanas. Abrir o cerrar una sección (accordionState) no es un cambio de datos.
+export function higherRateRevision() {
+  return JSON.stringify([{ ...settings, accordionState: undefined }, calls]);
+}
+
 export async function openHigherRateReview(windowId) {
   const owner = settings;
   const view = await loadDetailViews({ retry: true });
@@ -25,7 +30,7 @@ export async function openHigherRateReview(windowId) {
   if (!view) { toast(translateText('No se pudo cargar el detalle. Cerrá y abrí esta sección para reintentar.')); return; }
   view.openHigherRateReview({ ui, translateText, escapeHtml, money, financeConvertedInline, displayLocale,
     HIGHER_RATE_TIERS, HIGHER_RATE_EARLY_GRACE_MIN, higherRateBonusForCall, dayKeyFromIsoDate, isoDateFromDayKey,
-    stamp: () => ({ owner: settings, callsOwner: calls, revision: JSON.stringify([settings, calls]), used: false }),
+    stamp: () => ({ owner: settings, callsOwner: calls, revision: higherRateRevision(), used: false }),
     apply: applyHigherRateCorrection,
     bounds: higherRateWindowBounds, qualifies: callQualifiesForHigherRateWindow,
     data: () => ({ owner: settings, windows: settings.higherRateWindows || [], calls }), openModal, closeModal }, windowId);
@@ -43,11 +48,11 @@ export function saveHigherRateWindowDraft(row) {
   const commit = async () => {
     try {
       const original = settings.higherRateWindows?.find(window => window.id === id);
-      const current = entry.stamp?.owner === settings && entry.stamp.callsOwner === calls && entry.stamp.revision === JSON.stringify([settings, calls]);
+      const current = entry.stamp?.owner === settings && entry.stamp.callsOwner === calls && entry.stamp.revision === higherRateRevision();
       const unchanged = current && original && ['date', 'start', 'end', 'tier'].every(key => original[key] === draft[key]);
       const saved = unchanged || await applyHigherRateCorrection(id, draft, entry.stamp, 'preserve', false);
       if (!saved) { toast(translateText('No se aplicó. Revisá el guardado y volvé a calcular; los datos pudieron cambiar.')); return false; }
-      const stamp = { owner: settings, callsOwner: calls, revision: JSON.stringify([settings, calls]), used: false };
+      const stamp = { owner: settings, callsOwner: calls, revision: higherRateRevision(), used: false };
       const previousStamp = entry.stamp;
       for (const pending of pendingHigherRateDrafts) {
         if (pending.stamp?.owner === previousStamp?.owner && pending.stamp?.callsOwner === previousStamp?.callsOwner && pending.stamp?.revision === previousStamp?.revision) pending.stamp = { ...stamp };
@@ -68,7 +73,7 @@ export function saveHigherRateWindowDraft(row) {
 export async function applyHigherRateCorrection(windowId, draft, stamp, mode = 'recalculate', refreshEditor = true) {
   const view = await loadDetailViews();
   if (!view || !stamp || stamp.used || !canPersistLocalChanges() || stamp.owner !== settings
-    || stamp.callsOwner !== calls || stamp.revision !== JSON.stringify([settings, calls])) return false;
+    || stamp.callsOwner !== calls || stamp.revision !== higherRateRevision()) return false;
   const plan = view.higherRateCorrectionPlan(calls, settings.higherRateWindows || [], windowId, draft, {
     HIGHER_RATE_TIERS, isoDateFromDayKey, bounds: higherRateWindowBounds, higherRateBonusForCall, preserve: mode === 'preserve',
   });
@@ -493,7 +498,7 @@ export async function applyHigherRateCorrection(windowId, draft, stamp, mode = '
       if (!list || !historyList) return;
       const arr = Array.isArray(windows) ? windows : [];
       renderedHigherRateWindows = arr.map(window => ({...window}));
-      renderedHigherRateEditStamp = { owner: settings, callsOwner: calls, revision: JSON.stringify([settings, calls]), used: false };
+      renderedHigherRateEditStamp = { owner: settings, callsOwner: calls, revision: higherRateRevision(), used: false };
       const isPastWindow = (w) => higherRateWindowIsPast(w);
       const active = arr.filter(w => !isPastWindow(w));
       const past = arr.filter(isPastWindow);
@@ -631,7 +636,7 @@ export async function applyHigherRateCorrection(windowId, draft, stamp, mode = '
       current.push(newWindow);
       renderHigherRateWindowsEditor(current);
       if (!saveHigherRateWindowsFromEditor()) { renderHigherRateWindowsEditor(settings.higherRateWindows || []); return false; }
-      renderedHigherRateEditStamp = { owner: settings, callsOwner: calls, revision: JSON.stringify([settings, calls]), used: false };
+      renderedHigherRateEditStamp = { owner: settings, callsOwner: calls, revision: higherRateRevision(), used: false };
       const newCard = document.querySelector(`.hr-window-card[data-hr-window-id="${newWindow.id}"]`);
       if (newCard && newCard.scrollIntoView) newCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       newCard?.querySelector('.hr-window-date-input')?.focus();
