@@ -5603,6 +5603,7 @@
       aspect-ratio: 1 / 1;
     }
     .cal-day-cell.cal-empty { border: none; background: transparent; }
+    .cal-day-cell[data-day-note-edit] { cursor: pointer; }
     .cal-day-num { font-size: clamp(8px, 2.6vw, 11.5px); font-weight: 800; color: var(--text); opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .cal-day-top-row { display: flex; align-items: center; gap: 3px; min-width: 0; }
     .cal-day-manual { font-size:8px; font-weight:800; color:var(--text); border:1px solid var(--line); border-radius:4px; padding:0 2px; }
