@@ -1462,9 +1462,9 @@
           "file": "tests/celebracion-dorada-meta.test.mjs",
           "namedCases": [
             "Celebración dorada: aro dorado liso con estrella, chispas y ondas, todo sin degradados y con movimiento reducido",
-            "Celebración dorada: solo corre cuando una ganancia nueva cruza el 100 % con la misma vista y la misma meta",
+            "Celebración dorada: corre al cruzar el 100 % con una ganancia nueva o al llegar a un día con la meta ya cumplida",
             "Celebración dorada: crea 7 chispas y 2 ondas, las quita al terminar, y marca el aro",
-            "Celebración dorada: la app marca el aro y celebra solo hoy y solo el ciclo actual"
+            "Celebración dorada: la app marca el aro, celebra al cruzar hoy o el ciclo actual y al llegar a un día con la meta cumplida"
           ]
         },
         {

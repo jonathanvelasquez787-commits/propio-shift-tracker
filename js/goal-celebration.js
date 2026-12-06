@@ -6,6 +6,7 @@ const SPARKS = [
 const WAVE_DELAYS_MS = [0, 260];
 const CELEBRATE_MS = 1700;
 const lastSeen = new Map();
+const lastView = new Map();
 
 export function markGoalMet(ringEl, met) {
   if (ringEl && ringEl.classList && typeof ringEl.classList.toggle === 'function') ringEl.classList.toggle('is-goal-met', !!met);
@@ -16,6 +17,14 @@ export function goalCrossed(kind, viewKey, goal, earnings, met) {
   const before = lastSeen.get(kind);
   lastSeen.set(kind, { viewKey, goal, earnings, met: !!met });
   return !!before && before.viewKey === viewKey && before.goal === goal && !before.met && !!met && earnings > before.earnings;
+}
+
+// Verdadero solo cuando se cambia de día o de ciclo y la vista nueva ya tiene la meta cumplida; el primer render nunca.
+export function goalArrived(kind, viewKey, met) {
+  const had = lastView.has(kind);
+  const before = lastView.get(kind);
+  lastView.set(kind, viewKey);
+  return had && before !== viewKey && !!met;
 }
 
 function prefersReducedMotion() {

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { goalCrossed, celebrateGoal, markGoalMet } from '../js/goal-celebration.js';
+import { goalCrossed, goalArrived, celebrateGoal, markGoalMet } from '../js/goal-celebration.js';
 
 const css = readFileSync(new URL('../css/app-shell.css', import.meta.url), 'utf8');
 const main = readFileSync(new URL('../js/app-main.js', import.meta.url), 'utf8');
@@ -41,7 +41,7 @@ test('Celebración dorada: aro dorado liso con estrella, chispas y ondas, todo s
   assert.doesNotMatch(block, /^\.gh-ring\s*\{|^\.earnings-big\s*\{|font-size/m);
 });
 
-test('Celebración dorada: solo corre cuando una ganancia nueva cruza el 100 % con la misma vista y la misma meta', () => {
+test('Celebración dorada: corre al cruzar el 100 % con una ganancia nueva o al llegar a un día con la meta ya cumplida', () => {
   assert.equal(goalCrossed('t', 'd1', 17, 11.96, false), false);
   assert.equal(goalCrossed('t', 'd1', 17, 11.96, false), false);
   assert.equal(goalCrossed('t', 'd1', 17, 17.96, true), true);
@@ -54,6 +54,13 @@ test('Celebración dorada: solo corre cuando una ganancia nueva cruza el 100 % c
   assert.equal(goalCrossed('t4', 'd1', 4, 5, true), false);
   goalCrossed('t5', 'd1', 17, 5, false);
   assert.equal(goalCrossed('t5', 'd1', 17, 5, true), false);
+  assert.equal(goalArrived('a1', 'd1', true), false);
+  assert.equal(goalArrived('a1', 'd1', true), false);
+  assert.equal(goalArrived('a1', 'd2', false), false);
+  assert.equal(goalArrived('a1', 'd3', true), true);
+  assert.equal(goalArrived('a1', 'd3', true), false);
+  assert.equal(goalArrived('a1', 'd1', true), true);
+  assert.equal(goalArrived('a2', 'x', true), false);
 });
 
 test('Celebración dorada: crea 7 chispas y 2 ondas, las quita al terminar, y marca el aro', async () => {
@@ -77,9 +84,10 @@ test('Celebración dorada: crea 7 chispas y 2 ondas, las quita al terminar, y ma
   try { assert.equal(celebrateGoal(fakeScene().value, fakeNode()), false); } finally { delete globalThis.matchMedia; }
 });
 
-test('Celebración dorada: la app marca el aro y celebra solo hoy y solo el ciclo actual', () => {
+test('Celebración dorada: la app marca el aro, celebra al cruzar hoy o el ciclo actual y al llegar a un día con la meta cumplida', () => {
   assert.match(main, /markGoalMet\(earningsGoalRingEl, dayGoalMet\)/);
-  assert.match(main, /goalCrossed\('day', dayKey, goalUsd, stats\.earnings, dayGoalMet\) && viewingToday\) celebrateGoal\(earningsValueEl, earningsGoalRingEl\)/);
+  assert.match(main, /const dayGoalArrived = goalArrived\('day', dayKey, dayGoalMet\);/);
+  assert.match(main, /\(goalCrossed\('day', dayKey, goalUsd, stats\.earnings, dayGoalMet\) && viewingToday\) \|\| dayGoalArrived\) celebrateGoal\(earningsValueEl, earningsGoalRingEl\)/);
   assert.match(main, /markGoalMet\(cycleGoalRingEl, cycleGoalMet\)/);
   assert.match(main, /goalCrossed\('cycle', cycleViewOffset, cycleGoalAmount, cycle\.earnings, cycleGoalMet\) && cycleViewOffset === 0\) celebrateGoal\(cycleEarningsValueEl, cycleGoalRingEl\)/);
 });

@@ -9,7 +9,7 @@ import { createPropioReceiver, createStorageRevisionGuard, ignorePropioCall } fr
 import { portalRecordsText } from './propio-history-records.js';
 import { callFeedbackSilenced, withBridgeCallFeedback, withSilentCallFeedback } from './call-feedback.js';
 import { preserveCallRecords, compareCallRecords, acwCallRecord, latestCompletedCall } from './call-records.js';
-import { markGoalMet, goalCrossed, celebrateGoal } from './goal-celebration.js';
+import { markGoalMet, goalCrossed, goalArrived, celebrateGoal } from './goal-celebration.js';
 import { settingsWithinBudget, reportLocalPersistenceFailure, readMeta, jsonbBytes, preserveRecoveryCopy, listRecoveryCopies } from './sync.js';
 // Boot importa este módulo solo después de verificar la sesión e hidratar sus datos.
 
@@ -5639,7 +5639,8 @@ function renderHeader() {
   if (earningsGoalRingEl) earningsGoalRingEl.style.setProperty('--ring-pct', String(goalPct));
   const dayGoalMet = goalUsd > 0 && goalPct >= 100;
   markGoalMet(earningsGoalRingEl, dayGoalMet);
-  if (goalCrossed('day', dayKey, goalUsd, stats.earnings, dayGoalMet) && viewingToday) celebrateGoal(earningsValueEl, earningsGoalRingEl);
+  const dayGoalArrived = goalArrived('day', dayKey, dayGoalMet);
+  if ((goalCrossed('day', dayKey, goalUsd, stats.earnings, dayGoalMet) && viewingToday) || dayGoalArrived) celebrateGoal(earningsValueEl, earningsGoalRingEl);
   // Estas 4 metas (Meta $, ≈ conversión, Meta min, restantes) pasaron de píldora a texto plano
   // (ver.goal-plain-row en el CSS)
   const goalDailyLabelEl = document.getElementById('goalDailyLabel');
