@@ -370,16 +370,21 @@
         {
           "file": "tests/reset-picker.test.mjs",
           "namedCases": [
-            "reiniciar con solo \"Llamadas y turnos\" marcada deja horario, perfil y Finanzas",
-            "reiniciar con solo \"Horario y metas\" marcada conserva llamadas y perfil",
+            "reiniciar con solo \"Llamadas\" marcada deja turnos, pausas, horario, perfil y Finanzas",
+            "reiniciar con solo \"Horario\" marcada conserva llamadas, metas y perfil",
             "reiniciar con solo \"Higher Rate\" marcada borra las ventanas y conserva horario, llamadas y perfil",
             "reiniciar con solo \"Higher Rate\" marcada quita el bono guardado de las llamadas que se conservan",
             "reiniciar sin la casilla \"Higher Rate\" o sin poder guardar deja el bono guardado de las llamadas",
-            "reiniciar con solo \"Perfil y ajustes\" marcada borra el perfil y vuelve la bienvenida",
+            "reiniciar con solo \"Perfil\" marcada borra el nombre, conserva los ajustes y vuelve la bienvenida",
+            "reiniciar con solo \"Turnos\" marcada conserva llamadas y pausas",
+            "reiniciar con solo \"Pausas y acciones\" marcada conserva llamadas y turnos",
+            "reiniciar con solo \"Metas\" marcada conserva el horario y los premios",
+            "reiniciar con solo \"Ajustes\" marcada conserva el perfil y no vuelve la bienvenida",
+            "los premios solo se reinician con Llamadas, Turnos y Pausas y acciones juntas",
             "reiniciar sin tocar el perfil no vuelve a pedir el nombre",
-            "reiniciar con las 5 casillas marcadas borra todo, Finanzas y Higher Rate incluidas",
+            "reiniciar con las 9 casillas marcadas borra todo, Finanzas y Higher Rate incluidas",
             "reiniciar sin ninguna casilla marcada no cambia nada",
-            "el aviso de reiniciar trae 5 casillas: tres marcadas, Higher Rate y Finanzas sin marcar"
+            "el aviso de reiniciar trae 9 casillas: siete marcadas, Higher Rate y Finanzas sin marcar"
           ]
         },
         {

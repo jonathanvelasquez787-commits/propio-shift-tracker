@@ -48,7 +48,7 @@ test('la bienvenida tiene 3 pasos con los controles aprobados y sin elegir tema'
   assert.ok(/data-ob-goal="360" aria-pressed="true"/.test(modal) && /data-ob-hours="07:00-15:00" aria-pressed="true"/.test(modal));
   assert.ok(/id="onboardingStep2"[^>]*hidden/.test(modal) && /id="onboardingStep3"[^>]*hidden/.test(modal));
   assert.doesNotMatch(modal, /data-ob-theme|Tema|claro|oscuro/i);
-  assert.ok(mainSource.includes("resetOnboardingSteps({ keepSchedule: !eraseSchedule })"));
+  assert.ok(mainSource.includes("resetOnboardingSteps({ keepSchedule: !erase.schedule })"));
 });
 
 test('el horario por defecto 7-3 queda igual y 6-2 corre todos los bloques una hora', () => {
