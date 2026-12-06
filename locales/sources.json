@@ -2417,12 +2417,6 @@
       "js/sync.js"
     ]
   },
-  "s_2a4b6b39": {
-    "source": "Revisá fecha, inicio, final y pago antes de guardar. Las llamadas manuales no son una confirmación del historial de Propio.",
-    "files": [
-      "app.html"
-    ]
-  },
   "s_2a572ecc": {
     "source": "Oficial corregida",
     "files": [
@@ -2916,12 +2910,6 @@
     "source": "Eliminar pago",
     "files": [
       "js/finance-planning.js"
-    ]
-  },
-  "s_322ba665": {
-    "source": "Detalles",
-    "files": [
-      "app.html"
     ]
   },
   "s_32325208": {
@@ -4151,12 +4139,6 @@
     "source": "Solo disponible viendo 'Hoy'",
     "files": [
       "js/app-main.js"
-    ]
-  },
-  "s_486ef5ab": {
-    "source": "Cuándo",
-    "files": [
-      "app.html"
     ]
   },
   "s_486fc70c": {
@@ -8650,6 +8632,12 @@
       "js/calls.js"
     ]
   },
+  "s_948710da": {
+    "source": "Las llamadas manuales no confirman el historial de Propio.",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_94cca14d": {
     "source": "Meta 7 h",
     "files": [
@@ -8830,12 +8818,6 @@
     "source": "Categoría \"{{v0}}\" actualizada",
     "files": [
       "js/finance.js"
-    ]
-  },
-  "s_98089e1a": {
-    "source": "Duración y pago",
-    "files": [
-      "app.html"
     ]
   },
   "s_98264b50": {
@@ -9230,6 +9212,13 @@
     "source": "Ajustes → Tu perfil",
     "files": [
       "app.html"
+    ]
+  },
+  "s_9f44ced7": {
+    "source": "Para una llamada que no vino en la exportación de Propio.",
+    "files": [
+      "app.html",
+      "js/calls.js"
     ]
   },
   "s_9f4cac02": {
@@ -13921,13 +13910,6 @@
   },
   "s_f13ea36e": {
     "source": "Agregar llamada manual",
-    "files": [
-      "app.html",
-      "js/calls.js"
-    ]
-  },
-  "s_f1413fb4": {
-    "source": "Para una llamada que no vino en la exportación de Propio. Se guarda igual que cualquier otra fila — mismo cálculo de huecos, ACW y ganancias.",
     "files": [
       "app.html",
       "js/calls.js"

@@ -249,7 +249,7 @@ export function openManualCallModal() {
   const title = document.getElementById('manualCallModalTitle');
   const subtitle = document.getElementById('manualCallModalSubtitle');
   if (title) title.textContent = translateText('Agregar llamada manual');
-  if (subtitle) subtitle.textContent = translateText('Para una llamada que no vino en la exportación de Propio. Se guarda igual que cualquier otra fila — mismo cálculo de huecos, ACW y ganancias.');
+  if (subtitle) subtitle.textContent = translateText('Para una llamada que no vino en la exportación de Propio.');
   prefillManualCallForm({ dayKey: getActiveDayKey(), startDate: new Date(), durationMin: '' });
   openModal('manualCallModal');
 }

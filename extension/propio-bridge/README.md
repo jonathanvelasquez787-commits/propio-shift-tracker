@@ -1,4 +1,4 @@
-# Propio · Tracker y vista original · 3.4.1
+# Propio · Tracker y vista original · 3.4.2
 
 La extensión conecta Propio Shift Tracker con la sesión y el historial de Propio. Su
 registro de llamadas funciona independientemente de la apariencia del portal.
