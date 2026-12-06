@@ -104,3 +104,15 @@ test('meta diaria una linea: la franja de bloques usa los bloques del dia y se e
   assert.ok(grises.includes('#homeBlocksFold.is-nodata .sched-bar-seg') && grises.includes('.sblk-item.is-nodata .sblk-card'));
   assert.doesNotMatch(grises, /gradient/);
 });
+
+test('meta diaria una linea: «Editar ›» abre Horario y solo se ve con la franja abierta', () => {
+  const fold = html.indexOf('id="homeBlocksFold"');
+  const resumen = html.slice(html.indexOf('<summary', fold), html.indexOf('</summary>', fold));
+  assert.ok(!resumen.includes('data-open-schedule-edit'), 'el enlace no va en el resumen: se ve solo abierta');
+  const cuerpo = html.slice(html.indexOf('<div class="gh-fold-body">', fold), html.indexOf('id="homeDayBar"', fold));
+  assert.match(cuerpo, /<button class="fin-preview-goto" data-open-schedule-edit type="button" aria-label="Editar bloques del día" title="Editar bloques del día">Editar ›<\/button>/);
+  const enlace = css.slice(css.indexOf('#financePreviewBox > .gh-fold-body > .fin-preview-goto'), css.indexOf('/* fin pendientes una linea */'));
+  assert.ok(enlace.includes('#homeBlocksFold > .gh-fold-body > .fin-preview-goto {'));
+  assert.match(enlace, /html\.theme-light #homeBlocksFold > \.gh-fold-body > \.fin-preview-goto \{ background: var\(--accordion-bg\)/);
+  assert.ok(enlace.includes('#homeBlocksFold > .gh-fold-body > .fin-preview-goto::before'));
+});
