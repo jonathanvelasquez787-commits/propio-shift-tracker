@@ -113,6 +113,7 @@ import {
   renderEmojiPicker,
   requestGoalChange,
   saveAccountProfile,
+  setSettingsTab,
   syncEmojiPickerSelection,
   toggleEmojiPickerMetas,
   toggleEmojiPickerOnboarding,
@@ -6997,6 +6998,15 @@ export function render() {
       if (!btn) return;
       e.preventDefault();
       navigateToPage('schedule');
+    });
+
+    // "Editar ›" de la meta del día (Inicio): abre Ajustes en la pestaña Dinero
+    document.addEventListener('click', (e) => {
+      const btn = e.target instanceof Element ? e.target.closest('[data-open-goal-edit]') : null;
+      if (!btn) return;
+      e.preventDefault();
+      openSettingsModal();
+      setSettingsTab('dinero');
     });
 
     // "Libre o trabajado ›" (Inicio y menú): abre Reportes > Semana con el resumen abierto
