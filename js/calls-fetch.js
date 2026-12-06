@@ -20,6 +20,14 @@ export function callsFetchMessage(reason) {
   }
 }
 
+// Deja «Hasta» en el día de hoy (hora local) cada vez que se abre Pegar Llamadas; «Desde» no se toca.
+export function fillCallsFetchToday(doc = globalThis.document, now = new Date()) {
+  const box = doc?.getElementById('callsFetchBox'), toInput = doc?.getElementById('callsFetchToInput');
+  if (!box || box.hidden || !toInput) return;
+  const pad = value => String(value).padStart(2, '0');
+  toInput.value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
 export function initCallsFetch(doc = globalThis.document, chromeApi = globalThis.chrome, loc = globalThis.location) {
   if (!doc || !loc || loc.protocol !== 'chrome-extension:' || !chromeApi?.runtime?.sendMessage) return null;
   const box = doc.getElementById('callsFetchBox'), fromInput = doc.getElementById('callsFetchFromInput'), toInput = doc.getElementById('callsFetchToInput');

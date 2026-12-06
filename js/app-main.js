@@ -153,7 +153,7 @@ export { WEEKDAYS, callDateKeyFromValue, callDateToDate, callsForDay, dayConfigF
 import { disorderBreakdown, carryDebtMin, breakOverrunMinute, cleanOrderReason, orderSummary, sanitizeOrderTope, favorMinutes, dayOrderStatus, walkStreak, rewardProgress } from './orden-model.js';
 import { renderMiOrden, setMiOrdenEditing } from './orden-view.js';
 import { initExtensionBox } from './extension-box.js';
-import { initCallsFetch } from './calls-fetch.js';
+import { fillCallsFetchToday, initCallsFetch } from './calls-fetch.js';
 
 import {
   state, calls, settings, reportsMonthlyOffset, calMonthOffset, calViewMode, calYearOffset,
@@ -7253,6 +7253,7 @@ export function render() {
       // mostrar un detalle viejo como si fuera del pegado que se está por hacer ahora.
       renderImportSkippedSummary([], []);
       syncCallImportPlaceholder();
+      fillCallsFetchToday();
       openModal('callsModal');
     });
     document.getElementById('addCallManualBtn').addEventListener('click', openManualCallModal);

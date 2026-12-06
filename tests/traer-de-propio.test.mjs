@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createBridgeWorker } from '../extension/propio-bridge/bridge-worker.js';
 import { PORTAL_ORIGIN } from '../js/propio-bridge-rules.js';
 import { isoDayToUs, validateFetchRange, splitRecordsByRange, portalDayForms, portalFieldShows, portalTypingForms } from '../js/propio-history-range.js';
-import { callsFetchMessage, initCallsFetch } from '../js/calls-fetch.js';
+import { callsFetchMessage, fillCallsFetchToday, initCallsFetch } from '../js/calls-fetch.js';
 import { setLanguage } from '../js/i18n.js';
 
 setLanguage('es');
@@ -125,6 +125,14 @@ test('traer de Propio: el botón solo aparece dentro de la extensión y manda el
   assert.equal(page.nodes.importBtn.clicks, 1);
   assert.match(page.nodes.callsFetchStatus.textContent, /1 llamada/);
   assert.equal(page.nodes.callsFetchBtn.disabled, false);
+  fillCallsFetchToday(web.doc, new Date(2026, 11, 6, 23, 59));
+  assert.equal(web.nodes.callsFetchToInput.value, '');
+  page.nodes.callsFetchFromInput.value = '2026-11-01'; page.nodes.callsFetchToInput.value = '2026-11-30';
+  fillCallsFetchToday(page.doc, new Date(2026, 11, 6, 23, 59));
+  assert.equal(page.nodes.callsFetchToInput.value, '2026-12-06');
+  assert.equal(page.nodes.callsFetchFromInput.value, '2026-11-01');
+  fillCallsFetchToday(page.doc, new Date(2027, 0, 2, 0, 5));
+  assert.equal(page.nodes.callsFetchToInput.value, '2027-01-02');
 });
 
 test('traer de Propio: sin fechas, con texto pegado o con un fallo no se importa nada y se explica el motivo', async () => {
