@@ -954,10 +954,14 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
       applyTheme();
     }
 
+    // La franja "Bloques" de Inicio va siempre abierta: no se pliega ni usa lo que se haya guardado.
+    const ALWAYS_OPEN_FOLDS = new Set(['homeBlocksFold']);
+
     // Cada <details> con id propio recupera aquí su estado guardado.
     function applyAccordionState() {
       const saved = settings.accordionState || {};
       document.querySelectorAll('details[id]').forEach(el => {
+        if (ALWAYS_OPEN_FOLDS.has(el.id)) { el.open = true; return; }
         if (Object.prototype.hasOwnProperty.call(saved, el.id)) {
           el.open = !!saved[el.id];
         }
@@ -967,6 +971,10 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
     // Un solo listener por <details> (asignado una sola vez al cargar la página)
     function wireAccordionPersistence() {
       document.querySelectorAll('details[id]').forEach(el => {
+        if (ALWAYS_OPEN_FOLDS.has(el.id)) {
+          el.querySelector(':scope > summary')?.addEventListener('click', e => e.preventDefault());
+          return;
+        }
         el.addEventListener('toggle', () => {
           if (!settings.accordionState || typeof settings.accordionState !== 'object') settings.accordionState = {};
           settings.accordionState[el.id] = el.open;

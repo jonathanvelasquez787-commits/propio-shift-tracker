@@ -1784,17 +1784,12 @@ html.theme-light #classicDailyGoalCard #goalDailyLabel { background: var(--accor
 .big-earnings.has-blocks-fold > #classicDailyGoalCard { margin-top: 0; }
 /* Tarjeta con el rótulo sobre el borde de arriba */
 #homeBlocksFold { position: relative; margin: 0; padding: 9px 10px 7px; box-sizing: border-box; }
-#homeBlocksFold > summary { position: absolute; top: -8px; left: 14px; z-index: 1; display: block; padding: 0 8px; background: var(--panel-navy); }
+#homeBlocksFold > summary { position: absolute; top: -8px; left: 14px; z-index: 1; display: block; padding: 0 8px; background: var(--panel-navy); cursor: default; }
 :root:not(.theme-dark) #homeBlocksFold > summary,
 html.theme-light #homeBlocksFold > summary { background: var(--accordion-bg); }
-#homeBlocksFold > summary::before { content: ""; position: absolute; left: -6px; right: -6px; top: -6px; bottom: -6px; }
 #homeBlocksFold > summary > .fin-preview-head { height: 14px; margin: 0; justify-content: flex-start; flex-direction: row-reverse; gap: 6px; }
 #homeBlocksFold > summary > .fin-preview-head > .fin-preview-title { margin-right: 0; font-size: 10px; line-height: 14px; }
-#homeBlocksFold .gh-fold-chevron { margin: 0 0 3px 0; }
 #homeBlocksFold > .gh-fold-body { margin-top: 0; }
-#homeBlocksFold:not([open]) { height: 26px; padding: 0; }
-#homeBlocksFold:not([open]) > summary { top: 5px; }
-#homeBlocksFold:not([open]) .gh-fold-chevron { margin-bottom: 0; }
 /* fin bloques bajo meta */
 
 /* pendientes una linea */

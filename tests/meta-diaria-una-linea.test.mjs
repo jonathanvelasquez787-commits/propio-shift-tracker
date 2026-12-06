@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 import { configureScheduleContext, renderHomeBlocksFold } from '../js/schedule.js';
 import { translateText } from '../js/i18n.js';
 
@@ -83,7 +84,8 @@ test('meta diaria una linea: la franja de bloques usa los bloques del dia y se e
   assert.doesNotMatch(minis, /--seg-sub/);
   const tarjeta = css.slice(css.indexOf('/* bloques bajo meta */'), css.indexOf('/* fin bloques bajo meta */'));
   assert.match(tarjeta, /#homeBlocksFold > summary \{ position: absolute; top: -8px/);
-  assert.match(tarjeta, /#homeBlocksFold:not\(\[open\]\) \{ height: 26px/);
+  assert.doesNotMatch(tarjeta, /#homeBlocksFold:not\(\[open\]\)/);
+  assert.doesNotMatch(tarjeta, /#homeBlocksFold \.gh-fold-chevron/);
   assert.match(tarjeta, /has-blocks-fold > #classicDailyGoalCard \{ margin-top: 0/);
   const sinDatos = [];
   fold.classList = { toggle: (name, on) => sinDatos.push([name, on]) };
@@ -132,4 +134,37 @@ test('meta diaria una linea: rotulo sobre el borde y «Editar ›» abre Ajustes
   assert.ok(enlace.includes('#classicDailyGoalCard > .fin-preview-goto::before'));
   const main = readFileSync(new URL('../js/app-main.js', import.meta.url), 'utf8');
   assert.match(main, /closest\('\[data-open-goal-edit\]'\)[\s\S]{0,160}openSettingsModal\(\);\s*setSettingsTab\('dinero'\);/);
+});
+
+test('meta diaria una linea: la franja de bloques va siempre abierta y sin flecha', () => {
+  const fold = html.indexOf('id="homeBlocksFold"');
+  const franja = html.slice(html.lastIndexOf('<', fold), html.indexOf('id="financePreviewBox"', fold));
+  assert.ok(!franja.includes('gh-fold-chevron'), 'la franja ya no trae flecha');
+  assert.match(franja, /<summary class="fin-preview-sum" tabindex="-1">/);
+  const main = readFileSync(new URL('../js/app-main.js', import.meta.url), 'utf8');
+  const desde = main.indexOf('    const ALWAYS_OPEN_FOLDS');
+  const hasta = main.indexOf('\n    }\n', main.indexOf('function wireAccordionPersistence()')) + 7;
+  assert.ok(desde > 0 && hasta > desde);
+  const mk = id => {
+    const clicks = [];
+    const summary = { addEventListener: (n, fn) => clicks.push([n, fn]) };
+    return { id, open: true, clicks, toggles: [], summary,
+      querySelector: sel => (sel === ':scope > summary' ? summary : null),
+      addEventListener(n, fn) { this.toggles.push([n, fn]); } };
+  };
+  const bloques = mk('homeBlocksFold'), finanzas = mk('financePreviewBox');
+  const ctx = { settings: { accordionState: { homeBlocksFold: false, financePreviewBox: false } }, saves: 0,
+    document: { querySelectorAll: () => [bloques, finanzas] } };
+  ctx.saveSettingsOnly = () => { ctx.saves += 1; };
+  vm.createContext(ctx);
+  vm.runInContext(main.slice(desde, hasta) + '\napplyAccordionState(); wireAccordionPersistence();', ctx);
+  assert.equal(bloques.open, true, 'lo guardado como cerrado ya no la cierra');
+  assert.equal(finanzas.open, false, '«Ver Finanzas» sigue usando lo guardado');
+  assert.equal(bloques.toggles.length, 0, 'la franja no guarda su estado');
+  assert.equal(finanzas.toggles.length, 1);
+  assert.equal(bloques.clicks.length, 1);
+  let frenado = false;
+  bloques.clicks[0][1]({ preventDefault: () => { frenado = true; } });
+  assert.equal(frenado, true, 'tocar el título no la cierra');
+  assert.equal(ctx.saves, 0);
 });
