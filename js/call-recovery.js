@@ -1,4 +1,5 @@
-import { unfinishedCallIntervals } from './call-records.js';
+import { unfinishedCallIntervals, withHigherRateChoice } from './call-records.js';
+import { callPayMinutes } from './pay-estimate.js';
 
 const KEEP_MS = 30 * 86400000, MAX_ENTRIES = 50, MAX_BYTES = 384 * 1024;
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -138,6 +139,18 @@ function transact(context, kind, changes, restoredId = null) {
   return true;
 }
 
+// Recuerda el Pago que bajó un nivel puesto a mano, para devolverlo al volver a automático.
+function keepIncludedBonus(original, next, chosen) {
+  const before = original.frozenHigherRateBonus?.manual ? original.frozenHigherRateBonus.paySwap : null;
+  if (next.frozenHigherRateBonus?.manual) {
+    const swap = chosen ? JSON.parse(chosen) : before;
+    const { paySwap, ...bonus } = next.frozenHigherRateBonus;
+    next.frozenHigherRateBonus = swap && Number(swap.to) === Number(next.pay) ? { ...bonus, paySwap: swap } : bonus;
+    delete next.payIncludedBonus;
+  } else if (before && Number(next.pay) === Number(before.from)) next.payIncludedBonus = before.included;
+  else if (Number(next.pay) !== Number(original.pay)) delete next.payIncludedBonus;
+}
+
 export function saveEditedCall(context, callId, opened) {
   const { calls, settings, state } = context.data(), original = calls.find(call => call.id === callId);
   const { ui, translateText, toast } = context;
@@ -157,8 +170,11 @@ export function saveEditedCall(context, callId, opened) {
   if (!Number.isFinite(end.getTime()) || end.getTime() > Date.now()) { toast(translateText('La llamada no puede terminar en el futuro')); return false; }
   const billable = input('callEditBillableInput')?.value === 'Yes' ? 'Yes' : 'No';
   const dropped = input('callEditDroppedInput')?.value === 'Yes' ? 'Yes' : 'No';
-  const next = { ...original, durationMin: duration, pay: Math.max(0, amount).toFixed(2), billable, dropped, endISO: end.toISOString(), countsAsProductive: billable === 'Yes' && dropped === 'No' };
-  if (Object.hasOwn(original, 'durationMs')) next.durationMs = end.getTime() - start.getTime();
+  const edited = { ...original, durationMin: duration, pay: Math.max(0, amount).toFixed(2), billable, dropped, endISO: end.toISOString(), countsAsProductive: billable === 'Yes' && dropped === 'No' };
+  if (Object.hasOwn(original, 'durationMs')) edited.durationMs = end.getTime() - start.getTime();
+  const rate = input('callEditHigherRate')?.dataset;
+  const next = withHigherRateChoice(edited, rate?.choice, (tier, call) => (context.HIGHER_RATE_TIERS[tier]?.bonusPerMin || 0) * callPayMinutes(call));
+  keepIncludedBonus(original, next, rate?.paySwap);
   if (unfinishedCallIntervals(state).some(interval => context.callsOverlap(next, interval))) {
     toast(translateText('Coincide con otra llamada')); return false;
   }

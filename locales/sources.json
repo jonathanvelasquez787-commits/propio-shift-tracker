@@ -1266,6 +1266,12 @@
       "js/app-main.js"
     ]
   },
+  "s_16829502": {
+    "source": "↺ Volver a automático",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_16c391b6": {
     "source": "Pago promedio/llamada",
     "files": [
@@ -2237,6 +2243,7 @@
   "s_27a78440": {
     "source": "Silver",
     "files": [
+      "app.html",
       "js/app-main.js"
     ]
   },
@@ -4315,12 +4322,6 @@
       "js/finance.js"
     ]
   },
-  "s_4b174433": {
-    "source": "{{v0}} · {{v1}} — los datos de fecha/hora no se pueden editar aquí, solo duración, pago, billable y dropped.",
-    "files": [
-      "js/calls.js"
-    ]
-  },
   "s_4b1c9d8e": {
     "source": "Tu propio dispositivo",
     "files": [
@@ -4408,12 +4409,6 @@
   },
   "s_4c64637e": {
     "source": "Detalle del registro",
-    "files": [
-      "js/calls.js"
-    ]
-  },
-  "s_4c721b6d": {
-    "source": "Bono",
     "files": [
       "js/calls.js"
     ]
@@ -5916,6 +5911,12 @@
       "terminos.html"
     ]
   },
+  "s_688bb348": {
+    "source": "Sin bono · puesto a mano",
+    "files": [
+      "js/calls.js"
+    ]
+  },
   "s_688eab14": {
     "source": "Completo",
     "files": [
@@ -6059,6 +6060,7 @@
   "s_6b1e4ed4": {
     "source": "Bronce",
     "files": [
+      "app.html",
       "js/app-main.js"
     ]
   },
@@ -6120,6 +6122,7 @@
   "s_6c94b6b3": {
     "source": "Gold",
     "files": [
+      "app.html",
       "js/app-main.js"
     ]
   },
@@ -6231,6 +6234,12 @@
     "files": [
       "app.html",
       "index.html"
+    ]
+  },
+  "s_6e22f952": {
+    "source": "Bono {{v0}} · puesto a mano",
+    "files": [
+      "js/calls.js"
     ]
   },
   "s_6e63625c": {
@@ -6691,6 +6700,12 @@
       "js/orden-view.js"
     ]
   },
+  "s_7588de41": {
+    "source": "Puesto a mano en la llamada",
+    "files": [
+      "js/higher-rate-review.js"
+    ]
+  },
   "s_759fcdd6": {
     "source": "Se aplica el mayor bono de otra ventana",
     "files": [
@@ -6815,6 +6830,13 @@
     "source": "2. Para qué se usan",
     "files": [
       "privacidad.html"
+    ]
+  },
+  "s_77be45ff": {
+    "source": "Sin bono",
+    "files": [
+      "app.html",
+      "js/calls.js"
     ]
   },
   "s_7818bb5f": {
@@ -9749,6 +9771,12 @@
       "app.html"
     ]
   },
+  "s_a7a57da6": {
+    "source": "Sin bono · automático",
+    "files": [
+      "js/calls.js"
+    ]
+  },
   "s_a7c2d521": {
     "source": "Te puedes ir cuando quieras",
     "files": [
@@ -10829,6 +10857,12 @@
     "source": "Tu {{v0}} de {{v1}} min terminó. Termínalo cuando regreses.",
     "files": [
       "js/app-main.js"
+    ]
+  },
+  "s_bbc7a861": {
+    "source": "{{v0}} · {{v1}} — la fecha y la hora no se editan aquí.",
+    "files": [
+      "js/calls.js"
     ]
   },
   "s_bbf96cf7": {
@@ -12182,12 +12216,6 @@
       "js/work-actions.js"
     ]
   },
-  "s_d4a6e1b2": {
-    "source": "Esta llamada no cae en ninguna ventana de Higher Rate, así que no lleva bono. El nivel se calcula solo desde tus ventanas: agrégala o ajústala en \"Higher Rate\" (botón del header) y el bono se suma solo a esta llamada.",
-    "files": [
-      "js/calls.js"
-    ]
-  },
   "s_d4b1ad02": {
     "source": "Propio tiene prioridad. La observación original sigue guardada como respaldo.",
     "files": [
@@ -12984,6 +13012,12 @@
     "files": [
       "app.html",
       "js/schedule.js"
+    ]
+  },
+  "s_e1318c9b": {
+    "source": "Bono {{v0}} · automático por tu ventana",
+    "files": [
+      "js/calls.js"
     ]
   },
   "s_e142adda": {
@@ -14604,12 +14638,6 @@
     "source": "Según tu registro",
     "files": [
       "js/app-main.js"
-    ]
-  },
-  "s_fbe687f6": {
-    "source": "{{v2}}, aparte del pago base. Para corregirlo, abrí Higher Rate → Revisar llamadas → Corregir promoción.",
-    "files": [
-      "js/calls.js"
     ]
   },
   "s_fbff991e": {

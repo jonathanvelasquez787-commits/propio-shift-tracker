@@ -15,7 +15,7 @@ export function higherRateWindowReview(sourceCalls, window, context) {
     if (applied) appliedTotal += Number(bonus.amount) || 0;
     if (!eligible && !applied && !(start >= first && start < last)) continue;
     const reason = applied && call.frozenHigherRateBonus ? 'preserved'
-      : eligible && !applied ? (call.frozenHigherRateBonus ? 'preserved-other' : 'other')
+      : eligible && !applied ? (call.frozenHigherRateBonus ? (call.frozenHigherRateBonus.manual ? 'manual' : 'preserved-other') : 'other')
       : eligible ? (start < bounds.start.getTime() ? 'grace' : 'eligible')
       : start < grace.getTime() ? 'before' : 'after';
     const row = { call, eligible, applied, amount: Number(bonus?.amount) || 0, tier: bonus?.tier || '', reason };
@@ -69,7 +69,7 @@ export function openHigherRateReview(context, windowId) {
   const reasons = {
     eligible: translateText('Dentro del horario'), grace: translateText('Gracia inicial'),
     preserved: translateText('Bono conservado'), 'preserved-other': translateText('Bono conservado de otra ventana'),
-    other: translateText('Se aplica el mayor bono de otra ventana'),
+    other: translateText('Se aplica el mayor bono de otra ventana'), manual: translateText('Puesto a mano en la llamada'),
     before: translateText('Antes del horario y de la gracia'), after: translateText('En el fin o después de la ventana'),
   };
   function draw() {

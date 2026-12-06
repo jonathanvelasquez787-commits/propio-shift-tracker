@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { higherRateWindowReview, higherRateCorrectionPlan } from '../js/higher-rate-review.js';
 import { configureHigherRateContext, higherRateWindowBounds, callQualifiesForHigherRateWindow, higherRateBonusForCall, applyHigherRateCorrection, higherRateEndsNextDay } from '../js/higher-rate.js';
 import { settings, calls, setAppCalls, setAppSettings } from '../js/app-context.js';
+import { withHigherRateChoice } from '../js/call-records.js';
 import { partitionLocaleResources } from '../scripts/locale-bundle.mjs';
 
 const tiers = { bronze: { bonusPerMin: .01 }, silver: { bonusPerMin: .02 }, gold: { bonusPerMin: .03 } };
@@ -228,4 +229,28 @@ test('automatic promotion edits serialize rapid date and tier changes without lo
   assert.equal(settings.higherRateWindows[0].tier, 'bronze');
   assert.equal(higherRateBonusForCall(calls[0]).amount, .2);
   assert.equal(h.writes, 2);
+});
+
+test('a call level set by hand wins over windows, survives window edits and can return to automatic', async t => {
+  const h = transactionFixture(t), amountFor = tier => (tiers[tier]?.bonusPerMin || 0) * 10;
+  const plain = call('plain', '08:20:00'), before = JSON.stringify(plain);
+  const gold = withHigherRateChoice(plain, 'gold', amountFor), none = withHigherRateChoice(plain, 'none', amountFor);
+  assert.ok(Math.abs(higherRateBonusForCall(gold).amount - .3) < 1e-10);
+  assert.equal(higherRateBonusForCall(gold).windowId, '');
+  assert.equal(higherRateBonusForCall(none), null);
+  assert.deepEqual(withHigherRateChoice(none, 'auto', amountFor), plain);
+  assert.equal(withHigherRateChoice(plain, 'auto', amountFor), plain);
+  assert.equal(JSON.stringify(plain), before);
+  const kept = { windowId: 'removed', tier: 'bronze', amount: .1 };
+  const again = withHigherRateChoice(withHigherRateChoice({ ...plain, frozenHigherRateBonus: kept }, 'gold', amountFor), 'silver', amountFor);
+  assert.deepEqual(withHigherRateChoice(again, 'auto', amountFor).frozenHigherRateBonus, kept);
+  assert.equal(higherRateWindowReview([gold, none], window, { HIGHER_RATE_EARLY_GRACE_MIN: 5, bounds: higherRateWindowBounds, qualifies: callQualifiesForHigherRateWindow, higherRateBonusForCall }).rows.map(row => row.reason).join(), 'manual,manual');
+  setAppCalls([none]);
+  assert.equal(await applyHigherRateCorrection('hr', { ...window, tier: 'bronze' }, h.stamp(), 'preserve'), true);
+  assert.equal(higherRateBonusForCall(calls[0]), null);
+  assert.equal(calls[0].frozenHigherRateBonus.previous.tier, 'silver');
+  assert.equal(await applyHigherRateCorrection('hr', { ...window, tier: 'gold' }, h.stamp(), 'recalculate'), true);
+  assert.equal(calls[0].frozenHigherRateBonus.manual, true);
+  assert.equal(calls[0].frozenHigherRateBonus.previous, undefined);
+  assert.equal(higherRateBonusForCall(withHigherRateChoice(calls[0], 'auto', amountFor)).tier, 'gold');
 });

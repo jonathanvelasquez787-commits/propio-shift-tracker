@@ -187,3 +187,35 @@ for (const hasDurationMs of [true, false]) test(`editing duration reconciles exi
   assert.equal(restoreCallChange(h.context, 'change-1', callRecoveryStamp(h.data())), true);
   h.reload(); assert.deepEqual(h.data().calls.find(call => call.id === 'a'), original);
 });
+
+test('saving a hand-picked Higher Rate level keeps it with the call and undo returns to the previous bonus', t => {
+  const h = fixture(t), original = structuredClone(h.data().calls[0]);
+  const canonical = value => JSON.stringify(value, (_key, item) => item && typeof item === 'object' && !Array.isArray(item) ? Object.fromEntries(Object.keys(item).sort().map(key => [key, item[key]])) : item);
+  const previous = globalThis.document;
+  const inputs = { callEditDurationInput: { value: '10' }, callEditPayInput: { value: '1.20' }, callEditBillableInput: { value: 'Yes' }, callEditDroppedInput: { value: 'No' }, callEditHigherRate: { dataset: { choice: 'silver' } } };
+  globalThis.document = { getElementById: key => inputs[key] };
+  t.after(() => { if (previous === undefined) delete globalThis.document; else globalThis.document = previous; });
+  h.context.HIGHER_RATE_TIERS = { silver: { bonusPerMin: .02 }, gold: { bonusPerMin: .03 } };
+  assert.equal(saveEditedCall(h.context, 'a', { owner: h.data().settings, call: canonical(original) }), true);
+  h.reload();
+  const saved = h.data().calls.find(call => call.id === 'a');
+  assert.equal(saved.frozenHigherRateBonus.tier, 'silver'); assert.equal(saved.frozenHigherRateBonus.manual, true);
+  assert.deepEqual(saved.frozenHigherRateBonus.previous, original.frozenHigherRateBonus);
+  assert.equal(saved.pay, original.pay);
+  assert.equal(restoreCallChange(h.context, 'change-1', callRecoveryStamp(h.data())), true);
+  h.reload(); assert.deepEqual(h.data().calls.find(call => call.id === 'a').frozenHigherRateBonus, original.frozenHigherRateBonus);
+  // Un nivel que bajó el Pago lo recuerda; volver a automático lo devuelve.
+  const current = () => h.data().calls.find(call => call.id === 'a');
+  const save = (pay, dataset) => {
+    inputs.callEditPayInput.value = pay; inputs.callEditHigherRate.dataset = dataset;
+    const done = saveEditedCall(h.context, 'a', { owner: h.data().settings, call: canonical(current()) });
+    h.reload(); return done;
+  };
+  const paySwap = { from: '1.20', to: '1.00', included: .2 };
+  assert.equal(save('1.00', { choice: 'silver', paySwap: JSON.stringify(paySwap) }), true);
+  assert.deepEqual(current().frozenHigherRateBonus.paySwap, paySwap);
+  assert.equal(save('1.00', { choice: 'gold', paySwap: '' }), true);
+  assert.deepEqual(current().frozenHigherRateBonus.paySwap, paySwap);
+  assert.equal(save('1.20', { choice: 'auto', paySwap: '' }), true);
+  assert.equal(current().payIncludedBonus, .2); assert.deepEqual(current().frozenHigherRateBonus, original.frozenHigherRateBonus);
+});

@@ -3,6 +3,18 @@ function numericPay(value) {
   return Number.isFinite(n) ? n : 0;
 }
 
+// choice vacío = sin cambios; 'auto' = lo que digan las ventanas; 'none' o un nivel = puesto a mano.
+export function withHigherRateChoice(call, choice, amountFor) {
+  const current = call.frozenHigherRateBonus;
+  if (!choice || (choice === 'auto' && !current?.manual)) return call;
+  const previous = current?.manual ? current.previous : current;
+  const next = { ...call };
+  if (choice !== 'auto') next.frozenHigherRateBonus = { tier: choice, amount: amountFor(choice, call), windowId: '', manual: true, ...(previous ? { previous } : {}) };
+  else if (previous) next.frozenHigherRateBonus = previous;
+  else delete next.frozenHigherRateBonus;
+  return next;
+}
+
 export function unfinishedCallIntervals({ activeCall, pendingLiveCallBackup } = {}, now = Date.now()) {
   const intervals = [];
   if (activeCall?.startedAt) intervals.push({ startISO: activeCall.startedAt, endISO: new Date(now).toISOString() });
