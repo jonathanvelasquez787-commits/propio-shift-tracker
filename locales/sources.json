@@ -13091,6 +13091,12 @@
       "js/boot.js"
     ]
   },
+  "s_e1eca580": {
+    "source": "Editar meta del día",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_e1f56720": {
     "source": "acción",
     "files": [

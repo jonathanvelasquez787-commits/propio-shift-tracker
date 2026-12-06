@@ -84,7 +84,7 @@ test('meta diaria una linea: la franja de bloques usa los bloques del dia y se e
   const tarjeta = css.slice(css.indexOf('/* bloques bajo meta */'), css.indexOf('/* fin bloques bajo meta */'));
   assert.match(tarjeta, /#homeBlocksFold > summary \{ position: absolute; top: -8px/);
   assert.match(tarjeta, /#homeBlocksFold:not\(\[open\]\) \{ height: 26px/);
-  assert.match(tarjeta, /has-blocks-fold > #classicDailyGoalCard \{ margin-top: -4px/);
+  assert.match(tarjeta, /has-blocks-fold > #classicDailyGoalCard \{ margin-top: 0/);
   const sinDatos = [];
   fold.classList = { toggle: (name, on) => sinDatos.push([name, on]) };
   const titulo = () => els.get('homeBlocksTitle').textContent;
@@ -115,4 +115,21 @@ test('meta diaria una linea: «Editar ›» abre Horario y solo se ve con la fra
   assert.ok(enlace.includes('#homeBlocksFold > .gh-fold-body > .fin-preview-goto {'));
   assert.match(enlace, /html\.theme-light #homeBlocksFold > \.gh-fold-body > \.fin-preview-goto \{ background: var\(--accordion-bg\)/);
   assert.ok(enlace.includes('#homeBlocksFold > .gh-fold-body > .fin-preview-goto::before'));
+});
+
+test('meta diaria una linea: rotulo sobre el borde y «Editar ›» abre Ajustes en Dinero', () => {
+  const i = html.indexOf('id="classicDailyGoalCard"');
+  const fold = html.indexOf('id="homeBlocksFold"', i);
+  const tarjeta = html.slice(i, fold);
+  assert.ok(!tarjeta.includes('<summary'), 'la tarjeta no se cierra');
+  assert.match(tarjeta, /<button class="fin-preview-goto" data-open-goal-edit type="button" aria-label="Editar meta del día" title="Editar meta del día">Editar ›<\/button>/);
+  assert.match(bloque, /#classicDailyGoalCard \{[^}]*position: relative/);
+  assert.match(bloque, /#classicDailyGoalCard #goalDailyLabel \{ position: absolute; top: -8px; left: 14px;/);
+  assert.match(bloque, /html\.theme-light #classicDailyGoalCard #goalDailyLabel \{ background: var\(--accordion-bg\)/);
+  const enlace = css.slice(css.indexOf('#classicDailyGoalCard > .fin-preview-goto,'), css.indexOf('/* fin pendientes una linea */'));
+  assert.ok(enlace.includes('#classicDailyGoalCard > .fin-preview-goto,\n#financePreviewBox > .gh-fold-body > .fin-preview-goto,\n#homeBlocksFold > .gh-fold-body > .fin-preview-goto { position: absolute; top: -8px; right: 14px;'));
+  assert.match(enlace, /html\.theme-light #classicDailyGoalCard > \.fin-preview-goto,/);
+  assert.ok(enlace.includes('#classicDailyGoalCard > .fin-preview-goto::before'));
+  const main = readFileSync(new URL('../js/app-main.js', import.meta.url), 'utf8');
+  assert.match(main, /closest\('\[data-open-goal-edit\]'\)[\s\S]{0,160}openSettingsModal\(\);\s*setSettingsTab\('dinero'\);/);
 });

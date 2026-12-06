@@ -1729,10 +1729,13 @@ details.gh-fold > summary:focus-visible { outline: 2px solid var(--cyan); outlin
   align-items: baseline;
   gap: 6px 16px;
   padding: 10px 14px;
+  position: relative;
 }
 #classicDailyGoalCard > .gh-goal-top,
 #classicDailyGoalCard > .gh-goal-sub-row { display: contents; }
-#classicDailyGoalCard #goalDailyLabel { order: 1; }
+#classicDailyGoalCard #goalDailyLabel { position: absolute; top: -8px; left: 14px; z-index: 1; height: 14px; padding: 0 8px; background: var(--panel-navy); font-size: 10px; font-weight: 800; line-height: 14px; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+:root:not(.theme-dark) #classicDailyGoalCard #goalDailyLabel,
+html.theme-light #classicDailyGoalCard #goalDailyLabel { background: var(--accordion-bg); }
 #classicDailyGoalCard #goalAmountBadge { order: 2; }
 #classicDailyGoalCard #goalAmountConvertedText { order: 3; }
 #classicDailyGoalCard #goalMinBadge { order: 4; }
@@ -1740,7 +1743,6 @@ details.gh-fold > summary:focus-visible { outline: 2px solid var(--cyan); outlin
 #classicDailyGoalCard > .earnings-goal-progress { order: 6; flex: 0 0 100%; margin-top: 2px; }
 @media (max-width: 760px) {
   #classicDailyGoalCard { gap: 4px 5px; padding: 10px 8px; }
-  #classicDailyGoalCard #goalDailyLabel { font-size: 10px; }
   #classicDailyGoalCard #goalAmountBadge,
   #classicDailyGoalCard #goalAmountBadge .gp-value { font-size: 11.5px; }
   #classicDailyGoalCard #goalAmountConvertedText,
@@ -1777,9 +1779,9 @@ details.gh-fold > summary:focus-visible { outline: 2px solid var(--cyan); outlin
   #homeBlocksFold .sched-bar-dur { font-size: 9.5px; letter-spacing: -.02em; }
 }
 
-/* Sube Meta diaria para que la franja quepa sin scroll */
+/* Meta diaria pegada a las píldoras: su rótulo va sobre el borde */
 .big-earnings.has-blocks-fold > #earningsTagsRow.table-tags { margin-bottom: 0; }
-.big-earnings.has-blocks-fold > #classicDailyGoalCard { margin-top: -4px; }
+.big-earnings.has-blocks-fold > #classicDailyGoalCard { margin-top: 0; }
 /* Tarjeta con el rótulo sobre el borde de arriba */
 #homeBlocksFold { position: relative; margin: 0; padding: 9px 10px 7px; box-sizing: border-box; }
 #homeBlocksFold > summary { position: absolute; top: -8px; left: 14px; z-index: 1; display: block; padding: 0 8px; background: var(--panel-navy); }
@@ -1815,12 +1817,16 @@ html.theme-light #financePreviewBox > summary > .fin-preview-head { background: 
 @media (min-width: 761px) {
   #financePreviewBox .fin-preview-right { min-width: 190px; }
 }
+#classicDailyGoalCard > .fin-preview-goto,
 #financePreviewBox > .gh-fold-body > .fin-preview-goto,
 #homeBlocksFold > .gh-fold-body > .fin-preview-goto { position: absolute; top: -8px; right: 14px; z-index: 1; height: 14px; margin: 0; padding: 0 8px; border: 0; background: var(--panel-navy); color: var(--cyan); font-family: inherit; font-size: 10px; font-weight: 800; line-height: 14px; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
+:root:not(.theme-dark) #classicDailyGoalCard > .fin-preview-goto,
+html.theme-light #classicDailyGoalCard > .fin-preview-goto,
 :root:not(.theme-dark) #financePreviewBox > .gh-fold-body > .fin-preview-goto,
 html.theme-light #financePreviewBox > .gh-fold-body > .fin-preview-goto,
 :root:not(.theme-dark) #homeBlocksFold > .gh-fold-body > .fin-preview-goto,
 html.theme-light #homeBlocksFold > .gh-fold-body > .fin-preview-goto { background: var(--accordion-bg); }
+#classicDailyGoalCard > .fin-preview-goto::before,
 #financePreviewBox > .gh-fold-body > .fin-preview-goto::before,
 #homeBlocksFold > .gh-fold-body > .fin-preview-goto::before { content: ""; position: absolute; left: -6px; right: -6px; top: -6px; bottom: -6px; }
 /* fin pendientes una linea */
