@@ -96,4 +96,9 @@ test('La tabla muestra etiquetas, aviso solo-tool y boton Juntar sin colores fij
   assert.doesNotMatch(d, /gradient/);
   assert.match(d, /#callEditModal \.review-metric>strong\{[^}]*font-size:17px/);
   assert.match(d, /#callEditModal \.review-overview\{[^}]*border-bottom:0/);
+  // Llamada manual compacta: sin titulos con icono, cuadricula propia y CSS sin degradados.
+  const manual = html.slice(html.indexOf('id="manualCallModal"'), html.indexOf('id="onboardingModal"'));
+  assert.ok(manual.includes('class="manual-grid"') && !manual.includes('goals-section-title'));
+  const m = css.slice(css.indexOf('/* llamada manual compacta */'));
+  assert.ok(m.length > 500 && !/gradient/.test(m));
 });
