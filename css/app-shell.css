@@ -3104,10 +3104,6 @@ html.theme-light #scheduleConfigAccordion .sched-bk-name-select { color-scheme: 
 #callEditModal .call-edit-label,#callEditModal .goals-field label{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 #callEditModal .call-edit-field .mc-pill-row{padding:2px;border-radius:10px;justify-self:start}
 #callEditModal .call-edit-field .mc-pill-btn{padding:4px 12px;font-size:11.5px;border-radius:8px}
-#callEditModal .mc-info-box,#callEditModal .mc-warning-box{margin-top:8px;padding:7px 10px;border-radius:10px}
-#callEditModal .mc-info-box span{font-size:11px;line-height:1.4}
-#callEditModal .mc-warning-box span{font-size:10px;line-height:1.35}
-#callEditModal .mc-warning-box .ic-svg,#callEditModal .mc-info-box .ic-svg{width:14px;height:14px}
 #callEditModal .call-edit-block .note{margin:8px 0 0;font-size:10.5px;line-height:1.4}
 #callEditModal .call-edit-block .mc-action-row{margin-top:10px;flex-wrap:nowrap}
 #callEditModal .call-edit-block .mc-btn-primary{padding:9px 14px;font-size:13px;border-radius:12px}
@@ -3261,3 +3257,15 @@ html:root .calls-fetch-btn:disabled{opacity:.55;cursor:default}
 #manualCallModal .mc-btn-primary{padding:9px 14px;font-size:13px;border-radius:12px}
 #manualCallModal .mc-btn-warn-pill{padding:9px 14px;font-size:12.5px;border-radius:12px}
 @media (max-width:420px){#manualCallModal #manualCallRateTiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* higher rate en la llamada */
+#callEditModal .call-edit-hr{display:grid;gap:6px;min-width:0;margin-top:8px}
+#callEditModal .call-edit-hr .hr-window-tier-row{width:100%;box-sizing:border-box}
+#callEditModal .call-edit-hr .hr-window-tier-btn{font-family:inherit;font-size:12px;height:22px;min-height:0;padding:0 4px;line-height:22px;transition:none}
+html:root #callEditModal .call-edit-hr .hr-window-tier-btn[data-tier="none"][aria-pressed="true"]{background:#cdd2df;color:#252b40}
+html:root.theme-dark #callEditModal .call-edit-hr .hr-window-tier-btn[data-tier="none"][aria-pressed="true"]{background:#4a5170;color:#fff}
+html:root:not(.theme-dark) #callEditModal .call-edit-hr .hr-window-tier-btn[aria-pressed="true"]:is([data-tier="silver"],[data-tier="bronze"]){color:#fff}
+#callEditModal .call-edit-hr-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px;font-size:11.5px;line-height:1.4;color:var(--muted)}
+#callEditModal .call-edit-hr-line strong{color:var(--text)}
+#callEditModal .call-edit-hr-line .fin-row-converted-inline{font:inherit;color:inherit}
+#callEditModal .call-edit-hr-auto{border:0;background:transparent;padding:0;font:inherit;color:var(--accent-blue-2,var(--blue));white-space:nowrap;cursor:pointer}
+#callEditModal .call-edit-hr-auto[hidden]{display:none}

@@ -55,6 +55,9 @@ import {
   hasPendingManualCallBackup,
   markManualCallPayDirty,
   openCallEditor,
+  chooseCallHigherRate,
+  markCallEditPayDirty,
+  renderCallEditHigherRate,
   openCallRecovery,
   openCallRecords,
   openCallJoin,
@@ -7695,6 +7698,12 @@ export function render() {
     document.getElementById('saveDayNoteBtn').addEventListener('click', saveDayNoteFromModal);
     document.getElementById('clearDayNoteBtn').addEventListener('click', clearDayNoteFromModal);
     document.getElementById('saveCallEditBtn').addEventListener('click', saveCallEditor);
+    document.getElementById('callEditDurationInput').addEventListener('input', renderCallEditHigherRate);
+    document.getElementById('callEditPayInput').addEventListener('input', markCallEditPayDirty);
+    document.getElementById('callEditHigherRate').addEventListener('click', (e) => {
+      const btn = e.target instanceof Element ? e.target.closest('[data-call-tier]') : null;
+      if (btn) chooseCallHigherRate(btn.getAttribute('data-call-tier'));
+    });
     document.getElementById('callEditModal').addEventListener('click', (e) => {
       const btn = e.target instanceof Element ? e.target.closest('[data-mc-pill-for]') : null;
       if (!btn) return;

@@ -5,7 +5,7 @@ import { calls, settings, state, setAppCalls as setCalls, setAppState, setAppSet
 import { ignorePropioCall } from './propio-bridge.js';
 import { callFeedbackSilenced, withBridgeCallFeedback } from './call-feedback.js';
 import { PAY_ESTIMATE_RULE, roundedPayMinutes, callPayMinutes } from './pay-estimate.js';
-import { observedCallRecord } from './call-records.js';
+import { observedCallRecord, withHigherRateChoice } from './call-records.js';
 
 let HIGHER_RATE_TIERS, MAX_CALL_DURATION_MIN, appConfirm, autoStartShiftFromCalls, callDateKeyFromValue, callDedupeKey;
 let callsForDay, callsOverlap, closeModal, connectedMinutesForDay, convertedAmountText, dayAdherence;
@@ -29,7 +29,7 @@ export function configureCallsContext(context) {
     toDateFromInputs, toast, todayCallDateKey, playCallSavedSound } = context);
 }
 
-let editingCallId = null, editingCallContext = null, callDetailSequence = 0;
+let editingCallId = null, editingCallContext = null, callDetailSequence = 0, callEditPayDirty = false;
 
 async function useCallRecovery(action, ...args) {
   const owner = settings;
@@ -123,38 +123,84 @@ export function openCallEditor(callId, options = {}) {
   if (title) title.textContent = ui`Detalle de llamada · #${call.customerId}`;
   document.getElementById('callEditFields').hidden = false;
   document.getElementById('callRecordsContent').innerHTML = '';
-  if (preview) preview.textContent = ui`${call.callDate} · ${call.callStart} — los datos de fecha/hora no se pueden editar aquí, solo duración, pago, billable y dropped.`;
+  if (preview) preview.textContent = ui`${call.callDate} · ${call.callStart} — la fecha y la hora no se editan aquí.`;
   if (durationInput) durationInput.value = call.durationMin;
   if (payInput) payInput.value = parseMoney(call.pay).toFixed(2);
   if (billableInput) billableInput.value = String(call.billable).toLowerCase() === 'yes' ? translateText('Yes') : translateText('No');
   if (droppedInput) droppedInput.value = String(call.dropped).toLowerCase() === 'yes' ? translateText('Yes') : translateText('No');
   syncManualCallPillsUI('callEditModal');
 
-  // El nivel de Higher Rate NO se elige aquí: lo decide la ventana configurada
-  // (higherRateBonusForCall). Esta sección solo informa cuál aplica, para que el Pago de arriba se
-  // mantenga siendo el pago base que reporta Propio.
-  const infoEl = document.getElementById('callEditHigherRateInfo');
-  const infoTextEl = document.getElementById('callEditHigherRateInfoText');
-  const warningEl = document.getElementById('callEditHigherRateWarning');
-  const warningTextEl = document.getElementById('callEditHigherRateWarningText');
-  const existingBonus = higherRateBonusForCall(call);
-  if (infoEl && infoTextEl && warningEl && warningTextEl) {
-    if (existingBonus) {
-      const tierMeta = HIGHER_RATE_TIERS[existingBonus.tier];
-      const tierLabel = tierMeta?.label || existingBonus.tier;
-      infoTextEl.innerHTML = ui`Bono <strong>${escapeHtml(tierLabel)}</strong>: <strong>${money(existingBonus.amount)}</strong>${financeConvertedInline(existingBonus.amount)}, aparte del pago base. Para corregirlo, abrí Higher Rate → Revisar llamadas → Corregir promoción.`;
-      infoEl.style.display = '';
-      warningEl.style.display = 'none';
-    } else {
-      warningTextEl.textContent = translateText('Esta llamada no cae en ninguna ventana de Higher Rate, así que no lleva bono. El nivel se calcula solo desde tus ventanas: agrégala o ajústala en "Higher Rate" (botón del header) y el bono se suma solo a esta llamada.');
-      warningEl.style.display = '';
-      infoEl.style.display = 'none';
-    }
-  }
+  callEditPayDirty = false;
+  const rateBox = document.getElementById('callEditHigherRate');
+  if (rateBox) rateBox.dataset.choice = rateBox.dataset.paySwap = '';
+  renderCallEditHigherRate();
 
   openModal('callEditModal');
   return useCallRecovery('openCallRecords', callId, options.acwStart || null);
 }
+
+// La llamada tal como quedaría con lo escrito en el editor, para mostrar el bono antes de guardar.
+function callEditDraft(call, choice) {
+  const raw = String(document.getElementById('callEditDurationInput')?.value ?? '').trim(), duration = Number(raw);
+  const start = Date.parse(call.startISO);
+  let draft = call;
+  if (raw && duration >= 0 && duration <= MAX_CALL_DURATION_MIN && duration !== Number(call.durationMin) && Number.isFinite(start)) {
+    draft = { ...call, durationMin: duration, endISO: new Date(start + duration * 60000).toISOString() };
+  }
+  return withHigherRateChoice(draft, choice, tier => HIGHER_RATE_TIERS[tier]?.bonusPerMin || 0);
+}
+
+export function renderCallEditHigherRate() {
+  const box = document.getElementById('callEditHigherRate');
+  const call = calls.find(item => item.id === editingCallId);
+  if (!box?.querySelectorAll || !call) return;
+  const draft = callEditDraft(call, box.dataset.choice);
+  const bonus = higherRateBonusForCall(draft);
+  const manual = !!draft.frozenHigherRateBonus?.manual;
+  const selected = manual ? draft.frozenHigherRateBonus.tier : bonus?.tier || 'none';
+  box.querySelectorAll('.hr-window-tier-btn').forEach(button => {
+    const tier = button.getAttribute('data-call-tier'), meta = HIGHER_RATE_TIERS[tier];
+    const active = tier === selected;
+    button.setAttribute('aria-pressed', String(active));
+    button.textContent = !meta ? translateText('Sin bono') : active ? `${meta.label} +${money(meta.bonusPerMin)}` : meta.label;
+  });
+  const amount = bonus ? `<strong>${money(bonus.amount)}</strong>${financeConvertedInline(bonus.amount)}` : '';
+  document.getElementById('callEditHigherRateText').innerHTML = bonus
+    ? (manual ? ui`Bono ${amount} · puesto a mano` : ui`Bono ${amount} · automático por tu ventana`)
+    : escapeHtml(manual ? translateText('Sin bono · puesto a mano') : translateText('Sin bono · automático'));
+  document.getElementById('callEditHigherRateAutoBtn').hidden = !manual;
+}
+
+// Parte del Pago de una llamada manual que ya es bono de un nivel: al elegirlo a mano no puede contarse dos veces.
+function payIncludedBonus(call) {
+  if (call.frozenHigherRateBonus?.manual) return 0;
+  if (Number(call.payIncludedBonus) > 0) return Number(call.payIncludedBonus);
+  if (call.source !== 'manual') return 0;
+  const minutes = roundedPayMinutes(call.durationMin), pay = parseMoney(call.pay).toFixed(2);
+  const estimate = tier => (minutes * rateTilePerMin(tier)).toFixed(2);
+  const tier = Object.keys(HIGHER_RATE_TIERS).find(key => estimate(key) === pay);
+  return tier && estimate('normal') !== pay ? minutes * HIGHER_RATE_TIERS[tier].bonusPerMin : 0;
+}
+
+export function chooseCallHigherRate(choice) {
+  const box = document.getElementById('callEditHigherRate');
+  const call = calls.find(item => item.id === editingCallId);
+  if (!box || !call) return;
+  if (choice !== 'auto' && box.querySelector(`[data-call-tier="${choice}"]`)?.getAttribute('aria-pressed') === 'true') return;
+  box.dataset.choice = choice;
+  box.dataset.paySwap = '';
+  const swap = call.frozenHigherRateBonus?.manual ? call.frozenHigherRateBonus.paySwap : null;
+  const saved = swap && parseMoney(swap.to) === parseMoney(call.pay) ? swap : null;
+  const included = payIncludedBonus(call), payInput = document.getElementById('callEditPayInput');
+  if ((saved || included > 0) && payInput && !callEditPayDirty) {
+    const pay = parseMoney(call.pay);
+    payInput.value = (choice === 'auto' ? parseMoney(saved ? saved.from : pay) : Math.max(0, pay - included)).toFixed(2);
+    if (choice !== 'auto' && included > 0) box.dataset.paySwap = JSON.stringify({ from: pay.toFixed(2), to: payInput.value, included });
+  }
+  renderCallEditHigherRate();
+}
+
+export function markCallEditPayDirty() { callEditPayDirty = true; }
 
 function readNumericCallPay(value, fallback = 0) {
   const amount = Number(String(value ?? '').trim() || fallback);
@@ -551,6 +597,11 @@ export function saveManualCall() {
     return;
   }
   if (candidate && manualCallSelectedRateTile) candidate.pay = manualCallPayWithoutDuplicateRateBonus(candidate, candidate.pay);
+  const tileBonus = HIGHER_RATE_TIERS[manualCallSelectedRateTile]?.bonusPerMin || 0;
+  if (candidate && tileBonus) {
+    const included = tileBonus * callPayMinutes(candidate) - (parseMoney(pay) - parseMoney(candidate.pay));
+    if (included > .001) candidate.payIncludedBonus = Number(included.toFixed(4));
+  }
   const previous = { calls, state: JSON.parse(JSON.stringify(state)), settings: JSON.parse(JSON.stringify(settings)) };
   const result = trySaveCallCandidate(candidate);
   if (!result.ok) {

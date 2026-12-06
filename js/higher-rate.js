@@ -78,7 +78,11 @@ export async function applyHigherRateCorrection(windowId, draft, stamp, mode = '
   const ownerState = state, recoveryBefore = state?.callRecovery;
   if (mode === 'preserve') freezeHigherRateBonusesForWindowIds([windowId]);
   settings.higherRateWindows = plan.windows;
-  if (mode !== 'preserve') for (const call of calls) if (call.frozenHigherRateBonus?.windowId === windowId) delete call.frozenHigherRateBonus;
+  if (mode !== 'preserve') for (const call of calls) {
+    const frozen = call.frozenHigherRateBonus;
+    if (frozen?.windowId === windowId) delete call.frozenHigherRateBonus;
+    else if (frozen?.manual && frozen.previous?.windowId === windowId) { const { previous, ...rest } = frozen; call.frozenHigherRateBonus = rest; }
+  }
   let saved = false;
   try {
     if (mode !== 'preserve' && Array.isArray(recoveryBefore)) state.callRecovery = view.correctRecoveryHigherRateReceipts(recoveryBefore, windowId, plan.windows, higherRateBonusForCall);
@@ -119,6 +123,7 @@ export async function applyHigherRateCorrection(windowId, draft, stamp, mode = '
       // Bono ya congelado (ver freezeHigherRateBonusesForWindowIds): la ventana que lo generó ya no
       // existe, pero el nivel que calificó se conserva.
       if (call.frozenHigherRateBonus) {
+        if (call.frozenHigherRateBonus.manual && call.frozenHigherRateBonus.tier === 'none') return null;
         const frozenTierMeta = HIGHER_RATE_TIERS[call.frozenHigherRateBonus.tier];
         if (!frozenTierMeta) {
           const raw = call.frozenHigherRateBonus.amount;
@@ -665,10 +670,12 @@ export async function applyHigherRateCorrection(windowId, draft, stamp, mode = '
       const idSet = new Set(windowIds);
       let frozenCount = 0;
       calls.forEach(c => {
-        if (c.frozenHigherRateBonus) return; // Ya congelado antes, no recalcular.
-        const bonus = higherRateBonusForCall(c);
+        const frozen = c.frozenHigherRateBonus;
+        if (frozen && (!frozen.manual || frozen.previous)) return; // Ya congelado antes, no recalcular.
+        const bonus = higherRateBonusForCall(frozen ? { ...c, frozenHigherRateBonus: undefined } : c);
         if (bonus && idSet.has(bonus.windowId)) {
-          c.frozenHigherRateBonus = bonus;
+          // Un nivel puesto a mano guarda aparte lo ganado por la ventana, para poder volver a automático.
+          c.frozenHigherRateBonus = frozen ? { ...frozen, previous: bonus } : bonus;
           frozenCount++;
         }
       });

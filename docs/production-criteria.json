@@ -152,7 +152,8 @@
             "failed deletion retains the actual call and records no recoverable change",
             "recovery preview cannot replace a changed call, owner, state or later snapshot",
             "recovering a batch refuses partial restoration when one call returned, overlaps or has a corrected version",
-            "edited call persistence stays in the editor on failure, then records before and after for a safe undo"
+            "edited call persistence stays in the editor on failure, then records before and after for a safe undo",
+            "saving a hand-picked Higher Rate level keeps it with the call and undo returns to the previous bonus"
           ]
         }
       ]
@@ -603,7 +604,8 @@
             "restored inline promotion editor preserves earned bonuses through the guarded transaction",
             "restored inline promotion editor rejects stale drafts and invalid times without writes",
             "restored inline promotion editor rolls back rejected saves without losing recorded money",
-            "automatic promotion edits serialize rapid date and tier changes without losing tomorrow or earned bonuses"
+            "automatic promotion edits serialize rapid date and tier changes without losing tomorrow or earned bonuses",
+            "a call level set by hand wins over windows, survives window edits and can return to automatic"
           ]
         },
         {
