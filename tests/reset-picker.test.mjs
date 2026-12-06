@@ -176,6 +176,6 @@ test('el aviso de reiniciar trae 9 casillas: siete marcadas, Higher Rate y Finan
   assert.doesNotMatch(details.innerHTML, /Llamadas y turnos|Horario y metas|Perfil y ajustes/);
   assert.match(details.innerHTML, /id="resetEraseFinanceInput" type="checkbox"\/>/);
   assert.match(details.innerHTML, /id="resetEraseHigherRateInput" type="checkbox"\/>/);
-  assert.match(details.innerHTML, /id="resetHowBtn"/);
+  assert.match(details.innerHTML, /id="resetHowBtn"[^>]*aria-label="[^"]+"[^>]*>(¿\?|\?)<\/button>/);
   assert.doesNotMatch(details.innerHTML, /También borrar Finanzas|Also delete Finance/);
 });
