@@ -44,7 +44,11 @@ export function initCallsFetch(doc = globalThis.document, chromeApi = globalThis
     try { result = await chromeApi.runtime.sendMessage({ kind: 'fetch-propio-history', from, to }); } catch { result = null; }
     busy = false; button.disabled = false;
     if (!result?.ok) { say(callsFetchMessage(result?.reason)); return; }
-    if (!result.records.length) { say(translateText('No vi llamadas de esas fechas en Propio. Revisá que Propio muestre esas fechas (quizá falta tocar Buscar) y probá otra vez.')); return; }
+    if (!result.records.length) {
+      const [shownFrom, shownTo] = Array.isArray(result.shown) ? result.shown : [];
+      say(ui`No vi llamadas de esas fechas. Propio mostraba ${Number(result.total) || 0} fila(s) con «${shownFrom || '—'}» → «${shownTo || '—'}». Revisá que Propio muestre esas fechas y probá otra vez.`);
+      return;
+    }
     const other = result.outside > 0 ? ui` (${result.outside} de otras fechas no se importaron)` : '';
     say(ui`Propio devolvió ${result.records.length} llamada(s).${other}`);
     pasteBox.value = portalRecordsText(result.records);

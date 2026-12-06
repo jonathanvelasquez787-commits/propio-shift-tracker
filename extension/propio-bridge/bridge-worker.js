@@ -779,7 +779,8 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
       if (!Array.isArray(answer.records) || answer.records.length > 5000) return { ok: false, reason: 'scan-failed' };
       const valid = answer.records.map(record => validatePortalRecord(record, now()));
       const { inside, outside } = splitRecordsByRange(valid.filter(Boolean), packet.from, packet.to);
-      return { ok: true, records: inside, outside, invalid: valid.filter(record => !record).length + (Number(answer.invalid) || 0), total: Number(answer.total) || 0 };
+      return { ok: true, records: inside, outside, invalid: valid.filter(record => !record).length + (Number(answer.invalid) || 0), total: Number(answer.total) || 0,
+        shown: Array.isArray(answer.shown) ? answer.shown.slice(0, 2).map(text => String(text).slice(0, 40)) : [] };
     }
     if (packet?.kind === 'status') {
       const state = await transact(state => ({ ...state }));

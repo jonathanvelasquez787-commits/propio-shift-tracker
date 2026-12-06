@@ -3,6 +3,8 @@ import { readPortalRecords } from '../../js/propio-history-records.js';
 import { readPortalPaginator, portalRangeContext, collectPortalPages } from '../../js/propio-history-pages.js';
 import { portalFieldShows, portalTypingForms } from '../../js/propio-history-range.js';
 
+const CHANGE_WAIT_MS = 6000;
+
 export function createHistoryObserver({ document, documentId, send, now = () => Date.now() }) {
   const visible = element => !element.hidden && element.getClientRects().length > 0 && document.defaultView.getComputedStyle(element).visibility !== 'hidden';
   let enabled = false, stopped = false, candidate = '', candidateAt = 0, sent = '', running = null, scanned = '', lastScanAt = 0, internal = 0;
@@ -84,48 +86,65 @@ export function createHistoryObserver({ document, documentId, send, now = () => 
       for (const kind of ['input', 'change', 'blur']) input.dispatchEvent(new document.defaultView.Event(kind, { bubbles: true }));
     } finally { internal--; }
   }
-  function pressApply(fields) {
+  const APPLY_LABEL = /^(search|buscar|apply|aplicar|filter|filtrar|go|ir|show|mostrar)$/i;
+  function applyButton(fields) {
     let scope = fields[0].parentElement;
     for (let i = 0; i < 6 && scope && !scope.contains(fields[1]); i++) scope = scope.parentElement;
-    if (!scope) return;
-    const button = [...scope.querySelectorAll('button')].filter(visible).find(item => /^(search|buscar|apply|aplicar|filter|filtrar|go|ir|show|mostrar)$/i.test(String(item.innerText ?? item.textContent).trim()) && !item.disabled);
-    if (button) { internal++; try { button.click(); } finally { internal--; } }
+    for (let i = 0; i < 8 && scope; i++, scope = scope.parentElement) {
+      const button = [...scope.querySelectorAll('button')].filter(visible).find(item => APPLY_LABEL.test(String(item.innerText ?? item.textContent).trim()));
+      if (button) return button;
+    }
+    return null;
   }
+  async function pressApply() {
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const fields = dateFields(), button = fields.length === 2 ? applyButton(fields) : null;
+      if (!button) return false;
+      if (!button.disabled && button.getAttribute('aria-disabled') !== 'true') { internal++; try { button.click(); } finally { internal--; } return true; }
+      await pause(250);
+    }
+    return false;
+  }
+  const rowsState = found => found ? JSON.stringify([found.range, found.signature, found.records]) : '';
   // Pone un rango en los campos de fecha de Propio y espera a que la tabla deje de cambiar.
   async function showRange(from, to, run) {
     const fields = dateFields();
     if (fields.length !== 2) return 'no-date-fields';
-    if (!(portalFieldShows(fields[0], from) && portalFieldShows(fields[1], to))) {
-      const forms = [portalTypingForms(from, fields[0].value), portalTypingForms(to, fields[1].value)];
-      for (let attempt = 0; attempt < forms[0].length; attempt++) {
-        const live = dateFields();
-        if (live.length !== 2) break;
-        typeDay(live[0], forms[0][attempt]); typeDay(live[1], forms[1][Math.min(attempt, forms[1].length - 1)]);
-        await pause(250);
-        const after = dateFields();
-        if (after.length === 2 && portalFieldShows(after[0], from) && portalFieldShows(after[1], to)) break;
-      }
-      const ready = dateFields();
-      if (ready.length === 2) pressApply(ready);
-    }
-    let changedAt = now();
-    const table = readPortalHistory(document, visible)?.table;
-    const observer = table ? new document.defaultView.MutationObserver(() => { changedAt = now(); }) : null;
-    observer?.observe(table, { childList: true, subtree: true, characterData: true });
+    const typing = !(portalFieldShows(fields[0], from) && portalFieldShows(fields[1], to));
+    const before = rowsState(snapshot(true));
+    let changedAt = now(), touched = false, watched = null;
+    const observer = new document.defaultView.MutationObserver(() => { changedAt = now(); touched = true; });
+    const watch = table => { if (table && table !== watched) { if (watched) touched = true; watched = table; observer.observe(table, { childList: true, subtree: true, characterData: true }); } };
+    watch(readPortalHistory(document, visible)?.table);
     try {
+      if (typing) {
+        const forms = [portalTypingForms(from, fields[0].value), portalTypingForms(to, fields[1].value)];
+        for (let attempt = 0; attempt < forms[0].length; attempt++) {
+          const live = dateFields();
+          if (live.length !== 2) break;
+          typeDay(live[0], forms[0][attempt]); typeDay(live[1], forms[1][Math.min(attempt, forms[1].length - 1)]);
+          await pause(250);
+          const after = dateFields();
+          if (after.length === 2 && portalFieldShows(after[0], from) && portalFieldShows(after[1], to)) break;
+        }
+        await pressApply();
+      }
       const started = now(), deadline = started + 20000;
       while (now() < deadline) {
         if (run.external) return 'user-interrupted';
         const found = snapshot(true), now2 = now();
+        if (found) { watch(found.table); if (rowsState(found) !== before) touched = true; }
         const loading = found && (found.table.closest('[aria-busy="true"]') || [...found.table.parentElement.querySelectorAll('[role="progressbar"],mat-progress-bar,mat-progress-spinner')].some(visible));
-        const live = dateFields();
-        if (live.length === 2 && !(portalFieldShows(live[0], from) && portalFieldShows(live[1], to)) && now2 - started > 4000) return 'dates-not-applied';
+        if (loading) touched = true;
+        const live = dateFields(), showing = live.length === 2 && portalFieldShows(live[0], from) && portalFieldShows(live[1], to);
+        if (live.length === 2 && !showing && now2 - started > 4000) return 'dates-not-applied';
+        if (typing && !touched && now2 - started > CHANGE_WAIT_MS) return 'dates-not-applied';
         if (now2 - started >= 1500 && now2 - changedAt >= 800 && found?.range && !loading && found.summary.count === (found.range.total ? found.range.end - found.range.start + 1 : 0) &&
-            live.length === 2 && portalFieldShows(live[0], from) && portalFieldShows(live[1], to)) return 'ok';
+            showing && (!typing || touched)) return 'ok';
         await pause(100);
       }
       return 'dates-not-applied';
-    } finally { observer?.disconnect(); }
+    } finally { observer.disconnect(); }
   }
   async function collectRange({ from, to }) {
     if (stopped || running || document.documentElement.dataset.propioHistoryScan) return { ok: false, reason: 'portal-busy' };
@@ -134,15 +153,16 @@ export function createHistoryObserver({ document, documentId, send, now = () => 
     document.documentElement.dataset.propioHistoryScan = 'fetch';
     const before = dateFields().map(input => input.value);
     try {
-      const shown = await showRange(from, to, run);
-      if (shown !== 'ok') return { ok: false, reason: shown };
+      const result = await showRange(from, to, run);
+      if (result !== 'ok') return { ok: false, reason: result };
+      const shown = dateFields().map(input => String(input.value).trim());
       const initial = snapshot(true);
       if (!initial?.range) return { ok: false, reason: 'scan-failed' };
       if (initial.range.total > 2000) return { ok: false, reason: 'too-many' };
       run.context = initial.context;
       const all = await walkPages(run);
       if (run.external) return { ok: false, reason: 'user-interrupted' };
-      return { ok: true, records: all.records, invalid: all.invalid, total: initial.range.total };
+      return { ok: true, records: all.records, invalid: all.invalid, total: initial.range.total, shown };
     } catch { return { ok: false, reason: run.external ? 'user-interrupted' : 'scan-failed' }; }
     finally {
       if (!run.external) {

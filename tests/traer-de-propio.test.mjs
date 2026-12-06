@@ -56,9 +56,11 @@ function workerFixture({ tabs = [{ id: 7, active: true }], answers = {}, scope =
 const ask = { kind: 'fetch-propio-history', from: '12/05/2026', to: '12/07/2026' };
 
 test('traer de Propio: el worker pide el rango al portal, revalida las filas y devuelve solo las de las fechas elegidas', async () => {
-  const f = workerFixture({ answers: { 7: { ok: true, total: 5, invalid: 1, records: [row('1', '12/04/2026'), row('2', '12/05/2026'), row('3', '12/06/2026'), { customerId: 'x' }] } } });
+  const f = workerFixture({ answers: { 7: { ok: true, total: 5, invalid: 1, shown: ['December 5, 2026', 'x'.repeat(80), 'sobra'], records: [row('1', '12/04/2026'), row('2', '12/05/2026'), row('3', '12/06/2026'), { customerId: 'x' }] } } });
   const result = await f.send(ask);
   assert.equal(result.ok, true);
+  assert.deepEqual(result.shown, ['December 5, 2026', 'x'.repeat(40)]);
+  assert.deepEqual((await workerFixture({ answers: { 7: { ok: true, total: 0, invalid: 0, shown: 'no es lista', records: [] } } }).send(ask)).shown, []);
   assert.deepEqual(result.records.map(item => item.customerId), ['2', '3']);
   assert.equal(result.outside, 1);
   assert.equal(result.invalid, 2);
@@ -135,12 +137,21 @@ test('traer de Propio: sin fechas, con texto pegado o con un fallo no se importa
   assert.equal(asked, 1);
   assert.equal(page.nodes.callsFetchStatus.textContent, callsFetchMessage('dates-not-applied'));
   assert.equal(page.nodes.importBtn.clicks || 0, 0);
-  const empty = fakePage({ send: async () => ({ ok: true, outside: 3, records: [] }) });
+  const empty = fakePage({ send: async () => ({ ok: true, outside: 3, total: 40, shown: ['November 5, 2026', 'December 5, 2026'], records: [] }) });
   initCallsFetch(empty.doc, empty.chrome, empty.loc);
   empty.nodes.callsFetchFromInput.value = '2026-12-05';
   await empty.nodes.callsFetchBtn.click();
-  assert.match(empty.nodes.callsFetchStatus.textContent, /No vi llamadas de esas fechas/);
+  assert.equal(empty.nodes.callsFetchStatus.textContent, 'No vi llamadas de esas fechas. Propio mostraba 40 fila(s) con «November 5, 2026» → «December 5, 2026». Revisá que Propio muestre esas fechas y probá otra vez.');
   assert.equal(empty.nodes.callInput.value, '');
+  const bare = fakePage({ send: async () => ({ ok: true, records: [] }) });
+  initCallsFetch(bare.doc, bare.chrome, bare.loc);
+  bare.nodes.callsFetchFromInput.value = '2026-12-05';
+  await bare.nodes.callsFetchBtn.click();
+  assert.match(bare.nodes.callsFetchStatus.textContent, /mostraba 0 fila\(s\) con «—» → «—»/);
+  setLanguage('en');
+  await empty.nodes.callsFetchBtn.click();
+  assert.equal(empty.nodes.callsFetchStatus.textContent, 'I didn\'t see calls for those dates. Propio showed 40 row(s) with “November 5, 2026” → “December 5, 2026”. Check that Propio shows those dates and try again.');
+  setLanguage('es');
   const broken = fakePage({ send: async () => { throw new Error('boom'); } });
   initCallsFetch(broken.doc, broken.chrome, broken.loc);
   broken.nodes.callsFetchFromInput.value = '2026-12-05';
@@ -157,6 +168,9 @@ test('traer de Propio: el cuadro Pegar Llamadas trae la franja, el lector del po
   assert.ok(observer.includes('collectRange'));
   assert.ok(observer.includes('portalTypingForms(from, fields[0].value)') && !observer.includes('shortDay'));
   assert.ok(observer.includes('(found.range.total ? found.range.end - found.range.start + 1 : 0)'));
+  assert.ok(observer.includes('for (let i = 0; i < 8 && scope; i++, scope = scope.parentElement)') && observer.includes('async function pressApply()'));
+  assert.ok(observer.includes('if (typing && !touched && now2 - started > CHANGE_WAIT_MS) return \'dates-not-applied\';') && observer.includes('showing && (!typing || touched)'));
+  assert.ok(observer.includes('total: initial.range.total, shown }'));
   assert.ok(content.includes("message?.kind === 'collect-history'"));
   assert.ok(app.includes('initCallsFetch(document, globalThis.chrome, globalThis.location);'));
   assert.ok(app.includes("importHistory: records => withSilentCallFeedback(() => importCalls(portalRecordsText(records)))"));
