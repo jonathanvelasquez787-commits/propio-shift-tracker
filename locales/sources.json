@@ -816,12 +816,6 @@
       "js/app-main.js"
     ]
   },
-  "s_0e527d40": {
-    "source": "Llamadas, turnos y pausas de todos los días",
-    "files": [
-      "js/backup-recovery.js"
-    ]
-  },
   "s_0e668107": {
     "source": "[TU PAÍS]",
     "files": [
@@ -1138,12 +1132,6 @@
       "index.html",
       "privacidad.html",
       "terminos.html"
-    ]
-  },
-  "s_138c73d4": {
-    "source": "Horario y metas",
-    "files": [
-      "js/backup-recovery.js"
     ]
   },
   "s_13ac8f93": {
@@ -1831,12 +1819,6 @@
     "source": "Mes anterior",
     "files": [
       "app.html"
-    ]
-  },
-  "s_205c4867": {
-    "source": "Nombre, apariencia y avisos",
-    "files": [
-      "js/backup-recovery.js"
     ]
   },
   "s_206992ec": {
@@ -3587,12 +3569,6 @@
     "source": "Estados del calendario",
     "files": [
       "app.html"
-    ]
-  },
-  "s_3db5de2d": {
-    "source": "Tu horario de siempre y tus metas",
-    "files": [
-      "js/backup-recovery.js"
     ]
   },
   "s_3df1ce32": {
@@ -5410,6 +5386,12 @@
       "js/app-main.js"
     ]
   },
+  "s_5e2ecc54": {
+    "source": "Turnos",
+    "files": [
+      "js/backup-recovery.js"
+    ]
+  },
   "s_5e92f956": {
     "source": "Residual",
     "files": [
@@ -5753,6 +5735,12 @@
     "files": [
       "app.html",
       "js/finance.js"
+    ]
+  },
+  "s_64bd1cf2": {
+    "source": "Pausas y acciones",
+    "files": [
+      "js/backup-recovery.js"
     ]
   },
   "s_64d42273": {
@@ -6284,6 +6272,12 @@
       "app.html"
     ]
   },
+  "s_6ec1d3fd": {
+    "source": "Las llamadas de todos los días",
+    "files": [
+      "js/backup-recovery.js"
+    ]
+  },
   "s_6ecd9fcd": {
     "source": "Funciona sin internet",
     "files": [
@@ -6653,6 +6647,12 @@
     "source": "{{v0}} min de diferencia",
     "files": [
       "js/call-table-view.js"
+    ]
+  },
+  "s_75081cfa": {
+    "source": "Tus turnos y las notas de cada día",
+    "files": [
+      "js/backup-recovery.js"
     ]
   },
   "s_75098ce7": {
@@ -7335,6 +7335,12 @@
     "source": "Cuando empieces el turno aquí verás cuánto te cuesta el desorden.",
     "files": [
       "js/orden-view.js"
+    ]
+  },
+  "s_80c86d6e": {
+    "source": "Apariencia, avisos, sonidos y tarifa",
+    "files": [
+      "js/backup-recovery.js"
     ]
   },
   "s_80fe07c8": {
@@ -8776,6 +8782,12 @@
       "js/app-main.js"
     ]
   },
+  "s_97062536": {
+    "source": "Tus metas del día, del ciclo y del año",
+    "files": [
+      "js/backup-recovery.js"
+    ]
+  },
   "s_9707f837": {
     "source": "Entra con Google, con correo y contraseña, o con usuario y contraseña.",
     "files": [
@@ -9282,7 +9294,8 @@
   "s_a0512351": {
     "source": "Metas",
     "files": [
-      "app.html"
+      "app.html",
+      "js/backup-recovery.js"
     ]
   },
   "s_a0761ad9": {
@@ -9306,7 +9319,8 @@
   "s_a0f62742": {
     "source": "Ajustes",
     "files": [
-      "app.html"
+      "app.html",
+      "js/backup-recovery.js"
     ]
   },
   "s_a113743d": {
@@ -10002,12 +10016,6 @@
       "terminos.html"
     ]
   },
-  "s_abea7e56": {
-    "source": "Llamadas y turnos",
-    "files": [
-      "js/backup-recovery.js"
-    ]
-  },
   "s_ac1e51f5": {
     "source": "Intentando ponerte disponible",
     "files": [
@@ -10650,12 +10658,6 @@
       "js/app-main.js"
     ]
   },
-  "s_b7a9f3a1": {
-    "source": "Perfil y ajustes",
-    "files": [
-      "js/backup-recovery.js"
-    ]
-  },
   "s_b7baa774": {
     "source": "Privacidad",
     "files": [
@@ -10973,6 +10975,12 @@
     "source": "Tienes Propio abierto en la web. Si abres aquí, la web subirá su último estado y se pausará. Esperaremos unos segundos a que termine.",
     "files": [
       "js/session-switch.js"
+    ]
+  },
+  "s_be4aa029": {
+    "source": "Tu nombre y tu emoji",
+    "files": [
+      "js/backup-recovery.js"
     ]
   },
   "s_be5b33ad": {
@@ -12384,7 +12392,8 @@
     "source": "Horario",
     "files": [
       "app.html",
-      "index.html"
+      "index.html",
+      "js/backup-recovery.js"
     ]
   },
   "s_d7f9a111": {
@@ -12981,6 +12990,12 @@
     "source": "Es hora de un descanso",
     "files": [
       "app.html"
+    ]
+  },
+  "s_e0e2ba61": {
+    "source": "Tu horario de siempre y el de cada semana",
+    "files": [
+      "js/backup-recovery.js"
     ]
   },
   "s_e100623d": {
@@ -14143,6 +14158,12 @@
       "js/call-table-view.js"
     ]
   },
+  "s_f48bbe83": {
+    "source": "Perfil",
+    "files": [
+      "js/backup-recovery.js"
+    ]
+  },
   "s_f48c473c": {
     "source": "· {{v0}} duplicada(s) omitida(s)",
     "files": [
@@ -14499,6 +14520,12 @@
     "source": "Hay una versión posterior",
     "files": [
       "js/call-recovery.js"
+    ]
+  },
+  "s_f9a59b8e": {
+    "source": "Pausas y registro de acciones",
+    "files": [
+      "js/backup-recovery.js"
     ]
   },
   "s_f9bd04e7": {

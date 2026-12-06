@@ -56,7 +56,7 @@ function comparisonHtml(context, incoming) {
 }
 
 // Pantalla "Reiniciar todos los datos": casillas para elegir qué se borra (misma lógica que eraseAllData en app-main.js).
-const RESET_PICK_IDS = ['resetEraseCallsInput', 'resetEraseScheduleInput', 'resetEraseHigherRateInput', 'resetEraseProfileInput', 'resetEraseFinanceInput'];
+const RESET_PICK_IDS = ['resetEraseCallsInput', 'resetEraseShiftsInput', 'resetErasePausesInput', 'resetEraseScheduleInput', 'resetEraseGoalsInput', 'resetEraseHigherRateInput', 'resetEraseProfileInput', 'resetEraseSettingsInput', 'resetEraseFinanceInput'];
 function resetPickerHtml(context, effects) {
   const { translateText, escapeHtml } = context;
   const t = text => escapeHtml(text);
@@ -65,11 +65,15 @@ function resetPickerHtml(context, effects) {
     .map(([n, label]) => `<span class="reset-chip">${n} ${t(label)}</span>`).join('');
   const check = '<svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><polyline points="5 12 10 17 19 6"/></svg>';
   const picks = [
-    [RESET_PICK_IDS[0], translateText('Llamadas y turnos'), translateText('Llamadas, turnos y pausas de todos los días'), true],
-    [RESET_PICK_IDS[1], translateText('Horario y metas'), translateText('Tu horario de siempre y tus metas'), true],
-    [RESET_PICK_IDS[2], translateText('Higher Rate'), translateText('Ventanas, historial y bonos de llamadas'), false],
-    [RESET_PICK_IDS[3], translateText('Perfil y ajustes'), translateText('Nombre, apariencia y avisos'), true],
-    [RESET_PICK_IDS[4], translateText('Finanzas'), translateText('Categorías, pagos, plan y recibos'), false],
+    [RESET_PICK_IDS[0], translateText('Llamadas'), translateText('Las llamadas de todos los días'), true],
+    [RESET_PICK_IDS[1], translateText('Turnos'), translateText('Tus turnos y las notas de cada día'), true],
+    [RESET_PICK_IDS[2], translateText('Pausas y acciones'), translateText('Pausas y registro de acciones'), true],
+    [RESET_PICK_IDS[3], translateText('Horario'), translateText('Tu horario de siempre y el de cada semana'), true],
+    [RESET_PICK_IDS[4], translateText('Metas'), translateText('Tus metas del día, del ciclo y del año'), true],
+    [RESET_PICK_IDS[5], translateText('Higher Rate'), translateText('Ventanas, historial y bonos de llamadas'), false],
+    [RESET_PICK_IDS[6], translateText('Perfil'), translateText('Tu nombre y tu emoji'), true],
+    [RESET_PICK_IDS[7], translateText('Ajustes'), translateText('Apariencia, avisos, sonidos y tarifa'), true],
+    [RESET_PICK_IDS[8], translateText('Finanzas'), translateText('Categorías, pagos, plan y recibos'), false],
   ];
   const del = t(translateText('Se borra')), keep = t(translateText('Se conserva'));
   const rows = picks.map(([id, title, sub, on]) => `<label class="reset-pick" for="${id}"><input id="${id}" type="checkbox"${on ? ' checked' : ''}/><span class="reset-pick-box">${check}</span><span class="reset-pick-text"><strong>${t(title)}</strong><small>${t(sub)}</small></span><span class="reset-pick-tag reset-pick-del">${del}</span><span class="reset-pick-tag reset-pick-keep">${keep}</span></label>`).join('');

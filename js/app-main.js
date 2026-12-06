@@ -3913,33 +3913,48 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
     function eraseAllData() {
       return useSnapshotTools('confirmReplacement', 'reset', () => {
         if (!canPersistLocalChanges()) return false;
-        // Pantalla "Reiniciar todos los datos": 4 casillas. Lo que no se marca se conserva.
+        // Pantalla "Reiniciar todos los datos": 9 casillas. Lo que no se marca se conserva.
         const FINANCE_SETTING_KEYS = ['financeCategories', 'financeAutoFill', 'financeLastDistribution', 'financePayments', 'financePlanning', 'customFinanceCategories', 'payReceipts'];
-        // Claves de Horario y metas; todo lo demás de los ajustes es "Perfil y ajustes".
-        const SCHEDULE_SETTING_KEYS = ['productiveGoalMin', 'earningsGoal', 'shiftStart', 'shiftEnd', 'lateArrivalMode', 'weeklySchedule', 'scheduleOverridesByWeek', 'adherenceGraceMin', 'adherenceGoalPct', 'acwMaxGoalMin', 'cycleGoalOverrides', 'yearGoalOverrides', 'dailyGoalOverrides', 'historyStartDateOverride', 'freelancer'];
+        const SCHEDULE_SETTING_KEYS = ['shiftStart', 'shiftEnd', 'lateArrivalMode', 'weeklySchedule', 'scheduleOverridesByWeek', 'adherenceGraceMin', 'freelancer', 'scheduleHistoryByDay'];
+        const GOALS_SETTING_KEYS = ['productiveGoalMin', 'earningsGoal', 'adherenceGoalPct', 'acwMaxGoalMin', 'cycleGoalOverrides', 'yearGoalOverrides', 'dailyGoalOverrides', 'historyStartDateOverride'];
+        const PROFILE_SETTING_KEYS = ['userName', 'userEmoji', 'onboarded'];
+        // Claves del estado por casilla; los ajustes que no están en ninguna lista son "Ajustes".
+        const STATE_KEYS = {
+          calls: ['activeCall', 'pendingLiveCallBackup', 'lastCallEndedAt'],
+          shifts: ['shiftStartedAt', 'shiftEndedAt', 'dayNotes', 'dayInterruptions'],
+          pauses: ['pauseHistory', 'activePause', 'gapAnnotations', 'events'],
+          goals: ['productiveGoalMin', 'earningsGoal'],
+        };
         const erases = id => { const box = document.getElementById(id); return box ? !!box.checked : true; };
-        const eraseCalls = erases('resetEraseCallsInput'), eraseSchedule = erases('resetEraseScheduleInput'), eraseProfile = erases('resetEraseProfileInput'), eraseHigherRate = erases('resetEraseHigherRateInput');
-        const eraseFinance = !!document.getElementById('resetEraseFinanceInput')?.checked;
-        if (!eraseCalls && !eraseSchedule && !eraseProfile && !eraseFinance && !eraseHigherRate) return false;
+        const erase = {
+          calls: erases('resetEraseCallsInput'), shifts: erases('resetEraseShiftsInput'), pauses: erases('resetErasePausesInput'),
+          schedule: erases('resetEraseScheduleInput'), goals: erases('resetEraseGoalsInput'), higherRate: erases('resetEraseHigherRateInput'),
+          profile: erases('resetEraseProfileInput'), settings: erases('resetEraseSettingsInput'),
+          finance: !!document.getElementById('resetEraseFinanceInput')?.checked,
+        };
+        if (!Object.values(erase).some(Boolean)) return false;
         const previous = { state, calls, settings };
         const freshState = defaultState();
 
-        if (eraseCalls) {
-          // Las metas del día viven también en el estado: siguen a la casilla de Horario y metas.
-          if (!eraseSchedule) { freshState.productiveGoalMin = previous.state.productiveGoalMin; freshState.earningsGoal = previous.state.earningsGoal; }
-          setAppState(freshState);
-          setAppCalls([]);
-        } else if (eraseSchedule) {
-          setAppState({ ...previous.state, productiveGoalMin: freshState.productiveGoalMin, earningsGoal: freshState.earningsGoal });
+        if (erase.calls) setAppCalls([]);
+        // state.game solo se reinicia con Llamadas, Turnos y Pausas juntas: así no se repiten recompensas.
+        const eraseActivity = erase.calls && erase.shifts && erase.pauses;
+        if (eraseActivity) {
+          const nextState = { ...freshState };
+          if (!erase.goals) STATE_KEYS.goals.forEach(key => { nextState[key] = previous.state[key]; });
+          setAppState(nextState);
+        } else {
+          const stateKeys = Object.keys(STATE_KEYS).filter(group => erase[group]).flatMap(group => STATE_KEYS[group]);
+          if (erase.calls || erase.shifts || erase.pauses) stateKeys.push('activeDayKey', 'lastCalendarDay');
+          if (stateKeys.length) setAppState({ ...previous.state, ...Object.fromEntries(stateKeys.map(key => [key, freshState[key]])) });
         }
         const nextSettings = defaultSettings();
         setAppSettings(nextSettings);
+        const settingGroup = key => FINANCE_SETTING_KEYS.includes(key) ? 'finance' : key === 'higherRateWindows' ? 'higherRate' : SCHEDULE_SETTING_KEYS.includes(key) ? 'schedule' : GOALS_SETTING_KEYS.includes(key) ? 'goals' : PROFILE_SETTING_KEYS.includes(key) ? 'profile' : 'settings';
         Object.keys(previous.settings).forEach(key => {
-          const group = FINANCE_SETTING_KEYS.includes(key) ? 'finance' : key === 'higherRateWindows' ? 'higherRate' : SCHEDULE_SETTING_KEYS.includes(key) ? 'schedule' : 'profile';
-          const erase = group === 'finance' ? eraseFinance : group === 'higherRate' ? eraseHigherRate : group === 'schedule' ? eraseSchedule : eraseProfile;
-          if (!erase) nextSettings[key] = JSON.parse(JSON.stringify(previous.settings[key]));
+          if (!erase[settingGroup(key)]) nextSettings[key] = JSON.parse(JSON.stringify(previous.settings[key]));
         });
-        if (eraseHigherRate && !eraseCalls) setAppCalls(previous.calls.map(call => { if (!call.frozenHigherRateBonus) return call; const { frozenHigherRateBonus, ...rest } = call; return rest; }));
+        if (erase.higherRate && !erase.calls) setAppCalls(previous.calls.map(call => { if (!call.frozenHigherRateBonus) return call; const { frozenHigherRateBonus, ...rest } = call; return rest; }));
         // El tema que ya tenías no se borra al reiniciar: si no, volvería a "automático" y la app abriría en claro.
         if (previous.settings.theme === 'light' || previous.settings.theme === 'dark') nextSettings.theme = previous.settings.theme;
         ensureCurrencySettings();
@@ -3960,10 +3975,10 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
         resetCallEditorState();
 
         render();
-        toast(translateText(eraseCalls && eraseSchedule && eraseProfile ? 'Todos los datos fueron borrados' : 'Los datos elegidos fueron borrados'));
+        toast(translateText(erase.calls && erase.shifts && erase.pauses && erase.schedule && erase.goals && erase.profile && erase.settings ? 'Todos los datos fueron borrados' : 'Los datos elegidos fueron borrados'));
         closeModal('goalsModal');
         // El popup de bienvenida solo vuelve si se borró el perfil.
-        if (!eraseProfile) return true;
+        if (!erase.profile) return true;
 
         // Vuelve a mostrar el popup de bienvenida, igual que la primera vez que se abre la app.
         const onboardingNameInput = document.getElementById('onboardingNameInput');
@@ -3978,7 +3993,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
         const toggleEmojiPickerOnboardingBtnReset = document.getElementById('toggleEmojiPickerOnboardingBtn');
         if (onboardingEmojiPickerWrapReset) onboardingEmojiPickerWrapReset.classList.remove('open');
         if (toggleEmojiPickerOnboardingBtnReset) { toggleEmojiPickerOnboardingBtnReset.setAttribute('aria-expanded', 'false'); toggleEmojiPickerOnboardingBtnReset.textContent = translateText('Cambiar emoji'); }
-        if (typeof resetOnboardingSteps === 'function') resetOnboardingSteps({ keepSchedule: !eraseSchedule });
+        if (typeof resetOnboardingSteps === 'function') resetOnboardingSteps({ keepSchedule: !erase.schedule });
         openModal('onboardingModal');
         return true;
       });
