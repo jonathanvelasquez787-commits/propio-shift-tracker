@@ -10,10 +10,8 @@ export function callsFetchMessage(reason) {
     case 'dates-not-applied': return translateText('Propio no aceptó las fechas. Ponelas vos en el historial de Propio y tocá Traer otra vez.');
     case 'active-portal-call': return translateText('Hay una llamada en curso en Propio. Esperá a que termine.');
     case 'account-needed': return translateText('Conectá la extensión con tu cuenta antes de traer llamadas.');
-    case 'too-many': return translateText('Ese período tiene demasiadas llamadas. Elegí menos días.');
     case 'invalid-range': return translateText('Elegí fechas válidas: Desde no puede ser después de Hasta.');
     case 'future-range': return translateText('Elegí fechas que ya pasaron.');
-    case 'range-too-long': return translateText('Elegí un rango de hasta 31 días.');
     case 'portal-busy': return translateText('Propio está ocupado. Probá en unos segundos.');
     case 'user-interrupted': return translateText('Se canceló porque tocaste Propio mientras se leía. No se importó nada.');
     case 'timeout': return translateText('Propio tardó demasiado. No se importó nada.');

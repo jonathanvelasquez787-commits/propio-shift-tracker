@@ -3181,12 +3181,6 @@
       "js/app-main.js"
     ]
   },
-  "s_36d1cdc9": {
-    "source": "Ese período tiene demasiadas llamadas. Elegí menos días.",
-    "files": [
-      "js/calls-fetch.js"
-    ]
-  },
   "s_36e70e18": {
     "source": "Minutos",
     "files": [
@@ -6922,12 +6916,6 @@
     "source": "{{v11}} – {{v12}}",
     "files": [
       "js/app-main.js"
-    ]
-  },
-  "s_797d9d26": {
-    "source": "Elegí un rango de hasta 31 días.",
-    "files": [
-      "js/calls-fetch.js"
     ]
   },
   "s_798fd9e9": {
