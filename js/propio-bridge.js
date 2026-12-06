@@ -61,7 +61,8 @@ export function createPropioReceiver({ getState, getCalls, start, end, catchUp, 
         state.propioBridgeSession = { sessionId: event.sessionId, shiftStartedAt: state.shiftStartedAt };
       } else {
         const linked = state.propioBridgeSession;
-        if (linked?.sessionId === event.sessionId && linked.shiftStartedAt === state.shiftStartedAt && !state.shiftEndedAt) {
+        const manualOpen = event.endOpenShift === true && state.shiftStartedAt && Date.parse(state.shiftStartedAt) <= Date.parse(event.at);
+        if (!state.shiftEndedAt && ((linked?.sessionId === event.sessionId && linked.shiftStartedAt === state.shiftStartedAt) || manualOpen)) {
           if (state.activeCall) return { status: 'blocked', reason: 'another-active-call' };
           if (Date.parse(state.activePause?.startedAt) > Date.parse(event.at)) return { status: 'blocked', reason: 'pause-after-session-end' };
           if (endSession(event) === false) return { status: 'blocked', reason: 'storage' };

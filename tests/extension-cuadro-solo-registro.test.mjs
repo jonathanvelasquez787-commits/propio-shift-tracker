@@ -27,6 +27,17 @@ test('cuadro de la extension: el interruptor de iniciar el turno al entrar a Pro
   assert.match(src, /shiftRow\.input\.addEventListener\('change', \(\) => act\(\{ kind: 'shift-on-entry', enabled: shiftRow\.input\.checked \}\)\)/);
 });
 
+test('cuadro de la extension: el interruptor de terminar el turno al cerrar sesion en Propio manda shift-on-exit y va tras el de iniciar', () => {
+  const src = readFileSync(new URL('../js/extension-box.js', import.meta.url), 'utf8');
+  assert.equal(extensionBoxModel({ paired: true, mode: 'auto' }).shiftOnExit, true);
+  assert.equal(extensionBoxModel({ paired: true, mode: 'auto', shiftOnExit: false }).shiftOnExit, false);
+  assert.equal(extensionBoxModel(null).shiftOnExit, true);
+  assert.match(src, /toggleRow\('extBoxShiftEnd', 'Terminar el turno al cerrar sesión en Propio'/);
+  assert.match(src, /shiftEndRow\.row\.hidden = !m\.auto/);
+  assert.match(src, /shiftEndRow\.input\.addEventListener\('change', \(\) => act\(\{ kind: 'shift-on-exit', enabled: shiftEndRow\.input\.checked \}\)\)/);
+  assert.match(src, /rec, shiftRow\.row, shiftEndRow\.row, celebrateRow\.row/);
+});
+
 test('cuadro de la extension: las notas de permisos y modo todo cerrado viven en su propio expandible', () => {
   const src = readFileSync(new URL('../js/extension-box.js', import.meta.url), 'utf8');
   assert.match(src, /section\('extBoxDiagnostic', 'Permisos y modo todo cerrado', 'extBoxDiagOpen'\)/);

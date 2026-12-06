@@ -436,7 +436,9 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
       delete state.tabs[id].signOutPending;
     }
     const session = state.session; state.session = null;
-    record(state, 'session-end', at, { version: 1, id: randomId(), type: 'session-end', ...session, at });
+    // Sin la entrada enviada, la app no unio el turno a esta sesion: el cierre lo pide aparte.
+    const closeOpenShift = state.sessionStartSent === false ? { endOpenShift: true } : {};
+    record(state, 'session-end', at, state.shiftOnExitPreference === false ? null : { version: 1, id: randomId(), type: 'session-end', ...session, ...closeOpenShift, at });
   }
   async function navigationCommitted(details) {
     if (details.frameId !== 0 || details.tabId < 0) return;
@@ -650,6 +652,7 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
         if (previous.documentId !== packet.documentId && packet.session === 'authenticated') delete state.tabs[tabId].signOutPending;
         if (packet.session === 'authenticated' && !blocked && !state.session) {
           state.session = { sessionId: randomId(), startedAt: at };
+          state.sessionStartSent = state.shiftOnEntryPreference !== false;
           record(state, 'session-start', at, state.shiftOnEntryPreference === false ? null : { version: 1, id: randomId(), type: 'session-start', ...state.session, at });
         } else if (packet.session === 'logged-out' && state.session) {
           // Login remains a fallback when the session expires without a click.
@@ -746,6 +749,14 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
         return { ok: true };
       });
     }
+    if (packet?.kind === 'shift-on-exit') {
+      if (typeof packet.enabled !== 'boolean') return { ok: false, reason: 'invalid-mode' };
+      return transact(state => {
+        if (!state.accountScope) return { ok: false, reason: 'account-needed' };
+        state.shiftOnExitPreference = packet.enabled;
+        return { ok: true };
+      });
+    }
     if (packet?.kind === 'device-passive') {
       if (typeof packet.enabled !== 'boolean') return { ok: false, reason: 'invalid-mode' };
       return transact(async state => {
@@ -797,7 +808,7 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
       const call = ['connected', 'incoming', 'idle'].find(kind => authenticated.some(tab => tab.call === kind)) || 'unknown';
       const layout = portals.length === 1 && portals[0].layout && now() >= Date.parse(portals[0].layout.reportedAt) && now() - Date.parse(portals[0].layout.reportedAt) < 15000 ? portals[0].layout : null;
       const workerSessionState = await workerSession.status(state.accountScope);
-      return { workerSession: workerSessionState, workerLease: await workerLease.status(), workerData: await workerData.status(), workerPlan: workerPlanStatus(), mode: state.mode, shiftOnEntry: state.shiftOnEntryPreference !== false, paired: !!state.accountScope, active: Object.values(state.tabs).some(tab => tab.active), completed: state.completed, history: state.history || null, layout, preparation: state.preparation, automationStatus: automationStatus(state), queued: state.queue.length, queueSummary: pendingQueueSummary(state.queue, now()), queueItems: state.queue.slice(0, 50).map(item => ({ type: item.event.type, at: item.event.at })), last: state.last, attention: state.attention, call, portal: authenticated.length ? 'authenticated' : portals.some(tab => tab.session === 'logged-out') ? 'logged-out' : 'unknown', diagnostic: state.diagnostic || { requests: 0, recognized: 0, last: [] } };
+      return { workerSession: workerSessionState, workerLease: await workerLease.status(), workerData: await workerData.status(), workerPlan: workerPlanStatus(), mode: state.mode, shiftOnEntry: state.shiftOnEntryPreference !== false, shiftOnExit: state.shiftOnExitPreference !== false, paired: !!state.accountScope, active: Object.values(state.tabs).some(tab => tab.active), completed: state.completed, history: state.history || null, layout, preparation: state.preparation, automationStatus: automationStatus(state), queued: state.queue.length, queueSummary: pendingQueueSummary(state.queue, now()), queueItems: state.queue.slice(0, 50).map(item => ({ type: item.event.type, at: item.event.at })), last: state.last, attention: state.attention, call, portal: authenticated.length ? 'authenticated' : portals.some(tab => tab.session === 'logged-out') ? 'logged-out' : 'unknown', diagnostic: state.diagnostic || { requests: 0, recognized: 0, last: [] } };
     }
     if (packet?.kind === 'pair') {
       const targets = await trackers();

@@ -50,14 +50,14 @@ const REASONS = {
 // Convierte lo que responde la extension ({kind:'status'}) en lo que se ve. Funcion pura.
 export function extensionBoxModel(state) {
   if (!state || state.ok === false) {
-    return { dot: 'off', badge: 'Sin respuesta', paired: false, auto: false, title: 'La extensión no responde', detail: 'Cerrá y abrí de nuevo esta ventana.', queued: 0, attention: '', shiftOnEntry: true };
+    return { dot: 'off', badge: 'Sin respuesta', paired: false, auto: false, title: 'La extensión no responde', detail: 'Cerrá y abrí de nuevo esta ventana.', queued: 0, attention: '', shiftOnEntry: true, shiftOnExit: true };
   }
   const paired = state.paired === true, auto = paired && state.mode === 'auto';
   const attention = state.attention ? String(state.attention) : '';
   const dot = !paired ? 'off' : attention ? 'warn' : auto ? 'on' : 'idle';
   const title = auto ? 'Registro automático activo' : paired ? 'Listo para registrar' : 'Buscando Propio Shift Tracker';
   const detail = REASONS[attention] || (paired ? (auto ? 'El registro automático está activo.' : 'Activá el registro cuando quieras comenzar.') : 'Se vincula automáticamente al reconocer tu sesión en Propio Shift Tracker.');
-  return { dot, badge: paired ? 'Conectada' : 'Esperando', paired, auto, title, detail, queued: Math.max(0, Number(state.queued) || 0), attention, shiftOnEntry: state.shiftOnEntry !== false };
+  return { dot, badge: paired ? 'Conectada' : 'Esperando', paired, auto, title, detail, queued: Math.max(0, Number(state.queued) || 0), attention, shiftOnEntry: state.shiftOnEntry !== false, shiftOnExit: state.shiftOnExit !== false };
 }
 
 // Valores de "Disponibilidad automatica" a partir de {kind:'status'}. Funcion pura.
@@ -395,6 +395,8 @@ export function initExtensionBox(doc = globalThis.document, chromeApi = globalTh
   };
   const shiftRow = toggleRow('extBoxShift', 'Iniciar el turno al entrar a Propio', 'Abre tu turno al reconocer tu sesión.');
   shiftRow.row.hidden = true;
+  const shiftEndRow = toggleRow('extBoxShiftEnd', 'Terminar el turno al cerrar sesión en Propio', 'Cierra tu turno cuando salgas de Propio.');
+  shiftEndRow.row.hidden = true;
   const pausedRow = toggleRow('extBoxPaused', 'Pausar disponibilidad automática', 'No pausa el guardado de llamadas.');
   const passiveRow = toggleRow('extBoxPassive', 'Solo registro en esta PC', 'Guarda tus llamadas, pero esta PC no pulsa Start Calls ni Stop Calls.');
   const firstRow = toggleRow('extBoxFirst', 'Estar disponible al iniciar el turno', 'Desde tu horario hasta la primera llamada.');
@@ -471,7 +473,7 @@ export function initExtensionBox(doc = globalThis.document, chromeApi = globalTh
   const supList = el('ul', 'ext-box-signals'); supList.id = 'detectorRequests'; supSec.body.append(supHelp, supSummary, supList);
   const diagSec = section('extBoxDiagnostic', 'Permisos y modo todo cerrado', 'extBoxDiagOpen');
   diagSec.body.append(spacingNote, availNote, leaseNote, closedNote, workerNote, workerLeaseNote, workerDataNote, workerPlanNote, workerBtns);
-  box.append(head, conn, rec, shiftRow.row, celebrateRow.row, askRow.row, layoutRow.row, darkRow.row, pillRow.row, pend, queueBox, avail, doing, connSec.wrap, diagSec.wrap, histSec.wrap, actSec.wrap, supSec.wrap);
+  box.append(head, conn, rec, shiftRow.row, shiftEndRow.row, celebrateRow.row, askRow.row, layoutRow.row, darkRow.row, pillRow.row, pend, queueBox, avail, doing, connSec.wrap, diagSec.wrap, histSec.wrap, actSec.wrap, supSec.wrap);
   doc.body.append(box);
 
   let busy = false, feedback = '', shown = false, timer = null, workSession = null;
@@ -496,6 +498,7 @@ export function initExtensionBox(doc = globalThis.document, chromeApi = globalTh
     detail.textContent = feedback || m.detail; detail.classList.toggle('is-error', Boolean(m.attention));
     auto.checked = m.auto; auto.disabled = busy || !m.paired;
     shiftRow.row.hidden = !m.auto; shiftRow.input.checked = m.shiftOnEntry; shiftRow.input.disabled = busy || !m.paired;
+    shiftEndRow.row.hidden = !m.auto; shiftEndRow.input.checked = m.shiftOnExit; shiftEndRow.input.disabled = busy || !m.paired;
     pendCount.textContent = String(m.queued);
     pend.hidden = !m.queued;
     pendNote.textContent = m.queued ? 'Se entregan al abrir Propio Shift Tracker con la cuenta vinculada.' : 'Nada esperando';
@@ -560,6 +563,7 @@ export function initExtensionBox(doc = globalThis.document, chromeApi = globalTh
   auto.addEventListener('change', () => act({ kind: 'mode', mode: auto.checked ? 'auto' : 'observe' }));
   pausedRow.input.addEventListener('change', () => act({ kind: 'pause-availability', paused: pausedRow.input.checked }));
   shiftRow.input.addEventListener('change', () => act({ kind: 'shift-on-entry', enabled: shiftRow.input.checked }));
+  shiftEndRow.input.addEventListener('change', () => act({ kind: 'shift-on-exit', enabled: shiftEndRow.input.checked }));
   passiveRow.input.addEventListener('change', () => act({ kind: 'device-passive', enabled: passiveRow.input.checked }));
   firstRow.input.addEventListener('change', () => act({ kind: 'prepare-first', enabled: firstRow.input.checked }));
   for (const i of [brkRow.input, lunchRow.input, modeSel]) i.addEventListener('change', () => act({ kind: 'resume-options', break: brkRow.input.checked, lunch: lunchRow.input.checked, mode: modeSel.value }));

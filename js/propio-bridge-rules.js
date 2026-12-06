@@ -76,6 +76,7 @@ export function validateBridgeEvent(value, now = Date.now()) {
       const start = Date.parse(value.startedAt);
       if (!Number.isFinite(start) || start > time || now - start > BRIDGE_MAX_AGE) return null;
       event.startedAt = new Date(start).toISOString();
+      if (value.endOpenShift === true) event.endOpenShift = true;
     }
   }
   if (value.type.startsWith('call-')) {
