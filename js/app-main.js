@@ -9,7 +9,7 @@ import { createPropioReceiver, createStorageRevisionGuard, ignorePropioCall } fr
 import { portalRecordsText } from './propio-history-records.js';
 import { callFeedbackSilenced, withBridgeCallFeedback, withSilentCallFeedback } from './call-feedback.js';
 import { preserveCallRecords, compareCallRecords, acwCallRecord, latestCompletedCall } from './call-records.js';
-import { markGoalMet, goalCrossed, goalArrived, celebrateGoal } from './goal-celebration.js';
+import { markGoalMet, goalCrossed, goalArrived, goalRepeat, isShown, celebrateGoal } from './goal-celebration.js';
 import { settingsWithinBudget, reportLocalPersistenceFailure, readMeta, jsonbBytes, preserveRecoveryCopy, listRecoveryCopies } from './sync.js';
 // Boot importa este módulo solo después de verificar la sesión e hidratar sus datos.
 
@@ -5639,8 +5639,9 @@ function renderHeader() {
   if (earningsGoalRingEl) earningsGoalRingEl.style.setProperty('--ring-pct', String(goalPct));
   const dayGoalMet = goalUsd > 0 && goalPct >= 100;
   markGoalMet(earningsGoalRingEl, dayGoalMet);
-  const dayGoalArrived = goalArrived('day', dayKey, dayGoalMet);
-  if ((goalCrossed('day', dayKey, goalUsd, stats.earnings, dayGoalMet) && viewingToday) || dayGoalArrived) celebrateGoal(earningsValueEl, earningsGoalRingEl);
+  const dayGoalArrived = goalArrived('day', dayKey, dayGoalMet, isShown(earningsValueEl));
+  const dayGoalRepeat = goalRepeat('day', dayKey, dayGoalMet && !viewingToday, isShown(earningsValueEl));
+  if ((goalCrossed('day', dayKey, goalUsd, stats.earnings, dayGoalMet) && viewingToday) || dayGoalArrived || dayGoalRepeat) celebrateGoal(earningsValueEl, earningsGoalRingEl);
   // Estas 4 metas (Meta $, ≈ conversión, Meta min, restantes) pasaron de píldora a texto plano
   // (ver.goal-plain-row en el CSS)
   const goalDailyLabelEl = document.getElementById('goalDailyLabel');
@@ -5693,7 +5694,9 @@ function renderHeader() {
   if (cycleGoalRingEl) cycleGoalRingEl.style.setProperty('--ring-pct', String(cycleGoalPct));
   const cycleGoalMet = cycleGoalAmount > 0 && cycleGoalPct >= 100;
   markGoalMet(cycleGoalRingEl, cycleGoalMet);
-  if (goalCrossed('cycle', cycleViewOffset, cycleGoalAmount, cycle.earnings, cycleGoalMet) && cycleViewOffset === 0) celebrateGoal(cycleEarningsValueEl, cycleGoalRingEl);
+  const cycleGoalArrived = goalArrived('cycle', cycleViewOffset, cycleGoalMet, isShown(cycleEarningsValueEl));
+  const cycleGoalRepeat = goalRepeat('cycle', cycleViewOffset, cycleGoalMet && cycleViewOffset !== 0, isShown(cycleEarningsValueEl));
+  if ((goalCrossed('cycle', cycleViewOffset, cycleGoalAmount, cycle.earnings, cycleGoalMet) && cycleViewOffset === 0) || cycleGoalArrived || cycleGoalRepeat) celebrateGoal(cycleEarningsValueEl, cycleGoalRingEl);
   const cycleGoalPctBadgeEl = document.getElementById('cycleGoalPctBadge');
   if (cycleGoalPctBadgeEl) cycleGoalPctBadgeEl.textContent = `${Math.round(cycleGoalPct)}%`;
   const cycleGoalAmountBadgeEl = document.getElementById('cycleGoalAmountBadge');

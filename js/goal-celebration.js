@@ -5,8 +5,12 @@ const SPARKS = [
 ];
 const WAVE_DELAYS_MS = [0, 260];
 const CELEBRATE_MS = 1700;
+const REPEAT_MS = 5500;
+const repeatAt = new Map();
 const lastSeen = new Map();
 const lastView = new Map();
+const waiting = new Map();
+const timers = new Map();
 
 export function markGoalMet(ringEl, met) {
   if (ringEl && ringEl.classList && typeof ringEl.classList.toggle === 'function') ringEl.classList.toggle('is-goal-met', !!met);
@@ -19,12 +23,36 @@ export function goalCrossed(kind, viewKey, goal, earnings, met) {
   return !!before && before.viewKey === viewKey && before.goal === goal && !before.met && !!met && earnings > before.earnings;
 }
 
-// Verdadero solo cuando se cambia de día o de ciclo y la vista nueva ya tiene la meta cumplida; el primer render nunca.
-export function goalArrived(kind, viewKey, met) {
-  const had = lastView.has(kind);
-  const before = lastView.get(kind);
+// Verdadero cuando se cambia de día o de ciclo y la vista nueva ya tiene la meta cumplida; el primer render nunca.
+// Si en ese momento la tarjeta no se ve (otra pantalla, tarjeta cerrada), espera y dispara cuando se vea.
+export function goalArrived(kind, viewKey, met, shown = true) {
+  const changed = lastView.has(kind) && lastView.get(kind) !== viewKey;
   lastView.set(kind, viewKey);
-  return had && before !== viewKey && !!met;
+  if (changed) waiting.delete(kind);
+  if (changed && met) {
+    if (shown) return true;
+    waiting.set(kind, viewKey);
+    return false;
+  }
+  if (waiting.get(kind) === viewKey) {
+    if (!met) waiting.delete(kind);
+    else if (shown) { waiting.delete(kind); return true; }
+  }
+  return false;
+}
+
+// Mientras se mira un día o ciclo pasado con la meta cumplida y la tarjeta se ve, vuelve a ser verdadero cada REPEAT_MS.
+export function goalRepeat(kind, viewKey, active, shown, now = Date.now()) {
+  const cur = repeatAt.get(kind);
+  if (!active || !shown) { repeatAt.delete(kind); return false; }
+  if (!cur || cur.viewKey !== viewKey || now < cur.at) { repeatAt.set(kind, { viewKey, at: now }); return false; }
+  if (now - cur.at < REPEAT_MS) return false;
+  repeatAt.set(kind, { viewKey, at: now });
+  return true;
+}
+
+export function isShown(el) {
+  return !el || typeof el.getClientRects !== 'function' || el.getClientRects().length > 0;
 }
 
 function prefersReducedMotion() {
@@ -61,10 +89,12 @@ export function celebrateGoal(valueEl, ringEl) {
     ringEl.appendChild(wave);
     return wave;
   });
-  setTimeout(() => {
+  clearTimeout(timers.get(valueEl));
+  timers.set(valueEl, setTimeout(() => {
+    timers.delete(valueEl);
     valueEl.classList.remove('is-goal-bump');
     sparks.remove();
     waves.forEach((w) => w.remove());
-  }, CELEBRATE_MS);
+  }, CELEBRATE_MS));
   return true;
 }
