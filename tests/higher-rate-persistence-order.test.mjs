@@ -120,7 +120,7 @@ for (const action of ['saveHigherRateWindowsFromEditor', 'removeHigherRateWindow
 async function checkAddedPromotionStamp(accepted) {
   const settings = { higherRateWindows: [{ id: 'existing', date: '10/25/2026', start: '08:00', end: '09:00', tier: 'bronze' }] }, calls = [];
   const original = JSON.stringify(settings), rows = new Map();
-  const h = vm.createContext({ settings, calls, higherRateDraftQueue: Promise.resolve(), renderedHigherRateEditStamp: null,
+  const h = vm.createContext({ settings, calls, higherRateRevision: () => JSON.stringify([settings, calls]), higherRateDraftQueue: Promise.resolve(), renderedHigherRateEditStamp: null,
     canPersistLocalChanges: () => true, todayCallDateKey: () => '10/25/2026', makeLocalId: () => 'new',
     minutesToHHMM: minute => String(Math.floor(minute / 60)).padStart(2, '0') + ':' + String(minute % 60).padStart(2, '0'),
     renderHigherRateWindowsEditor(windows) { h.draft = windows; h.renderedHigherRateEditStamp = { owner: settings, callsOwner: calls, revision: JSON.stringify([settings, calls]), used: false }; rows.clear(); windows.forEach(window => rows.set(window.id, window)); },

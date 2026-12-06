@@ -4,7 +4,7 @@ import { parse } from 'acorn';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { higherRateWindowReview, higherRateCorrectionPlan } from '../js/higher-rate-review.js';
-import { configureHigherRateContext, higherRateWindowBounds, callQualifiesForHigherRateWindow, higherRateBonusForCall, applyHigherRateCorrection, higherRateEndsNextDay } from '../js/higher-rate.js';
+import { configureHigherRateContext, higherRateWindowBounds, callQualifiesForHigherRateWindow, higherRateBonusForCall, applyHigherRateCorrection, higherRateEndsNextDay, higherRateRevision } from '../js/higher-rate.js';
 import { settings, calls, setAppCalls, setAppSettings } from '../js/app-context.js';
 import { withHigherRateChoice } from '../js/call-records.js';
 import { partitionLocaleResources } from '../scripts/locale-bundle.mjs';
@@ -173,7 +173,7 @@ test('interrupted correction storage restores promotion, finance and preserved b
 function inlineEditor(h) {
   const source = fs.readFileSync(new URL('../js/higher-rate.js', import.meta.url), 'utf8');
   const node = parse(source, { ecmaVersion: 'latest', sourceType: 'module' }).body.find(n => n.declaration?.id?.name === 'saveHigherRateWindowDraft').declaration;
-  const context = vm.createContext({ applyHigherRateCorrection, settings, calls, renderedHigherRateWindows: [], higherRateDraftQueue: Promise.resolve(), pendingHigherRateDrafts: [], hrWindowWeekdayLabel: x => x, renderHigherRateDayStats() {}, renderHigherRateLiveCard() {}, renderedHigherRateEditStamp: h.stamp(), dayKeyFromIsoDate: x => x, translateText: x => x, toast() {} });
+  const context = vm.createContext({ applyHigherRateCorrection, higherRateRevision, settings, calls, renderedHigherRateWindows: [], higherRateDraftQueue: Promise.resolve(), pendingHigherRateDrafts: [], hrWindowWeekdayLabel: x => x, renderHigherRateDayStats() {}, renderHigherRateLiveCard() {}, renderedHigherRateEditStamp: h.stamp(), dayKeyFromIsoDate: x => x, translateText: x => x, toast() {} });
   vm.runInContext(source.slice(node.start, node.end), context);
   const values = { '.hr-window-date-input': window.date, '.hr-window-start-input': '10:00', '.hr-window-end-input': '11:00', '.hr-window-tier-input': 'gold' };
   return { save: () => context.saveHigherRateWindowDraft({ getAttribute: () => 'hr', querySelector: selector => ({ value: values[selector] }) }), values };
@@ -183,12 +183,19 @@ test('restored inline promotion editor preserves earned bonuses through the guar
   const h = transactionFixture(t);
   delete calls[0].frozenHigherRateBonus;
   const editor = inlineEditor(h);
+  // Abrir el Historial después de pintar el editor no es un cambio de datos.
+  settings.accordionState = { higherRateHistoryAccordion: true };
   assert.equal(await editor.save(), true);
   assert.equal(settings.higherRateWindows[0].start, '10:00');
   assert.equal(settings.higherRateWindows[0].tier, 'gold');
   assert.equal(higherRateBonusForCall(calls[0]).amount, .2);
   assert.equal(calls[0].frozenHigherRateBonus.windowId, 'hr');
   assert.equal(h.writes, 1);
+  // Lo mismo entre «Revisar cambios» y «Confirmar cambios».
+  const review = { ...h.stamp(), revision: higherRateRevision() };
+  settings.accordionState = { higherRateHistoryAccordion: false };
+  assert.equal(await applyHigherRateCorrection('hr', { ...settings.higherRateWindows[0], tier: 'bronze' }, review, 'preserve'), true);
+  assert.equal(settings.higherRateWindows[0].tier, 'bronze');
 });
 
 test('restored inline promotion editor rejects stale drafts and invalid times without writes', async t => {
