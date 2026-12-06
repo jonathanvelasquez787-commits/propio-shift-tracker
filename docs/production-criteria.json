@@ -1152,6 +1152,7 @@
         "js/i18n-key.js",
         "js/help-tooltips.js",
         "js/guide-theme.js",
+        "js/goal-celebration.js",
         "css/app-shell.css"
       ],
       "tests": [
@@ -1455,6 +1456,15 @@
             "Dinero dorado: solo se pinta dorado con la clase is-goal-met, en Hoy y en Ciclo",
             "Dinero dorado: la app pone is-goal-met solo al llegar a la meta del día y a la del ciclo",
             "Dinero dorado: el dorado tiene colores para el tema oscuro y para el claro"
+          ]
+        },
+        {
+          "file": "tests/celebracion-dorada-meta.test.mjs",
+          "namedCases": [
+            "Celebración dorada: aro dorado liso con estrella, chispas y ondas, todo sin degradados y con movimiento reducido",
+            "Celebración dorada: solo corre cuando una ganancia nueva cruza el 100 % con la misma vista y la misma meta",
+            "Celebración dorada: crea 7 chispas y 2 ondas, las quita al terminar, y marca el aro",
+            "Celebración dorada: la app marca el aro y celebra solo hoy y solo el ciclo actual"
           ]
         },
         {

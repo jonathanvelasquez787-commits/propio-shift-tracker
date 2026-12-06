@@ -1,0 +1,85 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { goalCrossed, celebrateGoal, markGoalMet } from '../js/goal-celebration.js';
+
+const css = readFileSync(new URL('../css/app-shell.css', import.meta.url), 'utf8');
+const main = readFileSync(new URL('../js/app-main.js', import.meta.url), 'utf8');
+const a = css.indexOf('/* celebracion dorada al llegar a la meta */');
+const b = css.indexOf('/* fin celebracion dorada al llegar a la meta */');
+
+function fakeNode() {
+  const classes = new Set();
+  const node = {
+    children: [], style: { props: {}, setProperty(k, v) { this.props[k] = v; } }, attrs: {}, offsetWidth: 1,
+    classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)), contains: (c) => classes.has(c) },
+    setAttribute(k, v) { this.attrs[k] = v; },
+    appendChild(n) { this.children.push(n); n.parent = this; return n; },
+    remove() { if (this.parent) this.parent.children = this.parent.children.filter((c) => c !== this); },
+    querySelectorAll(sel) { return this.children.filter((c) => '.' + c.className === sel); }
+  };
+  return node;
+}
+function fakeScene() {
+  const doc = { createElement: () => fakeNode() };
+  const host = fakeNode(); const value = fakeNode(); const ring = fakeNode();
+  value.ownerDocument = doc; value.parentElement = host; host.appendChild(value);
+  return { host, value, ring };
+}
+
+test('Celebración dorada: aro dorado liso con estrella, chispas y ondas, todo sin degradados y con movimiento reducido', () => {
+  assert.ok(a > 0 && b > a);
+  const block = css.slice(a, b);
+  assert.match(block, /\.gh-ring\.is-goal-met \{ background: var\(--earnings-gold-mid\) !important; \}/);
+  assert.match(block, /\.gh-ring\.is-goal-met::after/);
+  assert.match(block, /\.goal-sparks i/);
+  assert.match(block, /\.gh-ring \.goal-wave/);
+  assert.match(block, /@keyframes goalBump/);
+  assert.match(block, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.doesNotMatch(block, /gradient/);
+  assert.doesNotMatch(block, /#[0-9a-fA-F]{3,8}\b/);
+  assert.doesNotMatch(block, /^\.gh-ring\s*\{|^\.earnings-big\s*\{|font-size/m);
+});
+
+test('Celebración dorada: solo corre cuando una ganancia nueva cruza el 100 % con la misma vista y la misma meta', () => {
+  assert.equal(goalCrossed('t', 'd1', 17, 11.96, false), false);
+  assert.equal(goalCrossed('t', 'd1', 17, 11.96, false), false);
+  assert.equal(goalCrossed('t', 'd1', 17, 17.96, true), true);
+  assert.equal(goalCrossed('t', 'd1', 17, 18.5, true), false);
+  assert.equal(goalCrossed('t', 'd1', 17, 18.5, true), false);
+  assert.equal(goalCrossed('t2', 'd1', 17, 20, true), false);
+  goalCrossed('t3', 'd1', 17, 5, false);
+  assert.equal(goalCrossed('t3', 'd2', 17, 20, true), false);
+  goalCrossed('t4', 'd1', 17, 5, false);
+  assert.equal(goalCrossed('t4', 'd1', 4, 5, true), false);
+  goalCrossed('t5', 'd1', 17, 5, false);
+  assert.equal(goalCrossed('t5', 'd1', 17, 5, true), false);
+});
+
+test('Celebración dorada: crea 7 chispas y 2 ondas, las quita al terminar, y marca el aro', async () => {
+  const s = fakeScene();
+  assert.equal(celebrateGoal(s.value, s.ring), true);
+  assert.ok(s.value.classList.contains('is-goal-bump'));
+  const sparks = s.host.children.find((n) => n.className === 'goal-sparks');
+  assert.equal(sparks.children.length, 7);
+  assert.equal(s.ring.children.filter((n) => n.className === 'goal-wave').length, 2);
+  await new Promise((r) => setTimeout(r, 1800));
+  assert.ok(!s.value.classList.contains('is-goal-bump'));
+  assert.equal(s.host.children.some((n) => n.className === 'goal-sparks'), false);
+  assert.equal(s.ring.children.length, 0);
+  markGoalMet(s.ring, true);
+  assert.ok(s.ring.classList.contains('is-goal-met'));
+  markGoalMet(s.ring, false);
+  assert.ok(!s.ring.classList.contains('is-goal-met'));
+  assert.doesNotThrow(() => { markGoalMet(null, true); markGoalMet({}, true); });
+  assert.equal(celebrateGoal({}, {}), false);
+  globalThis.matchMedia = () => ({ matches: true });
+  try { assert.equal(celebrateGoal(fakeScene().value, fakeNode()), false); } finally { delete globalThis.matchMedia; }
+});
+
+test('Celebración dorada: la app marca el aro y celebra solo hoy y solo el ciclo actual', () => {
+  assert.match(main, /markGoalMet\(earningsGoalRingEl, dayGoalMet\)/);
+  assert.match(main, /goalCrossed\('day', dayKey, goalUsd, stats\.earnings, dayGoalMet\) && viewingToday\) celebrateGoal\(earningsValueEl, earningsGoalRingEl\)/);
+  assert.match(main, /markGoalMet\(cycleGoalRingEl, cycleGoalMet\)/);
+  assert.match(main, /goalCrossed\('cycle', cycleViewOffset, cycleGoalAmount, cycle\.earnings, cycleGoalMet\) && cycleViewOffset === 0\) celebrateGoal\(cycleEarningsValueEl, cycleGoalRingEl\)/);
+});
