@@ -7054,6 +7054,14 @@ export function render() {
       if (dayKey) openDayNoteModal(dayKey, btn.getAttribute('data-day-note-focus'));
     });
 
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const cell = e.target instanceof Element ? e.target.closest('.cal-day-cell[data-day-note-edit]') : null;
+      if (!cell || cell !== e.target) return;
+      e.preventDefault();
+      cell.click();
+    });
+
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         // Si #manualCallModal está abierto mostrando el respaldo de una llamada en vivo sin

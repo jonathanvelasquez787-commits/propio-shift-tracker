@@ -136,6 +136,8 @@ export function renderCalendarMonth() {
     const statusText=status==='nodata'?translateText('Sin datos: no se evalúa la meta'):status==='off'?(offCategoryLabel||translateText('Libre')):ui`${formatMinutes(productiveMin)} min productivos; meta ${formatMinutes(effectiveDailyGoal(dayKey).min)} min`;
     const titleParts = [dayKey,statusText,dayNoteForCell?.forcedStatus ? translateText('Estado elegido por vos; reemplaza el del horario') : '', dayNoteForCell?.comment].filter(Boolean);
     const titleAttr = titleParts.length ? ` title="${escapeHtml(titleParts.join(' — '))}"` : '';
+    // Tocar el día abre el mismo «Editar día» de Reportes (lo atiende el oyente global de data-day-note-edit).
+    const cellAttrs = `${titleAttr} role="button" tabindex="0" data-day-note-edit="${escapeHtml(dayKey)}"`;
     const minLabelClass = status === 'normal' ? 'cal-day-min' : 'cal-day-min cal-day-min-label';
     // Minutos + monto en $ + monto en la otra moneda, los 3 juntos en la celda, con decimales en
     // ambas monedas — el corte a enteros de una vuelta anterior se revirtió: sí caben, la celda ya
@@ -149,7 +151,7 @@ export function renderCalendarMonth() {
       amtLinesHtml = `${amtHtml}${amtAltHtml}`;
     }
     const manualMark = dayNoteForCell?.forcedStatus ? ui`<span class="cal-day-manual" aria-label="Estado manual">M</span>` : '';
-    cellsHtml.push(ui`<div class="cal-day-cell ${tier}"${titleAttr}>${bonusHtml}<div class="cal-day-top-row"><span class="cal-day-num">${day}</span>${manualMark}${starHtml}</div><span class="${minLabelClass}">${minLabel}</span>${amtLinesHtml}</div>`);
+    cellsHtml.push(ui`<div class="cal-day-cell ${tier}"${cellAttrs}>${bonusHtml}<div class="cal-day-top-row"><span class="cal-day-num">${day}</span>${manualMark}${starHtml}</div><span class="${minLabelClass}">${minLabel}</span>${amtLinesHtml}</div>`);
   }
   // Si el offset de día de semana + los días recortados por "Historial desde" suman una o más filas
   // COMPLETAS de celdas vacías al inicio, se quitan esas filas enteras (múltiplos de 7) — así el
