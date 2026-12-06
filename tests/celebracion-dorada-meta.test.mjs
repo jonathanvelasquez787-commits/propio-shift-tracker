@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { goalCrossed, goalArrived, goalRepeat, isShown, celebrateGoal, markGoalMet } from '../js/goal-celebration.js';
+import { keepGoalCelebration, markGoalMet } from '../js/goal-celebration.js';
 
 const css = readFileSync(new URL('../css/app-shell.css', import.meta.url), 'utf8');
 const main = readFileSync(new URL('../js/app-main.js', import.meta.url), 'utf8');
@@ -35,98 +35,73 @@ test('Celebración dorada: aro dorado liso con estrella, chispas y ondas, todo s
   assert.match(block, /\.goal-sparks i/);
   assert.match(block, /\.gh-ring \.goal-wave/);
   assert.match(block, /@keyframes goalBump/);
+  assert.match(block, /animation: goalBump 1\.1s ease-out infinite;/);
+  assert.match(block, /animation: goalSpark 1\.4s ease-out var\(--d\) infinite both;/);
+  assert.match(block, /animation: goalWave 1\.2s ease-out var\(--d\) infinite both;/);
   assert.match(block, /@media \(prefers-reduced-motion: reduce\)/);
   assert.doesNotMatch(block, /gradient/);
   assert.doesNotMatch(block, /#[0-9a-fA-F]{3,8}\b/);
   assert.doesNotMatch(block, /^\.gh-ring\s*\{|^\.earnings-big\s*\{|font-size/m);
 });
 
-test('Celebración dorada: corre al cruzar el 100 % con una ganancia nueva, al llegar a un día o ciclo con la meta cumplida y se repite en los pasados', () => {
-  assert.equal(goalCrossed('t', 'd1', 17, 11.96, false), false);
-  assert.equal(goalCrossed('t', 'd1', 17, 11.96, false), false);
-  assert.equal(goalCrossed('t', 'd1', 17, 17.96, true), true);
-  assert.equal(goalCrossed('t', 'd1', 17, 18.5, true), false);
-  assert.equal(goalCrossed('t', 'd1', 17, 18.5, true), false);
-  assert.equal(goalCrossed('t2', 'd1', 17, 20, true), false);
-  goalCrossed('t3', 'd1', 17, 5, false);
-  assert.equal(goalCrossed('t3', 'd2', 17, 20, true), false);
-  goalCrossed('t4', 'd1', 17, 5, false);
-  assert.equal(goalCrossed('t4', 'd1', 4, 5, true), false);
-  goalCrossed('t5', 'd1', 17, 5, false);
-  assert.equal(goalCrossed('t5', 'd1', 17, 5, true), false);
-  assert.equal(goalArrived('a1', 'd1', true), false);
-  assert.equal(goalArrived('a1', 'd1', true), false);
-  assert.equal(goalArrived('a1', 'd2', false), false);
-  assert.equal(goalArrived('a1', 'd3', true), true);
-  assert.equal(goalArrived('a1', 'd3', true), false);
-  assert.equal(goalArrived('a1', 'd1', true), true);
-  assert.equal(goalArrived('a2', 'x', true), false);
-  assert.equal(goalArrived('a3', 'd1', true, false), false);
-  assert.equal(goalArrived('a3', 'd2', true, false), false);
-  assert.equal(goalArrived('a3', 'd2', true, false), false);
-  assert.equal(goalArrived('a3', 'd2', true, true), true);
-  assert.equal(goalArrived('a3', 'd2', true, true), false);
-  assert.equal(goalArrived('a4', 'd1', true, true), false);
-  assert.equal(goalArrived('a4', 'd2', true, false), false);
-  assert.equal(goalArrived('a4', 'd3', true, true), true);
-  assert.equal(goalArrived('a4', 'd3', true, true), false);
-  assert.equal(goalArrived('a5', 'd1', true, true), false);
-  assert.equal(goalArrived('a5', 'd2', true, false), false);
-  assert.equal(goalArrived('a5', 'd2', false, true), false);
-  assert.equal(goalArrived('a5', 'd2', true, true), false);
-  assert.equal(goalRepeat('r1', 'd1', true, true, 1000), false);
-  assert.equal(goalRepeat('r1', 'd1', true, true, 6400), false);
-  assert.equal(goalRepeat('r1', 'd1', true, true, 6500), true);
-  assert.equal(goalRepeat('r1', 'd1', true, true, 11900), false);
-  assert.equal(goalRepeat('r1', 'd1', true, true, 12000), true);
-  assert.equal(goalRepeat('r1', 'd2', true, true, 20000), false);
-  assert.equal(goalRepeat('r1', 'd2', true, true, 25500), true);
-  assert.equal(goalRepeat('r1', 'd2', false, true, 40000), false);
-  assert.equal(goalRepeat('r1', 'd2', true, true, 90000), false);
-  assert.equal(goalRepeat('r1', 'd2', true, false, 97000), false);
-  assert.equal(goalRepeat('r1', 'd2', true, true, 98000), false);
-  assert.equal(goalRepeat('r1', 'd2', true, true, 103500), true);
-  assert.equal(isShown(null), true);
-  assert.equal(isShown({}), true);
-  assert.equal(isShown({ getClientRects: () => [] }), false);
-  assert.equal(isShown({ getClientRects: () => [{}] }), true);
-});
-
-test('Celebración dorada: crea 7 chispas y 2 ondas, las quita al terminar, y marca el aro', async () => {
+test('Celebración dorada: sigue en bucle mientras la meta esté cumplida y no se reinicia en cada repintado', async () => {
   const s = fakeScene();
-  assert.equal(celebrateGoal(s.value, s.ring), true);
+  assert.equal(keepGoalCelebration(s.value, s.ring, true), true);
   assert.ok(s.value.classList.contains('is-goal-bump'));
   const sparks = s.host.children.find((n) => n.className === 'goal-sparks');
   assert.equal(sparks.children.length, 7);
-  assert.equal(s.ring.children.filter((n) => n.className === 'goal-wave').length, 2);
+  const delays = sparks.children.map((n) => parseInt(n.style.props['--d'], 10));
+  assert.equal(new Set(delays).size, 7);
+  assert.ok(Math.max(...delays) >= 1000);
+  const waves = s.ring.children.filter((n) => n.className === 'goal-wave');
+  assert.deepEqual(waves.map((n) => n.style.props['--d']), ['0ms', '600ms']);
   await new Promise((r) => setTimeout(r, 1800));
+  for (let i = 0; i < 3; i += 1) assert.equal(keepGoalCelebration(s.value, s.ring, true), true);
+  assert.ok(s.value.classList.contains('is-goal-bump'));
+  assert.equal(s.host.children.filter((n) => n.className === 'goal-sparks').length, 1);
+  assert.equal(s.host.children.find((n) => n.className === 'goal-sparks'), sparks);
+  assert.deepEqual(s.ring.children, waves);
+  sparks.remove();
+  assert.equal(keepGoalCelebration(s.value, s.ring, true), true);
+  assert.equal(s.host.children.filter((n) => n.className === 'goal-sparks').length, 1);
+  assert.equal(s.ring.children.length, 2);
+  assert.doesNotMatch(readFileSync(new URL('../js/goal-celebration.js', import.meta.url), 'utf8'), /setTimeout|setInterval/);
+});
+
+test('Celebración dorada: se apaga al dejar de cumplir la meta o con movimiento reducido, y marca el aro', () => {
+  const s = fakeScene();
+  keepGoalCelebration(s.value, s.ring, true);
+  assert.equal(keepGoalCelebration(s.value, s.ring, false), false);
   assert.ok(!s.value.classList.contains('is-goal-bump'));
   assert.equal(s.host.children.some((n) => n.className === 'goal-sparks'), false);
   assert.equal(s.ring.children.length, 0);
-  assert.equal(celebrateGoal(s.value, s.ring), true);
-  await new Promise((r) => setTimeout(r, 1000));
-  assert.equal(celebrateGoal(s.value, s.ring), true);
-  await new Promise((r) => setTimeout(r, 900));
-  assert.ok(s.value.classList.contains('is-goal-bump'));
-  await new Promise((r) => setTimeout(r, 900));
-  assert.ok(!s.value.classList.contains('is-goal-bump'));
   markGoalMet(s.ring, true);
   assert.ok(s.ring.classList.contains('is-goal-met'));
   markGoalMet(s.ring, false);
   assert.ok(!s.ring.classList.contains('is-goal-met'));
   assert.doesNotThrow(() => { markGoalMet(null, true); markGoalMet({}, true); });
-  assert.equal(celebrateGoal({}, {}), false);
+  assert.equal(keepGoalCelebration({}, {}, true), false);
+  assert.equal(keepGoalCelebration(null, null, true), false);
   globalThis.matchMedia = () => ({ matches: true });
-  try { assert.equal(celebrateGoal(fakeScene().value, fakeNode()), false); } finally { delete globalThis.matchMedia; }
+  try {
+    const r = fakeScene();
+    assert.equal(keepGoalCelebration(r.value, r.ring, true), false);
+    assert.equal(r.ring.children.length, 0);
+    assert.ok(!r.value.classList.contains('is-goal-bump'));
+  } finally { delete globalThis.matchMedia; }
+  const t = fakeScene();
+  assert.equal(keepGoalCelebration(t.value, t.ring, true), true);
+  globalThis.matchMedia = () => ({ matches: true });
+  try {
+    assert.equal(keepGoalCelebration(t.value, t.ring, true), false);
+    assert.equal(t.ring.children.length, 0);
+    assert.equal(t.host.children.some((n) => n.className === 'goal-sparks'), false);
+  } finally { delete globalThis.matchMedia; }
 });
 
-test('Celebración dorada: la app marca el aro, celebra al cruzar hoy o el ciclo actual, al llegar a un día o ciclo con la meta cumplida y se repite en los pasados', () => {
-  assert.match(main, /markGoalMet\(earningsGoalRingEl, dayGoalMet\)/);
-  assert.match(main, /const dayGoalArrived = goalArrived\('day', dayKey, dayGoalMet, isShown\(earningsValueEl\)\);/);
-  assert.match(main, /\(goalCrossed\('day', dayKey, goalUsd, stats\.earnings, dayGoalMet\) && viewingToday\) \|\| dayGoalArrived \|\| dayGoalRepeat\) celebrateGoal\(earningsValueEl, earningsGoalRingEl\)/);
-  assert.match(main, /markGoalMet\(cycleGoalRingEl, cycleGoalMet\)/);
-  assert.match(main, /const dayGoalRepeat = goalRepeat\('day', dayKey, dayGoalMet && !viewingToday, isShown\(earningsValueEl\)\);/);
-  assert.match(main, /const cycleGoalRepeat = goalRepeat\('cycle', cycleViewOffset, cycleGoalMet && cycleViewOffset !== 0, isShown\(cycleEarningsValueEl\)\);/);
-  assert.match(main, /const cycleGoalArrived = goalArrived\('cycle', cycleViewOffset, cycleGoalMet, isShown\(cycleEarningsValueEl\)\);/);
-  assert.match(main, /\(goalCrossed\('cycle', cycleViewOffset, cycleGoalAmount, cycle\.earnings, cycleGoalMet\) && cycleViewOffset === 0\) \|\| cycleGoalArrived \|\| cycleGoalRepeat\) celebrateGoal\(cycleEarningsValueEl, cycleGoalRingEl\)/);
+test('Celebración dorada: la app mantiene la celebración en Hoy y en Ciclo mientras la meta esté cumplida', () => {
+  assert.match(main, /import \{ markGoalMet, keepGoalCelebration \} from '\.\/goal-celebration\.js';/);
+  assert.match(main, /markGoalMet\(earningsGoalRingEl, dayGoalMet\);\n  keepGoalCelebration\(earningsValueEl, earningsGoalRingEl, dayGoalMet\);/);
+  assert.match(main, /markGoalMet\(cycleGoalRingEl, cycleGoalMet\);\n  keepGoalCelebration\(cycleEarningsValueEl, cycleGoalRingEl, cycleGoalMet\);/);
+  assert.doesNotMatch(main, /goalCrossed|goalArrived|goalRepeat|celebrateGoal/);
 });
