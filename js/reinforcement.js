@@ -325,14 +325,14 @@ function processCallReinforcement(call, source, dayKey) {
   return true;
 }
 
-export function onReinforcementCallSaved(call, source = 'manual') {
+export function onReinforcementCallSaved(call, source = 'manual', { save = true } = {}) {
   if (!call || !['manual', 'live', 'import'].includes(source)) return;
   const dayKey = callDateKeyFromValue(call.shiftDayKey)
     || callDateKeyFromValue(call.callDate)
     || currentGameDayKey();
   processCallReinforcement(call, source, dayKey);
   onPositiveCallSaved(call, source, dayKey);
-  saveStateOnly();
+  if (save) saveStateOnly();
 }
 
 function syncMoneyProgress(dayKey) {

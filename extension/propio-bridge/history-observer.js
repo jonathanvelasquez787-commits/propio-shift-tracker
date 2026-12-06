@@ -38,7 +38,7 @@ export function createHistoryObserver({ document, documentId, send, now = () => 
       if (found && !run.controller.signal.aborted && found.range) pages.set(found.range.start, found);
       return found;
     };
-    await collectPortalPages({ read, signal: run.controller.signal, canRestore: () => !run.external,
+    await collectPortalPages({ read, signal: run.controller.signal, canRestore: () => !run.external, maxPages: run.maxPages,
       move: async action => {
         const before = snapshot(run.force), button = before?.pager?.buttons[action];
         if (!button || button.disabled || button.getAttribute('aria-disabled') === 'true') throw Error('Paginación no disponible');
@@ -149,7 +149,7 @@ export function createHistoryObserver({ document, documentId, send, now = () => 
   async function collectRange({ from, to }) {
     if (stopped || running || document.documentElement.dataset.propioHistoryScan) return { ok: false, reason: 'portal-busy' };
     if (!readPortalHistory(document, visible)) return { ok: false, reason: 'no-history' };
-    const run = running = { controller: new AbortController(), context: '', external: false, force: true };
+    const run = running = { controller: new AbortController(), context: '', external: false, force: true, maxPages: Infinity };
     document.documentElement.dataset.propioHistoryScan = 'fetch';
     const before = dateFields().map(input => input.value);
     try {
@@ -158,7 +158,6 @@ export function createHistoryObserver({ document, documentId, send, now = () => 
       const shown = dateFields().map(input => String(input.value).trim());
       const initial = snapshot(true);
       if (!initial?.range) return { ok: false, reason: 'scan-failed' };
-      if (initial.range.total > 2000) return { ok: false, reason: 'too-many' };
       run.context = initial.context;
       const all = await walkPages(run);
       if (run.external) return { ok: false, reason: 'user-interrupted' };

@@ -4108,7 +4108,19 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
 
     // Dos intervalos [start, end) se traslapan si cada uno empieza antes de que el otro termine.
     export function callsOverlap(a, b) {
-      return new Date(a.startISO) < new Date(b.endISO) && new Date(b.startISO) < new Date(a.endISO);
+      // Las horas de una llamada guardada se leen una sola vez: importar miles de filas compara cada una con todas las demás.
+      const span = callsOverlap.span ??= (() => {
+        const spans = new WeakMap(), ms = value => typeof value === 'string' ? Date.parse(value) : new Date(value).getTime();
+        return call => {
+          const hit = spans.get(call);
+          if (hit && hit.startISO === call.startISO && hit.endISO === call.endISO) return hit;
+          const next = { startISO: call.startISO, endISO: call.endISO, start: ms(call.startISO), end: ms(call.endISO) };
+          spans.set(call, next);
+          return next;
+        };
+      })();
+      const first = span(a), second = span(b);
+      return first.start < second.end && second.start < first.end;
     }
 
     let importOutcomeArgs = null, importOutcomeSequence = 0;
@@ -4354,7 +4366,6 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
           migratePositiveCallIdReferences(item.replaces?.id, item.call.id, item.call.endISO);
           migrateGameCallReferences(item.replaces?.id, item.call.id);
         }
-        setAppCalls([...calls, item.call].sort((a, b) => new Date(a.startISO) - new Date(b.startISO)));
         const dayKey = callDateKeyFromValue(item.call.callDate);
         if (dayKey) importedDates.add(dayKey);
 
@@ -4366,6 +4377,8 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
           }
         }
       });
+
+      if (importedRows.length) setAppCalls([...calls, ...importedRows.map(item => item.call)].sort((a, b) => new Date(a.startISO) - new Date(b.startISO)));
 
       const importedDateList = [...importedDates].sort((a, b) => callDateToDate(a) - callDateToDate(b));
       const todayKey = todayCallDateKey();
@@ -4395,7 +4408,11 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
         }
         const todayImportedKey = todayCallDateKey();
         if (importedDates.has(todayImportedKey) && !state.shiftStartedAt && !state.shiftEndedAt && callsForDay(todayImportedKey).length) autoStartShiftFromCalls(true);
-        importedRows.filter(item => !item.replacementKind).forEach(item => onReinforcementCallSaved(item.call, 'import'));
+        // Con miles de filas, el estado se guarda una vez al final y no una vez por llamada.
+        const saveOnce = typeof saveStateOnly === 'function' ? saveStateOnly : null;
+        try {
+          importedRows.filter(item => !item.replacementKind).forEach(item => onReinforcementCallSaved(item.call, 'import', saveOnce ? { save: false } : undefined));
+        } finally { if (saveOnce) saveOnce(); }
         importedDates.forEach(dayKey => onReinforcementCallsChanged(dayKey));
         if (!background) playCallSavedSound('callPasted');
       }
@@ -6389,6 +6406,7 @@ ${example}`;
 }
 
 export function render() {
+      return withReportCallReadIndex(() => {
       applyBlocksViewMode();
       renderHeader();
       renderFreelancerSession();
@@ -6413,6 +6431,7 @@ export function render() {
       updateCallsStatusCard();
       updateSidebarProgressWidget();
       renderGame();
+      });
     }
 
     export function toast(msg, { persistenceFailure = false } = {}) {
@@ -7998,13 +8017,15 @@ export function render() {
       // Si cambió el día de calendario real, checkDayRollover ya hace un render completo (incluye
       // renderHeader), así que nos ahorramos la llamada duplicada a renderHeader en ese mismo tick.
       if (checkDayRollover()) return;
-      renderHeader();
-      // renderSchedule también corre en cada tick: "Adherencia del bloque" y el indicador en vivo
-      // se actualizan solos.
-      renderSchedule();
-      renderDayStatsCards();
-      updateLiveActivityBar();
-      updateCallsStatusCard();
+      withReportCallReadIndex(() => {
+        renderHeader();
+        // renderSchedule también corre en cada tick: "Adherencia del bloque" y el indicador en vivo
+        // se actualizan solos.
+        renderSchedule();
+        renderDayStatsCards();
+        updateLiveActivityBar();
+        updateCallsStatusCard();
+      });
       checkShiftAlarm();
       checkBreakStartAlarm();
       checkBreakEndAlarm();

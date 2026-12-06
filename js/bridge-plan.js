@@ -285,8 +285,16 @@ export function todayCallDateKey(date = new Date()) {
 }
 
 export function callDateKeyFromValue(value) {
+  const cache = callDateKeyFromValue.cache ??= new Map();
+  const cached = typeof value === 'string' ? cache.get(value) : undefined;
+  if (cached !== undefined) return cached;
   const match = String(value ?? '').trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-  return match ? `${match[1]}/${match[2]}/${match[3]}` : '';
+  const key = match ? `${match[1]}/${match[2]}/${match[3]}` : '';
+  if (typeof value === 'string') {
+    if (cache.size >= 20000) cache.clear();
+    cache.set(value, key);
+  }
+  return key;
 }
 
 export function callDateToDate(key) {
@@ -706,8 +714,15 @@ export function workStartForConnection(connectionStart, sessionEnd = new Date())
   if (!planned) return new Date(connectionStart);
   let start = Math.max(connectionStart.getTime(), planned.start.getTime());
   const evidence = [...calls, ...(state.activeCall ? [state.activeCall] : [])];
+  const parsedTimes = workStartForConnection.parsed ??= new WeakMap();
   for (const call of evidence) {
-    const from = Date.parse(call.startISO || call.startedAt), to = Date.parse(call.endISO || new Date().toISOString());
+    const startText = call.startISO || call.startedAt, endText = call.endISO;
+    let times = parsedTimes.get(call);
+    if (!times || times.startText !== startText || times.endText !== endText) {
+      times = { startText, endText, from: Date.parse(startText), to: endText ? Date.parse(endText) : NaN };
+      parsedTimes.set(call, times);
+    }
+    const from = times.from, to = endText ? times.to : Date.parse(new Date().toISOString());
     if (Number.isFinite(from) && Number.isFinite(to) && to > connectionStart.getTime() && from <= sessionEnd.getTime() &&
         from < planned.start.getTime() && (to > from || (call === state.activeCall && to === from))) start = Math.min(start, Math.max(connectionStart.getTime(), from));
   }

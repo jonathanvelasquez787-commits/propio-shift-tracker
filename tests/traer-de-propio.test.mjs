@@ -12,7 +12,7 @@ setLanguage('es');
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const row = (customerId, callDate, callStart = '10:00 AM') => ({ customerId, callDate, callStart, durationMin: 5, billable: 'Yes', dropped: 'No', pay: '$0.60' });
 
-test('traer de Propio: el rango acepta una fecha o un rango y rechaza fechas malas, futuras o de más de 31 días', () => {
+test('traer de Propio: el rango acepta una fecha o un rango y rechaza fechas malas o futuras, sin tope de días', () => {
   assert.equal(isoDayToUs('2026-12-05'), '12/05/2026');
   assert.equal(isoDayToUs('2026-02-30'), null);
   assert.equal(isoDayToUs(''), null);
@@ -21,8 +21,9 @@ test('traer de Propio: el rango acepta una fecha o un rango y rechaza fechas mal
   assert.equal(validateFetchRange('12/07/2026', '12/05/2026', '12/10/2026').reason, 'invalid-range');
   assert.equal(validateFetchRange('13/05/2026', '12/07/2026', '12/10/2026').reason, 'invalid-range');
   assert.equal(validateFetchRange('12/11/2026', '12/12/2026', '12/10/2026').reason, 'future-range');
-  assert.equal(validateFetchRange('11/01/2026', '12/02/2026', '12/10/2026').reason, 'range-too-long');
-  assert.equal(validateFetchRange('11/02/2026', '12/02/2026', '12/10/2026').ok, true);
+  assert.equal(validateFetchRange('11/01/2026', '12/02/2026', '12/10/2026').ok, true);
+  assert.equal(validateFetchRange('12/05/2025', '12/05/2026', '12/10/2026').ok, true);
+  assert.equal(validateFetchRange('01/01/2020', '12/05/2026', '12/10/2026').ok, true);
 });
 
 test('traer de Propio: solo se quedan las llamadas de las fechas elegidas y las demás se cuentan', () => {
@@ -72,10 +73,15 @@ test('traer de Propio: solo la ventana de la extensión puede pedirlo y las fech
   assert.equal(await f.send(ask, { id: 'extension-id', url: 'https://propio-shift-tracker.vercel.app/' }), null);
   assert.equal(await f.send(ask, { id: 'extension-id', url: PORTAL_ORIGIN + '/history', tab: { id: 7 }, frameId: 0 }), null);
   assert.equal(await f.send(ask, { id: 'otra-extension', url: 'chrome-extension://extension-id/panel.html' }), null);
-  for (const [from, to, reason] of [['12/07/2026', '12/05/2026', 'invalid-range'], ['2026-12-05', '12/07/2026', 'invalid-range'], ['12/11/2026', '12/12/2026', 'future-range'], ['10/01/2026', '12/07/2026', 'range-too-long']]) {
+  for (const [from, to, reason] of [['12/07/2026', '12/05/2026', 'invalid-range'], ['2026-12-05', '12/07/2026', 'invalid-range'], ['12/11/2026', '12/12/2026', 'future-range']]) {
     assert.deepEqual(await f.send({ kind: 'fetch-propio-history', from, to }), { ok: false, reason });
   }
   assert.deepEqual(f.sent, []);
+  const yearly = workerFixture({ answers: { 7: { ok: true, total: 6000, invalid: 0, records: Array.from({ length: 6000 }, (_, i) => row(String(100000 + i), '12/05/2026', '10:00 AM')) } } });
+  const long = await yearly.send({ kind: 'fetch-propio-history', from: '01/01/2025', to: '12/05/2026' });
+  assert.equal(long.ok, true);
+  assert.equal(long.records.length, 6000);
+  assert.equal(yearly.sent.length, 1);
 });
 
 test('traer de Propio: el worker avisa el motivo si no hay cuenta, hay una llamada en curso, no hay portal o no hay historial abierto', async () => {

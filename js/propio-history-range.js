@@ -1,5 +1,3 @@
-export const FETCH_MAX_DAYS = 31;
-
 const DAY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 const US_PATTERN = /^(\d{2})\/(\d{2})\/(\d{4})$/;
 
@@ -25,7 +23,6 @@ export function validateFetchRange(from, to, today) {
   const start = usDayNumber(from), end = usDayNumber(to), current = usDayNumber(today);
   if (start === null || end === null || start > end) return { ok: false, reason: 'invalid-range' };
   if (current !== null && start > current) return { ok: false, reason: 'future-range' };
-  if (end - start + 1 > FETCH_MAX_DAYS) return { ok: false, reason: 'range-too-long' };
   return { ok: true, start, end };
 }
 

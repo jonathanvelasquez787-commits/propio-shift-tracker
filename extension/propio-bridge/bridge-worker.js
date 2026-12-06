@@ -771,12 +771,12 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
         let timer;
         try {
           answer = await Promise.race([api.tabs.sendMessage(tab.id, { kind: 'collect-history', from: packet.from, to: packet.to }, { frameId: 0 }),
-            new Promise(resolve => { timer = setTimeout(() => resolve({ ok: false, reason: 'timeout' }), 240000); })]);
+            new Promise(resolve => { timer = setTimeout(() => resolve({ ok: false, reason: 'timeout' }), 3600000); })]);
         } catch { answer = null; } finally { clearTimeout(timer); }
         if (answer?.ok || (answer?.reason && answer.reason !== 'no-history')) break;
       }
       if (!answer?.ok) return { ok: false, reason: answer?.reason || 'no-history' };
-      if (!Array.isArray(answer.records) || answer.records.length > 5000) return { ok: false, reason: 'scan-failed' };
+      if (!Array.isArray(answer.records)) return { ok: false, reason: 'scan-failed' };
       const valid = answer.records.map(record => validatePortalRecord(record, now()));
       const { inside, outside } = splitRecordsByRange(valid.filter(Boolean), packet.from, packet.to);
       return { ok: true, records: inside, outside, invalid: valid.filter(record => !record).length + (Number(answer.invalid) || 0), total: Number(answer.total) || 0,

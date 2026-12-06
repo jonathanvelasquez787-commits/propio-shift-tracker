@@ -133,7 +133,7 @@ test('simulación mensual: pegar llamadas usa hooks de juego y reemplaza live pr
 
   assert.match(appMain, /isReplaceableLiveCall/);
   assert.match(appMain, /source:\s*'import'/);
-  assert.match(appMain, /onReinforcementCallSaved\(item\.call, 'import'\)/);
+  assert.match(appMain, /onReinforcementCallSaved\(item\.call, 'import', saveOnce \? \{ save: false \} : undefined\)/);
   assert.match(appMain, /importedDates\.forEach\(dayKey => onReinforcementCallsChanged\(dayKey\)\)/);
   assert.match(calls, /source:\s*'live'/);
   assert.match(calls, /source:\s*'manual'/);

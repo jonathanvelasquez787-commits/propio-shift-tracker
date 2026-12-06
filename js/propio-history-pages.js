@@ -34,11 +34,11 @@ export function portalRangeContext(document, table) {
     [...table.querySelectorAll('[aria-sort]')].map(cell => cell.getAttribute('aria-sort'))]);
 }
 
-export async function collectPortalPages({ read, move, signal, progress = () => {}, canRestore = () => true }) {
+export async function collectPortalPages({ read, move, signal, progress = () => {}, canRestore = () => true, maxPages = 2000 }) {
   const original = read();
   if (!original?.range) throw new Error('No se reconoce la paginación del historial.');
   const { total, size } = original.range;
-  if (Math.ceil(total / size) > 2000) throw new Error('El período es demasiado grande. Elegí un rango de fechas más corto.');
+  if (Math.ceil(total / size) > maxPages) throw new Error('El período es demasiado grande. Elegí un rango de fechas más corto.');
   const pages = new Map();
   let current = original, restorationError;
   function check(snapshot, restoring = false) {
@@ -70,7 +70,7 @@ export async function collectPortalPages({ read, move, signal, progress = () => 
       progress(count, total);
       if (current.range.end === total) break;
       await step('next');
-    } while (pages.size <= 2000);
+    } while (pages.size <= maxPages);
     if (count !== total) throw new Error('No se pudieron leer todas las llamadas del período.');
   } finally {
     try {

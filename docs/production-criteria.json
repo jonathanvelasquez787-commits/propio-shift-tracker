@@ -2047,7 +2047,7 @@
         {
           "file": "tests/traer-de-propio.test.mjs",
           "namedCases": [
-            "traer de Propio: el rango acepta una fecha o un rango y rechaza fechas malas, futuras o de más de 31 días",
+            "traer de Propio: el rango acepta una fecha o un rango y rechaza fechas malas o futuras, sin tope de días",
             "traer de Propio: solo se quedan las llamadas de las fechas elegidas y las demás se cuentan",
             "traer de Propio: el worker pide el rango al portal, revalida las filas y devuelve solo las de las fechas elegidas",
             "traer de Propio: solo la ventana de la extensión puede pedirlo y las fechas se validan antes de tocar el portal",
