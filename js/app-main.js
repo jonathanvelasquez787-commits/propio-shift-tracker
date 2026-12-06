@@ -9,6 +9,7 @@ import { createPropioReceiver, createStorageRevisionGuard, ignorePropioCall } fr
 import { portalRecordsText } from './propio-history-records.js';
 import { callFeedbackSilenced, withBridgeCallFeedback, withSilentCallFeedback } from './call-feedback.js';
 import { preserveCallRecords, compareCallRecords, acwCallRecord, latestCompletedCall } from './call-records.js';
+import { markGoalMet, goalCrossed, celebrateGoal } from './goal-celebration.js';
 import { settingsWithinBudget, reportLocalPersistenceFailure, readMeta, jsonbBytes, preserveRecoveryCopy, listRecoveryCopies } from './sync.js';
 // Boot importa este módulo solo después de verificar la sesión e hidratar sus datos.
 
@@ -5636,6 +5637,9 @@ function renderHeader() {
   // `--ring-pct`.
   const earningsGoalRingEl = document.getElementById('earningsGoalRing');
   if (earningsGoalRingEl) earningsGoalRingEl.style.setProperty('--ring-pct', String(goalPct));
+  const dayGoalMet = goalUsd > 0 && goalPct >= 100;
+  markGoalMet(earningsGoalRingEl, dayGoalMet);
+  if (goalCrossed('day', dayKey, goalUsd, stats.earnings, dayGoalMet) && viewingToday) celebrateGoal(earningsValueEl, earningsGoalRingEl);
   // Estas 4 metas (Meta $, ≈ conversión, Meta min, restantes) pasaron de píldora a texto plano
   // (ver.goal-plain-row en el CSS)
   const goalDailyLabelEl = document.getElementById('goalDailyLabel');
@@ -5686,6 +5690,9 @@ function renderHeader() {
   if (cycleEarningsValueEl && cycleEarningsValueEl.classList && typeof cycleEarningsValueEl.classList.toggle === 'function') cycleEarningsValueEl.classList.toggle('is-goal-met', cycleGoalAmount > 0 && cycleGoalPct >= 100);
   const cycleGoalRingEl = document.getElementById('cycleGoalRing');
   if (cycleGoalRingEl) cycleGoalRingEl.style.setProperty('--ring-pct', String(cycleGoalPct));
+  const cycleGoalMet = cycleGoalAmount > 0 && cycleGoalPct >= 100;
+  markGoalMet(cycleGoalRingEl, cycleGoalMet);
+  if (goalCrossed('cycle', cycleViewOffset, cycleGoalAmount, cycle.earnings, cycleGoalMet) && cycleViewOffset === 0) celebrateGoal(cycleEarningsValueEl, cycleGoalRingEl);
   const cycleGoalPctBadgeEl = document.getElementById('cycleGoalPctBadge');
   if (cycleGoalPctBadgeEl) cycleGoalPctBadgeEl.textContent = `${Math.round(cycleGoalPct)}%`;
   const cycleGoalAmountBadgeEl = document.getElementById('cycleGoalAmountBadge');
