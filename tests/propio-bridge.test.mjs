@@ -571,6 +571,27 @@ test('portal login and confirmed logout queue shift events once across reload an
   assert.equal(f.delivered[1].event.startedAt, f.delivered[0].event.at);
 });
 
+test('with the start-shift-on-entry switch off, entering the portal opens no shift but calls are still recorded', async () => {
+  const f = workerFixture(); await enablePortal(f);
+  assert.equal((await f.worker.message({ kind: 'status' }, sender)).shiftOnEntry, true);
+  assert.equal((await f.worker.message({ kind: 'shift-on-entry', enabled: 'no' }, sender)).ok, false);
+  assert.equal(await f.worker.message({ kind: 'shift-on-entry', enabled: false }, portalSender), null);
+  assert.equal((await f.worker.message({ kind: 'shift-on-entry', enabled: false }, sender)).ok, true);
+  assert.equal((await f.worker.message({ kind: 'status' }, sender)).shiftOnEntry, false);
+  await f.worker.message(portalPacket('authenticated'), portalSender);
+  assert.deepEqual(f.delivered.map(x => x.event.type), []);
+  await f.worker.message(portalPacket('authenticated', { call: 'connected', signal: 'accepted' }), portalSender);
+  assert.deepEqual(f.delivered.map(x => x.event.type), ['call-start']);
+  const g = workerFixture(); await enablePortal(g);
+  await g.worker.message({ kind: 'shift-on-entry', enabled: false }, sender);
+  await g.worker.message(portalPacket('authenticated'), portalSender);
+  g.advance(60000);
+  await g.worker.message(portalPacket('logged-out'), portalSender);
+  await g.worker.message({ kind: 'shift-on-entry', enabled: true }, sender);
+  await g.worker.message(portalPacket('authenticated', { documentId: 'second-document-1234' }), portalSender);
+  assert.equal(g.delivered.filter(x => x.event.type === 'session-start').length, 1);
+});
+
 test('Sign out completes on a public-site redirect without revisiting Login, persists across restart and closes calls first', async () => {
   const f = workerFixture(); await enablePortal(f);
   await f.worker.message(portalPacket('authenticated', { call: 'connected', signal: 'accepted' }), portalSender);

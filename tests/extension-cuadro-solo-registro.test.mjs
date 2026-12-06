@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { extensionAvailabilityModel } from '../js/extension-box.js';
+import { extensionAvailabilityModel, extensionBoxModel } from '../js/extension-box.js';
 
 const state = passive => ({ ok: true, paired: true, mode: 'auto', preparation: { devicePassive: passive, resume: {}, spacing: {} } });
 
@@ -16,6 +16,15 @@ test('cuadro de la extension: el interruptor "Solo registro en esta PC" manda de
   assert.match(src, /toggleRow\('extBoxPassive', 'Solo registro en esta PC'/);
   assert.match(src, /passiveRow\.input\.addEventListener\('change', \(\) => act\(\{ kind: 'device-passive', enabled: passiveRow\.input\.checked \}\)\)/);
   assert.match(src, /connSec\.body\.append\(connHealth, passiveRow\.row\)/);
+});
+
+test('cuadro de la extension: el interruptor de iniciar el turno al entrar a Propio manda shift-on-entry y solo sale con el registro encendido', () => {
+  const src = readFileSync(new URL('../js/extension-box.js', import.meta.url), 'utf8');
+  assert.equal(extensionBoxModel({ paired: true, mode: 'auto' }).shiftOnEntry, true);
+  assert.equal(extensionBoxModel({ paired: true, mode: 'auto', shiftOnEntry: false }).shiftOnEntry, false);
+  assert.match(src, /toggleRow\('extBoxShift', 'Iniciar el turno al entrar a Propio'/);
+  assert.match(src, /shiftRow\.row\.hidden = !m\.auto/);
+  assert.match(src, /shiftRow\.input\.addEventListener\('change', \(\) => act\(\{ kind: 'shift-on-entry', enabled: shiftRow\.input\.checked \}\)\)/);
 });
 
 test('cuadro de la extension: las notas de permisos y modo todo cerrado viven en su propio expandible', () => {
