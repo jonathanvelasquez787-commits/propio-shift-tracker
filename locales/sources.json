@@ -3577,6 +3577,12 @@
       "js/call-table-view.js"
     ]
   },
+  "s_3e1e8748": {
+    "source": "Editar bloques del día",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_3e261d64": {
     "source": "cortó {{v0}}",
     "files": [
@@ -11346,6 +11352,12 @@
     "source": "Ciclo {{v0}} – {{v1}}",
     "files": [
       "js/app-main.js"
+    ]
+  },
+  "s_c5873058": {
+    "source": "Editar ›",
+    "files": [
+      "app.html"
     ]
   },
   "s_c58a10f3": {

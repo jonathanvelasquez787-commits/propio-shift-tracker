@@ -1815,10 +1815,14 @@ html.theme-light #financePreviewBox > summary > .fin-preview-head { background: 
 @media (min-width: 761px) {
   #financePreviewBox .fin-preview-right { min-width: 190px; }
 }
-#financePreviewBox > .gh-fold-body > .fin-preview-goto { position: absolute; top: -8px; right: 14px; z-index: 1; height: 14px; margin: 0; padding: 0 8px; border: 0; background: var(--panel-navy); color: var(--cyan); font-family: inherit; font-size: 10px; font-weight: 800; line-height: 14px; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
+#financePreviewBox > .gh-fold-body > .fin-preview-goto,
+#homeBlocksFold > .gh-fold-body > .fin-preview-goto { position: absolute; top: -8px; right: 14px; z-index: 1; height: 14px; margin: 0; padding: 0 8px; border: 0; background: var(--panel-navy); color: var(--cyan); font-family: inherit; font-size: 10px; font-weight: 800; line-height: 14px; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
 :root:not(.theme-dark) #financePreviewBox > .gh-fold-body > .fin-preview-goto,
-html.theme-light #financePreviewBox > .gh-fold-body > .fin-preview-goto { background: var(--accordion-bg); }
-#financePreviewBox > .gh-fold-body > .fin-preview-goto::before { content: ""; position: absolute; left: -6px; right: -6px; top: -6px; bottom: -6px; }
+html.theme-light #financePreviewBox > .gh-fold-body > .fin-preview-goto,
+:root:not(.theme-dark) #homeBlocksFold > .gh-fold-body > .fin-preview-goto,
+html.theme-light #homeBlocksFold > .gh-fold-body > .fin-preview-goto { background: var(--accordion-bg); }
+#financePreviewBox > .gh-fold-body > .fin-preview-goto::before,
+#homeBlocksFold > .gh-fold-body > .fin-preview-goto::before { content: ""; position: absolute; left: -6px; right: -6px; top: -6px; bottom: -6px; }
 /* fin pendientes una linea */
 
 /* reportes pestanas */
