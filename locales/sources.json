@@ -834,12 +834,6 @@
       "js/app-main.js"
     ]
   },
-  "s_0e73682c": {
-    "source": "No vi llamadas de esas fechas en Propio. Revisá que Propio muestre esas fechas (quizá falta tocar Buscar) y probá otra vez.",
-    "files": [
-      "js/calls-fetch.js"
-    ]
-  },
   "s_0e74c33c": {
     "source": "Detecta filas en columnas o una por bloque, sin importar el formato.",
     "files": [
@@ -4839,6 +4833,12 @@
     "source": "Ganancias y adherencia por mes",
     "files": [
       "app.html"
+    ]
+  },
+  "s_542c45e5": {
+    "source": "No vi llamadas de esas fechas. Propio mostraba {{v0}} fila(s) con «{{v1}}» → «{{v2}}». Revisá que Propio muestre esas fechas y probá otra vez.",
+    "files": [
+      "js/calls-fetch.js"
     ]
   },
   "s_54454368": {
