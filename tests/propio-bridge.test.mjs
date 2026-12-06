@@ -592,6 +592,52 @@ test('with the start-shift-on-entry switch off, entering the portal opens no shi
   assert.equal(g.delivered.filter(x => x.event.type === 'session-start').length, 1);
 });
 
+test('with the end-shift-on-sign-out switch off, closing the portal session queues no session-end', async () => {
+  const f = workerFixture(); await enablePortal(f);
+  assert.equal((await f.worker.message({ kind: 'status' }, sender)).shiftOnExit, true);
+  assert.equal((await f.worker.message({ kind: 'shift-on-exit', enabled: 'no' }, sender)).ok, false);
+  assert.equal(await f.worker.message({ kind: 'shift-on-exit', enabled: false }, portalSender), null);
+  assert.equal((await f.worker.message({ kind: 'shift-on-exit', enabled: false }, sender)).ok, true);
+  assert.equal((await f.worker.message({ kind: 'status' }, sender)).shiftOnExit, false);
+  await f.worker.message(portalPacket('authenticated'), portalSender);
+  f.advance(60000);
+  await f.worker.message(portalPacket('logged-out'), portalSender);
+  assert.deepEqual(f.delivered.map(x => x.event.type), ['session-start']);
+});
+
+test('the end event asks to close an open shift only when the entry never linked one', async () => {
+  const both = workerFixture(); await enablePortal(both);
+  await both.worker.message(portalPacket('authenticated'), portalSender); both.advance(60000);
+  await both.worker.message(portalPacket('logged-out'), portalSender);
+  assert.deepEqual(both.delivered.map(x => x.event.type), ['session-start', 'session-end']);
+  assert.equal('endOpenShift' in both.delivered[1].event, false);
+  const manual = workerFixture(); await enablePortal(manual);
+  await manual.worker.message({ kind: 'shift-on-entry', enabled: false }, sender);
+  await manual.worker.message(portalPacket('authenticated'), portalSender); manual.advance(60000);
+  await manual.worker.message(portalPacket('logged-out'), portalSender);
+  assert.deepEqual(manual.delivered.map(x => x.event.type), ['session-end']);
+  assert.equal(manual.delivered[0].event.endOpenShift, true);
+  assert.equal(validateBridgeEvent(manual.delivered[0].event, manual.now()).endOpenShift, true);
+  assert.equal('endOpenShift' in validateBridgeEvent({ ...manual.delivered[0].event, endOpenShift: 'si' }, manual.now()), false);
+});
+
+test('a sign-out that asks to end the open shift closes one opened by hand, never one opened after it', () => {
+  const clock = Date.parse('2026-10-08T22:00:00Z');
+  const run = (shiftStartedAt, endOpenShift) => {
+    const state = { shiftStartedAt, shiftEndedAt: null }, ended = [];
+    const receive = createPropioReceiver({ now: () => clock, getState: () => state, getCalls: () => [], save: () => true,
+      startSession: () => true, endSession: event => { state.shiftEndedAt = event.at; ended.push(event.at); return true; } });
+    const at = new Date(clock - 1000).toISOString();
+    const result = receive({ version: 1, id: 'sign-out-event-000000000001', type: 'session-end', sessionId: 'sign-out-session-0001', startedAt: new Date(clock - 3600000).toISOString(), at, ...(endOpenShift ? { endOpenShift: true } : {}) });
+    return { result, ended, at };
+  };
+  const before = new Date(clock - 7200000).toISOString(), after = new Date(clock + 500).toISOString();
+  const closes = run(before, true);
+  assert.equal(closes.result.status, 'ok'); assert.deepEqual(closes.ended, [closes.at]);
+  assert.deepEqual(run(before, false).ended, []);
+  assert.deepEqual(run(after, true).ended, []);
+});
+
 test('Sign out completes on a public-site redirect without revisiting Login, persists across restart and closes calls first', async () => {
   const f = workerFixture(); await enablePortal(f);
   await f.worker.message(portalPacket('authenticated', { call: 'connected', signal: 'accepted' }), portalSender);
