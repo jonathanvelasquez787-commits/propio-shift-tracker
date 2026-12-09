@@ -260,11 +260,12 @@ test('sidebar sound row is a sub-row of Celebrar llamadas and hides when no rein
 test('sidebar groups Refuerzo positivo with sounds, celebrate calls and brief wrap-up, without Logros switches', () => {
   const html = fs.readFileSync('app.html', 'utf8');
   const sidebar = html.slice(html.indexOf('<div class=\"sidebar-footer\">'), html.indexOf('</nav>'));
-  const order = ['>Refuerzo positivo<', 'sidebarGameSoundInput', 'positiveReinforcementEnabledInput', 'positiveAskAfterCallInput', '>Mostrar en Inicio<'].map(key => sidebar.indexOf(key));
+  const order = ['>Refuerzo positivo<', 'sidebarGameSoundInput', 'positiveReinforcementEnabledInput', 'positiveAskAfterCallInput', 'positiveSparklesAllDayInput', '>Mostrar en Inicio<'].map(key => sidebar.indexOf(key));
   assert.ok(order.every(index => index >= 0), 'faltan filas en el menú');
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   assert.equal(html.split('id=\"positiveReinforcementEnabledInput\"').length, 2);
   assert.equal(html.split('id=\"positiveAskAfterCallInput\"').length, 2);
+  assert.equal(html.split('id=\"positiveSparklesAllDayInput\"').length, 2);
   assert.ok(!html.includes('sidebarAchievementsInput') && !html.includes('Progreso de Logros') && !html.includes('>Gamificación<'));
 });
 

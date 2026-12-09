@@ -2865,6 +2865,12 @@
       "js/automation-ui.js"
     ]
   },
+  "s_31c58c71": {
+    "source": "Brillos todo el día",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_31c94df5": {
     "source": "Nota (opcional)",
     "files": [
@@ -11541,6 +11547,12 @@
     "source": "Tiempo de Break tomado hoy",
     "files": [
       "js/app-main.js"
+    ]
+  },
+  "s_c83b6bf5": {
+    "source": "Muestra los brillos del monto y del aro todo el día, no solo al llegar a la meta.",
+    "files": [
+      "app.html"
     ]
   },
   "s_c85ca8d2": {

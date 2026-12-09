@@ -26,6 +26,7 @@ export function normalizeReinforcementSettings(raw) {
   return {
     enabled: source.enabled === true,
     askAfterCall: source.askAfterCall !== false,
+    sparklesAllDay: source.sparklesAllDay === true,
     celebrateBridgeCalls: source.celebrateBridgeCalls === true,
     askAfterBridgeCall: source.askAfterBridgeCall === true,
     inactivityMessage: normalizeInactivityMessage(source.inactivityMessage),
@@ -231,6 +232,8 @@ export function renderSettingsReinforcement() {
   const ask = document.getElementById('positiveAskAfterCallInput');
   if (enabled) enabled.checked = settings.reinforcement.enabled;
   if (ask) ask.checked = settings.reinforcement.askAfterCall;
+  const sparkles = document.getElementById('positiveSparklesAllDayInput');
+  if (sparkles) sparkles.checked = settings.reinforcement.sparklesAllDay === true;
   const soundRow = document.getElementById('sidebarGameSoundRow');
   if (soundRow) soundRow.hidden = !settings.reinforcement.enabled;
   const inactivityOn = settings.reinforcement.inactivityEnabled !== false;
@@ -521,6 +524,15 @@ export function initPositiveReinforcement() {
     settings.reinforcement.askAfterCall = !!event.target.checked;
     if (saveSettingsOnly() === false) {
       settings.reinforcement.askAfterCall = previous;
+      event.target.checked = previous;
+    }
+    renderSettingsReinforcement();
+  });
+  document.getElementById('positiveSparklesAllDayInput')?.addEventListener('change', (event) => {
+    const previous = settings.reinforcement.sparklesAllDay === true;
+    settings.reinforcement.sparklesAllDay = !!event.target.checked;
+    if (saveSettingsOnly() === false) {
+      settings.reinforcement.sparklesAllDay = previous;
       event.target.checked = previous;
     }
     renderSettingsReinforcement();
