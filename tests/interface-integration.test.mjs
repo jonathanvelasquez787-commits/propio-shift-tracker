@@ -56,3 +56,9 @@ test('approved placements keep the existing Home controls and one copy of each d
  for(const id of ['workDayReviewDetails','automationPanel','callRecordingHelp'])assert.equal(within(id,'pageHome'),false,id);
  for(const id of ['workDayReviewDetails','earningsDayBreakdown','earningsCycleBreakdown'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
 });
+
+test('en el panel angosto con tres botones la pildora usa letra chica para caber en la misma fila',()=>{
+ const shellCss=fs.readFileSync(new URL('../css/app-shell.css',import.meta.url),'utf8'),boxJs=fs.readFileSync(new URL('../js/extension-box.js',import.meta.url),'utf8');
+ assert.match(shellCss,/\/\* pildora chica en panel angosto \*\/\s*@media\(max-width:429px\)\{html:root \.hero-top-row:has\(\.ext-status-btn\) \.brand\{font-size:7px;[^}]*\}html:root \.hero-top-row:has\(\.ext-status-btn\) \.brand \.dot-state\{width:7px;height:7px\}\}/);
+ assert.match(boxJs,/ext-status-btn/);
+});
