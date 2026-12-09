@@ -5648,7 +5648,7 @@ function renderHeader() {
   if (earningsGoalRingEl) earningsGoalRingEl.style.setProperty('--ring-pct', String(goalPct));
   const dayGoalMet = goalUsd > 0 && goalPct >= 100;
   markGoalMet(earningsGoalRingEl, dayGoalMet);
-  keepGoalCelebration(earningsValueEl, earningsGoalRingEl, dayGoalMet);
+  keepGoalCelebration(earningsValueEl, earningsGoalRingEl, dayGoalMet || settings.reinforcement?.sparklesAllDay === true);
   // Estas 4 metas (Meta $, ≈ conversión, Meta min, restantes) pasaron de píldora a texto plano
   // (ver.goal-plain-row en el CSS)
   const goalDailyLabelEl = document.getElementById('goalDailyLabel');
@@ -5701,7 +5701,7 @@ function renderHeader() {
   if (cycleGoalRingEl) cycleGoalRingEl.style.setProperty('--ring-pct', String(cycleGoalPct));
   const cycleGoalMet = cycleGoalAmount > 0 && cycleGoalPct >= 100;
   markGoalMet(cycleGoalRingEl, cycleGoalMet);
-  keepGoalCelebration(cycleEarningsValueEl, cycleGoalRingEl, cycleGoalMet);
+  keepGoalCelebration(cycleEarningsValueEl, cycleGoalRingEl, cycleGoalMet || settings.reinforcement?.sparklesAllDay === true);
   const cycleGoalPctBadgeEl = document.getElementById('cycleGoalPctBadge');
   if (cycleGoalPctBadgeEl) cycleGoalPctBadgeEl.textContent = `${Math.round(cycleGoalPct)}%`;
   const cycleGoalAmountBadgeEl = document.getElementById('cycleGoalAmountBadge');

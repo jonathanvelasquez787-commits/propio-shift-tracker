@@ -3293,14 +3293,19 @@ html:root .gh-ring.is-goal-met::after {
 #cycleEarningsValue.is-goal-bump {
   transform-origin: left center;
   animation: goalBump 1.1s ease-out infinite;
+  --glow: var(--good);
 }
-.goal-sparks { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+#earningsValue.is-goal-bump.is-goal-met,
+#cycleEarningsValue.is-goal-bump.is-goal-met { --glow: var(--earnings-gold-top); }
+.goal-sparks { position: absolute; inset: 0; pointer-events: none; z-index: 2; --celeb: var(--good); }
+#earningsValue.is-goal-met ~ .goal-sparks,
+#cycleEarningsValue.is-goal-met ~ .goal-sparks { --celeb: var(--earnings-gold-mid); }
 .goal-sparks i {
   position: absolute;
   width: var(--s);
   height: var(--s);
   margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
-  background: var(--earnings-gold-mid);
+  background: var(--celeb);
   clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
   opacity: 0;
   animation: goalSpark 1.4s ease-out var(--d) infinite both;
@@ -3308,15 +3313,16 @@ html:root .gh-ring.is-goal-met::after {
 .gh-ring .goal-wave {
   position: absolute;
   inset: 0;
-  border: 2px solid var(--earnings-gold-mid);
+  border: 2px solid var(--good);
   border-radius: 50%;
   pointer-events: none;
   opacity: 0;
   animation: goalWave 1.2s ease-out var(--d) infinite both;
 }
+.gh-ring.is-goal-met .goal-wave { border-color: var(--earnings-gold-mid); }
 @keyframes goalBump {
   0% { transform: scale(1); filter: none; }
-  30% { transform: scale(1.08); filter: drop-shadow(0 0 7px color-mix(in srgb, var(--earnings-gold-top) 55%, transparent)); }
+  30% { transform: scale(1.08); filter: drop-shadow(0 0 7px color-mix(in srgb, var(--glow) 55%, transparent)); }
   100% { transform: scale(1); filter: none; }
 }
 @keyframes goalSpark {
