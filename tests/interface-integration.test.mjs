@@ -60,5 +60,6 @@ test('approved placements keep the existing Home controls and one copy of each d
 test('en el panel angosto con tres botones la pildora usa letra chica para caber en la misma fila',()=>{
  const shellCss=fs.readFileSync(new URL('../css/app-shell.css',import.meta.url),'utf8'),boxJs=fs.readFileSync(new URL('../js/extension-box.js',import.meta.url),'utf8');
  assert.match(shellCss,/\/\* pildora chica en panel angosto \*\/\s*@media\(max-width:429px\)\{html:root \.hero-top-row:has\(\.ext-status-btn\) \.brand\{font-size:7px;[^}]*\}html:root \.hero-top-row:has\(\.ext-status-btn\) \.brand \.dot-state\{width:7px;height:7px\}\}/);
+ assert.match(shellCss,/\.hero-top-row:has\(\.ext-status-btn\) \.brand\{[^}]*padding:8px 6px;/,'la pildora chica mide 27 px de alto, como en la ventana ancha');
  assert.match(boxJs,/ext-status-btn/);
 });
