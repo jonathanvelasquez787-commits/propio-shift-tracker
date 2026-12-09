@@ -3336,4 +3336,4 @@ html:root .gh-ring.is-goal-met::after {
 /* fin celebracion dorada al llegar a la meta */
 
 /* pildora chica en panel angosto */
-@media(max-width:429px){html:root .hero-top-row:has(.ext-status-btn) .brand{font-size:7px;letter-spacing:.02em;padding:5px 6px;gap:4px}html:root .hero-top-row:has(.ext-status-btn) .brand .dot-state{width:7px;height:7px}}
+@media(max-width:429px){html:root .hero-top-row:has(.ext-status-btn) .brand{font-size:7px;letter-spacing:.02em;padding:8px 6px;gap:4px}html:root .hero-top-row:has(.ext-status-btn) .brand .dot-state{width:7px;height:7px}}
