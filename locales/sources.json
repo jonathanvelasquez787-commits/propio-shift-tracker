@@ -816,6 +816,12 @@
       "js/app-main.js"
     ]
   },
+  "s_0e5ab21c": {
+    "source": "Si tu computadora va adelantada, el salto se ve más grande y descansas menos: con 41 segundos de adelanto, una espera de 3 minutos se vuelve de unos 2. Tampoco cambia tu pago. Para evitarlo, en Windows abre",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_0e668107": {
     "source": "[TU PAÍS]",
     "files": [
@@ -1341,6 +1347,12 @@
   },
   "s_1812ab98": {
     "source": "Selecciona un hueco para ver su detalle.",
+    "files": [
+      "app.html"
+    ]
+  },
+  "s_181655e3": {
+    "source": "Si lo activas en el cuadro de la extensión, te pone disponible cuando el",
     "files": [
       "app.html"
     ]
@@ -2174,6 +2186,12 @@
       "js/shift-work-review.js"
     ]
   },
+  "s_26cbb932": {
+    "source": "Minutos y ACW",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_26d66b15": {
     "source": "Ese valor es demasiado grande para calcular la meta.",
     "files": [
@@ -2404,6 +2422,12 @@
     "source": "Oficial corregida",
     "files": [
       "js/call-table-view.js"
+    ]
+  },
+  "s_2a678af9": {
+    "source": "Así, en el historial de Propio tus llamadas quedan casi siempre separadas por los minutos que elegiste. Si el registro de Propio tarda más que tu espera, esperas los minutos completos desde que colgaste.",
+    "files": [
+      "app.html"
     ]
   },
   "s_2a734315": {
@@ -2936,6 +2960,12 @@
     "source": "Revisá las posibles coincidencias en el listado de llamadas.",
     "files": [
       "js/call-review-view.js"
+    ]
+  },
+  "s_32922c77": {
+    "source": "Establecer la hora automáticamente",
+    "files": [
+      "app.html"
     ]
   },
   "s_3295b604": {
@@ -3799,6 +3829,12 @@
       "js/finance-planning.js"
     ]
   },
+  "s_41dc73a6": {
+    "source": "Cada minuto de espera es un minuto sin llamadas, y Propio solo paga los minutos en llamada. Elige los minutos que te dejen descansar.",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_42166170": {
     "source": "Perdida hoy",
     "files": [
@@ -4039,6 +4075,12 @@
   },
   "s_467d0cba": {
     "source": "Cómo configurarlo",
+    "files": [
+      "app.html"
+    ]
+  },
+  "s_470b1339": {
+    "source": "Esperar antes de volver (extensión)",
     "files": [
       "app.html"
     ]
@@ -4526,6 +4568,12 @@
       "js/weekly-summary.js"
     ]
   },
+  "s_4f064bc2": {
+    "source": "Propio paga por",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_4f1437b3": {
     "source": "Meta alcanzada",
     "files": [
@@ -4602,6 +4650,12 @@
     "source": "llamada",
     "files": [
       "js/backup-recovery.js"
+    ]
+  },
+  "s_50b46c5e": {
+    "source": "Configuración → Hora e idioma → Fecha y hora",
+    "files": [
+      "app.html"
     ]
   },
   "s_50b8c494": {
@@ -6796,6 +6850,12 @@
       "js/app-main.js"
     ]
   },
+  "s_76afc408": {
+    "source": "la llamada entró a las 9:01:21 y duró 6 min 37 s, así que colgaste a las 9:07:58. Propio guarda 9:01 y 6 min, y el final queda en 9:07:00. La diferencia son 58 segundos: los 21 s de la entrada que no se guardaron y los 37 s que sobraron sin llegar a otro minuto.",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_76afc87b": {
     "source": "Fechas de pago",
     "files": [
@@ -7105,6 +7165,12 @@
     "source": "En curso: {{v0}}",
     "files": [
       "js/shift-work-review.js"
+    ]
+  },
+  "s_7bf97d42": {
+    "source": "Propio no guarda a qué hora terminó la llamada, así que la app la calcula: hora de entrada + minutos. Ese final casi siempre queda un poco antes de cuando colgaste.",
+    "files": [
+      "app.html"
     ]
   },
   "s_7c77d239": {
@@ -7938,6 +8004,12 @@
       "app.html"
     ]
   },
+  "s_899b6d26": {
+    "source": "llega a los minutos que elegiste, no cuando pasan esos minutos desde que colgaste. Por el salto, tu descanso real es más corto: con 3 minutos y el salto de 0:58 del ejemplo, quedas disponible 2:02 después de colgar.",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_89a7a83f": {
     "source": "Desplaza inicio, final y bloques por igual, conservando orden y duración.",
     "files": [
@@ -8265,6 +8337,12 @@
     "source": "Esperando que termine tu pausa",
     "files": [
       "js/automation-ui.js"
+    ]
+  },
+  "s_8e04bbba": {
+    "source": "minutos completos",
+    "files": [
+      "app.html"
     ]
   },
   "s_8e1f1480": {
@@ -9194,6 +9272,12 @@
       "js/automation-ui.js"
     ]
   },
+  "s_9e10bf20": {
+    "source": "Cómo cuenta Propio y por qué el ACW salta",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_9e1e36a1": {
     "source": "Reservado{{v7}}",
     "files": [
@@ -9273,6 +9357,12 @@
       "app.html"
     ]
   },
+  "s_9f850081": {
+    "source": "Por qué el ACW salta al colgar",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_9fa0af80": {
     "source": ", nunca esta app.",
     "files": [
@@ -9289,6 +9379,12 @@
     "source": "2. Tu cuenta",
     "files": [
       "terminos.html"
+    ]
+  },
+  "s_a016c233": {
+    "source": "sin segundos",
+    "files": [
+      "app.html"
     ]
   },
   "s_a03c99b1": {
@@ -9602,6 +9698,12 @@
     "source": "Marca tu turno y tus pausas con un toque, o pega tu exportación de Propio y se acomoda todo solo.",
     "files": [
       "index.html"
+    ]
+  },
+  "s_a4da4897": {
+    "source": "Al colgar, el ACW arranca en 0:00. Cuando llega el registro de Propio, salta a 0:58 (más lo que ya pasó) y sigue contando desde ahí. El salto cambia en cada llamada: de unos segundos hasta 1:38. No cambia tu pago: el ACW es solo un contador, y es el mismo en la app y en la píldora dentro de Propio.",
+    "files": [
+      "app.html"
     ]
   },
   "s_a4e712a4": {
@@ -10070,6 +10172,12 @@
       "js/calendar.js"
     ]
   },
+  "s_acae01c6": {
+    "source": "Cómo te paga Propio",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_acde2633": {
     "source": "Otro dispositivo guardó antes que tú. Tus cambios siguen aquí y no se perdieron. Toca Recargar para elegir qué versión se queda; la otra queda en copias recuperables.",
     "files": [
@@ -10481,6 +10589,12 @@
       "js/app-main.js"
     ]
   },
+  "s_b3fcf515": {
+    "source": "Ejemplo:",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_b401ff28": {
     "source": "El cambio es manual. Tus importes guardados en dólares se conservan.",
     "files": [
@@ -10593,6 +10707,12 @@
     "source": "Recuperables",
     "files": [
       "js/call-recovery.js"
+    ]
+  },
+  "s_b64af190": {
+    "source": "y los minutos que duró. Cuando a la llamada le sobran unos 40 segundos o más, Propio suele contar el minuto completo; por eso a veces te paga un minuto más que el cronómetro. Cuando llega el registro de Propio, la app se queda con sus minutos y su pago.",
+    "files": [
+      "app.html"
     ]
   },
   "s_b65e03ea": {
@@ -10755,6 +10875,12 @@
     "source": "Valor interno: {{v0}} USD{{v1}}. La pantalla redondea a centavos.",
     "files": [
       "js/finance.js"
+    ]
+  },
+  "s_b9cee099": {
+    "source": "y toca",
+    "files": [
+      "app.html"
     ]
   },
   "s_ba2bf98e": {
@@ -11680,6 +11806,12 @@
       "js/bridge-plan.js"
     ]
   },
+  "s_cbc3672d": {
+    "source": "La hora de tu computadora",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_cbf3808a": {
     "source": "Volviste a tiempo de {pause} · cuidaste tu descanso y tu ritmo",
     "files": [
@@ -11757,6 +11889,12 @@
     "source": "Martes",
     "files": [
       "js/app-main.js"
+    ]
+  },
+  "s_cd6d7ccf": {
+    "source": ", activa",
+    "files": [
+      "app.html"
     ]
   },
   "s_cd7250ac": {
@@ -12508,6 +12646,12 @@
     "source": "Sin shift",
     "files": [
       "js/app-main.js"
+    ]
+  },
+  "s_d9a2f07e": {
+    "source": "y usa su propio registro, no el cronómetro de la app. Guarda la hora en que entró la llamada",
+    "files": [
+      "app.html"
     ]
   },
   "s_d9b0c540": {
@@ -13413,6 +13557,12 @@
       "js/reports.js"
     ]
   },
+  "s_e7d409be": {
+    "source": "Sincronizar ahora",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_e7eb9d67": {
     "source": "🔔 ¡Conéctate ya! Tu turno empieza a las {hora}",
     "files": [
@@ -13620,6 +13770,12 @@
     "source": "Diferencia de cierre: {{v0}}",
     "files": [
       "js/call-records-view.js"
+    ]
+  },
+  "s_eb440b80": {
+    "source": "Minutos, ACW y espera",
+    "files": [
+      "app.html"
     ]
   },
   "s_eb5d09c8": {

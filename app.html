@@ -976,6 +976,7 @@
 <a data-help-toc href="#h-turno">Turno</a>
 <a data-help-toc href="#h-horario">Horario</a>
 <a data-help-toc href="#h-llamadas">Llamadas</a>
+<a data-help-toc href="#h-propio">Minutos y ACW</a>
 <a data-help-toc href="#h-higherrate">Higher Rate</a>
 <a data-help-toc href="#h-finanzas">Finanzas</a>
 <a data-help-toc href="#h-reportes">Reportes</a>
@@ -989,6 +990,7 @@
 <a class="active" data-help-toc href="#h-turno" style="--tone-rgb: var(--cyan-rgb);"><span class="dot"></span>Turno</a>
 <a data-help-toc href="#h-horario" style="--tone-rgb: var(--blue-rgb);"><span class="dot"></span>Horario</a>
 <a data-help-toc href="#h-llamadas" style="--tone-rgb: var(--pink-rgb);"><span class="dot"></span>Llamadas</a>
+<a data-help-toc href="#h-propio" style="--tone-rgb: var(--rpt-purple-rgb);"><span class="dot"></span>Minutos y ACW</a>
 <a data-help-toc href="#h-higherrate" style="--tone-rgb: var(--warn-rgb);"><span class="dot"></span>Higher Rate</a>
 <a data-help-toc href="#h-finanzas" style="--tone-rgb: var(--teal-rgb);"><span class="dot"></span>Finanzas</a>
 <a data-help-toc href="#h-reportes" style="--tone-rgb: var(--good-rgb);"><span class="dot"></span>Reportes</a>
@@ -1064,6 +1066,35 @@
 <li>O pega tu exportación de Propio en <b>Importar</b> — la app la reconoce y la acomoda sola, sin duplicar llamadas ya guardadas.</li>
 <li>Toca cualquier llamada ya guardada en la tabla para editarla o borrarla.</li>
 </ol>
+</div>
+</div>
+</section>
+
+<section class="card help-card" id="h-propio" style="--tone-rgb: var(--rpt-purple-rgb);">
+<div class="help-card-head">
+<span class="help-card-icon"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/><path d="M12 7v5l3 2"/></svg></span>
+<div><h2>Minutos, ACW y espera</h2><p>Cómo cuenta Propio y por qué el ACW salta</p></div>
+</div>
+<div class="help-card-body">
+<div class="help-block">
+<p class="help-block-label">Cómo te paga Propio</p>
+<p>Propio paga por <b>minutos completos</b> y usa su propio registro, no el cronómetro de la app. Guarda la hora en que entró la llamada <b>sin segundos</b> y los minutos que duró. Cuando a la llamada le sobran unos 40 segundos o más, Propio suele contar el minuto completo; por eso a veces te paga un minuto más que el cronómetro. Cuando llega el registro de Propio, la app se queda con sus minutos y su pago.</p>
+</div>
+<div class="help-block">
+<p class="help-block-label">Por qué el ACW salta al colgar</p>
+<p>Propio no guarda a qué hora terminó la llamada, así que la app la calcula: hora de entrada + minutos. Ese final casi siempre queda un poco antes de cuando colgaste.</p>
+<p><b>Ejemplo:</b> la llamada entró a las 9:01:21 y duró 6 min 37 s, así que colgaste a las 9:07:58. Propio guarda 9:01 y 6 min, y el final queda en 9:07:00. La diferencia son 58 segundos: los 21 s de la entrada que no se guardaron y los 37 s que sobraron sin llegar a otro minuto.</p>
+<p>Al colgar, el ACW arranca en 0:00. Cuando llega el registro de Propio, salta a 0:58 (más lo que ya pasó) y sigue contando desde ahí. El salto cambia en cada llamada: de unos segundos hasta 1:38. No cambia tu pago: el ACW es solo un contador, y es el mismo en la app y en la píldora dentro de Propio.</p>
+</div>
+<div class="help-block">
+<p class="help-block-label">Esperar antes de volver (extensión)</p>
+<p>Si lo activas en el cuadro de la extensión, te pone disponible cuando el <b>ACW</b> llega a los minutos que elegiste, no cuando pasan esos minutos desde que colgaste. Por el salto, tu descanso real es más corto: con 3 minutos y el salto de 0:58 del ejemplo, quedas disponible 2:02 después de colgar.</p>
+<p>Así, en el historial de Propio tus llamadas quedan casi siempre separadas por los minutos que elegiste. Si el registro de Propio tarda más que tu espera, esperas los minutos completos desde que colgaste.</p>
+<p>Cada minuto de espera es un minuto sin llamadas, y Propio solo paga los minutos en llamada. Elige los minutos que te dejen descansar.</p>
+</div>
+<div class="help-block">
+<p class="help-block-label">La hora de tu computadora</p>
+<p>Si tu computadora va adelantada, el salto se ve más grande y descansas menos: con 41 segundos de adelanto, una espera de 3 minutos se vuelve de unos 2. Tampoco cambia tu pago. Para evitarlo, en Windows abre <b>Configuración → Hora e idioma → Fecha y hora</b>, activa <b>Establecer la hora automáticamente</b> y toca <b>Sincronizar ahora</b>.</p>
 </div>
 </div>
 </section>
