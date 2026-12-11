@@ -1,4 +1,4 @@
-// Celebración dorada continua mientras la meta (Hoy o Ciclo) esté cumplida.
+// Celebración dorada continua mientras la meta (Hoy o Ciclo) esté cumplida o «Brillos todo el día» esté encendido.
 const SPARKS = [
   [3, -4, 12, 0], [30, -10, 9, 200], [56, 0, 12, 400], [100, 8, 14, 600],
   [12, 100, 11, 800], [48, 108, 9, 1000], [88, 98, 12, 1200]
@@ -19,7 +19,7 @@ function stopGoalCelebration(valueEl, ringEl) {
   ringEl.querySelectorAll('.goal-wave').forEach((n) => n.remove());
 }
 
-// Se llama en cada repintado: si ya corre no la reinicia; la apaga al dejar de cumplir la meta o con movimiento reducido.
+// Se llama en cada repintado: si ya corre no la reinicia; la apaga cuando `on` pasa a falso o con movimiento reducido.
 export function keepGoalCelebration(valueEl, ringEl, on) {
   if (!valueEl || !valueEl.classList || !valueEl.parentElement || !ringEl || typeof ringEl.appendChild !== 'function') return false;
   const doc = valueEl.ownerDocument;

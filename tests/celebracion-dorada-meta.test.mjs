@@ -106,16 +106,16 @@ test('Celebración dorada: la app mantiene la celebración en Hoy y en Ciclo mie
   assert.doesNotMatch(main, /goalCrossed|goalArrived|goalRepeat|celebrateGoal/);
 });
 
-test('Brillos todo el día: verde cuando la meta no está cumplida, dorado de siempre al cumplirla, y un interruptor en el menú que se guarda', async () => {
+test('Brillos todo el día: con el interruptor encendido el efecto es dorado (monto, chispas, ondas y brillo) y el aro solo se rellena al cumplir la meta; el interruptor está en el menú y se guarda', async () => {
   const block = css.slice(a, b);
-  assert.match(block, /\.goal-sparks \{[^}]*--celeb: var\(--good\);/);
-  assert.match(block, /#earningsValue\.is-goal-met ~ \.goal-sparks,\n#cycleEarningsValue\.is-goal-met ~ \.goal-sparks \{ --celeb: var\(--earnings-gold-mid\); \}/);
-  assert.match(block, /\.goal-sparks i \{[^}]*background: var\(--celeb\);/);
-  assert.match(block, /\.gh-ring \.goal-wave \{[^}]*border: 2px solid var\(--good\);/);
-  assert.match(block, /\.gh-ring\.is-goal-met \.goal-wave \{ border-color: var\(--earnings-gold-mid\); \}/);
-  assert.match(block, /--glow: var\(--good\);/);
-  assert.match(block, /is-goal-bump\.is-goal-met \{ --glow: var\(--earnings-gold-top\); \}/);
-  assert.match(block, /drop-shadow\(0 0 7px color-mix\(in srgb, var\(--glow\) 55%, transparent\)\)/);
+  assert.doesNotMatch(block, /--celeb|--glow|var\(--good\)/);
+  assert.match(block, /\.goal-sparks i \{[^}]*background: var\(--earnings-gold-mid\);/);
+  assert.match(block, /\.gh-ring \.goal-wave \{[^}]*border: 2px solid var\(--earnings-gold-mid\);/);
+  assert.match(block, /drop-shadow\(0 0 7px color-mix\(in srgb, var\(--earnings-gold-top\) 55%, transparent\)\)/);
+  assert.match(block, /html:root \.gh-ring\.is-goal-met \{ background: var\(--earnings-gold-mid\) !important; \}/);
+  assert.doesNotMatch(block, /\.gh-ring\.is-goal-bump|\.gh-ring\.is-sparkles/);
+  const gold = css.slice(css.indexOf('/* dinero dorado al llegar a la meta */'), css.indexOf('/* fin dinero dorado al llegar a la meta */'));
+  assert.match(gold, /#earningsValue\.is-goal-met,\n#cycleEarningsValue\.is-goal-met,\n#earningsValue\.is-goal-bump,\n#cycleEarningsValue\.is-goal-bump \{/);
   const html = readFileSync(new URL('../app.html', import.meta.url), 'utf8');
   assert.equal(html.split('id="positiveSparklesAllDayInput"').length, 2);
   assert.match(html, /<span>Brillos todo el día<\/span>/);
@@ -128,7 +128,8 @@ test('Brillos todo el día: verde cuando la meta no está cumplida, dorado de si
   assert.equal(normalizeReinforcementSettings({ sparklesAllDay: true }).sparklesAllDay, true);
   assert.equal(normalizeReinforcementSettings({ sparklesAllDay: 'yes' }).sparklesAllDay, false);
   const s = fakeScene();
-  assert.equal(keepGoalCelebration(s.value, s.ring, false || true), true);
-  assert.ok(!s.value.classList.contains('is-goal-met'));
+  assert.equal(keepGoalCelebration(s.value, s.ring, true), true);
+  assert.ok(!s.value.classList.contains('is-goal-met') && s.value.classList.contains('is-goal-bump'));
   assert.equal(keepGoalCelebration(s.value, s.ring, false), false);
+  assert.ok(!s.value.classList.contains('is-goal-bump'));
 });
