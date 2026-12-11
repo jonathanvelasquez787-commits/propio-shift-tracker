@@ -7983,6 +7983,7 @@
       color: rgb(var(--tone-rgb)); margin: 0 0 6px;
     }
     .help-block p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+    .help-block p:not(.help-block-label) + p { margin-top: 8px; }
     .help-block ol { margin: 0; padding-left: 19px; display: grid; gap: 7px; }
     .help-block ol li { color: var(--muted); font-size: 13.5px; line-height: 1.55; }
     .help-block ol li b, .help-block p b { color: var(--text); font-weight: 800; }
