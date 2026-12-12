@@ -7274,6 +7274,14 @@ export function render() {
     document.getElementById('eraseAllDataBtn').addEventListener('click', eraseAllData);
     document.getElementById('snapshotRecoveryBtn').addEventListener('click', () => useSnapshotTools('openSnapshotRecovery'));
     document.getElementById('ajustesHeaderBtn').addEventListener('click', openSettingsModal);
+    // Dentro de la extensión no hay nada que descargar
+    const extensionHeaderBtn = document.getElementById('extensionHeaderBtn');
+    if (globalThis.location?.protocol === 'chrome-extension:') extensionHeaderBtn?.remove();
+    else extensionHeaderBtn?.addEventListener('click', () => {
+      openSettingsModal();
+      setSettingsTab('datos');
+      document.getElementById('settingsExtensionSection').scrollIntoView({ block: 'start' });
+    });
     initExtensionBox(document, globalThis.chrome, globalThis.location, {
       get: () => ({ enabled: settings.reinforcement?.enabled === true, askAfterCall: settings.reinforcement?.askAfterCall === true, ...getPropioBridgeReinforcement() }),
       set: applyPropioBridgeReinforcement,
