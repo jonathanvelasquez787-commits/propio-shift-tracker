@@ -3339,3 +3339,64 @@ html:root .gh-ring.is-goal-met::after {
 
 /* pildora chica en panel angosto */
 @media(max-width:429px){html:root .hero-top-row:has(.ext-status-btn) .brand{font-size:7px;letter-spacing:.02em;padding:8px 6px;gap:4px}html:root .hero-top-row:has(.ext-status-btn) .brand .dot-state{width:7px;height:7px}}
+
+/* misceláneos compacto */
+html:root #positiveHero{background:none;border:0;box-shadow:none;padding:0 2px;margin:2px 0 0}
+html:root #positiveHero .positive-hero-row{justify-content:flex-start;align-items:center;gap:10px;margin:0}
+html:root #positiveHero .sched-header-icon{width:34px;height:34px;flex:0 0 34px;margin:0;border-radius:11px;vertical-align:baseline;box-shadow:none}
+html:root #positiveHero .sched-header-icon .ic-svg{width:18px;height:18px}
+html:root #positiveHero h1{font-size:18px;letter-spacing:-.02em}
+html:root .mi-orden-card > summary{padding:9px 48px 9px 14px}
+html:root .mi-orden-card .accordion-head h2{font-size:15px;margin:0}
+html:root .mi-orden-card .accordion-head p{font-size:11px;margin:1px 0 0}
+html:root .mi-orden-card .accordion-chevron{top:9px;right:12px;width:28px;height:28px}
+html:root .mo-chip{min-height:22px;padding:0 8px;font-size:10px}
+html:root .mo-chips{gap:5px}
+html:root .mi-orden-card .accordion-body{padding:0 12px 12px}
+html:root #miOrdenBody{display:grid;gap:8px}
+html:root .mo-tile{border-radius:12px;padding:8px 10px}
+html:root .mo-label{font-size:9.5px}
+html:root .mo-sub{font-size:10.5px}
+html:root .mo-balance{grid-template-columns:auto 1fr;gap:6px 14px;align-items:center}
+html:root .mo-balance > .mo-sub{grid-column:1 / -1}
+html:root .mo-balance-main{display:grid;gap:1px}
+html:root .mo-big{font-size:26px}
+html:root .mo-big small{font-size:12px}
+html:root .mo-balance-bar{gap:4px}
+html:root .mo-bar{height:8px}
+html:root .mo-bar i{background:var(--danger-red,var(--bad))}
+html:root .mo-bar i.mo-bar-favor{background:var(--good)}
+html:root .mo-bar-labels{font-size:8.5px}
+html:root .mo-money-row{gap:8px}
+html:root .mo-money{border-left-width:3px;padding:7px 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px}
+html:root .mo-money-value{font-size:17px}
+html:root .mo-duo{gap:8px}
+html:root .mo-streak,html:root .mo-reward,html:root .mo-week{gap:5px}
+html:root .mo-flame{width:22px;height:22px}
+html:root .mo-streak-num{font-size:24px}
+html:root .mo-pills{gap:5px}
+html:root .mo-ring-wrap{width:40px;height:40px;flex:0 0 40px}
+html:root .mo-ring-text{font-size:10px}
+html:root .mo-reward-main{gap:8px}
+html:root .mo-reward-text b{font-size:13px}
+html:root .mo-day{width:26px;height:26px;font-size:11px;border-width:2px}
+html:root .mo-tope{padding:0 2px}
+html:root .mo-tope input{min-height:30px;width:68px}
+html:root .positive-page .positive-journey{border-radius:16px}
+html:root .positive-journey > .game-fold-summary{padding:10px 14px 4px;min-height:0}
+html:root .positive-journey > .game-fold-summary h2{font-size:15px}
+html:root .positive-journey > .game-fold-body{padding:2px 14px 10px}
+html:root .positive-journey .game-help-wrap{float:right;margin:2px 0 0 8px}
+html:root .positive-day-heading{margin:2px 0 6px;font-size:10px}
+html:root .positive-journey .positive-history-list{margin-top:4px}
+html:root .positive-step{gap:10px}
+html:root .positive-step-dot{width:26px;height:26px}
+html:root .positive-step-dot .positive-icon{width:14px;height:14px}
+html:root .positive-step-body{padding:3px 0 12px}
+html:root .positive-step-line{margin-top:2px;min-height:8px}
+html:root .positive-step-top strong{font-size:13px}
+html:root .positive-step-top time{font-size:11px}
+html:root .positive-step-body p{margin:2px 0 0;font-size:12px;line-height:1.35}
+
+@media (max-width:429px){html:root .mo-balance{grid-template-columns:1fr}}
+/* fin misceláneos compacto */

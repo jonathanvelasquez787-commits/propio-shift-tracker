@@ -159,3 +159,13 @@ test('mi orden tiene su tarjeta plegable con id fijo y estilos del tema', () => 
     assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(block), `sin hexadecimales en ${name}`);
   }
 });
+
+test('misceláneos compacto: el título lleva su ícono y la barra del balance es de color sólido', () => {
+  const html = readFileSync(new URL('../app.html', import.meta.url), 'utf8');
+  assert.match(html, /<div class="positive-hero-row"><span class="sched-header-icon" aria-hidden="true">[\s\S]*?<\/span><h1>Misceláneos<\/h1>/);
+  const css = readFileSync(new URL('../css/app-shell.css', import.meta.url), 'utf8');
+  const block = css.slice(css.indexOf('/* misceláneos compacto */'), css.indexOf('/* fin misceláneos compacto */'));
+  assert.ok(block.length > 200);
+  assert.match(block, /\.mo-bar i\{background:var\(--danger-red,var\(--bad\)\)\}/);
+  assert.doesNotMatch(block, /gradient/);
+});
