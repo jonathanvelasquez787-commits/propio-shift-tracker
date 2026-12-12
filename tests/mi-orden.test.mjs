@@ -106,7 +106,7 @@ test('mi orden dibuja balance, racha, semana, tope y el formulario de recompensa
   assert.match(els.miOrdenBody.innerHTML, /data-mo-action="save-reward"/);
   const html = readFileSync('app.html', 'utf8');
   const page = html.slice(html.indexOf('id="pagePositive"'), html.indexOf('<!-- /pagePositive -->'));
-  assert.match(page, /<h1>Misceláneos<\/h1>[\s\S]*id="miOrdenAccordion"[\s\S]*id="positiveHistoryPanel"/, 'Mi orden vive en Misceláneos, antes de Tu recorrido');
+  assert.match(page, /<h1>Mi avance<\/h1>[\s\S]*id="miOrdenAccordion"[\s\S]*id="positiveHistoryPanel"/, 'Mi orden vive en Mi avance, antes de Tu recorrido');
   assert.equal(html.split('id="miOrdenAccordion"').length, 2);
   assert.doesNotMatch(html, /Historial positivo/);
 });
@@ -160,11 +160,11 @@ test('mi orden tiene su tarjeta plegable con id fijo y estilos del tema', () => 
   }
 });
 
-test('misceláneos compacto: el título lleva su ícono y la barra del balance es de color sólido', () => {
+test('mi avance compacto: el título lleva su ícono y la barra del balance es de color sólido', () => {
   const html = readFileSync(new URL('../app.html', import.meta.url), 'utf8');
-  assert.match(html, /<div class="positive-hero-row"><span class="sched-header-icon" aria-hidden="true">[\s\S]*?<\/span><h1>Misceláneos<\/h1>/);
+  assert.match(html, /<div class="positive-hero-row"><span class="sched-header-icon" aria-hidden="true">[\s\S]*?<\/span><h1>Mi avance<\/h1>/);
   const css = readFileSync(new URL('../css/app-shell.css', import.meta.url), 'utf8');
-  const block = css.slice(css.indexOf('/* misceláneos compacto */'), css.indexOf('/* fin misceláneos compacto */'));
+  const block = css.slice(css.indexOf('/* mi avance compacto */'), css.indexOf('/* fin mi avance compacto */'));
   assert.ok(block.length > 200);
   assert.match(block, /\.mo-bar i\{background:var\(--danger-red,var\(--bad\)\)\}/);
   assert.doesNotMatch(block, /gradient/);

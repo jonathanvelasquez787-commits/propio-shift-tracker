@@ -3509,13 +3509,6 @@
       "js/boot.js"
     ]
   },
-  "s_3ba5a0b0": {
-    "source": "Misceláneos",
-    "files": [
-      "app.html",
-      "js/positive-reinforcement.js"
-    ]
-  },
   "s_3badfe44": {
     "source": "Sincronizado",
     "files": [
@@ -7913,12 +7906,6 @@
       "js/boot.js"
     ]
   },
-  "s_882c678e": {
-    "source": "Acerca de Misceláneos",
-    "files": [
-      "app.html"
-    ]
-  },
   "s_883bd696": {
     "source": "Termina en el futuro; revisá fecha, hora y duración.",
     "files": [
@@ -9163,6 +9150,12 @@
       "app.html",
       "js/backup-recovery.js",
       "js/boot.js"
+    ]
+  },
+  "s_9c76c51b": {
+    "source": "Acerca de Mi avance",
+    "files": [
+      "app.html"
     ]
   },
   "s_9c90f5e4": {
@@ -13140,6 +13133,13 @@
     "source": "Última revisión confirmada: {{v0}}.",
     "files": [
       "js/boot.js"
+    ]
+  },
+  "s_e08e216d": {
+    "source": "Mi avance",
+    "files": [
+      "app.html",
+      "js/positive-reinforcement.js"
     ]
   },
   "s_e09ab272": {
