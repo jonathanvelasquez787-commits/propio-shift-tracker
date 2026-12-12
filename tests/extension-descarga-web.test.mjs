@@ -37,3 +37,16 @@ test('El estilo de la descarga usa colores del tema y no hexadecimales', () => {
   assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(block));
   assert.equal((block.match(/{/g) || []).length, (block.match(/}/g) || []).length);
 });
+
+test('La tarjeta de la extension muestra la version del zip, tomada del manifest al armar el sitio', () => {
+  const section = html.slice(html.indexOf('id="settingsExtensionSection"'), html.indexOf('id="extensionDownloadBtn"'));
+  assert.match(section, /Extensi.n de Chrome<span class="ext-version" data-version="__EXTENSION_VERSION__"><\/span><\/div>/);
+  const build = read('scripts/build.mjs');
+  const at = build.indexOf("replaceAll('__EXTENSION_VERSION__'");
+  assert.ok(at > 0 && at < build.indexOf('createAppShell(html'));
+  assert.match(build.slice(at, at + 220), /extension\/propio-bridge\/manifest\.json/);
+  const css = read('css/app-shell.css');
+  const block = css.slice(css.indexOf('/* extension descarga */'), css.indexOf('/* fin extension descarga */'));
+  assert.match(block, /\.ext-version::before \{ content: "v" attr\(data-version\);/);
+  assert.match(block, /\.ext-version\[data-version\^="__"\] \{ display: none;/);
+});

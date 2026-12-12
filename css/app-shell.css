@@ -2823,6 +2823,9 @@ html.theme-light #scheduleConfigAccordion .sched-bk-name-select { color-scheme: 
 /* extension descarga */
 .ext-download-btn { display: inline-flex; align-items: center; gap: 8px; margin: 4px 0 10px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--cyan); color: var(--cyan); font-weight: 800; text-decoration: none; }
 .ext-download-btn .ic-svg { width: 18px; height: 18px; }
+.ext-version { margin-left: auto; padding: 2px 8px; border: 1px solid var(--cyan); border-radius: 999px; color: var(--cyan); font-size: 10px; font-weight: 700; line-height: 1; white-space: nowrap; }
+.ext-version::before { content: "v" attr(data-version); }
+.ext-version[data-version^="__"] { display: none; }
 .ext-steps { margin: 6px 0 10px; padding-left: 20px; line-height: 1.6; font-size: 13px; }
 /* fin extension descarga */
 
