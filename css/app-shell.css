@@ -3400,3 +3400,45 @@ html:root .positive-step-body p{margin:2px 0 0;font-size:12px;line-height:1.35}
 
 @media (max-width:429px){html:root .mo-balance{grid-template-columns:1fr}}
 /* fin mi avance compacto */
+
+/* finanzas compacto */
+@media (max-width:760px){
+html:root #financeSection .fin-top{margin-bottom:10px}
+html:root #financeSection .fin-top .fin-header{padding:8px 12px}
+html:root #financeSection .fin-top .fin-header-icon{width:28px;height:28px;border-radius:9px}
+html:root .fin-top .fin-header-icon{background:var(--cyan)}
+html:root #financeSection .fin-top .fin-header-icon .ic-svg{width:15px;height:15px}
+html:root #financeSection .fin-top .fin-title{font-size:15px}
+html:root #financeSection .fin-top .fin-available-card{padding:7px 12px}
+html:root #financeSection .fin-top .fin-available-card>div{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}
+html:root #financeSection .fin-top .fin-available-label{flex:1 1 150px}
+html:root #financeSection .fin-top .fin-available-amt{font-size:22px;margin:0;text-align:right}
+html:root #financeSection .fin-top .fin-available-converted{grid-column:auto;margin:0}
+html:root #financeSection .fin-auto-row{padding:5px 12px 6px}
+html:root #pageFinance .fin-tab-toggle{margin-bottom:10px}
+html:root #pageFinance .fin-tab-btn{padding:6px 0}
+html:root #pageFinance .wk-total-row{padding:8px 12px 9px;border:1px solid var(--line);border-radius:12px;margin:0 0 8px!important}
+html:root #pageFinance .wk-total-label{padding:0 0 6px;font-size:10px}
+html:root #pageFinance .wk-total-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+html:root #pageFinance .wk-total-metric{display:block;padding:0 0 0 10px;border-top:0;border-left:1px solid var(--line)}
+html:root #pageFinance .wk-total-metric:first-child{padding-left:0;border-left:0}
+html:root #pageFinance .wk-total-metric-label{display:block;flex:none;font-size:9px;text-transform:uppercase;letter-spacing:.03em;margin-bottom:2px}
+html:root #pageFinance .wk-total-metric strong{display:inline;font-size:13px}
+html:root #pageFinance .wk-total-row .fin-row-converted-inline{display:inline;font-size:9.5px;margin-left:3px}
+html:root #pageFinance .fin-list{gap:8px}
+html:root #pageFinance .fin-row{padding:9px 10px;row-gap:6px}
+html:root #pageFinance .fin-priority-btn{width:15px;height:11px}
+html:root #pageFinance .fin-priority-num{padding:0;line-height:10px}
+html:root #pageFinance .fin-cat-icon{width:28px;height:28px}
+html:root #pageFinance .fin-progress-track{height:4px;max-width:none}
+html:root #pageFinance .fin-row-bar{flex:1 1 280px}
+html:root #pageFinance .fin-row-bar .fin-amount-entry input,html:root #pageFinance .fin-row-bar .fin-amount-entry select{min-height:34px}
+html:root #pageFinance .fin-row-bar .mc-pill-btn,html:root #pageFinance .fin-row-bar .fin-mini-btn-primary{min-height:34px}
+html:root #pageFinance .fin-item-tools{order:5;display:flex;gap:6px;flex:0 0 auto}
+html:root #pageFinance .fin-item-tools .fin-ghost-btn-icon{width:34px;height:34px;border-radius:10px}
+html:root #pageFinance .fin-row-bar .mc-pill-btn{white-space:nowrap}
+html:root #pageFinance .fin-row-actions>.fin-ghost-btn:not(.fin-ghost-btn-icon){min-height:24px;flex:1 1 45%;justify-content:flex-start}
+html:root #pageFinance .fin-checkbox-label{font-size:10.5px}
+html:root #pageFinance .sched-add-block-btn{min-height:40px;padding:8px 12px;font-size:13px;border-radius:12px}
+}
+/* fin finanzas compacto */
