@@ -3340,7 +3340,7 @@ html:root .gh-ring.is-goal-met::after {
 /* pildora chica en panel angosto */
 @media(max-width:429px){html:root .hero-top-row:has(.ext-status-btn) .brand{font-size:7px;letter-spacing:.02em;padding:8px 6px;gap:4px}html:root .hero-top-row:has(.ext-status-btn) .brand .dot-state{width:7px;height:7px}}
 
-/* misceláneos compacto */
+/* mi avance compacto */
 html:root #positiveHero{background:none;border:0;box-shadow:none;padding:0 2px;margin:2px 0 0}
 html:root #positiveHero .positive-hero-row{justify-content:flex-start;align-items:center;gap:10px;margin:0}
 html:root #positiveHero .sched-header-icon{width:34px;height:34px;flex:0 0 34px;margin:0;border-radius:11px;vertical-align:baseline;box-shadow:none}
@@ -3399,4 +3399,4 @@ html:root .positive-step-top time{font-size:11px}
 html:root .positive-step-body p{margin:2px 0 0;font-size:12px;line-height:1.35}
 
 @media (max-width:429px){html:root .mo-balance{grid-template-columns:1fr}}
-/* fin misceláneos compacto */
+/* fin mi avance compacto */
