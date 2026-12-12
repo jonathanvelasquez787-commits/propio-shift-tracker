@@ -3445,3 +3445,5 @@ html:root #pageFinance .fin-checkbox-label{font-size:10.5px}
 html:root #pageFinance .sched-add-block-btn{min-height:40px;padding:8px 12px;font-size:13px;border-radius:12px}
 }
 /* fin finanzas compacto */
+/* descarga en el encabezado: solo en computadora */
+@media (max-width: 505px), (hover: none) and (pointer: coarse) { #extensionHeaderBtn { display: none; } }

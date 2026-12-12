@@ -6734,6 +6734,12 @@
       "js/app-main.js"
     ]
   },
+  "s_757d10fe": {
+    "source": "Extensión",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_7580ebfa": {
     "source": "Exporta un respaldo completo en JSON desde",
     "files": [
