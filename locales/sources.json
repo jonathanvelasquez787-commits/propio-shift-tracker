@@ -6483,6 +6483,12 @@
       "js/reports.js"
     ]
   },
+  "s_711926d1": {
+    "source": "Detalle de llamadas de hoy",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_71310300": {
     "source": "Al alcanzar {{v0}} minutos de ACW, la extensión de Chrome intentará pulsar Start Calls.",
     "files": [
@@ -13287,12 +13293,6 @@
     "source": "En el fin o después de la ventana",
     "files": [
       "js/higher-rate-review.js"
-    ]
-  },
-  "s_e2ac5636": {
-    "source": "📊 Detalle de llamadas de hoy",
-    "files": [
-      "app.html"
     ]
   },
   "s_e2b7d4a6": {
