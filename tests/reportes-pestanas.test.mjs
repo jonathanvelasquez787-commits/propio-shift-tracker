@@ -96,3 +96,19 @@ test('reportes pulido: Detalle sin hueco extra y el ritmo por día del Ciclo en 
   assert.match(b, /\.fin-row-converted-inline \{ display: inline !important;/);
   assert.doesNotMatch(b, /#[0-9a-fA-F]{3,8}\b/);
 });
+
+test('reportes compacto: Hoy usa el estilo chico de Mi avance en pantalla angosta y la gráfica sin degradado', () => {
+  const b = css.slice(css.indexOf('/* reportes compacto */'), css.indexOf('/* fin reportes compacto */'));
+  assert.ok(b.length > 1500);
+  assert.match(b, /^\/\* reportes compacto \*\/\n@media \(max-width:760px\)\{/);
+  assert.match(b, /#pageReports \.rpt-header-icon\{width:34px;height:34px;[^}]*background:var\(--rpt-blue\)\}/);
+  assert.match(b, /#pageReports \.rpt-sub\{display:none\}/);
+  assert.match(b, /#pageReports \.rpt-kpi-body\{display:contents\}/);
+  assert.match(b, /#pageReports \.rpt-more-link\{[^}]*min-height:28px/);
+  assert.doesNotMatch(b, /gradient/);
+  assert.doesNotMatch(b, /#[0-9a-fA-F]{3,8}\b/);
+  assert.doesNotMatch(js, /rptChartFill|linearGradient/);
+  assert.match(js, /fill="var\(--rpt-blue\)" fill-opacity="\.12"/);
+  assert.doesNotMatch(js, /translateText\('min hoy'\)/);
+  assert.match(js, /const earnHelp = withDelta\(\[legacy\(2, '\.fin-row-converted'\)\.split\(' \/ '\)\[0\]\], 2\);/);
+});
