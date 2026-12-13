@@ -623,9 +623,8 @@ export function renderReportsDashboard() {
     const goalY = yFor(goalMin);
     const ticks = Array.from({length:Math.floor(maxVal / step) + 1}, (_, i) => i * step);
     chartSvg.innerHTML = ui`
-      <defs><linearGradient id="rptChartFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--rpt-blue)" stop-opacity=".38"/><stop offset="100%" stop-color="var(--rpt-blue)" stop-opacity="0"/></linearGradient></defs>
       ${ticks.map(v => `<line x1="0" y1="${yFor(v)}" x2="${w}" y2="${yFor(v)}" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')}
-      <polygon points="${area}" fill="url(#rptChartFill)"/>
+      <polygon points="${area}" fill="var(--rpt-blue)" fill-opacity=".12"/>
       <polyline points="0,${goalY} ${w},${goalY}" fill="none" stroke="var(--teal)" stroke-width="2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>
       <polyline points="${points}" fill="none" stroke="var(--rpt-blue)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
     `;
@@ -773,9 +772,9 @@ export function renderReportsDashboard() {
     const statusText = statusEl && !statusEl.hidden ? (statusEl.textContent || '').trim() : '';
     const withDelta = (parts, i) => parts.concat(legacy(i, '.rpt-goal-delta')).filter(Boolean).join(' · ');
     const prodState = day.kind === 'nodata' ? translateText('sin registros') : day.kind === 'off' ? translateText('día libre') : legacy(0, '.gh-goal-foot');
-    const prodHelp = withDelta([`${formatMinutes(kpi.productiveMin)} ${translateText('min hoy')}`, prodState], 0);
-    const adhHelp = withDelta([statusText || legacy(1, '.gh-goal-foot')], 1);
-    const earnHelp = withDelta([legacy(2, '.fin-row-converted'), statusText ? '' : legacy(2, '.gh-goal-foot')], 2);
+    const prodHelp = withDelta([day.kind === 'nodata' || day.kind === 'off' ? prodState : ''], 0);
+    const adhHelp = withDelta([statusText], 1);
+    const earnHelp = withDelta([legacy(2, '.fin-row-converted').split(' / ')[0]], 2);
     const pct = (v, g) => g > 0 ? Math.min(100, Math.max(0, (v / g) * 100)) : 0;
     const icons = {
       clock: '<svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>',

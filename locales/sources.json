@@ -4585,12 +4585,6 @@
       "app.html"
     ]
   },
-  "s_4f5f86d3": {
-    "source": "min hoy",
-    "files": [
-      "js/reports.js"
-    ]
-  },
   "s_4f8737f0": {
     "source": "y agrega una ventana con fecha, hora de inicio/fin y nivel.",
     "files": [
