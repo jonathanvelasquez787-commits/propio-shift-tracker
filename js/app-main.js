@@ -957,15 +957,35 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
     // La franja "Bloques" de Inicio va siempre abierta: no se pliega ni usa lo que se haya guardado.
     const ALWAYS_OPEN_FOLDS = new Set(['homeBlocksFold']);
 
-    // Cada <details> con id propio recupera aquí su estado guardado.
-    function applyAccordionState() {
+    // Desplegables de Reportes: arrancan abiertos y recuerdan lo que se cambie.
+    const REPORTS_OPEN_FOLDS = new Set(['rptProjectionHow', 'earningsDetailsSection', 'earningsDayBreakdown', 'earningsDayBreakdownTotal',
+      'earningsCycleBreakdown', 'earningsCycleBreakdownTotal', 'weekSummaryAccordion', 'rptMonthlyDetails', 'rptAdherenceHistory',
+      'workDayReviewDetails', 'workDayGoals', 'workDayCauses', 'workDayPauses', 'rptHoursDetails', 'rptQualityDetails', 'statsAccordion']);
+
+    // Cada <details> con id propio recupera aquí su estado guardado (o el de arranque).
+    function applyAccordionState(root = document) {
       const saved = settings.accordionState || {};
-      document.querySelectorAll('details[id]').forEach(el => {
+      const folds = [...root.querySelectorAll('details[id]')];
+      if (root !== document && root.tagName === 'DETAILS' && root.id) folds.push(root);
+      folds.forEach(el => {
         if (ALWAYS_OPEN_FOLDS.has(el.id)) { el.open = true; return; }
         if (Object.prototype.hasOwnProperty.call(saved, el.id)) {
           el.open = !!saved[el.id];
+        } else if (REPORTS_OPEN_FOLDS.has(el.id)) {
+          el.open = true;
         }
       });
+    }
+
+    function persistAccordion(el) {
+      if (!settings.accordionState || typeof settings.accordionState !== 'object') settings.accordionState = {};
+      const saved = settings.accordionState;
+      if (REPORTS_OPEN_FOLDS.has(el.id)) {
+        const current = Object.prototype.hasOwnProperty.call(saved, el.id) ? !!saved[el.id] : true;
+        if (current === el.open) return;
+      }
+      saved[el.id] = el.open;
+      saveSettingsOnly();
     }
 
     // Un solo listener por <details> (asignado una sola vez al cargar la página)
@@ -975,12 +995,21 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
           el.querySelector(':scope > summary')?.addEventListener('click', e => e.preventDefault());
           return;
         }
-        el.addEventListener('toggle', () => {
-          if (!settings.accordionState || typeof settings.accordionState !== 'object') settings.accordionState = {};
-          settings.accordionState[el.id] = el.open;
-          saveSettingsOnly();
-        });
+        el.addEventListener('toggle', () => persistAccordion(el));
       });
+    }
+
+    // Los desplegables de Reportes que se repintan por dentro vuelven a su estado al aparecer de nuevo.
+    function wireReportsFolds() {
+      document.addEventListener('toggle', event => {
+        const el = event.target;
+        if (el instanceof HTMLDetailsElement && REPORTS_OPEN_FOLDS.has(el.id)) persistAccordion(el);
+      }, true);
+      const page = document.getElementById('pageReports');
+      if (!page || typeof MutationObserver !== 'function') return;
+      new MutationObserver(records => {
+        records.forEach(rec => rec.addedNodes.forEach(node => { if (node.nodeType === 1) applyAccordionState(node); }));
+      }).observe(page, { childList: true, subtree: true });
     }
 
     // Texto "≈ L 123.45" para mostrar el equivalente en la moneda secundaria junto a un monto en
@@ -5441,7 +5470,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
 async function renderEarningsDetails(retry = false) {
   const panels = ['day', 'cycle'].map(scope => ({ scope,
     panel: document.getElementById(scope === 'day' ? 'earningsDayBreakdown' : 'earningsCycleBreakdown') }))
-    .filter(({ panel }) => panel?.open);
+    .filter(({ panel }) => panel?.open && currentPage === 'reports');
   if (!panels.length) return;
   const view = await loadDetailViews({ retry });
   for (const { scope, panel } of panels) {
@@ -6680,6 +6709,7 @@ export function render() {
       // función)
       if (page === 'reports') {
         renderReportsDashboard();
+        renderEarningsDetails();
         if (document.getElementById('workDayReviewDetails').open) openWorkDayReview();
       }
       if (page === 'paydates') renderPayDatesSection();
@@ -7220,7 +7250,7 @@ export function render() {
       }
     });
     document.getElementById('copyDayToAllBtn').addEventListener('click', copyDayToAll);
-    document.getElementById('workDayReviewDetails').addEventListener('toggle', () => { if(document.getElementById('workDayReviewDetails').open) openWorkDayReview(); });
+    document.getElementById('workDayReviewDetails').addEventListener('toggle', () => { if(document.getElementById('workDayReviewDetails').open && currentPage === 'reports') openWorkDayReview(); });
     document.getElementById('payDatesRetryBtn').addEventListener('click', () => usePayReceipts('retry'));
     document.getElementById('payDatesBody').addEventListener('click', event => {
       const button = event.target instanceof Element ? event.target.closest('[data-pay-receipt]') : null;
@@ -7896,6 +7926,7 @@ export function render() {
     applyAccordionState();
     setEarningsViewMode(earningsViewMode);
     wireAccordionPersistence();
+    wireReportsFolds();
     wireActionButtonPress();
     wireActionHop();
     wireActiveButtonKeepFilled();
