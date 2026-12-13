@@ -122,3 +122,22 @@ test('El editor conecta los bloques con Inicio y Fin al escribir, agregar y quit
   assert.match(js, /renderBlocksEditor\(current\);\n\s*fitShiftWindowToBlocks\(\{ startEdge: edges\.first, endEdge: edges\.last \}\);/);
   assert.match(js, /stampBlockRows\(\);\n\s*renderDayBar\(\);/);
 });
+
+const bloquesB = css.slice(css.indexOf('/* horario rediseño B */'), css.indexOf('/* fin horario rediseño B */'));
+
+test('El Break del Horario usa el violeta de la app y los tramos van con borde de color, sin relleno', () => {
+  assert.ok(bloquesB.length > 500);
+  assert.doesNotMatch(bloquesB, /5b6482|7b84a8|123,\s*132,\s*168/);
+  assert.match(bloquesB, /--hb-break-rgb: 192, 132, 252/);
+  assert.match(bloquesB, /\.sched-bar-seg, [^{]*\{[^}]*background: var\(--seg-bg\)[^}]*box-shadow: inset 0 0 0 2px var\(--seg-c\)/);
+  assert.match(bloquesB, /\.sched-bar-seg\[data-bar-type="break"\][^{]*\{ --seg-c: var\(--seg-break\); \}/);
+  assert.match(bloquesB, /\.sched-bk\[data-block-type="break"\] \.sched-tl-card::before \{ background: rgb\(var\(--hb-break-rgb\)\); \}/);
+});
+
+test('En tema claro el Trabajo del Horario es indigo y no se confunde con el Break', () => {
+  const claro = /html:root\.theme-light #scheduleConfigAccordion[^{]*\{([^}]*)\}/.exec(bloquesB);
+  assert.ok(claro, 'regla del tema claro');
+  assert.match(claro[1], /--hb-work-rgb: var\(--rail-work-rgb\)/);
+  assert.match(claro[1], /--hb-break-rgb: var\(--rail-break-rgb\)/);
+  assert.match(bloquesB, /@media \(prefers-color-scheme: light\) \{ html:root:not\(\.theme-dark\) #scheduleConfigAccordion[^{]*\{[^}]*--hb-work-rgb: var\(--rail-work-rgb\)/);
+});
