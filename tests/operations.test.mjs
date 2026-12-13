@@ -29,3 +29,42 @@ test('monitor verifies database readiness and the live app headers, records fail
     assert.equal(records.at(-1).p_ok,healthy);
   }
 });
+function captureErrors(t){
+  const old=console.error,lines=[];console.error=(...a)=>lines.push(a.join(' '));
+  t.after(()=>{console.error=old});return lines;
+}
+test('a failed run names the step and the database code, never the error text',async t=>{
+  const old=process.env.CRON_SECRET,oldFetch=globalThis.fetch,lines=captureErrors(t);
+  t.after(()=>{globalThis.fetch=oldFetch;if(old===undefined)delete process.env.CRON_SECRET;else process.env.CRON_SECRET=old});
+  process.env.CRON_SECRET='test-only-operations';
+  globalThis.fetch=async()=>({ok:false,status:500,text:async()=>JSON.stringify({code:'57014',message:'detail (secret-value) maria@example.com'})});
+  const res=response();await handler({method:'GET',headers:{authorization:'Bearer test-only-operations'},query:{mode:'monitor'}},res);
+  assert.equal(res.result.status,503);
+  assert.equal(res.result.body.error,'OPERATIONS_UNAVAILABLE');
+  assert.equal(res.result.body.reason,'readiness: Error OPERATIONS_DATABASE_UNAVAILABLE production_readiness http_500 code_57014');
+  assert.match(lines.at(-1),/^operations: monitor failed \(readiness: .*code_57014\)$/);
+  assert.doesNotMatch(lines.join('\n')+JSON.stringify(res.result.body),/secret-value|maria@/);
+});
+test('a failed run redacts credentials that appear in an error message',async t=>{
+  const old=process.env.CRON_SECRET,oldFetch=globalThis.fetch,lines=captureErrors(t);
+  t.after(()=>{globalThis.fetch=oldFetch;if(old===undefined)delete process.env.CRON_SECRET;else process.env.CRON_SECRET=old});
+  process.env.CRON_SECRET='test-only-operations';
+  globalThis.fetch=async url=>{
+    if(String(url).endsWith('/app'))throw new Error('refused with Bearer abc.def.ghi at https://x.test/a?token=zzz');
+    return {ok:true,text:async()=>JSON.stringify({ok:true})};
+  };
+  const res=response();await handler({method:'GET',headers:{authorization:'Bearer test-only-operations'},query:{mode:'monitor'}},res);
+  assert.equal(res.result.status,503);
+  assert.match(res.result.body.reason,/^app: Error /);
+  assert.doesNotMatch(lines.join('\n')+res.result.body.reason,/abc\.def|token=zzz/);
+});
+test('a backup without its keys fails at the config step and says so',async t=>{
+  const old={c:process.env.CRON_SECRET,k:process.env.BACKUP_PUBLIC_KEY,b:process.env.BLOB_STORE_ID},oldFetch=globalThis.fetch,lines=captureErrors(t);
+  t.after(()=>{globalThis.fetch=oldFetch;for(const [n,v] of [['CRON_SECRET',old.c],['BACKUP_PUBLIC_KEY',old.k],['BLOB_STORE_ID',old.b]]){if(v===undefined)delete process.env[n];else process.env[n]=v}});
+  process.env.CRON_SECRET='test-only-operations';delete process.env.BACKUP_PUBLIC_KEY;delete process.env.BLOB_STORE_ID;
+  globalThis.fetch=async()=>({ok:true,text:async()=>''});
+  const res=response();await handler({method:'GET',headers:{authorization:'Bearer test-only-operations'},query:{mode:'backup'}},res);
+  assert.equal(res.result.status,503);
+  assert.equal(res.result.body.reason,'config: Error BACKUP_NOT_CONFIGURED');
+  assert.equal(lines.at(-1),'operations: backup failed (config: Error BACKUP_NOT_CONFIGURED)');
+});
