@@ -1505,15 +1505,15 @@ html[data-palette]:not([data-palette="original"]) .boot-choice { border-color: v
 #scheduleConfigAccordion .sched-bar-seg[data-bar-type="break"], #confirmModal .sched-review .sched-bar-seg[data-bar-type="break"] { --seg-c: var(--seg-break); }
 #scheduleConfigAccordion .sched-bar-seg[data-bar-type="lunch"], #confirmModal .sched-review .sched-bar-seg[data-bar-type="lunch"] { --seg-c: var(--seg-lunch); }
 #scheduleConfigAccordion .sched-bar-seg .ic-svg, #confirmModal .sched-review .sched-bar-seg .ic-svg { width: 15px; height: 15px; color: var(--seg-c); stroke: var(--seg-c); }
-#scheduleConfigAccordion, #confirmModal .sched-review { --hb-work-rgb: var(--blue-rgb); --hb-break-rgb: 192, 132, 252; --hb-lunch-rgb: var(--good-rgb); --hb-break-alpha: .2; --seg-bg: rgba(255,255,255,.06); --seg-ink: #fff; --seg-work: rgb(var(--hb-work-rgb)); --seg-break: rgb(var(--hb-break-rgb)); --seg-lunch: rgb(var(--hb-lunch-rgb)); }
-html:root.theme-light #scheduleConfigAccordion, html:root.theme-light #confirmModal .sched-review { --hb-work-rgb: var(--rail-work-rgb); --hb-break-rgb: var(--rail-break-rgb); --hb-lunch-rgb: var(--rail-lunch-rgb); --hb-break-alpha: .16; --seg-bg: #fff; --seg-ink: #0f172a; }
-@media (prefers-color-scheme: light) { html:root:not(.theme-dark) #scheduleConfigAccordion, html:root:not(.theme-dark) #confirmModal .sched-review { --hb-work-rgb: var(--rail-work-rgb); --hb-break-rgb: var(--rail-break-rgb); --hb-lunch-rgb: var(--rail-lunch-rgb); --hb-break-alpha: .16; --seg-bg: #fff; --seg-ink: #0f172a; } }
+#scheduleConfigAccordion, #confirmModal .sched-review { --hb-work-rgb: var(--blue-rgb); --hb-break-rgb: 192, 132, 252; --hb-lunch-rgb: var(--good-rgb); --hb-break-alpha: .2; --hb-line: var(--line); --seg-bg: rgba(255,255,255,.06); --seg-ink: #fff; --seg-work: rgb(var(--hb-work-rgb)); --seg-break: rgb(var(--hb-break-rgb)); --seg-lunch: rgb(var(--hb-lunch-rgb)); }
+html:root.theme-light #scheduleConfigAccordion, html:root.theme-light #confirmModal .sched-review { --hb-work-rgb: var(--rail-work-rgb); --hb-break-rgb: var(--rail-break-rgb); --hb-lunch-rgb: var(--rail-lunch-rgb); --hb-break-alpha: .16; --hb-line: var(--line-2); --seg-bg: #fff; --seg-ink: #0f172a; }
+@media (prefers-color-scheme: light) { html:root:not(.theme-dark) #scheduleConfigAccordion, html:root:not(.theme-dark) #confirmModal .sched-review { --hb-work-rgb: var(--rail-work-rgb); --hb-break-rgb: var(--rail-break-rgb); --hb-lunch-rgb: var(--rail-lunch-rgb); --hb-break-alpha: .16; --hb-line: var(--line-2); --seg-bg: #fff; --seg-ink: #0f172a; } }
 #scheduleConfigAccordion .sched-daybar-ticks { position: relative; height: 16px; margin-top: -6px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; color: var(--muted); }
 #scheduleConfigAccordion .sched-bar-tick { position: absolute; top: 0; white-space: nowrap; }
 
 #scheduleConfigAccordion #blocksEditorList.sched-bk-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0; margin: 0; border: 0; background: none; }
 #scheduleConfigAccordion #blocksEditorList .sched-bk { display: block; padding: 0; margin: 0; border: 0; background: none; min-width: 0; }
-#scheduleConfigAccordion #blocksEditorList .sched-bk .sched-tl-card { position: relative; display: grid; gap: 12px; padding: 14px 14px 14px 18px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,.03); overflow: hidden; }
+#scheduleConfigAccordion #blocksEditorList .sched-bk .sched-tl-card { position: relative; display: grid; gap: 12px; padding: 14px 14px 14px 18px; border-radius: 16px; border: 1px solid var(--hb-line); background: rgba(255,255,255,.03); overflow: hidden; }
 #scheduleConfigAccordion #blocksEditorList .sched-bk .sched-tl-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: rgb(var(--hb-work-rgb)); }
 #scheduleConfigAccordion #blocksEditorList .sched-bk[data-block-type="break"] .sched-tl-card::before { background: rgb(var(--hb-break-rgb)); }
 #scheduleConfigAccordion #blocksEditorList .sched-bk[data-block-type="lunch"] .sched-tl-card::before { background: rgb(var(--good-rgb)); }
@@ -1540,7 +1540,7 @@ html:root.theme-light #scheduleConfigAccordion, html:root.theme-light #confirmMo
 #scheduleConfigAccordion .sched-bk-field input[type="time"] { -webkit-appearance: none; appearance: none; }
 #scheduleConfigAccordion .sched-bk-field input[type="time"]::-webkit-datetime-edit { padding: 0; }
 #scheduleConfigAccordion .sched-bk-field input[type="time"]::-webkit-datetime-edit-fields-wrapper { padding: 0; }
-#scheduleConfigAccordion #blocksEditorList .sched-bk-field { position: relative; gap: 0; height: 46px; box-sizing: border-box; padding: 6px 4px 0; border: 1px solid var(--line); border-radius: 11px; background: var(--panel-2); }
+#scheduleConfigAccordion #blocksEditorList .sched-bk-field { position: relative; gap: 0; height: 46px; box-sizing: border-box; padding: 6px 4px 0; border: 1px solid var(--hb-line); border-radius: 11px; background: var(--panel-2); }
 #scheduleConfigAccordion #blocksEditorList .sched-bk-field > span { font-size: 9px; line-height: 1; text-align: center; }
 #scheduleConfigAccordion #blocksEditorList .sched-bk-field input, #scheduleConfigAccordion #blocksEditorList label.sched-bk-field > input { height: 24px; padding: 2px 0 0; border: 0; background: transparent; }
 #scheduleConfigAccordion #blocksEditorList .sched-bk .sched-tl-card { gap: 10px; }

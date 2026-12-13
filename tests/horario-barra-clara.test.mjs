@@ -141,3 +141,13 @@ test('En tema claro el Trabajo del Horario es indigo y no se confunde con el Bre
   assert.match(claro[1], /--hb-break-rgb: var\(--rail-break-rgb\)/);
   assert.match(bloquesB, /@media \(prefers-color-scheme: light\) \{ html:root:not\(\.theme-dark\) #scheduleConfigAccordion[^{]*\{[^}]*--hb-work-rgb: var\(--rail-work-rgb\)/);
 });
+
+test('En tema claro las lineas de las tarjetas y casillas de bloque usan el tono firme', () => {
+  assert.match(bloquesB, /--hb-line: var\(--line\);/);
+  const claro = /html:root\.theme-light #scheduleConfigAccordion[^{]*\{([^}]*)\}/.exec(bloquesB);
+  assert.ok(claro, 'regla del tema claro');
+  assert.match(claro[1], /--hb-line: var\(--line-2\)/);
+  assert.match(bloquesB, /@media \(prefers-color-scheme: light\) \{ html:root:not\(\.theme-dark\) #scheduleConfigAccordion[^{]*\{[^}]*--hb-line: var\(--line-2\)/);
+  assert.match(bloquesB, /\.sched-bk \.sched-tl-card \{[^}]*border: 1px solid var\(--hb-line\)/);
+  assert.match(bloquesB, /\.sched-bk-field \{[^}]*border: 1px solid var\(--hb-line\)/);
+});
