@@ -110,7 +110,9 @@ test('reportes compacto: Hoy usa el estilo chico de Mi avance en pantalla angost
   assert.doesNotMatch(js, /rptChartFill|linearGradient/);
   assert.match(js, /fill="var\(--rpt-blue\)" fill-opacity="\.12"/);
   assert.doesNotMatch(js, /translateText\('min hoy'\)/);
-  assert.match(js, /const earnHelp = withDelta\(\[legacy\(2, '\.fin-row-converted'\)\.split\(' \/ '\)\[0\]\], 2\);/);
+  assert.match(js, /const earnFoot = statusText \? '' : legacy\(2, '\.gh-goal-foot'\);/);
+  assert.match(js, /const earnHelp = earnFoot \? \[\[earnHead, earnFoot\]\.join\(' · '\), legacy\(2, '\.rpt-goal-delta'\)\] : withDelta\(\[earnHead\], 2\);/);
+  assert.match(js, /<div class="rpt-kpi-help">\$\{helpHtml\(help\)\}<\/div>/);
 });
 
 test('reportes compacto 2: Ciclo, Semana y Detalle usan tarjetas chicas en pantalla angosta y el titulo sin emoji', () => {

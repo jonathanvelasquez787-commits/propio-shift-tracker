@@ -774,7 +774,10 @@ export function renderReportsDashboard() {
     const prodState = day.kind === 'nodata' ? translateText('sin registros') : day.kind === 'off' ? translateText('día libre') : legacy(0, '.gh-goal-foot');
     const prodHelp = withDelta([day.kind === 'nodata' || day.kind === 'off' ? prodState : ''], 0);
     const adhHelp = withDelta([statusText], 1);
-    const earnHelp = withDelta([legacy(2, '.fin-row-converted').split(' / ')[0]], 2);
+    const earnHead = legacy(2, '.fin-row-converted').split(' / ')[0];
+    const earnFoot = statusText ? '' : legacy(2, '.gh-goal-foot');
+    const earnHelp = earnFoot ? [[earnHead, earnFoot].join(' · '), legacy(2, '.rpt-goal-delta')] : withDelta([earnHead], 2);
+    const helpHtml = (help) => (Array.isArray(help) ? help : [help]).filter(Boolean).map(escapeHtml).join('<br>');
     const pct = (v, g) => g > 0 ? Math.min(100, Math.max(0, (v / g) * 100)) : 0;
     const icons = {
       clock: '<svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>',
@@ -787,7 +790,7 @@ export function renderReportsDashboard() {
         <span class="rpt-kpi-ico">${icon}</span>
         <div class="rpt-kpi-body"><div class="rpt-kpi-label">${label}</div><div class="rpt-kpi-val">${value} <span>${goal}</span></div></div>
         <div class="rpt-kpi-bar"><div style="width:${percent}%;"></div></div>
-        <div class="rpt-kpi-help">${escapeHtml(help)}</div>
+        <div class="rpt-kpi-help">${helpHtml(help)}</div>
       </div>`;
     kpisEl.innerHTML = [
       kpiCard('blue', icons.clock, translateText('Productividad'), formatMinutes(kpi.productiveMin), `/ ${formatMinutes(goalMin)} min`, pct(kpi.productiveMin, goalMin), prodHelp),
