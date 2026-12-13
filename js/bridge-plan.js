@@ -1012,27 +1012,40 @@ export function getWorkSessionStatus() {
 
 export function getPropioBridgePlan() {
   if (!localStorageRevision.isCurrent()) return null;
-  const day = new Date(), accountingDay = state.shiftStartedAt && !state.shiftEndedAt ? todayCallDateKey(new Date(state.shiftStartedAt)) : todayCallDateKey(day);
-  const planned = getShiftWindow(accountingDay), forced = getDayNote(accountingDay)?.forcedStatus;
+  const day = new Date(), today = todayCallDateKey(day);
+  // Horario planeado de un día, ya corrido por la llegada tarde si así está configurado.
+  const windowOf = dayKey => {
+    const planned = getShiftWindow(dayKey);
+    const base = callDateToDate(dayKey) || day, start = dateAtTime(base, planned.start), end = dateAtTime(base, planned.end);
+    if (end <= start) end.setDate(end.getDate() + 1);
+    const effectiveStart = settings.lateArrivalMode === 'shift' ? dayShiftBounds(dayKey).start?.getTime() : NaN;
+    if (Number.isFinite(effectiveStart) && effectiveStart > start.getTime()) {
+      const delay = Math.floor((effectiveStart - start.getTime()) / 60000) * 60000;
+      start.setTime(start.getTime() + delay); end.setTime(end.getTime() + delay);
+    }
+    return { off: planned.off, start, end };
+  };
+  const freelanceOn = dayKey => settings.freelancer?.enabled === true && !(settings.freelancer.since && callDateToDate(settings.freelancer.since) > callDateToDate(dayKey));
+  const open = Boolean(state.shiftStartedAt && !state.shiftEndedAt);
+  let accountingDay = open ? todayCallDateKey(new Date(state.shiftStartedAt)) : today;
+  // Un turno que quedó abierto de un día anterior, con su horario ya pasado, no manda sobre la automatización de hoy.
+  const stale = accountingDay !== today && !freelanceOn(today) && day >= windowOf(accountingDay).end;
+  if (stale) accountingDay = today;
+  const { off, start, end } = windowOf(accountingDay), forced = getDayNote(accountingDay)?.forcedStatus;
   // Modo freelancer: sin horario planeado, la ventana es el turno real abierto (la automatización del puente
   // no debe esperar ni cortar según un horario que el usuario ya no usa).
-  const freelance = settings.freelancer?.enabled === true && !(settings.freelancer.since && callDateToDate(settings.freelancer.since) > callDateToDate(accountingDay));
+  const freelance = freelanceOn(accountingDay);
   if (freelance && !state.shiftStartedAt) return null;
-  if (!freelance && (forced === 'off' || (planned.off && forced !== 'work'))) return null;
-  const base = callDateToDate(accountingDay) || day, start = dateAtTime(base, planned.start), end = dateAtTime(base, planned.end);
-  if (end <= start) end.setDate(end.getDate() + 1);
-  const activeStart = state.shiftStartedAt && !state.shiftEndedAt ? Date.parse(state.shiftStartedAt) : NaN;
-  const effectiveStart = settings.lateArrivalMode === 'shift' ? dayShiftBounds(accountingDay).start?.getTime() : NaN;
-  if (Number.isFinite(effectiveStart) && effectiveStart > start.getTime()) {
-    const delay = Math.floor((effectiveStart - start.getTime()) / 60000) * 60000;
-    start.setTime(start.getTime() + delay); end.setTime(end.getTime() + delay);
-  }
+  if (!freelance && (forced === 'off' || (off && forced !== 'work'))) return null;
+  const activeStart = open && !stale ? Date.parse(state.shiftStartedAt) : NaN;
   if (freelance) {
     start.setTime(Date.parse(state.shiftStartedAt));
     end.setTime(start.getTime() + 86400000);
   }
+  // Una pausa que quedó corriendo junto con ese turno viejo tampoco cuenta; una empezada hoy sí.
+  const activePause = stale && state.activePause && todayCallDateKey(new Date(state.activePause.startedAt)) !== today ? null : state.activePause;
   const since = Number.isFinite(activeStart) && activeStart < end.getTime() ? Math.min(activeStart, start.getTime()) : start.getTime();
-  const pauseDuration = state.activePause ? referenceDurationMinForActivePause(currentShiftAccountingDayKey(day)) : null;
+  const pauseDuration = activePause ? referenceDurationMinForActivePause(stale ? today : currentShiftAccountingDayKey(day)) : null;
   const lastPause = state.pauseHistory.filter(pause => Date.parse(pause.endedAt) >= since && Date.parse(pause.endedAt) <= day.getTime())
     .sort((a, b) => Date.parse(b.endedAt) - Date.parse(a.endedAt))[0];
   const takenPauses = state.pauseHistory.filter(pause => ['break','lunch'].includes(String(pause.type).toLowerCase()) &&
@@ -1066,7 +1079,7 @@ export function getPropioBridgePlan() {
       .sort((a, b) => Date.parse(b) - Date.parse(a))[0] || null,
     hasCall: Boolean(state.activeCall) || calls.some(call => Date.parse(call.startISO) >= since && Date.parse(call.startISO) < end.getTime()),
     ended: Boolean(state.shiftEndedAt && Date.parse(state.shiftEndedAt) >= start.getTime()),
-    pause: state.activePause ? { type: state.activePause.type, startedAt: state.activePause.startedAt,
-      endsAt: Number.isFinite(pauseDuration) && pauseDuration > 0 ? new Date(Date.parse(state.activePause.startedAt) + pauseDuration * 60000).toISOString() : null } : null,
+    pause: activePause ? { type: activePause.type, startedAt: activePause.startedAt,
+      endsAt: Number.isFinite(pauseDuration) && pauseDuration > 0 ? new Date(Date.parse(activePause.startedAt) + pauseDuration * 60000).toISOString() : null } : null,
     lastPause: lastPause ? { type: lastPause.type, startedAt: lastPause.startedAt, endedAt: lastPause.endedAt } : null };
 }

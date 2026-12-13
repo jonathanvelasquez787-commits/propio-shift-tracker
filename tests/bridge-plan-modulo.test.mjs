@@ -100,3 +100,29 @@ test('un break o lunch ya tomado antes de la hora planeada ya no se espera, aunq
   load({ now: at(16, 12, 30), state: { ...shift, pauseHistory: [brief('lunch', [12, 0], 5 * 60000)] } });
   try { assert.deepEqual(starts(getPropioBridgePlan()), ['break 9:10', 'break 11:40']); } finally { done(); }
 });
+
+test('un turno que quedo abierto de un dia anterior no frena la disponibilidad de hoy', () => {
+  const view = plan => plan && { startAt: plan.startAt, endAt: plan.endAt, scheduledPauses: plan.scheduledPauses, hasCall: plan.hasCall,
+    ended: plan.ended, pause: plan.pause, lastPause: plan.lastPause, lastCallEndedAt: plan.lastCallEndedAt };
+  const planFor = input => { load(input); try { return getPropioBridgePlan(); } finally { done(); } };
+  const calls = [{ id: 'ayer', startISO: at(16, 9).toISOString(), endISO: at(16, 9, 10).toISOString() }];
+  for (const lateArrivalMode of ['anchor', 'shift']) {
+    const settings = { lateArrivalMode }, clean = planFor({ now: at(17, 10), settings, calls });
+    for (const [hour, activePause] of [[7, null], [14, null], [7, { type: 'break', startedAt: at(16, 14, 30).toISOString() }]]) {
+      const plan = planFor({ now: at(17, 10), settings, calls, state: { shiftStartedAt: at(16, hour).toISOString(), activePause } });
+      assert.deepEqual(view(plan), view(clean), `${lateArrivalMode} ${hour} ${activePause?.type}`);
+      assert.ok(validateBridgePlan({ ...plan, acwVerified: true }, at(17, 10).getTime()));
+    }
+  }
+  // El turno viejo se abrio en un dia libre (domingo 22): el lunes vuelve a haber plan.
+  const monday = planFor({ now: at(23, 10), state: { shiftStartedAt: at(22, 9).toISOString() } });
+  assert.equal(monday.startAt, at(23, 7).toISOString());
+  // Una pausa empezada hoy sigue contando aunque el turno sea viejo.
+  const paused = planFor({ now: at(17, 10), state: { shiftStartedAt: at(16, 7).toISOString(), activePause: { type: 'break', startedAt: at(17, 9, 55).toISOString() } } });
+  assert.equal(paused.pause.startedAt, at(17, 9, 55).toISOString());
+  // Un turno que cruza la medianoche y aun esta en horario sigue siendo el de ayer.
+  const night = { start: '22:00', end: '06:00', off: false, blocks: [] };
+  const weeklySchedule = Object.fromEntries(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map(day => [day, night]));
+  const running = planFor({ now: at(17, 2), settings: { weeklySchedule }, state: { shiftStartedAt: at(16, 22).toISOString() } });
+  assert.equal(running.startAt, at(16, 22).toISOString());
+});
