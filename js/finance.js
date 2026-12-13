@@ -2,7 +2,7 @@ import { ui, translateText, translateMarkup, displayLocale } from './i18n.js';
 // app-main.js inyecta los helpers; app-context.js mantiene el estado compartido.
 import { settings, calls } from './app-context.js';
 import { configureFinancePlanning, captureFinanceDetails, financeAmountInputHtml, clearFinanceAmountDraft, financeReservationSign, financeInputUsd, financeInputValue } from './finance-planning.js';
-import { financeBudgetPeriod, financeReservationPlan } from './finance-plan-model.js';
+import { financeBudgetPeriod, financeReservationPlan, validFinanceSpent } from './finance-plan-model.js';
 import { loadDetailViews } from './detail-views-loader.js';
 
 let money, convertedAmountText, iconHtml, escapeHtml, toast, appConfirm, openModal, closeModal, render;
@@ -48,6 +48,7 @@ export function configureFinanceContext(context) {
   financeContext=context;
   financeRowEditor = null;
   financeCategoryEditor = null;
+  financeSpentEditor = null;
   ({ money, convertedAmountText, iconHtml, escapeHtml, toast, appConfirm, openModal, closeModal,
     saveSettingsOnly, makeLocalId, parseMoney, usdCeilFromCurrencyAmount, higherRateBonusForCalls,
     renderEmojiPicker, render } = context);
@@ -125,9 +126,22 @@ function financeTotalAssigned() {
   });
   return total;
 }
+function financeSpentOutsideRecords() {
+  const seen = new Set();
+  return (Array.isArray(settings.financeSpentOutside) ? settings.financeSpentOutside : []).filter(record => {
+    if (!validFinanceSpent(record) || seen.has(record.id)) return false;
+    seen.add(record.id);
+    return true;
+  });
+}
+function financeSpentOutsideTotal() {
+  return financeSpentOutsideRecords().reduce((sum, record) => sum + record.usd, 0);
+}
 function financeAvailableBalance() {
-  const available = financeTotalEarningsAllTime() - financeTotalAssigned();
-  return available < 0 && available >= -0.004 ? 0 : available;
+  const spent = financeSpentOutsideTotal();
+  const available = financeTotalEarningsAllTime() - financeTotalAssigned() - spent;
+  // Si se borran llamadas y las ganancias quedan por debajo de lo ya gastado fuera, el Disponible se queda en $0 (nunca negativo).
+  return available < 0 && (available >= -0.004 || spent > 0) ? 0 : available;
 }
 
 // Todas las categorías con filas guardadas: las 7 fijas + las propias del usuario. Ya no alcanza
@@ -242,6 +256,7 @@ let financeEditingRowId = null;
 let financeEditingCatId = null;
 let financeRowEditor = null;
 let financeCategoryEditor = null;
+let financeSpentEditor = null;
 function financeGuard(target) {
   return {owner:settings, signature:JSON.stringify(target), consumed:false};
 }
@@ -404,6 +419,9 @@ export function renderFinanceSection() {
   availableAmtEl.textContent = money(available);
   const availableConvertedEl = document.getElementById('financeAvailableConverted');
   if (availableConvertedEl) availableConvertedEl.textContent = convertedAmountText(available);
+  const spentBtn = document.getElementById('financeSpentBtn');
+  if (spentBtn) spentBtn.disabled = !(available > 0.004);
+  renderFinanceSpentLine();
 
   const autoFillInput = document.getElementById('financeAutoFillInput');
   if (autoFillInput) autoFillInput.checked = !!settings.financeAutoFill;
@@ -548,7 +566,7 @@ export function financeApplySignedAmount(catId, rowId, rawAmount, sign) {
 function financeTrimAssignmentsToEarnings() {
   const earnings = Math.max(0, financeTotalEarningsAllTime());
   let assigned = financeTotalAssigned();
-  let deficit = assigned - earnings;
+  let deficit = assigned + financeSpentOutsideTotal() - earnings;
   if (deficit <= 0.004) return false;
 
   // La cascada llena primero Gastos por prioridad y después Metas. Si las ganancias bajan por una
@@ -610,6 +628,87 @@ export function updateFinanceAutoFillSetting(checked) {
   }
 }
 
+// Dinero que ya se gastó fuera de la app: baja el Disponible sin tocar llamadas, ganancias ni reservas.
+function renderFinanceSpentLine() {
+  const line = document.getElementById('financeSpentLine');
+  if (!line) return;
+  const records = financeSpentOutsideRecords();
+  const total = records.reduce((sum, record) => sum + record.usd, 0);
+  const converted = convertedAmountText(total) ? ` (${convertedAmountText(total)})` : '';
+  const html = records.length
+    ? ui`Gastado fuera de la app: <strong>${money(total)}</strong>${converted} <span class="fin-spent-sep">·</span> <button class="fin-spent-undo" id="financeSpentUndoBtn" type="button">Deshacer</button>`
+    : '';
+  line.hidden = !records.length;
+  if (line.dataset?.sig !== html) {
+    line.innerHTML = html;
+    if (line.dataset) line.dataset.sig = html;
+  }
+}
+
+function financeSpentPreviewText(usd) {
+  const converted = Number.isFinite(usd) && usd > 0 ? convertedAmountText(usd) : '';
+  return [converted, `${translateText('Disponible ahora:')} ${money(financeAvailableBalance())}`].filter(Boolean).join(' · ');
+}
+
+export function updateFinanceSpentPreview() {
+  const input = document.getElementById('financeSpentAmountInput');
+  const note = document.getElementById('financeSpentNote');
+  if (!input || !note) return;
+  note.textContent = financeSpentPreviewText(parseAllocationAmount(input.value));
+}
+
+export function openFinanceSpentModal() {
+  const available = financeAvailableBalance();
+  if (!(available > 0.004)) { toast(translateText('No hay Disponible para quitar')); return false; }
+  financeSpentEditor = { owner: settings };
+  document.getElementById('financeSpentAmountInput').value = (Math.round(available * 100) / 100).toFixed(2);
+  updateFinanceSpentPreview();
+  openModal('financeSpentModal');
+  return true;
+}
+
+function financeSaveSpentOutside(next, failureText) {
+  const previous = settings.financeSpentOutside;
+  const owner = settings;
+  settings.financeSpentOutside = next;
+  if (saveSettingsOnly() === false) {
+    if (settings === owner) { if (previous === undefined) delete settings.financeSpentOutside; else settings.financeSpentOutside = previous; }
+    toast(failureText, {persistenceFailure:true});
+    return false;
+  }
+  return true;
+}
+
+export function saveFinanceSpentModal() {
+  const editor = financeSpentEditor;
+  if (!editor || editor.owner !== settings) { financeSpentEditor = null; closeModal('financeSpentModal'); return false; }
+  const parsed = parseAllocationAmount(document.getElementById('financeSpentAmountInput').value);
+  const usd = Math.round(parsed * 100) / 100;
+  if (!(usd > 0) || usd > 1e9) { toast(translateText('Ingresa un monto mayor a 0')); return false; }
+  const available = financeAvailableBalance();
+  if (Math.round(usd * 100) > Math.round(available * 100)) {
+    toast(ui`Solo tienes ${money(Math.max(0, available))} en Disponible.`);
+    return false;
+  }
+  const record = { id: makeLocalId(), usd, at: new Date().toISOString() };
+  if (!financeSaveSpentOutside([...financeSpentOutsideRecords(), record], translateText('No se quitó del Disponible porque no se pudo guardar.'))) return false;
+  financeSpentEditor = null;
+  closeModal('financeSpentModal');
+  render();
+  toast(ui`Quitaste ${money(usd)}${convertedAmountText(usd) ? ` (${convertedAmountText(usd)})` : ''} del Disponible.`);
+  return true;
+}
+
+export function financeUndoSpentOutside() {
+  const records = financeSpentOutsideRecords();
+  const last = records.at(-1);
+  if (!last) return false;
+  if (!financeSaveSpentOutside(records.slice(0, -1), translateText('No se deshizo porque no se pudo guardar.'))) return false;
+  render();
+  toast(ui`Se deshizo: ${money(last.usd)}${convertedAmountText(last.usd) ? ` (${convertedAmountText(last.usd)})` : ''} vuelve al Disponible.`);
+  return true;
+}
+
 export function financeResetRow(catId, rowId) {
   const row = financeFindRow(catId, rowId);
   if (!row) return;
@@ -630,7 +729,7 @@ export async function reviewFinanceAction(kind,catId,rowId,checked=true) {
   if(settings!==owner)return false;
   if(!view){toast(translateText('No se pudo cargar el detalle. Cerrá y abrí esta sección para reintentar.'));return false;}
   const context={ui,translateText,escapeHtml,money,convertedInline:financeConvertedInline,appConfirm,toast,openModal,displayLocale,
-    signature:()=>JSON.stringify([settings.financeCategories,settings.financeAutoFill,settings.financePayments,financeTotalEarningsAllTime()]),
+    signature:()=>JSON.stringify([settings.financeCategories,settings.financeAutoFill,settings.financePayments,settings.financeSpentOutside,financeTotalEarningsAllTime()]),
     valid:()=>settings===owner&&financeContext.canPersistLocalChanges()};
   if(kind==='inspect')return view.openFinanceDistribution(context,{report:settings.financeLastDistribution});
   if(kind==='reset'){

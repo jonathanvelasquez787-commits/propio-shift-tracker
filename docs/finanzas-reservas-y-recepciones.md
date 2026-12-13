@@ -15,8 +15,12 @@ Editar nombre/objetivo ya no modifica período ni comportamiento del importe.
 Las metas diarias se siguen administrando desde Ajustes.
 
 Reservar aparta ganancias; no representa un pago ni un depósito bancario.
-El disponible sigue siendo ganancias menos reservas. Las reservas no se
-reinician al cambiar el mes. Sumar aparta; Restar devuelve al Disponible.
+El disponible es ganancias menos reservas menos lo gastado fuera de la app
+(«Ya lo gasté», settings.financeSpentOutside). Esa resta no cambia llamadas,
+ganancias, reservas ni Fechas de pago; Deshacer quita el último registro y
+«Reiniciar todos los datos» lo borra con la casilla Finanzas. Si se borran
+llamadas y las ganancias quedan por debajo de lo gastado, el Disponible se
+queda en $0. Las reservas no se reinician al cambiar el mes. Sumar aparta; Restar devuelve al Disponible.
 La entrada conserva USD/moneda secundaria y su confirmación Aplicar ajuste.
 
 El reparto sigue el orden de Gastos y luego Metas, con sus flechas de prioridad.

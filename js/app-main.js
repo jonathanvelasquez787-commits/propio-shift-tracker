@@ -13,7 +13,7 @@ import { markGoalMet, keepGoalCelebration } from './goal-celebration.js';
 import { settingsWithinBudget, reportLocalPersistenceFailure, readMeta, jsonbBytes, preserveRecoveryCopy, listRecoveryCopies } from './sync.js';
 // Boot importa este módulo solo después de verificar la sesión e hidratar sus datos.
 
-import { FINANCE_CATEGORIES, FINANCE_CUSTOM_CATEGORY_PALETTE, financeRowIsMeta, renderFinanceSection, renderFinancePreview, financeGastosSummary, setFinanceTab, syncFinanceRowTargetFields, financeConvertedInline, financeConvertedNote, financeSwapPriority, financeFindRow, financeApplySignedAmount, reviewFinanceAction, financeToggleManualPaid, financeDeleteRow, openFinanceRowModal, saveFinanceRowModal, selectFinanceCategoryChip, openFinanceNewCatPanel, closeFinanceNewCatPanel, createFinanceCategory, financeDeleteCategory, updateFinanceTotalsScrollHint, financeRunAutoFillCascade, configureFinanceContext } from './finance.js';
+import { FINANCE_CATEGORIES, FINANCE_CUSTOM_CATEGORY_PALETTE, financeRowIsMeta, renderFinanceSection, renderFinancePreview, financeGastosSummary, setFinanceTab, syncFinanceRowTargetFields, financeConvertedInline, financeConvertedNote, financeSwapPriority, financeFindRow, financeApplySignedAmount, reviewFinanceAction, financeToggleManualPaid, financeDeleteRow, openFinanceRowModal, saveFinanceRowModal, selectFinanceCategoryChip, openFinanceNewCatPanel, closeFinanceNewCatPanel, createFinanceCategory, financeDeleteCategory, updateFinanceTotalsScrollHint, financeRunAutoFillCascade, configureFinanceContext, openFinanceSpentModal, saveFinanceSpentModal, updateFinanceSpentPreview, financeUndoSpentOutside } from './finance.js';
 
 import {
   REPORTS_MONTHLY_PAGE_SIZE,
@@ -3924,7 +3924,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       return useSnapshotTools('confirmReplacement', 'reset', () => {
         if (!canPersistLocalChanges()) return false;
         // Pantalla "Reiniciar todos los datos": 9 casillas. Lo que no se marca se conserva.
-        const FINANCE_SETTING_KEYS = ['financeCategories', 'financeAutoFill', 'financeLastDistribution', 'financePayments', 'financePlanning', 'customFinanceCategories', 'payReceipts'];
+        const FINANCE_SETTING_KEYS = ['financeCategories', 'financeAutoFill', 'financeLastDistribution', 'financePayments', 'financePlanning', 'customFinanceCategories', 'payReceipts', 'financeSpentOutside'];
         const SCHEDULE_SETTING_KEYS = ['shiftStart', 'shiftEnd', 'lateArrivalMode', 'weeklySchedule', 'scheduleOverridesByWeek', 'adherenceGraceMin', 'freelancer', 'scheduleHistoryByDay'];
         const GOALS_SETTING_KEYS = ['productiveGoalMin', 'earningsGoal', 'adherenceGoalPct', 'acwMaxGoalMin', 'cycleGoalOverrides', 'yearGoalOverrides', 'dailyGoalOverrides', 'historyStartDateOverride'];
         const PROFILE_SETTING_KEYS = ['userName', 'userEmoji', 'onboarded'];
@@ -7761,6 +7761,8 @@ export function render() {
       }
       const deleteBtn = e.target.closest('[data-fin-delete]');
       if (deleteBtn) { financeDeleteRow(deleteBtn.getAttribute('data-fin-cat'), deleteBtn.getAttribute('data-fin-delete')); return; }
+      if (e.target.closest('#financeSpentBtn')) { openFinanceSpentModal(); return; }
+      if (e.target.closest('#financeSpentUndoBtn')) { financeUndoSpentOutside(); return; }
       if (e.target.closest('#addFinanceGastoBtn')) { openFinanceRowModal('gasto'); return; }
       if (e.target.closest('#addFinanceMetaBtn')) { openFinanceRowModal('meta'); return; }
     });
@@ -7771,6 +7773,9 @@ export function render() {
     });
     document.getElementById('financeAutoFillInput').addEventListener('change', e => { const checked=e.target.checked;e.target.checked=!!settings.financeAutoFill;reviewFinanceAction('auto',null,null,checked); });
     wireFinancePlanning();
+    document.getElementById('financeSpentSaveBtn').addEventListener('click', saveFinanceSpentModal);
+    document.getElementById('financeSpentAmountInput').addEventListener('input', updateFinanceSpentPreview);
+    document.getElementById('financeSpentAmountInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveFinanceSpentModal(); } });
     document.getElementById('saveDayNoteBtn').addEventListener('click', saveDayNoteFromModal);
     document.getElementById('clearDayNoteBtn').addEventListener('click', clearDayNoteFromModal);
     document.getElementById('saveCallEditBtn').addEventListener('click', saveCallEditor);

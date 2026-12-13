@@ -3642,3 +3642,34 @@ html:root #pageReports .wk-row-right{display:block}
 }
 }
 /* fin reportes compacto 2 */
+
+/* ya lo gaste */
+html:root .fin-spent-btn{flex:0 0 auto;margin:0;padding:1px 10px;border:1px solid currentColor;border-radius:999px;background:transparent;color:var(--cyan);font-family:inherit;font-size:11px;font-weight:800;line-height:16px;white-space:nowrap;cursor:pointer}
+html:root .fin-spent-btn:disabled{opacity:.4;cursor:not-allowed}
+html:root .fin-spent-line{margin:0;font-size:11px;font-weight:600;line-height:16px;color:var(--muted)}
+html:root .fin-spent-line[hidden]{display:none}
+html:root .fin-spent-line strong{color:var(--text);font-weight:800}
+html:root .fin-spent-undo{margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+html:root .fin-spent-sep{margin:0 3px}
+html:root:not(.theme-dark) .fin-spent-btn{color:var(--accent-blue-2)}
+html:root[data-palette]:not([data-palette="original"]) .fin-spent-btn{color:var(--cyan)}
+@media (min-width:761px){
+#financeSection .fin-top .fin-available-card>div{grid-template-columns:minmax(0,1fr) auto auto}
+#financeSection .fin-top .fin-available-label{grid-column:1;grid-row:1}
+#financeSection .fin-top .fin-spent-btn{grid-column:2;grid-row:1;align-self:center}
+#financeSection .fin-top .fin-available-amt{grid-column:3;grid-row:1}
+#financeSection .fin-top .fin-available-converted{grid-column:3;grid-row:2}
+}
+@media (max-width:479px){
+html:root #financeSection .fin-top .fin-available-card>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:8px}
+html:root #financeSection .fin-top .fin-available-label{grid-column:1;grid-row:1;flex:none}
+html:root #financeSection .fin-top .fin-available-amt{grid-column:2;grid-row:1}
+html:root #financeSection .fin-top .fin-available-converted{grid-column:1;grid-row:2;text-align:left;margin:2px 0 0}
+html:root #financeSection .fin-top .fin-spent-btn{grid-column:2;grid-row:2;justify-self:end;align-self:center;margin-top:2px}
+}
+#financeSpentModal .mc-modal-head{align-items:center;justify-content:flex-start}
+#financeSpentModal .mc-modal-head>div:not(.mc-header-icon){flex:1 1 auto;min-width:0}
+#financeSpentAmountInput{-moz-appearance:textfield;appearance:textfield}
+#financeSpentAmountInput::-webkit-outer-spin-button,#financeSpentAmountInput::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#financeSpentNote{margin:4px 0 0}
+#financeSpentModal .mc-info-box{margin-top:15px}

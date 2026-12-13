@@ -253,6 +253,12 @@
       "js/shift-work-review.js"
     ]
   },
+  "s_04a978ba": {
+    "source": "Ya lo gasté",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_04ace283": {
     "source": "Exceso sobre el presupuesto",
     "files": [
@@ -1345,6 +1351,12 @@
       "js/shift-work-review.js"
     ]
   },
+  "s_17e91e86": {
+    "source": "Gastado fuera de la app:",
+    "files": [
+      "js/finance.js"
+    ]
+  },
   "s_1812ab98": {
     "source": "Selecciona un hueco para ver su detalle.",
     "files": [
@@ -1548,6 +1560,12 @@
       "js/reinforcement-feedback.js"
     ]
   },
+  "s_1abe976d": {
+    "source": "Quitar del Disponible",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_1ac10006": {
     "source": "Qué hace cada parte de la app y cómo configurarla — sección por sección.",
     "files": [
@@ -1625,6 +1643,12 @@
     "source": "Borrar mi cuenta",
     "files": [
       "js/boot.js"
+    ]
+  },
+  "s_1c4aafc4": {
+    "source": "Baja el Disponible. No toca tus ganancias.",
+    "files": [
+      "app.html"
     ]
   },
   "s_1c54ef8f": {
@@ -2452,6 +2476,12 @@
     "source": "6:00 am – 2:00 pm",
     "files": [
       "app.html"
+    ]
+  },
+  "s_2ae847fc": {
+    "source": "Quitaste {{v0}}{{v1}} del Disponible.",
+    "files": [
+      "js/finance.js"
     ]
   },
   "s_2af2e5a4": {
@@ -3455,6 +3485,12 @@
       "js/theme-palettes.js"
     ]
   },
+  "s_3af086e9": {
+    "source": "Tus llamadas, ganancias y reservas no cambian.",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_3af60135": {
     "source": "Traer de Propio",
     "files": [
@@ -4295,6 +4331,12 @@
     "source": "La extensión no inicia disponibilidad después de finalizar el turno o su horario.",
     "files": [
       "js/automation-ui.js"
+    ]
+  },
+  "s_4a96761d": {
+    "source": "No se quitó del Disponible porque no se pudo guardar.",
+    "files": [
+      "js/finance.js"
     ]
   },
   "s_4a9731c6": {
@@ -5910,6 +5952,12 @@
       "js/session-switch.js"
     ]
   },
+  "s_671d59ff": {
+    "source": "No hay Disponible para quitar",
+    "files": [
+      "js/finance.js"
+    ]
+  },
   "s_67b16dea": {
     "source": "Meta general, todos los días",
     "files": [
@@ -7322,6 +7370,12 @@
     "source": "Toca para ver el detalle.",
     "files": [
       "js/app-main.js"
+    ]
+  },
+  "s_7eec164b": {
+    "source": "Se deshizo: {{v0}}{{v1}} vuelve al Disponible.",
+    "files": [
+      "js/finance.js"
     ]
   },
   "s_7eee82f2": {
@@ -8899,6 +8953,12 @@
     "source": "(día siguiente)",
     "files": [
       "js/shift-work-review.js"
+    ]
+  },
+  "s_97760482": {
+    "source": "Deshacer",
+    "files": [
+      "js/finance.js"
     ]
   },
   "s_9777dc94": {
@@ -11022,6 +11082,12 @@
       "js/reinforcement-feedback.js"
     ]
   },
+  "s_bcb10e9b": {
+    "source": "No se deshizo porque no se pudo guardar.",
+    "files": [
+      "js/finance.js"
+    ]
+  },
   "s_bcb17372": {
     "source": "Suena mientras la pestaña esté abierta, con una pausa REAL ya en curso. 0 min = desactivado. Variables disponibles en el mensaje:",
     "files": [
@@ -12549,6 +12615,12 @@
       "js/call-recovery.js"
     ]
   },
+  "s_d7bf2c12": {
+    "source": "¿Cuánto? (USD)",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_d7cca889": {
     "source": "Horario",
     "files": [
@@ -13223,6 +13295,12 @@
       "js/finance-review.js"
     ]
   },
+  "s_e17a84e3": {
+    "source": "Disponible ahora:",
+    "files": [
+      "js/finance.js"
+    ]
+  },
   "s_e17f6083": {
     "source": "Encontraste un aprendizaje en esta llamada",
     "files": [
@@ -13849,6 +13927,12 @@
     "source": "Guardar recibido",
     "files": [
       "app.html"
+    ]
+  },
+  "s_ebffdb3e": {
+    "source": "Solo tienes {{v0}} en Disponible.",
+    "files": [
+      "js/finance.js"
     ]
   },
   "s_ec052856": {
