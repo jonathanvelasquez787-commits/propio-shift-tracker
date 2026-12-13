@@ -245,6 +245,74 @@ export function configureScheduleContext(context) {
       return `${h}h ${m}m`;
     }
 
+
+    // Inicio y Fin del día siguen a los bloques: el «Desde» del primer bloque y el «Hasta» del último los mueven, y un bloque que sale de la ventana la amplía.
+    function shiftWindowSpan() {
+      const sIn = document.getElementById('dayStartInput'), eIn = document.getElementById('dayEndInput');
+      if (!sIn || !eIn || !sIn.value || !eIn.value) return null;
+      const a = toMinutes(formatHHMM(sIn.value)), f = toMinutes(formatHHMM(eIn.value));
+      const len = ((f - a) % 1440 + 1440) % 1440 || 1440;
+      const slack = (1440 - len) / 2;
+      const off = t => { const p = ((t - a) % 1440 + 1440) % 1440; return p < len + slack ? p : p - 1440; };
+      return { sIn, eIn, a, f, len, off };
+    }
+
+    function blockRowSpan(row) {
+      const sv = row.querySelector('.block-start-input')?.value, ev = row.querySelector('.block-end-input')?.value;
+      if (!sv || !ev) return null;
+      const s = toMinutes(formatHHMM(sv)), e = toMinutes(formatHHMM(ev));
+      return { s, e, dur: (e - s + 1440) % 1440 };
+    }
+
+    export function stampBlockRows() {
+      document.querySelectorAll('#blocksEditorList .block-row').forEach(row => {
+        const sp = blockRowSpan(row);
+        if (sp) { row.dataset.prevStart = String(sp.s); row.dataset.prevEnd = String(sp.e); }
+      });
+    }
+
+    // Dice si el bloque era el primero y/o el último del día según lo último que se vio (los tiempos guardados en la fila).
+    function blockRowEdges(row, w) {
+      const span = r => { const s = Number(r.dataset.prevStart), e = Number(r.dataset.prevEnd); return Number.isFinite(s) && Number.isFinite(e) ? { from: w.off(s), to: w.off(s) + (e - s + 1440) % 1440 } : null; };
+      const mine = span(row);
+      if (!mine) return { first: false, last: false };
+      const others = Array.from(document.querySelectorAll('#blocksEditorList .block-row')).filter(r => r !== row).map(span).filter(Boolean);
+      return { first: others.every(o => mine.from <= o.from), last: others.every(o => mine.to >= o.to) };
+    }
+
+    // startEdge / endEdge: el turno sigue al primer «Desde» / al último «Hasta» (también al acortarse); si no, solo se amplía cuando un bloque se sale.
+    export function fitShiftWindowToBlocks({ startEdge = false, endEdge = false } = {}) {
+      const w = shiftWindowSpan();
+      if (!w) return;
+      let lo = Infinity, hi = -Infinity;
+      document.querySelectorAll('#blocksEditorList .block-row').forEach(row => {
+        const sp = blockRowSpan(row);
+        if (!sp || !sp.dur) return;
+        const so = w.off(sp.s);
+        lo = Math.min(lo, so);
+        hi = Math.max(hi, so + sp.dur);
+      });
+      if (!isFinite(lo)) return;
+      const wrap = m => ((m % 1440) + 1440) % 1440;
+      const nextA = wrap(startEdge || lo < 0 ? w.a + lo : w.a);
+      const nextF = wrap(endEdge || hi > w.len ? w.a + hi : w.f);
+      if (nextA === w.a && nextF === w.f) return;
+      w.sIn.value = minutesToHHMM(nextA);
+      w.eIn.value = minutesToHHMM(nextF);
+      document.querySelectorAll('#blocksEditorList .block-row').forEach(row => updateScheduleRowSummary(row));
+      updateShiftLenChip();
+      renderDayBar();
+    }
+
+    export function followShiftWindow(row, which) {
+      const w = shiftWindowSpan(), sp = blockRowSpan(row);
+      if (!w || !sp) return;
+      const edges = blockRowEdges(row, w);
+      fitShiftWindowToBlocks({ startEdge: which === 'start' && edges.first, endEdge: which === 'end' && edges.last });
+      row.dataset.prevStart = String(sp.s);
+      row.dataset.prevEnd = String(sp.e);
+    }
+
     export function renderBlocksEditor(blocks) {
       const list = document.getElementById('blocksEditorList');
       if (!list) return;
@@ -295,6 +363,7 @@ export function configureScheduleContext(context) {
         </div>
       `;
       }).join('') || translateMarkup('<div class="note" style="margin:0;">Sin bloques configurados. Usa "+ Trabajo", "+ Break" o "+ Lunch" para empezar.</div>');
+      stampBlockRows();
       renderDayBar();
     }
 
@@ -485,6 +554,7 @@ export function configureScheduleContext(context) {
       const dur = suggestNextBlockDuration(type, newStart);
       current.push({ type, start: newStart, dur });
       renderBlocksEditor(current);
+      fitShiftWindowToBlocks();
 
       // Pedido del usuario: si la lista de bloques ya es larga, el bloque recién agregado (siempre al final) puede caer fuera de la vista — se desliza la pantalla hasta él. `block:
       const newRow = document.querySelector(`#blocksEditorList .block-row[data-block-row="${current.length - 1}"]`);
@@ -496,8 +566,10 @@ export function configureScheduleContext(context) {
     // Eliminar una fila: se relee el estado actual del formulario (para no perder ediciones de las OTRAS filas) y se vuelve a pintar sin la fila quitada.
     export function removeBlockRowAt(idx) {
       const current = readBlocksFromEditor();
+      const w = shiftWindowSpan(), gone = w && document.querySelectorAll('#blocksEditorList .block-row')[idx], edges = gone ? blockRowEdges(gone, w) : { first: false, last: false };
       current.splice(idx, 1);
       renderBlocksEditor(current);
+      fitShiftWindowToBlocks({ startEdge: edges.first, endEdge: edges.last });
     }
 
     // Habilita/deshabilita los campos del día (Día libre, Inicio, Fin, bloques + "+ Agregar bloque") y los botones de copiar/guardar
