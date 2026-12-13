@@ -28,7 +28,9 @@ export function renderEarningsBreakdown(wrap, sourceCalls, context) {
     + rows.map(([label, amount, hint, tone]) => `<div class="polished-breakdown-row"><span class="polished-dot ${tone}"></span><div><strong>${escapeHtml(label)}</strong><small>${escapeHtml(hint)}</small></div><div><strong class="polished-amount">${money(amount)}</strong><span class="polished-converted">${financeConvertedInline(amount)}</span></div></div>`).join('')
     + ui`<details class="polished-disclosure"><summary>Cómo se forma el total</summary><div class="polished-detail"><div class="review-line"><span>Registros</span><strong>${amounts.count}</strong></div><div class="review-line"><span>Estimados en vivo</span><strong>${amounts.liveCount}</strong></div><p class="note">La base registrada incluye importaciones y montos manuales. Los estimados en vivo se actualizan con el historial de Propio. Higher Rate se calcula con tus ventanas; el total no confirma un pago recibido.</p></div></details>`
     + `<p class="polished-foot">${conversion}</p>`;
-  if (wrap.innerHTML !== html) wrap.innerHTML = html;
+  const host = wrap.closest?.('details[id]')?.id;
+  const markup = host ? html.replace('"polished-disclosure"', `"polished-disclosure" id="${host}Total"`) : html;
+  if ((wrap.innerHTML || '').replace(/ open=""/g, '') !== markup) wrap.innerHTML = markup;
 }
 
 export function renderHigherRateDayStats(context) {

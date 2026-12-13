@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 
 const html = readFileSync(new URL('../app.html', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../css/app-shell.css', import.meta.url), 'utf8');
@@ -134,4 +135,58 @@ test('reportes compacto 2: Ciclo, Semana y Detalle usan tarjetas chicas en panta
   assert.ok(b.trimEnd().endsWith('}'));
   assert.doesNotMatch(html, /📊/);
   assert.match(html, /<h2>Detalle de llamadas de hoy<\/h2>/);
+});
+
+const mainJs = readFileSync(new URL('../js/app-main.js', import.meta.url), 'utf8');
+const IDS_ABIERTOS = ['rptProjectionHow', 'earningsDetailsSection', 'earningsDayBreakdown', 'earningsDayBreakdownTotal',
+  'earningsCycleBreakdown', 'earningsCycleBreakdownTotal', 'weekSummaryAccordion', 'rptMonthlyDetails', 'rptAdherenceHistory',
+  'workDayReviewDetails', 'workDayGoals', 'workDayCauses', 'workDayPauses', 'rptHoursDetails', 'rptQualityDetails', 'statsAccordion'];
+
+test('reportes abiertos: todos los desplegables arrancan abiertos y lo que se cambie queda guardado', () => {
+  const desde = mainJs.indexOf('    const ALWAYS_OPEN_FOLDS');
+  const hasta = mainJs.indexOf('\n    }\n', mainJs.indexOf('function wireAccordionPersistence()')) + 7;
+  assert.ok(desde > 0 && hasta > desde);
+  const mk = id => ({ id, open: false, tagName: 'DETAILS', toggles: [], querySelector: () => null,
+    addEventListener(n, fn) { this.toggles.push(fn); } });
+  const folds = [...IDS_ABIERTOS.map(mk), mk('financePreviewBox')];
+  const ctx = { settings: { accordionState: { weekSummaryAccordion: false } }, saves: 0, document: { querySelectorAll: () => folds } };
+  ctx.saveSettingsOnly = () => { ctx.saves += 1; };
+  vm.createContext(ctx);
+  vm.runInContext(mainJs.slice(desde, hasta) + '\napplyAccordionState(); wireAccordionPersistence();', ctx);
+  const por = id => folds.find(f => f.id === id);
+  for (const id of IDS_ABIERTOS) assert.equal(por(id).open, id !== 'weekSummaryAccordion', id);
+  assert.equal(por('financePreviewBox').open, false, 'lo que no es de Reportes no cambia');
+  por('statsAccordion').toggles[0]();
+  assert.equal(ctx.saves, 0, 'abrirse solo por defecto no guarda nada');
+  por('statsAccordion').open = false; por('statsAccordion').toggles[0]();
+  assert.equal(ctx.settings.accordionState.statsAccordion, false);
+  assert.equal(ctx.saves, 1);
+  por('statsAccordion').open = true; por('statsAccordion').toggles[0]();
+  assert.equal(ctx.settings.accordionState.statsAccordion, true);
+  por('weekSummaryAccordion').open = false; por('weekSummaryAccordion').toggles[0]();
+  assert.equal(ctx.saves, 2, 'si ya estaba guardado como cerrado y sigue cerrado no vuelve a guardar');
+  por('financePreviewBox').open = true; por('financePreviewBox').toggles[0]();
+  assert.equal(ctx.settings.accordionState.financePreviewBox, true);
+});
+
+test('reportes abiertos: cada desplegable de la pagina y los que se repintan por dentro tienen su id', () => {
+  const enPagina = [...pagina.matchAll(/<details[^>]*\bid="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(enPagina.length, 10);
+  for (const id of enPagina) assert.ok(IDS_ABIERTOS.includes(id), id);
+  assert.match(js, /id="rptProjectionHow"/);
+  const review = readFileSync(new URL('../js/shift-work-review.js', import.meta.url), 'utf8');
+  for (const id of ['workDayGoals', 'workDayCauses', 'workDayPauses']) assert.equal(review.split(`id="${id}"`).length, 2, id);
+  const vista = readFileSync(new URL('../js/detail-views.js', import.meta.url), 'utf8');
+  assert.match(vista, /id="\$\{host\}Total"/);
+  assert.match(vista, /\(wrap\.innerHTML \|\| ''\)\.replace\(\/ open=""\/g, ''\) !== markup/);
+  for (const id of IDS_ABIERTOS) assert.ok(mainJs.includes(`'${id}'`), id);
+});
+
+test('reportes abiertos: no se carga el detalle al arrancar y lo repintado vuelve a su estado', () => {
+  assert.match(mainJs, /\.filter\(\(\{ panel \}\) => panel\?\.open && currentPage === 'reports'\)/);
+  assert.match(mainJs, /workDayReviewDetails'\)\.open && currentPage === 'reports'\) openWorkDayReview\(\); \}\);/);
+  assert.match(mainJs, /function wireReportsFolds\(\)/);
+  assert.match(mainJs, /new MutationObserver\(records =>/);
+  assert.match(mainJs, /addEventListener\('toggle', event => \{\s*const el = event\.target;\s*if \(el instanceof HTMLDetailsElement && REPORTS_OPEN_FOLDS\.has\(el\.id\)\) persistAccordion\(el\);\s*\}, true\)/);
+  assert.match(mainJs, /wireAccordionPersistence\(\);\s*wireReportsFolds\(\);/);
 });
