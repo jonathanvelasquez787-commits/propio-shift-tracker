@@ -44,7 +44,7 @@ import {
   configureCalendarContext,
 } from './calendar.js';
 
-import { renderHomeBlocksFold, updateScheduleRowSummary, addBlockRow, applyScheduleOffset, copyDayToAll, copyDayToWeekend, ensureScheduleWeekOverride, formatBlockDurationLabel, removeBlockRowAt, removeScheduleWeekOverride, saveShiftWindow, scheduleFormIsDirty, scheduleWeekHasCustom, scheduleWeekIsPast, syncShiftModalFields, syncScheduleOffsetUI, configureScheduleContext, updateShiftLenChip, renderDayBar, updateScheduleMoreSummary } from './schedule.js';
+import { renderHomeBlocksFold, followShiftWindow, updateScheduleRowSummary, addBlockRow, applyScheduleOffset, copyDayToAll, copyDayToWeekend, ensureScheduleWeekOverride, formatBlockDurationLabel, removeBlockRowAt, removeScheduleWeekOverride, saveShiftWindow, scheduleFormIsDirty, scheduleWeekHasCustom, scheduleWeekIsPast, syncShiftModalFields, syncScheduleOffsetUI, configureScheduleContext, updateShiftLenChip, renderDayBar, updateScheduleMoreSummary } from './schedule.js';
 
 
 import {
@@ -7528,6 +7528,7 @@ export function render() {
       const timeInput = e.target instanceof Element ? e.target.closest('.sched-tl-time-input') : null;
       if (!timeInput) return;
       const row = timeInput.closest('.block-row');
+      if (row) followShiftWindow(row, timeInput.classList.contains('block-start-input') ? 'start' : 'end');
       if (row) updateScheduleRowSummary(row);
       renderDayBar();
     });
