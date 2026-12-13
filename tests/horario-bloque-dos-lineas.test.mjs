@@ -9,7 +9,7 @@ test('Horario: Desde, Hasta y Meta llevan su etiqueta dentro de la caja (el bloq
   const caja = rules.find(l => /\.sched-bk-field \{ position: relative;/.test(l));
   assert.ok(caja, 'falta la regla de la caja');
   assert.match(caja, /height: 46px/);
-  assert.match(caja, /border: 1px solid var\(--line\)/);
+  assert.match(caja, /border: 1px solid var\(--hb-line\)/);
   assert.match(caja, /background: var\(--panel-2\)/);
   assert.ok(rules.some(l => /\.sched-bk-field > span \{[^}]*text-align: center/.test(l)));
   assert.ok(rules.some(l => /input[^{]*\{[^}]*border: 0; background: transparent/.test(l)));
