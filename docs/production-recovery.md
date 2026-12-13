@@ -14,6 +14,8 @@ La comprobación reproducible es `node scripts/external-monitor.mjs /ruta/absolu
 
 Vercel cron ejecuta `/api/operations` cada día a las 05:27 UTC (23:27 del día anterior en Tegucigalpa). Exporta usuarios, identidades, perfiles, datos, llamadas, snapshots internos y un manifiesto de esquema. Comprime y cifra con AES-256-GCM y una clave de datos nueva; RSA-OAEP-SHA256 protege esa clave con `BACKUP_PUBLIC_KEY`. Vercel y Supabase nunca reciben la clave privada de descifrado.
 
+Si `/api/operations` falla, el registro de Vercel dice `operations: backup failed (paso: Error detalle)` y la respuesta 503 trae el mismo `reason`. El paso es config, list, export, encrypt, save, cleanup o record (monitor: readiness, app o record); de la base solo se guarda el código (por ejemplo `code_57014`) y las credenciales y direcciones se ocultan. Los registros de Vercel duran una hora en el plan gratuito: para ver el motivo hay que mirarlos pronto o volver a ejecutar la tarea.
+
 Las copias inmutables `recovery/YYYY-MM-DD.json` están en el Blob privado `propio-recovery`, conectado sólo a producción mediante OIDC. Retención: 31 días. Cada envoltura está limitada a 8 MiB y el job falla visiblemente al excederlo; el límite no es una promesa de capacidad ilimitada. RPO objetivo de esta copia: 24 horas; los snapshots internos se ejecutan diez minutos antes. Aumentar la capacidad necesita una decisión de almacenamiento, no quitar las guardas.
 
 Guardar `propio-recovery-private-key.pem` en dos ubicaciones privadas fuera de este equipo. No subirlo al repositorio, Vercel, Supabase ni al chat. Perder todas las copias de esa clave vuelve irrecuperables estos archivos. El cifrado usa Node estándar y no depende de un usuario o perfil Windows.
