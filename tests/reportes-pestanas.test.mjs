@@ -112,3 +112,24 @@ test('reportes compacto: Hoy usa el estilo chico de Mi avance en pantalla angost
   assert.doesNotMatch(js, /translateText\('min hoy'\)/);
   assert.match(js, /const earnHelp = withDelta\(\[legacy\(2, '\.fin-row-converted'\)\.split\(' \/ '\)\[0\]\], 2\);/);
 });
+
+test('reportes compacto 2: Ciclo, Semana y Detalle usan tarjetas chicas en pantalla angosta y el titulo sin emoji', () => {
+  const a = css.indexOf('/* reportes compacto 2 */');
+  const b = css.slice(a, css.indexOf('/* fin reportes compacto 2 */'));
+  assert.ok(a > css.indexOf('/* fin reportes compacto */'));
+  assert.ok(b.length > 6000);
+  assert.match(b, /^\/\* reportes compacto 2 \*\/\n@media \(max-width:760px\)\{/);
+  assert.match(b, /#earningsDetailsSection,#rptMonthlyDetails,#rptAdherenceHistory,#workDayReviewDetails,#rptHoursDetails,#rptQualityDetails\)\{border:1px solid var\(--card-line\);border-radius:12px;background:var\(--panel-navy\)/);
+  assert.match(b, /#pageReports :is\(#weekSummaryAccordion,#statsAccordion\)>summary\{padding:8px 12px/);
+  assert.match(b, /#rptCycleGrid>\.polished-forecast\{[^}]*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(b, /#pageReports \.rpt-cycle-layout>#rptCycleGrid\{grid-template-columns:1fr\}/);
+  assert.match(b, /#pageReports \.wk-total-metrics\{display:grid;grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
+  assert.match(b, /@media \(min-width:440px\)\{\s*html:root #pageReports \.wk-row-add-note-title\{display:inline\}/);
+  assert.match(b, /#pageReports \.rpt-hour-bar\{background:var\(--rpt-blue\)\}/);
+  assert.match(b, /@media \(max-width:439px\)\{\s*html:root #pageReports \.wk-row-right\{display:block\}\s*\}\s*\}\s*$/);
+  assert.match(b, /#rptMonthlyChartSvg rect\[rx="6"\]\{fill:#fff;/);
+  assert.doesNotMatch(b, /gradient/);
+  assert.ok(b.trimEnd().endsWith('}'));
+  assert.doesNotMatch(html, /📊/);
+  assert.match(html, /<h2>Detalle de llamadas de hoy<\/h2>/);
+});
