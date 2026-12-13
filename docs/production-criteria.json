@@ -707,6 +707,21 @@
             "currency input formatting preserves dollar cents for tiny rates and expands exponent notation",
             "assigning the displayed available cents conserves fractional bonus income instead of rejecting or inventing money"
           ]
+        },
+        {
+          "file": "tests/finance-spent-outside.test.mjs",
+          "namedCases": [
+            "Ya lo gasté baja el Disponible sin tocar llamadas, ganancias, reservas ni pagos",
+            "el tope es el Disponible: más no se quita, y exactamente todo deja $0 con el botón apagado",
+            "Deshacer quita solo el último registro y la línea desaparece al quedar vacía",
+            "un guardado rechazado no deja rastro y Deshacer rechazado conserva el registro",
+            "si se borran llamadas, se recortan reservas como hoy, lo gastado fuera no se toca y el Disponible nunca es negativo",
+            "el reparto automático no vuelve a repartir el dinero ya gastado",
+            "lo gastado fuera es una fuente más del respaldo: se valida y se rechaza lo corrupto",
+            "registros inválidos ya guardados se ignoran al calcular y no rompen el Disponible",
+            "la vista previa de la ventana muestra el equivalente y el Disponible ahora",
+            "Reiniciar todos los datos trata lo gastado fuera como parte de Finanzas"
+          ]
         }
       ]
     },

@@ -189,7 +189,7 @@ for (const language of ['es', 'en']) {
     const h = vm.createContext({ Date, ui, translateText, translateMarkup,
       settings: {}, state: { shiftStartedAt: at(12, 8).toISOString(), shiftEndedAt: null },
       document: { getElementById: id => elements.get(id) || null },
-      captureFinanceDetails() {}, financeAvailableBalance: () => 0,
+      captureFinanceDetails() {}, financeAvailableBalance: () => 0, renderFinanceSpentLine() {},
       financeGastoRowsSorted: () => [{ id: 'expense', targetAmount: 10, assignedAmount: 5 }],
       financeMetaRowsSorted: () => [{ id: 'savings', targetAmount: 10, assignedAmount: 2 }],
       financeIsRowPagado: () => false, prepareFinanceMonthRender() {}, renderFinancePreview() {}, renderFinancePlanning() {}, updateFinanceTotalsScrollHint() {},

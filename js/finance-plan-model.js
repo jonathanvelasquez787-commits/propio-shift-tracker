@@ -48,6 +48,13 @@ export function validFinancePayment(record) {
     && Number.isFinite(record.usd) && record.usd > 0 && record.usd <= 1e9;
 }
 
+export function validFinanceSpent(record) {
+  return record && typeof record === 'object' && !Array.isArray(record)
+    && typeof record.id === 'string' && !!record.id.trim()
+    && typeof record.usd === 'number' && Number.isFinite(record.usd) && record.usd > 0 && record.usd <= 1e9
+    && typeof record.at === 'string' && Number.isFinite(Date.parse(record.at));
+}
+
 export function financePaymentRows(records, month, rowId = null) {
   const seen = new Set();
   return (Array.isArray(records) ? records : []).filter(record => {
@@ -136,6 +143,14 @@ export function validFinanceSettings(config) {
     for (const payment of config.financePayments) {
       if (!validFinancePayment(payment) || ids.has(payment.id)) return false;
       ids.add(payment.id);
+    }
+  }
+  if ('financeSpentOutside' in config) {
+    if (!Array.isArray(config.financeSpentOutside)) return false;
+    const spentIds = new Set();
+    for (const spent of config.financeSpentOutside) {
+      if (!validFinanceSpent(spent) || spentIds.has(spent.id)) return false;
+      spentIds.add(spent.id);
     }
   }
   if (config.financePlanning != null && (!record(config.financePlanning)
