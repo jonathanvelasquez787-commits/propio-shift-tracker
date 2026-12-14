@@ -249,3 +249,14 @@ test('reportes sin texto: Ver jornada trae todo sin pliegues y su «?» conserva
     assert.match(content.innerHTML, /Sin adherencia calculable/); assert.match(content.innerHTML, /No hay pausas planeadas/);
   } finally { delete globalThis.document; }
 });
+
+test('la versión compacta conserva lempiras, días restantes y la meta personalizada', () => {
+  const read = file => readFileSync(new URL(file, import.meta.url), 'utf8');
+  const reports = read('../js/reports.js'), review = read('../js/shift-work-review.js');
+  const extra = reports.slice(reports.indexOf('class="polished-extra"'), reports.indexOf('class="polished-extra"') + 600);
+  assert.match(extra, /\$\{proj\.daysRemaining\} días restantes/);
+  assert.match(extra, /financeConvertedInline\(proj\.dailyAvg\)/);
+  assert.match(extra, /financeConvertedInline\(projDelta\)/);
+  assert.match(review, /context\.cycleCustom\?[^:]*Personalizada para este ciclo/);
+  assert.match(read('../css/app-shell.css'), /\/\* reportes datos de vuelta \*\/[\s\S]*\.polished-extra\{grid-column:1 \/ -1/);
+});

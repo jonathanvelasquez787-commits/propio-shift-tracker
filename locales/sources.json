@@ -454,12 +454,6 @@
       "js/app-main.js"
     ]
   },
-  "s_087fdb38": {
-    "source": "{{v28}} {{v29}}",
-    "files": [
-      "js/reports.js"
-    ]
-  },
   "s_08814f8e": {
     "source": "Productividad semanal",
     "files": [
@@ -605,12 +599,6 @@
       "js/orden-view.js"
     ]
   },
-  "s_0b19dca8": {
-    "source": "{{v19}} por día",
-    "files": [
-      "js/reports.js"
-    ]
-  },
   "s_0b4f0b56": {
     "source": "Revisá y recuperá llamadas sin sobrescribir cambios posteriores. Hasta 50 cambios · hasta 30 días, según espacio. Incluido en tu respaldo JSON.",
     "files": [
@@ -735,6 +723,12 @@
     "source": "{pause} terminado a tiempo · tu pausa también cuenta",
     "files": [
       "js/reinforcement-feedback.js"
+    ]
+  },
+  "s_0cea0ece": {
+    "source": "{{v23}} días restantes",
+    "files": [
+      "js/reports.js"
     ]
   },
   "s_0cfca7d8": {
@@ -1855,6 +1849,12 @@
       "app.html"
     ]
   },
+  "s_2058cf46": {
+    "source": "{{v31}} {{v32}}",
+    "files": [
+      "js/reports.js"
+    ]
+  },
   "s_206992ec": {
     "source": "¿Continuar el turno anterior o iniciar otra sesión?",
     "files": [
@@ -2836,6 +2836,12 @@
       "js/session-switch.js"
     ]
   },
+  "s_307b0a16": {
+    "source": "{{v29}} RACHA DE CUMPLIMIENTO",
+    "files": [
+      "js/reports.js"
+    ]
+  },
   "s_30b2afdd": {
     "source": "Restaurar datos",
     "files": [
@@ -3454,12 +3460,6 @@
   },
   "s_3a1a26ba": {
     "source": "{{v0}}:00 – {{v1}} llamada(s) en 14 días",
-    "files": [
-      "js/reports.js"
-    ]
-  },
-  "s_3a510142": {
-    "source": "{{v20}}{{v21}} vs meta",
     "files": [
       "js/reports.js"
     ]
@@ -4239,12 +4239,6 @@
     "source": "Ej. 390",
     "files": [
       "app.html"
-    ]
-  },
-  "s_493db585": {
-    "source": "Día {{v17}} de {{v18}}",
-    "files": [
-      "js/reports.js"
     ]
   },
   "s_495e5d6e": {
@@ -5824,6 +5818,12 @@
       "terminos.html"
     ]
   },
+  "s_6444f142": {
+    "source": "{{v26}}{{v27}} vs meta",
+    "files": [
+      "js/reports.js"
+    ]
+  },
   "s_646dbd54": {
     "source": "Bloques y llamadas",
     "files": [
@@ -6076,6 +6076,12 @@
     "source": "Tarifa de Ajustes: {{v0}}/min",
     "files": [
       "js/finance-planning.js"
+    ]
+  },
+  "s_6987f427": {
+    "source": "Llamadas: día {{v0}} ({{v1}} en vivo) · ciclo {{v2}} ({{v3}} en vivo)",
+    "files": [
+      "js/detail-views.js"
     ]
   },
   "s_69e3f5ab": {
@@ -7189,12 +7195,6 @@
     "source": "El ajuste no puede pasar de +12h de una sola vez.",
     "files": [
       "js/app-main.js"
-    ]
-  },
-  "s_7bbcc463": {
-    "source": "{{v26}} RACHA DE CUMPLIMIENTO",
-    "files": [
-      "js/reports.js"
     ]
   },
   "s_7bcfb42f": {
@@ -8735,12 +8735,6 @@
     "source": "· {{v0}} futura(s) omitida(s)",
     "files": [
       "js/app-main.js"
-    ]
-  },
-  "s_94410b70": {
-    "source": "Llamadas: día {{v0}} · ciclo {{v1}} · en vivo {{v2}}",
-    "files": [
-      "js/detail-views.js"
     ]
   },
   "s_945a917a": {
@@ -13070,6 +13064,12 @@
       "app.html"
     ]
   },
+  "s_df951dfb": {
+    "source": "Personalizada para este ciclo",
+    "files": [
+      "js/shift-work-review.js"
+    ]
+  },
   "s_dfbb548d": {
     "source": "Tienes cambios sin guardar en esta semana. ¿Descartarlos y cambiar de semana?",
     "files": [
@@ -13400,6 +13400,12 @@
       "js/call-table-view.js"
     ]
   },
+  "s_e4b59018": {
+    "source": "{{v24}} por día",
+    "files": [
+      "js/reports.js"
+    ]
+  },
   "s_e4baf720": {
     "source": "Exporta a JSON, CSV o PDF cuando quieras. Y si te vas, un botón borra tu cuenta y todo lo que tiene dentro.",
     "files": [
@@ -13643,6 +13649,12 @@
     "source": "Detalle de llamada",
     "files": [
       "app.html"
+    ]
+  },
+  "s_e91ba16f": {
+    "source": "Día {{v21}} de {{v22}}",
+    "files": [
+      "js/reports.js"
     ]
   },
   "s_e929a18c": {

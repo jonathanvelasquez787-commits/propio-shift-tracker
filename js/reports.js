@@ -749,9 +749,10 @@ export function renderReportsDashboard() {
       <div class="rpt-mini-card polished-forecast">
         <div class="rpt-mini-title"><span>PROYECCIÓN DEL CICLO</span>${projHelp.button}</div>
         ${projHelp.panel}
-        <div class="polished-hero"><span class="polished-eyebrow">Estimación</span><strong class="polished-amount">${money(proj.projected)}</strong>${financeConvertedInline(proj.projected)}<div class="polished-days"><span>Día ${proj.daysElapsed} de ${CYCLE_LENGTH_DAYS}</span><span>${money(proj.dailyAvg)} por día</span><span>${projDelta >= 0 ? '+' : ''}${money(projDelta)} vs meta</span></div></div>
+        <div class="polished-hero"><span class="polished-eyebrow">Estimación</span><strong class="polished-amount">${money(proj.projected)}</strong>${financeConvertedInline(proj.projected)}</div>
         <div class="polished-pace"><span class="polished-eyebrow">Para llegar a tu meta</span><strong>${escapeHtml(paceText)}</strong>${!pace.met&&pace.workDaysLeft>0?ui`<span class="polished-amount">${money(pace.perDayUsd)}</span>${financeConvertedInline(pace.perDayUsd)}<p>${pace.workDaysLeft} ${pace.workDaysLeft === 1 ? translateText('día laboral') : translateText('días laborales')}</p>`:pace.met?ui`<p>Todo lo que ganes de aquí en adelante es extra</p>`:ui`<p>No quedan días laborales en el ciclo.</p>`}</div>
         <div class="polished-pace"><span>Falta para la meta</span><strong>${money(pace.remainingUsd)}</strong>${financeConvertedInline(pace.remainingUsd)}</div>
+        <div class="polished-extra"><div><b>Día ${proj.daysElapsed} de ${CYCLE_LENGTH_DAYS}</b><span>${proj.daysRemaining} días restantes</span></div><div><b>${money(proj.dailyAvg)} por día</b>${financeConvertedInline(proj.dailyAvg)}</div><div><b>${projDelta >= 0 ? '+' : ''}${money(projDelta)} vs meta</b>${financeConvertedInline(projDelta)}</div></div>
       </div>
       <div class="rpt-mini-card rpt-streak-card">
         <div class="rpt-mini-title">${iconHtml('flame')} RACHA DE CUMPLIMIENTO</div>

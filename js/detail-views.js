@@ -30,7 +30,7 @@ export function renderEarningsBreakdown(wrap, daySource, cycleSource, context) {
   ].map(([name, key, tone]) => `<tr><th scope="row"><span class="polished-dot ${tone}"></span>${escapeHtml(name)}</th>${cell(day[key])}${cell(cycle[key])}</tr>`).join('')
     + `<tr class="is-total"><th scope="row">${escapeHtml(translateText('Total'))}</th>${cell(day.total)}${cell(cycle.total)}</tr>`;
   const markup = `<table class="polished-breakdown-table"><thead><tr><td></td><th scope="col">${escapeHtml(translateText('Día'))}<small>${escapeHtml(dayLabel)}</small></th><th scope="col">${escapeHtml(translateText('Ciclo'))}<small>${escapeHtml(cycleLabel)}</small></th></tr></thead><tbody>${rows}</tbody></table>`
-    + `<div class="polished-foot-row"><p class="polished-foot">${ui`Llamadas: día ${day.count} · ciclo ${cycle.count} · en vivo ${cycle.liveCount}`}<br>${conversion}</p>`
+    + `<div class="polished-foot-row"><p class="polished-foot">${ui`Llamadas: día ${day.count} (${day.liveCount} en vivo) · ciclo ${cycle.count} (${cycle.liveCount} en vivo)`}<br>${conversion}</p>`
     + `<button type="button" class="rpt-help-btn" id="earningsHelpBtn" aria-controls="earningsHelp" aria-expanded="${open}" aria-label="${helpLabel}" title="${helpLabel}">?</button></div>`
     + `<p class="rpt-help-text" id="earningsHelp"${open ? '' : ' hidden=""'}>${ui`En vivo es estimado hasta importar de Propio. No confirma un pago recibido.`}</p>`;
   if (wrap.innerHTML !== markup) wrap.innerHTML = markup;

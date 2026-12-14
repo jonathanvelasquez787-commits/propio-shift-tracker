@@ -56,7 +56,7 @@ test('earnings table translates both languages, escapes its labels and shows sec
     assert.ok(!wrap.innerHTML.includes('<today>') && !wrap.innerHTML.includes('<cycle>'));
     assert.match(wrap.innerHTML, language === 'es' ? /Base registrada/ : /Recorded base/);
     assert.match(wrap.innerHTML, language === 'es' ? /En vivo \(estimado\)/ : /Live \(estimated\)/);
-    assert.match(wrap.innerHTML, language === 'es' ? /Llamadas: día 1 · ciclo 2 · en vivo 0/ : /Calls: day 1 · cycle 2 · live 0/);
+    assert.match(wrap.innerHTML, language === 'es' ? /Llamadas: día 1 \(0 en vivo\) · ciclo 2 \(0 en vivo\)/ : /Calls: day 1 \(0 live\) · cycle 2 \(0 live\)/);
     assert.equal((wrap.innerHTML.match(/≈ L/g) || []).length, 8, 'cada importe del día y del ciclo lleva su equivalente');
     assert.equal((wrap.innerHTML.match(/<tr>|<tr class/g) || []).length, 5, 'encabezado, 3 filas y el total');
     assert.match(wrap.innerHTML, /\$1\.50/); assert.match(wrap.innerHTML, /\$3\.50/);
@@ -137,4 +137,11 @@ test('changing the base rate updates future estimates and the general goal while
   assert.deepEqual(restored.settings.higherRateWindows, [{ id: 'hr', tier: 'gold' }]);
   assert.deepEqual(restored.settings.dailyGoalOverrides, { '10/18/2026': 24 });
   assert.deepEqual(restored.calls, calls);
+});
+
+test('el pie separa las llamadas en vivo del día y las del ciclo', () => {
+  setLanguage('es'); const wrap = {};
+  renderEarningsBreakdown(wrap, [{ pay: '1.20', source: 'live' }], [{ pay: '1.20', source: 'live' }, { pay: '2.00', source: 'live' }], { ui, translateText,
+    escapeHtml: s => String(s), money: x => '$' + x.toFixed(2), financeConvertedNote: () => '', parseMoney, higherRateBonusForCall: bonusForCall, dayLabel: 'Hoy', cycleLabel: 'Ciclo' });
+  assert.match(wrap.innerHTML, /Llamadas: día 1 \(1 en vivo\) · ciclo 2 \(2 en vivo\)/);
 });
