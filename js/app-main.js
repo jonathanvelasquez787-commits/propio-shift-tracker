@@ -44,7 +44,7 @@ import {
   configureCalendarContext,
 } from './calendar.js';
 
-import { renderHomeBlocksFold, followShiftWindow, updateScheduleRowSummary, addBlockRow, applyScheduleOffset, copyDayToAll, copyDayToWeekend, ensureScheduleWeekOverride, formatBlockDurationLabel, removeBlockRowAt, removeScheduleWeekOverride, saveShiftWindow, scheduleFormIsDirty, scheduleWeekHasCustom, scheduleWeekIsPast, syncShiftModalFields, syncScheduleOffsetUI, configureScheduleContext, updateShiftLenChip, renderDayBar, updateScheduleMoreSummary } from './schedule.js';
+import { renderHomeBlocksFold, followShiftWindow, updateScheduleRowSummary, addBlockRow, applyScheduleOffset, copyDayToAll, copyDayToWeekend, ensureScheduleWeekOverride, formatBlockDurationLabel, removeBlockRowAt, removeScheduleWeekOverride, saveShiftWindow, scheduleFormIsDirty, refreshScheduleTodayMark, showScheduleToday, scheduleWeekHasCustom, scheduleWeekIsPast, syncShiftModalFields, syncScheduleOffsetUI, configureScheduleContext, updateShiftLenChip, renderDayBar, updateScheduleMoreSummary } from './schedule.js';
 
 
 import {
@@ -6704,7 +6704,10 @@ export function render() {
       // Páginas válidas del menú lateral.
       const pages = ['home', 'schedule', 'reports', 'paydates', 'calendar', 'finance', 'positive', 'help'];
       if (!pages.includes(page)) page = 'home';
+      const previousPage = currentPage;
       currentPage = page;
+      // Al entrar a Horario (desde otra pantalla) queda marcado el día de hoy.
+      if (page === 'schedule' && previousPage !== 'schedule') showScheduleToday();
       // Render ya no recalcula renderReportsDashboard salvo que currentPage === 'reports' (ver esa
       // función)
       if (page === 'reports') {
@@ -8108,6 +8111,7 @@ export function render() {
     wireAchievementHelp();
 
     setInterval(() => {
+      refreshScheduleTodayMark();
       // Si cambió el día de calendario real, checkDayRollover ya hace un render completo (incluye
       // renderHeader), así que nos ahorramos la llamada duplicada a renderHeader en ese mismo tick.
       if (checkDayRollover()) return;

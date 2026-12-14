@@ -1802,6 +1802,17 @@
           ]
         },
         {
+          "file": "tests/horario-dia-de-hoy.test.mjs",
+          "namedCases": [
+            "El dia de hoy sale del reloj y cambia a las 12:00 am",
+            "Al entrar a Horario desde otra pantalla queda el dia de hoy, sin pisar cambios sin guardar",
+            "La pestana de hoy lleva la marca solo en la Plantilla y en la semana actual",
+            "El titulo del dia muestra «Hoy» solo cuando el dia que se mira es hoy",
+            "Pasada la medianoche la marca se corre sola",
+            "La marca de hoy no cambia ningun tamano y usa solo colores del tema"
+          ]
+        },
+        {
           "file": "tests/action-bar-halves.test.mjs",
           "namedCases": [
             "Barra de acciones: los botones de turno y los de llamadas se centran cada uno en su mitad"

@@ -182,16 +182,63 @@ export function configureScheduleContext(context) {
       chip.hidden = false;
     }
 
+    // Día de la semana de hoy según el reloj de la compu (cambia a las 12:00 am).
+    export function scheduleTodayKey() {
+      return WEEKDAYS[(new Date().getDay() + 6) % 7];
+    }
+
+    // «Hoy» solo se marca donde ese día es de verdad hoy: la Plantilla y la semana actual.
+    function scheduleShowsToday() {
+      return scheduleViewMode === 'template' || (scheduleViewMode === 'week' && scheduleWeekOffset === 0);
+    }
+
+    let markedTodayKey = null;
+
+    // Título del día (nombre completo) + etiqueta «Hoy» cuando el día que se mira es hoy.
+    function syncScheduleDayTitle() {
+      const title = document.getElementById('schedDayCardTitle');
+      if (!title) return;
+      title.textContent = WEEKDAY_LABELS[scheduleEditDay] || translateText('Lunes');
+      if (scheduleShowsToday() && scheduleEditDay === scheduleTodayKey()) {
+        const chip = document.createElement('span');
+        chip.className = 'sched-today-chip';
+        chip.textContent = translateText('Hoy');
+        title.appendChild(chip);
+      }
+    }
+
+    // Pasada la medianoche, la marca de hoy se corre sola al día nuevo.
+    export function refreshScheduleTodayMark() {
+      if (markedTodayKey === scheduleTodayKey()) return;
+      renderDayTabs();
+      syncScheduleDayTitle();
+    }
+
+    // Al entrar a Horario queda marcado el día de hoy, salvo que el día que se estaba editando tenga cambios sin guardar.
+    export function showScheduleToday() {
+      const todayKey = scheduleTodayKey();
+      if (scheduleEditDay === todayKey) { syncScheduleDayTitle(); renderDayTabs(); return; }
+      if (scheduleFormIsDirty()) return;
+      setScheduleEditDay(todayKey);
+      syncShiftModalFields();
+    }
+
     export function renderDayTabs() {
       const wrap = document.getElementById('scheduleDayTabs');
       if (!wrap) return;
       const target = activeScheduleTarget();
+      const todayKey = scheduleTodayKey();
+      const showToday = scheduleShowsToday();
+      markedTodayKey = todayKey;
       wrap.innerHTML = WEEKDAYS.map(k => {
         const active = k === scheduleEditDay;
         const off = !target[k] || target[k].off;
+        const isToday = showToday && k === todayKey;
         const hours = off ? translateText('Libre') : shortShiftRange(target[k].start, target[k].end);
-        return ui`<button class="day-tab ${active ? 'active' : ''} ${off ? 'off' : ''}" data-day="${k}" type="button"><span class="day-tab-name">${WEEKDAY_LABELS_SHORT[k]}</span><span class="day-tab-hours">${hours}</span></button>`;
+        return ui`<button class="day-tab ${active ? 'active' : ''} ${off ? 'off' : ''} ${isToday ? 'is-today' : ''}" data-day="${k}" type="button"><span class="day-tab-name">${WEEKDAY_LABELS_SHORT[k]}</span><span class="day-tab-hours">${hours}</span></button>`;
       }).join('');
+      const todayTab = wrap.querySelector('.day-tab.is-today');
+      if (todayTab) todayTab.setAttribute('aria-current', 'date');
       wrap.querySelectorAll('.day-tab').forEach(btn => {
         btn.addEventListener('click', () => {
           const nextDay = btn.getAttribute('data-day');
@@ -660,8 +707,7 @@ export function configureScheduleContext(context) {
       if (startInput) startInput.value = formatHHMM(cfg.start || '07:00');
       if (endInput) endInput.value = formatHHMM(cfg.end || '15:00');
       // Pedido del usuario: título de la tarjeta de cabecera del día muestra el NOMBRE COMPLETO del día activo (ver `.sched-day-card- title` en el CSS/HTML)
-      const schedDayCardTitle = document.getElementById('schedDayCardTitle');
-      if (schedDayCardTitle) schedDayCardTitle.textContent = WEEKDAY_LABELS[scheduleEditDay] || translateText('Lunes');
+      syncScheduleDayTitle();
       updateShiftLenChip();
       renderBlocksEditor(blocks);
       if (lateSelect) lateSelect.value = settings.lateArrivalMode || 'anchor';

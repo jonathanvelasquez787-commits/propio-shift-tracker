@@ -5079,6 +5079,7 @@
       "js/app-main.js",
       "js/higher-rate.js",
       "js/positive-reinforcement.js",
+      "js/schedule.js",
       "js/shift-work-review.js",
       "js/weekly-summary.js"
     ]
