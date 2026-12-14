@@ -103,7 +103,7 @@
         --text: var(--text-dark);
         --muted: var(--text-gray);
         --muted-3: var(--text-muted-3);
-        --line: var(--border-light);
+        --line: #cbd5e1;
         --line-2: #cbd5e1;
         --card-line: var(--line);
         --cyan: var(--primary);
@@ -186,7 +186,7 @@
       --text: var(--text-dark);
       --muted: var(--text-gray);
       --muted-3: var(--text-muted-3);
-      --line: var(--border-light);
+      --line: #cbd5e1;
       --line-2: #cbd5e1;
         --card-line: var(--line);
       --cyan: var(--primary);
