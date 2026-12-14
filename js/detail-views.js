@@ -12,25 +12,28 @@ export function earningsBreakdownForCalls(sourceCalls, parseMoney, bonusForCall)
   return { registeredBase, liveBase, bonus, total: baseTotal + bonus, liveCount, count: sourceCalls.length };
 }
 
-export function renderEarningsBreakdown(wrap, sourceCalls, context) {
-  const { ui, translateText, escapeHtml, money, financeConvertedInline, parseMoney, higherRateBonusForCall, scopeLabel } = context;
-  const amounts = earningsBreakdownForCalls(sourceCalls, parseMoney, higherRateBonusForCall);
+export function renderEarningsBreakdown(wrap, daySource, cycleSource, context) {
+  const { ui, translateText, escapeHtml, money, financeConvertedNote, parseMoney, higherRateBonusForCall, dayLabel, cycleLabel } = context;
+  const day = earningsBreakdownForCalls(daySource, parseMoney, higherRateBonusForCall);
+  const cycle = earningsBreakdownForCalls(cycleSource, parseMoney, higherRateBonusForCall);
   const rate = Number(context.exchangeRate), label = String(context.currencyLabel || '').trim();
   const conversion = Number.isFinite(rate) && rate > 0 && label
-    ? ui`Cambio manual: $1 = ${escapeHtml(label)} ${rate}.`
-    : translateText('Moneda secundaria desactivada.');
+    ? `$1 = ${escapeHtml(label)} ${rate}`
+    : escapeHtml(translateText('Moneda secundaria desactivada.'));
+  const open = wrap.querySelector?.('#earningsHelpBtn')?.getAttribute('aria-expanded') === 'true';
+  const helpLabel = escapeHtml(translateText('Cómo se forma el total'));
+  const cell = amount => `<td><strong class="polished-amount">${money(amount)}</strong>${financeConvertedNote(amount)}</td>`;
   const rows = [
-    [translateText('Base registrada'), amounts.registeredBase, translateText('Importadas y manuales'), ''],
-    [translateText('En vivo'), amounts.liveBase, translateText('Estimación provisional'), 'is-live'],
-    [translateText('Higher Rate'), amounts.bonus, translateText('Bono calculado'), 'is-bonus'],
-  ];
-  const html = `<p class="review-scope">${escapeHtml(scopeLabel)}</p>`
-    + rows.map(([label, amount, hint, tone]) => `<div class="polished-breakdown-row"><span class="polished-dot ${tone}"></span><div><strong>${escapeHtml(label)}</strong><small>${escapeHtml(hint)}</small></div><div><strong class="polished-amount">${money(amount)}</strong><span class="polished-converted">${financeConvertedInline(amount)}</span></div></div>`).join('')
-    + ui`<details class="polished-disclosure"><summary>Cómo se forma el total</summary><div class="polished-detail"><div class="review-line"><span>Registros</span><strong>${amounts.count}</strong></div><div class="review-line"><span>Estimados en vivo</span><strong>${amounts.liveCount}</strong></div><p class="note">La base registrada incluye importaciones y montos manuales. Los estimados en vivo se actualizan con el historial de Propio. Higher Rate se calcula con tus ventanas; el total no confirma un pago recibido.</p></div></details>`
-    + `<p class="polished-foot">${conversion}</p>`;
-  const host = wrap.closest?.('details[id]')?.id;
-  const markup = host ? html.replace('"polished-disclosure"', `"polished-disclosure" id="${host}Total"`) : html;
-  if ((wrap.innerHTML || '').replace(/ open=""/g, '') !== markup) wrap.innerHTML = markup;
+    [translateText('Base registrada'), 'registeredBase', ''],
+    [translateText('En vivo (estimado)'), 'liveBase', 'is-live'],
+    [translateText('Higher Rate'), 'bonus', 'is-bonus'],
+  ].map(([name, key, tone]) => `<tr><th scope="row"><span class="polished-dot ${tone}"></span>${escapeHtml(name)}</th>${cell(day[key])}${cell(cycle[key])}</tr>`).join('')
+    + `<tr class="is-total"><th scope="row">${escapeHtml(translateText('Total'))}</th>${cell(day.total)}${cell(cycle.total)}</tr>`;
+  const markup = `<table class="polished-breakdown-table"><thead><tr><td></td><th scope="col">${escapeHtml(translateText('Día'))}<small>${escapeHtml(dayLabel)}</small></th><th scope="col">${escapeHtml(translateText('Ciclo'))}<small>${escapeHtml(cycleLabel)}</small></th></tr></thead><tbody>${rows}</tbody></table>`
+    + `<div class="polished-foot-row"><p class="polished-foot">${ui`Llamadas: día ${day.count} · ciclo ${cycle.count} · en vivo ${cycle.liveCount}`}<br>${conversion}</p>`
+    + `<button type="button" class="rpt-help-btn" id="earningsHelpBtn" aria-controls="earningsHelp" aria-expanded="${open}" aria-label="${helpLabel}" title="${helpLabel}">?</button></div>`
+    + `<p class="rpt-help-text" id="earningsHelp"${open ? '' : ' hidden=""'}>${ui`En vivo es estimado hasta importar de Propio. No confirma un pago recibido.`}</p>`;
+  if (wrap.innerHTML !== markup) wrap.innerHTML = markup;
 }
 
 export function renderHigherRateDayStats(context) {

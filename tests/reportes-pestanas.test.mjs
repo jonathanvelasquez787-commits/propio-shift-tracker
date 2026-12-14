@@ -25,7 +25,7 @@ test('reportes pestanas: hay 4 pestañas Hoy, Ciclo, Semana y Detalle con sus pa
 test('reportes pestanas: cada sección vive en su panel y no se perdió ningún id', () => {
   const dentro = {
     Hoy: ['rptGoalsGrid', 'rptGoalsStatus', 'rptGoalsComparison', 'rptChartSvg', 'rptSecChart'],
-    Ciclo: ['rptCycleGrid', 'earningsDetailsSection', 'earningsDayBreakdown', 'earningsCycleBreakdown'],
+    Ciclo: ['rptCycleGrid', 'earningsDetailsSection', 'earningsBreakdownTable'],
     Semana: ['weekSummaryAccordion', 'weekSummaryWrap', 'weekPrevBtn', 'rptMonthlyDetails', 'rptMonthlyChartSvg'],
     Detalle: ['rptAdherenceHistory', 'workDayReviewDetails', 'rptHoursDetails', 'rptHourBars', 'rptQualityDetails', 'rptTriGrid', 'rptTrendRow', 'dayStatsGrid', 'statsAccordion'],
   };
@@ -138,9 +138,8 @@ test('reportes compacto 2: Ciclo, Semana y Detalle usan tarjetas chicas en panta
 });
 
 const mainJs = readFileSync(new URL('../js/app-main.js', import.meta.url), 'utf8');
-const IDS_ABIERTOS = ['rptProjectionHow', 'earningsDetailsSection', 'earningsDayBreakdown', 'earningsDayBreakdownTotal',
-  'earningsCycleBreakdown', 'earningsCycleBreakdownTotal', 'weekSummaryAccordion', 'rptMonthlyDetails', 'rptAdherenceHistory',
-  'workDayReviewDetails', 'workDayGoals', 'workDayCauses', 'workDayPauses', 'rptHoursDetails', 'rptQualityDetails', 'statsAccordion'];
+const IDS_ABIERTOS = ['earningsDetailsSection', 'weekSummaryAccordion', 'rptMonthlyDetails', 'rptAdherenceHistory',
+  'workDayReviewDetails', 'rptHoursDetails', 'rptQualityDetails', 'statsAccordion'];
 
 test('reportes abiertos: todos los desplegables arrancan abiertos y lo que se cambie queda guardado', () => {
   const desde = mainJs.indexOf('    const ALWAYS_OPEN_FOLDS');
@@ -169,24 +168,84 @@ test('reportes abiertos: todos los desplegables arrancan abiertos y lo que se ca
   assert.equal(ctx.settings.accordionState.financePreviewBox, true);
 });
 
-test('reportes abiertos: cada desplegable de la pagina y los que se repintan por dentro tienen su id', () => {
+test('reportes abiertos: cada desplegable de la pagina tiene su id y los textos cortos ya no son desplegables', () => {
   const enPagina = [...pagina.matchAll(/<details[^>]*\bid="([^"]+)"/g)].map(m => m[1]);
-  assert.equal(enPagina.length, 10);
+  assert.equal(enPagina.length, 8);
   for (const id of enPagina) assert.ok(IDS_ABIERTOS.includes(id), id);
-  assert.match(js, /id="rptProjectionHow"/);
   const review = readFileSync(new URL('../js/shift-work-review.js', import.meta.url), 'utf8');
-  for (const id of ['workDayGoals', 'workDayCauses', 'workDayPauses']) assert.equal(review.split(`id="${id}"`).length, 2, id);
   const vista = readFileSync(new URL('../js/detail-views.js', import.meta.url), 'utf8');
-  assert.match(vista, /id="\$\{host\}Total"/);
-  assert.match(vista, /\(wrap\.innerHTML \|\| ''\)\.replace\(\/ open=""\/g, ''\) !== markup/);
+  const trozo = (fuente, desde, hasta) => fuente.slice(fuente.indexOf(desde), fuente.indexOf(hasta));
+  const trozos = [trozo(js, 'polished-forecast">', 'rpt-streak-card">'), trozo(review, 'export function renderWorkReview', 'export function schedulePreviewRows'),
+    trozo(vista, 'export function renderEarningsBreakdown', 'export function renderHigherRateDayStats')];
+  for (const fuente of trozos) { assert.ok(fuente.length > 300); assert.doesNotMatch(fuente, /<details/); }
+  for (const id of ['rptProjectionHow', 'workDayGoalsHelp', 'earningsHelp']) assert.ok((js + review + vista).includes(`id="${id}"`), id);
+  assert.match(vista, /if \(wrap\.innerHTML !== markup\) wrap\.innerHTML = markup;/);
   for (const id of IDS_ABIERTOS) assert.ok(mainJs.includes(`'${id}'`), id);
+  for (const id of ['rptProjectionHow', 'earningsDayBreakdown', 'earningsCycleBreakdown', 'workDayGoals', 'workDayCauses', 'workDayPauses']) {
+    assert.ok(!mainJs.includes(`'${id}'`), `${id} ya no existe y no debe quedar en el código`);
+  }
 });
 
 test('reportes abiertos: no se carga el detalle al arrancar y lo repintado vuelve a su estado', () => {
-  assert.match(mainJs, /\.filter\(\(\{ panel \}\) => panel\?\.open && currentPage === 'reports'\)/);
+  assert.match(mainJs, /const section = document\.getElementById\('earningsDetailsSection'\);\n  if \(!section\?\.open \|\| currentPage !== 'reports'\) return;/);
+  assert.match(mainJs, /document\.getElementById\('earningsDetailsSection'\)\.addEventListener\('toggle'/);
   assert.match(mainJs, /workDayReviewDetails'\)\.open && currentPage === 'reports'\) openWorkDayReview\(\); \}\);/);
   assert.match(mainJs, /function wireReportsFolds\(\)/);
   assert.match(mainJs, /new MutationObserver\(records =>/);
   assert.match(mainJs, /addEventListener\('toggle', event => \{\s*const el = event\.target;\s*if \(el instanceof HTMLDetailsElement && REPORTS_OPEN_FOLDS\.has\(el\.id\)\) persistAccordion\(el\);\s*\}, true\)/);
   assert.match(mainJs, /wireAccordionPersistence\(\);\s*wireReportsFolds\(\);/);
+});
+
+test('reportes sin texto: el «?» abre y cierra su texto corto y conserva su estado al repintar', () => {
+  assert.match(js, /const helpBtn = event\.target\.closest\('\.rpt-help-btn'\);/);
+  assert.match(js, /panel\.hidden = !open;/);
+  assert.match(js, /const projHelpOpen = cycleGrid\.querySelector\('#rptProjectionHowBtn'\)\?\.getAttribute\('aria-expanded'\) === 'true';/);
+  assert.match(js, /aria-label="\$\{projHelpLabel\}" title="\$\{projHelpLabel\}">\?<\/button>/);
+  assert.match(js, /\$\{CYCLE_LENGTH_DAYS\} días\. No es un pago asegurado\./);
+  assert.match(js, /data-rpt-go="ciclo" data-rpt-open="rptProjectionHow"/);
+  assert.match(js, /if \(target\.tagName === 'DETAILS'\) target\.open = true;/);
+  const b = css.slice(css.indexOf('/* reportes sin texto */'), css.indexOf('/* fin reportes sin texto */'));
+  assert.ok(b.length > 3000);
+  assert.match(b, /\.rpt-help-text\[hidden\]\{display:none\}/);
+  assert.match(b, /\.polished-breakdown-table\{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse\}/);
+  assert.doesNotMatch(b, /gradient/);
+  assert.doesNotMatch(b, /#[0-9a-fA-F]{3,8}\b/);
+  assert.ok(css.indexOf('/* reportes sin texto */') > css.indexOf('/* fin reportes compacto 2 */'));
+});
+
+test('reportes sin texto: Ver jornada trae todo sin pliegues y su «?» conserva el estado', async () => {
+  const { renderWorkReview } = await import('../js/shift-work-review.js');
+  const { ui, translateText, setLanguage } = await import('../js/i18n.js');
+  setLanguage('es');
+  const content = {};
+  let help = null;
+  globalThis.document = { getElementById: id => id === 'workDayReviewContent' ? content : id === 'workDayGoalsHelpBtn' ? help : null };
+  const money = x => '$' + x.toFixed(2);
+  const base = { ui, translateText, escapeHtml: s => String(s).replaceAll('<', '&lt;'), day: 'vie 4 de dic', today: true, currentAcw: '00:27:06',
+    stats: { gapTotal: 17 }, goal: { min: 420, usd: 43.2 }, cycleGoal: 432, cycleCustom: false, financeGoal: false,
+    minutes: { total: 210, adherentMinutes: 71, exceptionMinutes: 139 },
+    adherence: { scorePct: 34, reasons: { late: 123, nobreak: 13 }, checkpoints: [{ label: 'Entrada', note: 'Tarde +130m' }] },
+    reasonLabels: { late: 'Ausencia/llegada tarde', nobreak: 'Break no tomado a tiempo' }, translateLabel: translateText,
+    pauseRows: [{ label: 'Plan · Break', time: '09:10a → 09:30a' }, { label: 'Tomado · Break', time: '09:50a', duration: '00:03:00' }],
+    duration: ms => '00:' + String(Math.round(ms / 60000)).padStart(2, '0') + ':00', formatMinutes: x => String(x), money, converted: () => '' };
+  try {
+    renderWorkReview(base);
+    const html = content.innerHTML;
+    assert.doesNotMatch(html, /<details/);
+    assert.match(html, /id="workDayCurrentAcw">00:27:06</);
+    assert.match(html, /ACW del día<\/span><strong>00:17:00</);
+    assert.match(html, /34%/); assert.match(html, /71 \/ 210 min/);
+    assert.match(html, /Metas<\/span>|Metas · Meta general/);
+    assert.match(html, /139 min fuera del plan/);
+    assert.match(html, /Ausencia\/llegada tarde <b>123 min<\/b>/); assert.match(html, /Entrada <b>Tarde \+130m<\/b>/);
+    assert.match(html, /Plan · Break<\/span><strong>09:10a → 09:30a</); assert.match(html, /<small>00:03:00<\/small>/);
+    assert.match(html, /id="workDayGoalsHelp" hidden=""/);
+    help = { getAttribute: () => 'true' };
+    renderWorkReview(base);
+    assert.match(content.innerHTML, /id="workDayGoalsHelpBtn"[^>]*aria-expanded="true"/);
+    assert.doesNotMatch(content.innerHTML, /id="workDayGoalsHelp" hidden/);
+    renderWorkReview({ ...base, today: false, currentAcw: null, minutes: null, adherence: null, pauseRows: [] });
+    assert.match(content.innerHTML, /Consulta histórica/); assert.match(content.innerHTML, /id="workDayCurrentAcw">—</);
+    assert.match(content.innerHTML, /Sin adherencia calculable/); assert.match(content.innerHTML, /No hay pausas planeadas/);
+  } finally { delete globalThis.document; }
 });

@@ -958,9 +958,8 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
     const ALWAYS_OPEN_FOLDS = new Set(['homeBlocksFold']);
 
     // Desplegables de Reportes: arrancan abiertos y recuerdan lo que se cambie.
-    const REPORTS_OPEN_FOLDS = new Set(['rptProjectionHow', 'earningsDetailsSection', 'earningsDayBreakdown', 'earningsDayBreakdownTotal',
-      'earningsCycleBreakdown', 'earningsCycleBreakdownTotal', 'weekSummaryAccordion', 'rptMonthlyDetails', 'rptAdherenceHistory',
-      'workDayReviewDetails', 'workDayGoals', 'workDayCauses', 'workDayPauses', 'rptHoursDetails', 'rptQualityDetails', 'statsAccordion']);
+    const REPORTS_OPEN_FOLDS = new Set(['earningsDetailsSection', 'weekSummaryAccordion', 'rptMonthlyDetails', 'rptAdherenceHistory',
+      'workDayReviewDetails', 'rptHoursDetails', 'rptQualityDetails', 'statsAccordion']);
 
     // Cada <details> con id propio recupera aquí su estado guardado (o el de arranque).
     function applyAccordionState(root = document) {
@@ -5468,32 +5467,24 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
 
 
 async function renderEarningsDetails(retry = false) {
-  const panels = ['day', 'cycle'].map(scope => ({ scope,
-    panel: document.getElementById(scope === 'day' ? 'earningsDayBreakdown' : 'earningsCycleBreakdown') }))
-    .filter(({ panel }) => panel?.open && currentPage === 'reports');
-  if (!panels.length) return;
+  const section = document.getElementById('earningsDetailsSection');
+  if (!section?.open || currentPage !== 'reports') return;
   const view = await loadDetailViews({ retry });
-  for (const { scope, panel } of panels) {
-    if (!panel.open || !panel.isConnected) continue;
-    const wrap = panel.querySelector('[data-earnings-breakdown]');
-    if (!view) {
-      const message = translateText('No se pudo cargar el detalle. Cerrá y abrí esta sección para reintentar.');
-      if (wrap.textContent !== message) wrap.textContent = message;
-      continue;
-    }
-    let sourceCalls, scopeLabel;
-    if (scope === 'day') {
-      sourceCalls = callsForDay(getActiveDayKey());
-      scopeLabel = formatCallDayLabel(getActiveDayKey());
-    } else {
-      const { start, end } = cycleBoundsForOffset();
-      sourceCalls = calls.filter(call => { const date = callDateToDate(call.callDate); return date && date >= start && date <= end; });
-      scopeLabel = ui`${formatCallDayLabel(todayCallDateKey(start))} – ${formatCallDayLabel(todayCallDateKey(end))}`;
-    }
-    view.renderEarningsBreakdown(wrap, sourceCalls, { ui, translateText, escapeHtml, money,
-      financeConvertedInline, parseMoney, higherRateBonusForCall, scopeLabel,
-      exchangeRate: settings.exchangeRate, currencyLabel: settings.currencyLabel });
+  if (!section.open || !section.isConnected) return;
+  const wrap = section.querySelector('[data-earnings-breakdown]');
+  if (!wrap) return;
+  if (!view) {
+    const message = translateText('No se pudo cargar el detalle. Cerrá y abrí esta sección para reintentar.');
+    if (wrap.textContent !== message) wrap.textContent = message;
+    return;
   }
+  const dayKey = getActiveDayKey(), { start, end } = cycleBoundsForOffset();
+  const shortDay = new Intl.DateTimeFormat(displayLocale(), { month: 'short', day: 'numeric' });
+  view.renderEarningsBreakdown(wrap, callsForDay(dayKey),
+    calls.filter(call => { const date = callDateToDate(call.callDate); return date && date >= start && date <= end; }),
+    { ui, translateText, escapeHtml, money, financeConvertedNote, parseMoney, higherRateBonusForCall,
+      dayLabel: formatCallDayLabel(dayKey), cycleLabel: `${shortDay.format(start)} – ${shortDay.format(end)}`,
+      exchangeRate: settings.exchangeRate, currencyLabel: settings.currencyLabel });
 }
 
 async function openWorkDayReview() {
@@ -7603,9 +7594,7 @@ export function render() {
       panel.hidden = !open;
       e.currentTarget.setAttribute('aria-expanded', String(open));
     });
-    for (const id of ['earningsDayBreakdown', 'earningsCycleBreakdown']) {
-      document.getElementById(id).addEventListener('toggle', event => { if (event.target.open) renderEarningsDetails(true); });
-    }
+    document.getElementById('earningsDetailsSection').addEventListener('toggle', event => { if (event.target.open) renderEarningsDetails(true); });
     document.getElementById('purgeHigherRateWindowsBtn').addEventListener('click', purgePastHigherRateWindows);
     // Delegado en el modal completo: las filas viven en 2 listas distintas (#higherRateWindowsList
     // y #higherRateHistoryList).

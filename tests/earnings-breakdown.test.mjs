@@ -45,19 +45,25 @@ test('empty and historical negative base entries keep the same accounting semant
   assert.equal(earningsBreakdownForCalls([{ pay: '-.25' }], parseMoney, bonusForCall).total, -.25);
 });
 
-test('earnings rows translate both languages, escape their scope and show secondary currency for every amount', () => {
+test('earnings table translates both languages, escapes its labels and shows secondary currency for every amount', () => {
   for (const language of ['es', 'en']) {
     setLanguage(language);
     const wrap = {};
-    renderEarningsBreakdown(wrap, [{ pay: '1.20', bonus: .3 }], { ui, translateText,
+    renderEarningsBreakdown(wrap, [{ pay: '1.20', bonus: .3 }], [{ pay: '1.20', bonus: .3 }, { pay: '2.00' }], { ui, translateText,
       escapeHtml: s => String(s).replaceAll('<', '&lt;'), money: x => '$' + x.toFixed(2),
-      financeConvertedInline: x => '<span>≈ L ' + (27 * x).toFixed(2) + '</span>',
-      parseMoney, higherRateBonusForCall: bonusForCall, scopeLabel: '<today>', exchangeRate: 27, currencyLabel: 'L' });
-    assert.ok(!wrap.innerHTML.includes('<today>'));
+      financeConvertedNote: x => '<div class="fin-row-converted">≈ L ' + (27 * x).toFixed(2) + '</div>',
+      parseMoney, higherRateBonusForCall: bonusForCall, dayLabel: '<today>', cycleLabel: '<cycle>', exchangeRate: 27, currencyLabel: 'L' });
+    assert.ok(!wrap.innerHTML.includes('<today>') && !wrap.innerHTML.includes('<cycle>'));
     assert.match(wrap.innerHTML, language === 'es' ? /Base registrada/ : /Recorded base/);
-    assert.equal((wrap.innerHTML.match(/≈ L/g) || []).length, 3);
-    assert.doesNotMatch(wrap.innerHTML, /\$1\.50/, 'the total remains in its existing heading, outside the breakdown');
+    assert.match(wrap.innerHTML, language === 'es' ? /En vivo \(estimado\)/ : /Live \(estimated\)/);
+    assert.match(wrap.innerHTML, language === 'es' ? /Llamadas: día 1 · ciclo 2 · en vivo 0/ : /Calls: day 1 · cycle 2 · live 0/);
+    assert.equal((wrap.innerHTML.match(/≈ L/g) || []).length, 8, 'cada importe del día y del ciclo lleva su equivalente');
+    assert.equal((wrap.innerHTML.match(/<tr>|<tr class/g) || []).length, 5, 'encabezado, 3 filas y el total');
+    assert.match(wrap.innerHTML, /\$1\.50/); assert.match(wrap.innerHTML, /\$3\.50/);
     assert.match(wrap.innerHTML, /\$1 = L 27/);
+    assert.match(wrap.innerHTML, /id="earningsHelpBtn"[^>]*aria-expanded="false"/);
+    assert.match(wrap.innerHTML, /id="earningsHelp" hidden=""/);
+    assert.doesNotMatch(wrap.innerHTML, /<details/);
   }
   setLanguage('es');
 });
@@ -65,14 +71,14 @@ test('earnings rows translate both languages, escape their scope and show second
 test('the exchange note uses the configured manual rate without changing recorded USD or inventing a rate', () => {
   setLanguage('es'); const wrap = {};
   const context = { ui, translateText, escapeHtml: s => String(s).replaceAll('<', '&lt;'), money: x => '$' + x.toFixed(2),
-    financeConvertedInline: () => '', parseMoney, higherRateBonusForCall: bonusForCall, scopeLabel: 'Hoy' };
+    financeConvertedNote: () => '', parseMoney, higherRateBonusForCall: bonusForCall, dayLabel: 'Hoy', cycleLabel: 'Ciclo' };
   const calls = [{ pay: '1.20' }], before = JSON.stringify(calls);
   for (const rate of [0, -1, NaN, Infinity]) {
-    renderEarningsBreakdown(wrap, calls, { ...context, exchangeRate: rate, currencyLabel: 'L' });
+    renderEarningsBreakdown(wrap, calls, calls, { ...context, exchangeRate: rate, currencyLabel: 'L' });
     assert.match(wrap.innerHTML, /Moneda secundaria desactivada/);
     assert.ok(!wrap.innerHTML.includes('$1 ='));
   }
-  renderEarningsBreakdown(wrap, calls, { ...context, exchangeRate: 28.1234, currencyLabel: '<script>' });
+  renderEarningsBreakdown(wrap, calls, calls, { ...context, exchangeRate: 28.1234, currencyLabel: '<script>' });
   assert.match(wrap.innerHTML, /28\.1234/); assert.ok(!wrap.innerHTML.includes('<script>'));
   assert.equal(JSON.stringify(calls), before);
 });
