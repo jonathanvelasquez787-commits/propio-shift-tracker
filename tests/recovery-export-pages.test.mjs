@@ -33,6 +33,7 @@ test('the paged export gives the same bundle as the single SQL function and rest
     const perPart={};
     const rpc=async(name,body)=>{
       perPart[body.p_part]=(perPart[body.p_part]||0)+1;
+      if(name==='export_recovery_stamp')return (await db.query('select public.export_recovery_stamp() as r')).rows[0].r;
       if(name==='export_recovery_page')return (await db.query('select public.export_recovery_page($1::text,$2::jsonb,$3::integer) as r',
         [body.p_part,body.p_after==null?null:JSON.stringify(body.p_after),body.p_budget])).rows[0].r;
       if(name==='export_recovery_schema')return (await db.query('select public.export_recovery_schema($1::text) as r',[body.p_part])).rows[0].r;
@@ -58,12 +59,14 @@ test('the paged export gives the same bundle as the single SQL function and rest
     await db.exec(`set role authenticated; set request.jwt.claim.sub='${a}';`);
     await assert.rejects(db.query(`select public.export_recovery_page('calls')`),/permission denied/);
     await assert.rejects(db.query(`select public.export_recovery_schema('columns')`),/permission denied/);
+    await assert.rejects(db.query(`select public.export_recovery_stamp()`),/permission denied/);
   } finally { await db.close(); }
 });
 
 function fakeRpc(data,{failures={}}={}){
   const seen={};
   return async(name,body)=>{
+    if(name==='export_recovery_stamp')return Object.fromEntries(TABLES.map(part=>[part,'same']));
     const key=`${name}:${body.p_part}`;seen[key]=(seen[key]||0)+1;
     if(failures[key]?.(seen[key]))throw new Error('OPERATIONS_DATABASE_UNAVAILABLE export_recovery_page http_500 code_57014');
     if(name==='export_recovery_schema')return [{part:body.p_part}];
@@ -92,10 +95,76 @@ test('rows of an account deleted during the run are left out and a broken cursor
   const {bundle,stats}=await exportRecoveryBundle(fakeRpc(data),{wait:idle});
   assert.equal(stats.orphans,2);assert.equal(bundle.calls.length,3);assert.equal(bundle.daily_backups.length,0);
   assert.equal(bundle.auth_users.length,3);assert.equal(bundle.format,'pst-backup-v1');
-  const stuck=async(name,body)=>name==='export_recovery_schema'?[]:{rows:[{id:'x',user_id:'x'}],next:body.p_after||[1]};
+  const stuck=async(name,body)=>name==='export_recovery_stamp'?fakeRpc({})(name,body):name==='export_recovery_schema'?[]:{rows:[{id:'x',user_id:'x'}],next:body.p_after||[1]};
   await assert.rejects(exportRecoveryBundle(stuck,{wait:idle}),/EXPORT_CURSOR_STUCK/);
   const empty=sample();empty.auth_users=[];
   await assert.rejects(exportRecoveryBundle(fakeRpc(empty),{wait:idle}),/EXPORT_INCONSISTENT/);
+});
+
+// Real Postgres behind the same calls the server makes, with a hook that runs
+// right after the calls table was read, where a sync from a user can land.
+async function liveDatabase(afterCalls=async()=>{}){
+  const db=await applicationDatabase(), user='11111111-1111-4111-8111-111111111111';
+  await db.query(`insert into auth.users(id,email) values($1,'a@example.invalid')`,[user]);
+  await db.query(`insert into public.calls(user_id,call_id,payload) values($1,'1','{"id":"1"}')`,[user]);
+  const rpc=async(name,body)=>{
+    if(name==='export_recovery_stamp')return (await db.query('select public.export_recovery_stamp() as r')).rows[0].r;
+    if(name==='export_recovery_schema')return (await db.query('select public.export_recovery_schema($1::text) as r',[body.p_part])).rows[0].r;
+    const r=(await db.query('select public.export_recovery_page($1::text,$2::jsonb,$3::integer) as r',
+      [body.p_part,body.p_after==null?null:JSON.stringify(body.p_after),body.p_budget])).rows[0].r;
+    if(body.p_part==='calls'&&!r.next)await afterCalls(db,user);
+    return r;
+  };
+  return {db,rpc,user};
+}
+const sync=async(db,user,id)=>{
+  await db.query('begin');
+  await db.query(`insert into public.calls(user_id,call_id,payload) values($1,$2,'{}')`,[user,id]);
+  await db.query(`update public.user_data set state=jsonb_build_object('lastCall',$2::text) where user_id=$1`,[user,id]);
+  await db.query('commit');
+};
+
+test('a save that lands during the export is never mixed into the copy',async()=>{
+  let saved=false;
+  const {db,rpc}=await liveDatabase(async(database,user)=>{if(!saved){saved=true;await sync(database,user,'2');}});
+  try {
+    const {bundle,stats}=await exportRecoveryBundle(rpc,{wait:idle});
+    assert.equal(stats.passes,2);
+    assert.equal(bundle.user_data[0].state.lastCall,'2');
+    assert.deepEqual(bundle.calls.map(row=>row.call_id).sort(),['1','2']);
+  } finally { await db.close(); }
+});
+
+test('data that never stops changing fails the backup instead of keeping a mixed copy',async()=>{
+  let id=1;
+  const {db,rpc}=await liveDatabase((database,user)=>sync(database,user,String(++id)));
+  try {
+    await assert.rejects(exportRecoveryBundle(rpc,{wait:idle}),/EXPORT_DATA_CHANGING/);
+    assert.equal(id,4,'three passes');
+  } finally { await db.close(); }
+});
+
+test('a page is measured by the JSON it returns, not by its compressed size on disk',async()=>{
+  const {db,rpc,user}=await liveDatabase();
+  try {
+    await db.query(`insert into public.calls(user_id,call_id,payload)
+      select $1,'big'||g,jsonb_build_object('note',repeat('x',60000)) from generate_series(1,20) g`,[user]);
+    let after=null, total=0;
+    do {
+      const page=await rpc('export_recovery_page',{p_part:'calls',p_after:after,p_budget:200000});
+      assert.ok(JSON.stringify(page.rows).length<=201000,'page over budget');
+      total+=page.rows.length;after=page.next;
+    } while(after);
+    assert.equal(total,21);
+  } finally { await db.close(); }
+});
+
+test('stalled calls end inside the time budget so the failure can still be recorded',async()=>{
+  let clock=0;const given=[];
+  const stalled=async(name,body,{timeout})=>{given.push(timeout);clock+=timeout;throw new Error('timeout');};
+  await assert.rejects(exportRecoveryBundle(stalled,{wait:idle,now:()=>clock,retries:5}),/stamp$/);
+  assert.deepEqual(given,[15000,15000,10000]);
+  assert.equal(clock,40000);
 });
 
 test('the nightly backup asks for pages, not for the whole bundle, and the function has room to finish',()=>{

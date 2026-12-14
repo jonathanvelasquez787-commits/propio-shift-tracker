@@ -12,10 +12,10 @@ function authorized(req) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-async function rpc(name, body = {}) {
+async function rpc(name, body = {}, { timeout = 45000 } = {}) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const response = await fetch(`${process.env.SUPABASE_URL}/rest/v1/rpc/${name}`, {
-    method: 'POST', signal: AbortSignal.timeout(45000),
+    method: 'POST', signal: AbortSignal.timeout(timeout),
     headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
@@ -77,7 +77,7 @@ export default async function handler(req, res) {
     if (!listing.blobs.some(blob => blob.pathname === pathname)) {
       step = 'export';
       const { bundle, stats } = await exportRecoveryBundle(rpc);
-      console.log(`operations: backup exported (pages ${stats.pages}, ${stats.ms} ms, left out ${stats.orphans} rows of deleted accounts)`);
+      console.log(`operations: backup exported (pages ${stats.pages}, passes ${stats.passes}, ${stats.ms} ms, left out ${stats.orphans} rows of deleted accounts)`);
       step = 'encrypt';
       const encrypted = JSON.stringify(encryptRecoveryBundle(bundle, process.env.BACKUP_PUBLIC_KEY));
       // At most 31 daily copies of 8 MiB, well below the Hobby storage quota.
@@ -103,7 +103,7 @@ export default async function handler(req, res) {
   } catch (error) {
     const reason = failureReason(step, error);
     if (mode !== 'download') {
-      try { await rpc('record_operation', { p_kind: mode, p_ok: false }); } catch {}
+      try { await rpc('record_operation', { p_kind: mode, p_ok: false }, { timeout: 10000 }); } catch {}
     }
     console.error(`operations: ${mode} failed (${reason})`);
     return res.status(503).json({ error: 'OPERATIONS_UNAVAILABLE', reason });
