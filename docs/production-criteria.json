@@ -2325,7 +2325,8 @@
       "sources": [
         "api/health.js",
         "api/operations.js",
-        "lib/external-monitor.js"
+        "lib/external-monitor.js",
+        "lib/recovery-export.js"
       ],
       "tests": [
         {
@@ -2333,6 +2334,15 @@
           "namedCases": [
             "operations require the independent secret before requesting private data",
             "monitor verifies database readiness and the live app headers, records failures"
+          ]
+        },
+        {
+          "file": "tests/recovery-export-pages.test.mjs",
+          "namedCases": [
+            "the paged export gives the same bundle as the single SQL function and restores in Postgres",
+            "a failing page is repeated once and the failure names the page that broke",
+            "rows of an account deleted during the run are left out and a broken cursor never loops",
+            "the nightly backup asks for pages, not for the whole bundle, and the function has room to finish"
           ]
         },
         {
