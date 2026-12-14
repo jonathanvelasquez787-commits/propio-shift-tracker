@@ -106,3 +106,6 @@ html:root[data-palette]:not([data-palette="original"]) :is(.game-panel,.game-mis
 .appearance-palette-mode { font-style:normal; font-size:10px; font-weight:750; color:var(--cyan); }
 .sidebar-subrow { padding-left:30px; font-weight:600; font-size:13px; color:var(--muted); }
 .sidebar-subrow[hidden] { display:none; }
+/* lineas lavanda */
+html:root[data-palette="lavender"] { --line:#B5BAFF; --line-2:#B5BAFF; }
+/* fin lineas lavanda */
