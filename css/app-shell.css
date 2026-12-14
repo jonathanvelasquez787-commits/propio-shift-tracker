@@ -3676,3 +3676,52 @@ html:root #financeSection .fin-top .fin-spent-btn{grid-column:2;grid-row:2;justi
 #financeSpentAmountInput::-webkit-outer-spin-button,#financeSpentAmountInput::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 #financeSpentNote{margin:4px 0 0}
 #financeSpentModal .mc-info-box{margin-top:15px}
+
+/* revisar horario compacto */
+html:root #confirmModal:has(.sched-review) .modal-card{padding:16px}
+html:root #confirmModal:has(.sched-review) .mc-modal-head{align-items:center;gap:10px;margin-bottom:12px}
+html:root #confirmModal:has(.sched-review) .mc-header-icon{width:32px;height:32px;flex:0 0 32px;border-radius:10px}
+html:root #confirmModal:has(.sched-review) .mc-header-icon svg{width:16px;height:16px}
+html:root #confirmModal:has(.sched-review) #confirmModalTitle{font-size:16px;line-height:1.25;margin:0}
+html:root #confirmModal:has(.sched-review) #confirmModalMessage{font-size:12px;line-height:1.3}
+html:root #confirmModal:has(.sched-review) .modal-close{width:28px;height:28px;flex:0 0 28px}
+html:root #confirmModal .sched-review .rv-hero{margin:0;padding:12px 14px;border-radius:14px}
+html:root #confirmModal .sched-review .rv-hero:has(+ .rv-hero,+ .rv-rows){border-bottom-width:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
+html:root #confirmModal .sched-review .rv-hero + .rv-hero,html:root #confirmModal .sched-review .rv-hero + .rv-rows{border-top:1px solid var(--line);border-top-left-radius:0;border-top-right-radius:0}
+html:root #confirmModal .sched-review .rv-hero-top{margin:0 0 6px}
+html:root #confirmModal .sched-review .rv-lbl{font-size:12px}
+html:root #confirmModal .sched-review .rv-chip{font-size:11.5px;padding:3px 9px;gap:4px}
+html:root #confirmModal .sched-review .rv-chip svg{width:12px;height:12px}
+html:root #confirmModal .sched-review .rv-time,html:root #confirmModal .sched-review .rv-diff-row b.rv-time{font-size:22px;line-height:1.2}
+html:root #confirmModal .sched-review .rv-days{gap:4px;margin-top:10px}
+html:root #confirmModal .sched-review .rv-days span{height:24px;border-radius:8px;font-size:11.5px}
+html:root #confirmModal .sched-review .rv-diff-row{display:flex;align-items:flex-end;gap:10px}
+html:root #confirmModal .sched-review .rv-diff-row>span{display:block;flex:0 0 auto;color:var(--muted);font-size:16px;line-height:1;padding-bottom:5px}
+html:root #confirmModal .sched-review .rv-diff-row small{font-size:11px;margin-bottom:1px}
+html:root #confirmModal .sched-review .rv-diff-row b{font-size:13px}
+html:root #confirmModal .sched-review .rv-daycard{padding:10px 14px 12px}
+html:root #confirmModal .sched-review .rv-daycard .rv-lbl{margin-bottom:6px}
+html:root #confirmModal .sched-review .sched-daybar{height:50px;margin-top:0}
+html:root #confirmModal .sched-review .rv-rows{margin:0;border-radius:0 0 14px 14px}
+html:root #confirmModal .sched-review .rv-row{padding:0 14px}
+html:root #confirmModal .sched-review .rv-row summary{padding:8px 0;font-size:13px;line-height:1.35}
+html:root #confirmModal .sched-review .rv-row summary::after{font-size:16px}
+html:root #confirmModal .sched-review .rv-row .polished-detail{padding:0 0 10px}
+html:root #confirmModal .sched-review .rv-note{margin-top:10px;gap:8px;font-size:12px;line-height:1.45}
+html:root #confirmModal .sched-review .rv-note>svg{flex:0 0 14px;width:14px;height:14px}
+html:root #confirmModal .sched-review .rv-note strong{font-size:12px}
+html:root #confirmModal:has(.sched-review) .mc-action-row{margin-top:12px;gap:8px}
+html:root #confirmModal:has(.sched-review) .modal-actions>#confirmModalOkBtn{min-height:0!important;height:38px;padding:0 14px!important;font-size:13.5px}
+html:root #confirmModal:has(.sched-review) .modal-actions>.mc-btn-warn-pill{min-height:0!important;height:38px;padding:0 16px!important;font-size:13px}
+@media (min-width:481px){
+html:root #confirmModal .sched-review .sched-bar-ic .ic-svg{width:14px;height:14px}
+html:root #confirmModal .sched-review .sched-bar-range{font-size:10.5px}
+html:root #confirmModal .sched-review .sched-bar-dur{font-size:11px}
+}
+@media (max-width:480px){html:root #confirmModal .sched-review .rv-daycard{padding:10px 8px 12px}}
+@media (max-width:490px){
+html:root #confirmModal .sched-review .rv-diff-row{display:grid;gap:6px}
+html:root #confirmModal .sched-review .rv-diff-row>span{display:none}
+}
+@media (max-width:400px){html:root #confirmModal .sched-review .rv-time,html:root #confirmModal .sched-review .rv-diff-row b.rv-time{font-size:20px}}
+/* fin revisar horario compacto */

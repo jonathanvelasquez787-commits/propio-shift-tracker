@@ -1434,7 +1434,10 @@
             "revisar horario compacto: la barra del dia muestra cada bloque con su tipo y las horas de inicio y fin",
             "revisar horario compacto: si cambia muestra Antes y Después en rv-diff",
             "revisar horario compacto: el CSS cuida solo este pop up y no usa colores fijos",
-            "revisar horario compacto: con 8 o mas bloques la barra se vuelve compacta y los huecos no dibujan tramos"
+            "revisar horario compacto: con 8 o mas bloques la barra se vuelve compacta y los huecos no dibujan tramos",
+            "revisar horario una tarjeta: une días, barra y Ver bloques, sin degradados ni colores fijos y solo en esta ventana",
+            "revisar horario una tarjeta: la barra baja a 50 px solo en esta ventana y Horario conserva 60 px",
+            "revisar horario una tarjeta: Antes y Después van en una fila y se apilan bajo 491 px"
           ]
         },
         {

@@ -67,3 +67,31 @@ test('revisar horario compacto: con 8 o mas bloques la barra se vuelve compacta 
   assert.match(el.innerHTML, /sched-daybar rv-dense/);
   assert.equal((el.innerHTML.match(/class="sched-bar-seg"/g) || []).length, 8, 'los huecos entre bloques no son tramos');
 });
+
+const tight = (() => {
+  const a = css.indexOf('/* revisar horario compacto */'), b = css.indexOf('/* fin revisar horario compacto */');
+  assert.ok(a > 0 && b > a, 'existe el bloque compacto');
+  return css.slice(a, b);
+})();
+
+test('revisar horario una tarjeta: une días, barra y Ver bloques, sin degradados ni colores fijos y solo en esta ventana', () => {
+  assert.equal(/:\s*#[0-9a-fA-F]{3,8}/.test(tight), false, 'sin colores fijos');
+  assert.doesNotMatch(tight, /gradient/);
+  assert.match(tight, /\.rv-hero \+ \.rv-hero/);
+  assert.match(tight, /\.rv-hero \+ \.rv-rows/);
+  assert.match(tight, /\.rv-hero:has\(\+ \.rv-hero,\+ \.rv-rows\)/);
+  const rules = tight.replace(/\/\*[^]*?\*\//g, '').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('@media') && l !== '}');
+  rules.forEach(line => assert.match(line, /^html:root #confirmModal/, `solo toca esta ventana: ${line.slice(0, 60)}`));
+  rules.forEach(line => assert.match(line, /sched-review/, `siempre dentro de .sched-review: ${line.slice(0, 60)}`));
+});
+
+test('revisar horario una tarjeta: la barra baja a 50 px solo en esta ventana y Horario conserva 60 px', () => {
+  assert.match(tight, /#confirmModal \.sched-review \.sched-daybar\{height:50px/);
+  const horario = css.slice(css.indexOf('/* horario barra una fila */'), css.indexOf('/* fin horario barra una fila */'));
+  assert.match(horario, /#scheduleConfigAccordion \.sched-daybar, #confirmModal \.sched-review \.sched-daybar \{ height: 60px/);
+});
+
+test('revisar horario una tarjeta: Antes y Después van en una fila y se apilan bajo 491 px', () => {
+  assert.match(tight, /\.rv-diff-row\{display:flex;align-items:flex-end/);
+  assert.match(tight, /@media \(max-width:490px\)\{[^]*?\.rv-diff-row\{display:grid/);
+});
