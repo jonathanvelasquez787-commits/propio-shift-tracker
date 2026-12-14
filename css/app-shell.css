@@ -821,18 +821,7 @@ html.theme-dark .boot-choice-note { color: var(--muted-3, #6f7f9e); }
 #earningsDetailsSection>.section-title{grid-column:1/-1;margin:0}
 #earningsDetailsSection h2{font-size:14px}
 #earningsDetailsSection .section-title p{font-size:11px;margin-top:3px}
-#earningsDetailsSection .earnings-breakdown{margin:0;padding:10px;min-width:0}
-#earningsDetailsSection .fin-preview-head{padding:0;min-height:28px}
-#earningsDetailsSection .fin-preview-title{font-size:11px}
 #earningsDetailsSection [data-earnings-breakdown]{max-width:none}
-#earningsDetailsSection .review-scope{margin:6px 0}
-#earningsDetailsSection .polished-breakdown-row{padding:8px 0;gap:8px}
-#earningsDetailsSection .polished-breakdown-row>div:first-of-type{flex:1;min-width:0}
-#earningsDetailsSection .polished-breakdown-row>div:last-child{margin-left:auto}
-#earningsDetailsSection .polished-breakdown-row strong{font-size:12px}
-#earningsDetailsSection .polished-breakdown-row .polished-amount{font-size:18px}
-#earningsDetailsSection .polished-breakdown-row small{margin-top:2px}
-#earningsDetailsSection .polished-disclosure>summary{padding:8px 0;font-size:11px}
 #earningsDetailsSection .polished-foot{text-align:left;margin:6px 0 0;font-size:11px}
 #rptGoalsGrid #workDayReviewSection{margin-top:8px;min-width:0}
 #rptGoalsGrid #workDayReviewDetails>summary{font-size:11px;padding:10px 0}
@@ -842,21 +831,10 @@ html.theme-dark .boot-choice-note { color: var(--muted-3, #6f7f9e); }
 @media(max-width:960px){.rpt-cycle-layout{display:block}.rpt-cycle-layout>#rptCycleGrid{display:grid;margin-bottom:10px}.rpt-cycle-layout #rptCycleGrid>.polished-forecast{grid-column:auto;grid-row:auto}.rpt-cycle-layout>#earningsDetailsSection{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.rpt-cycle-layout>#earningsDetailsSection{grid-template-columns:1fr}}
 #workDayReviewDetails .polished-detail{max-width:none}
-#workDayReviewDetails .review-scope{margin-bottom:12px}
-#workDayReviewDetails .review-overview{gap:12px;padding-bottom:12px}
-#workDayReviewDetails .review-line{justify-content:flex-start;gap:20px;padding:8px 0}
-#workDayReviewDetails .review-line>span{flex:1;min-width:0}
-#workDayReviewDetails .review-line>strong{text-align:right}
-#workDayReviewDetails .review-heading{justify-content:space-between;gap:10px;margin-top:14px}
-#workDayReviewDetails .review-pause{max-width:620px;padding:9px 0}
-#workDayReviewDetails .review-details>summary{padding:10px 0}
-#workDayReviewDetails .review-detail-body .note{max-width:64ch}
 #rptCycleGrid,#rptGoalsGrid{align-items:start}
 #rptCycleGrid .polished-hero{padding:16px;margin-top:12px}
 #rptCycleGrid .polished-pace{padding:14px;margin:12px 0}
 #rptCycleGrid .polished-forecast .polished-amount{font-size:30px}
-#rptCycleGrid .polished-detail .review-line{padding:9px 0}
-#rptCycleGrid .polished-detail .note{max-width:62ch}
 #statsAccordion .rd-list{max-width:720px}
 #statsAccordion .rd-row{gap:22px;justify-content:flex-start}
 #statsAccordion .rd-label{flex:0 1 280px}
@@ -963,12 +941,7 @@ html.theme-dark .boot-choice-note { color: var(--muted-3, #6f7f9e); }
 .rpt-history-label,.rpt-history-stats>span{color:var(--muted)}
 .rpt-history-stats{display:flex;gap:20px;flex-wrap:wrap}
 .rpt-history-stats strong{font-weight:800;color:var(--text);margin-left:5px;font-variant-numeric:tabular-nums}
-#workDayReviewContent{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px;border-top:0;padding-top:0}
-#workDayReviewContent>.review-scope,#workDayReviewContent>.review-overview{grid-column:1/-1}
-#workDayReviewContent>.review-scope{margin:0 0 10px}
-#workDayReviewContent>.review-overview{background:rgba(var(--cyan-rgb),.06);padding:14px 16px;border:0;border-radius:12px}
-#workDayReviewContent>.review-details{min-width:0;align-self:start}
-#workDayReviewContent>.review-details>summary{font-size:11px;font-weight:700;line-height:1.5}
+#workDayReviewContent{border-top:0;padding-top:0}
 #workDayReviewContent .review-detail-body{overflow-wrap:anywhere}
 @media(max-width:540px){#rptGoalsGrid{grid-template-columns:1fr;gap:9px}#rptGoalsGrid .rpt-goal-card{padding:12px 14px}#rptGoalsGrid .gh-goal-top{flex-direction:row;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}#rptGoalsGrid .gh-goal-top>b{font-size:22px;text-align:right}#workDayReviewContent{grid-template-columns:1fr}#workDayReviewContent>.review-overview{padding:12px}.rpt-history-stats{gap:8px 16px}}
 
@@ -3542,14 +3515,9 @@ html:root #rptCycleGrid .polished-pace .polished-amount{font-size:13px !importan
 html:root #rptCycleGrid .polished-forecast .fin-row-converted-inline{display:block;font-size:10px;font-weight:600}
 html:root #rptCycleGrid .polished-days{display:flex;flex-direction:column;gap:0;font-size:10px;line-height:1.3}
 html:root #rptCycleGrid .polished-pace p{font-size:10px;line-height:1.3;margin:0}
-html:root #rptCycleGrid .polished-forecast>.polished-disclosure{border:0;border-top:1px solid var(--line);border-radius:0;background:none;margin:6px 0 0;padding:0}
-html:root #rptCycleGrid .polished-forecast>.polished-disclosure>summary{min-height:28px;font-size:11.5px;color:var(--cyan)}
 html:root #rptCycleGrid>.rpt-streak-card{padding:8px 12px;gap:6px 10px}
 html:root #rptCycleGrid .rpt-streak-num{font-size:15px}
 html:root #rptCycleGrid .rpt-streak-sub,html:root #rptCycleGrid .rpt-streak-toggle{font-size:10.5px;line-height:1.3}
-html:root #pageReports #earningsDetailsSection .rpt-earnings-details-body{gap:8px;padding:0 0 10px}
-html:root #pageReports #earningsDetailsSection .earnings-breakdown{padding:8px 10px}
-html:root #pageReports #earningsDetailsSection .fin-preview-head{min-height:22px}
 
 /* semana */
 html:root #pageReports .wk-tip{padding:5px 10px;font-size:11px;gap:8px;margin:0 0 6px}
@@ -3597,15 +3565,6 @@ html:root #pageReports #statsAccordion .divider{margin:6px 0}
 html:root #rptCycleGrid .polished-hero .polished-eyebrow{order:-1}
 html:root #rptCycleGrid .polished-eyebrow,html:root #rptCycleGrid .polished-pace>span:first-child{font-weight:700;color:var(--muted);display:block}
 html:root #rptCycleGrid .polished-days{margin-top:2px}
-html:root #pageReports #earningsDetailsSection .polished-disclosure>summary{min-height:28px;padding:4px 0;font-size:11px}
-html:root #pageReports #earningsDetailsSection .earnings-breakdown{border:0;background:none;border-radius:0;padding:6px 0;border-top:1px solid var(--line)}
-html:root #pageReports #earningsDetailsSection .earnings-breakdown:first-child{border-top:0}
-html:root #pageReports #earningsDetailsSection .review-scope{font-size:10.5px;margin:0 0 2px}
-html:root #pageReports #earningsDetailsSection .polished-breakdown-row{padding:5px 0;gap:8px}
-html:root #pageReports #earningsDetailsSection .polished-breakdown-row strong{font-size:12px}
-html:root #pageReports #earningsDetailsSection .polished-breakdown-row small{font-size:10px}
-html:root #pageReports #earningsDetailsSection .polished-breakdown-row .polished-amount{font-size:14px}
-html:root #pageReports #earningsDetailsSection .polished-converted .fin-row-converted-inline{display:inline;font-size:10px}
 html:root #pageReports #earningsDetailsSection .polished-foot{font-size:10px;margin:2px 0 0}
 /* ajustes semana */
 html:root #pageReports .wk-row{gap:6px}
@@ -3621,14 +3580,10 @@ html:root #pageReports .wk-total-metrics{row-gap:8px}
 /* ajustes detalle */
 html:root #pageReports :is(#rptQualityDetails,#rptHoursDetails) :is(.rpt-mini-card,.rpt-chart-card){border:0;background:none;border-radius:0;padding:4px 0 6px;border-top:1px solid var(--line)}
 html:root #pageReports #rptQualityDetails .rpt-tri-grid{gap:0}
-html:root #pageReports #workDayReviewDetails .review-details>summary{padding:6px 0;min-height:0}
-html:root #pageReports #workDayReviewDetails .review-heading{margin-top:8px}
-html:root #pageReports #workDayReviewDetails .review-line{padding:5px 0}
 html:root #pageReports #statsAccordion .rd-row-wrap{margin:0}
 html:root #pageReports #statsAccordion .rd-list{gap:0}
 html:root #pageReports #statsAccordion :is(.rd-group,.rd-row-wrap){padding:0}
 
-html:root #pageReports #earningsDetailsSection .polished-breakdown-row>div:last-child{display:flex;align-items:baseline;gap:4px;flex-wrap:nowrap;white-space:nowrap}
 @media (min-width:440px){
 html:root #pageReports .wk-row-add-note-title{display:inline}
 html:root #pageReports .wk-row-add-note-sub{display:none}
@@ -3636,9 +3591,9 @@ html:root #pageReports .wk-row-add-note-sub{display:none}
 
 html:root #pageReports .rpt-cycle-layout>#rptCycleGrid{grid-template-columns:1fr}
 html:root #pageReports #rptCycleGrid>.rpt-cycle-card{grid-column:1;grid-row:1;align-content:start}
-html:root #pageReports #rptCycleGrid>.polished-forecast{grid-column:1;grid-row:2;border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:10px;align-items:start}
+html:root #pageReports #rptCycleGrid>.polished-forecast{grid-column:1;grid-row:2;border:1px solid var(--card-line);border-radius:12px;background:var(--panel-navy);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:10px;align-items:start}
 html:root #pageReports #rptCycleGrid>.rpt-streak-card{grid-row:3}
-html:root #rptCycleGrid .polished-forecast>.rpt-mini-title,html:root #rptCycleGrid .polished-forecast>.polished-disclosure{grid-column:1 / -1}
+html:root #rptCycleGrid .polished-forecast>.rpt-mini-title,html:root #rptCycleGrid .polished-forecast>.rpt-help-text{grid-column:1 / -1}
 html:root #rptCycleGrid .polished-eyebrow,html:root #rptCycleGrid .polished-pace>span:first-child{min-height:2.4em}
 @media (max-width:439px){
 html:root #pageReports .wk-row-right{display:block}
@@ -3735,3 +3690,53 @@ html:root #scheduleConfigAccordion .sched-weekstrip .day-tab.is-today .day-tab-n
 html:root #scheduleConfigAccordion .sched-weekstrip .day-tab.is-today.active .day-tab-name::before{background:currentColor}
 html:root #scheduleConfigAccordion .sched-today-chip{margin-left:8px;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(var(--blue-rgb),.16);color:var(--blue);vertical-align:middle}
 /* fin horario hoy */
+/* reportes sin texto */
+html:root #pageReports .rpt-help-btn{flex:0 0 auto;display:inline-grid;place-items:center;width:20px;height:20px;padding:0;border:1px solid var(--line);border-radius:50%;background:none;color:var(--muted);font-family:inherit;font-size:11px;font-weight:700;line-height:1;cursor:pointer}
+html:root #pageReports .rpt-help-btn[aria-expanded="true"]{color:var(--text);border-color:var(--muted)}
+html:root #pageReports .rpt-help-text{margin:6px 0 0;font-size:10.5px;line-height:1.35;color:var(--muted)}
+html:root #pageReports .rpt-help-text[hidden]{display:none}
+html:root #pageReports #rptCycleGrid .polished-forecast>.rpt-mini-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0}
+html:root #pageReports #earningsDetailsSection .rpt-earnings-details-body{display:block;padding:0 0 10px}
+html:root #pageReports #earningsDetailsSection .polished-breakdown-table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse}
+html:root #pageReports #earningsDetailsSection .polished-breakdown-table :is(th,td){position:static;background:none;border-bottom:0;letter-spacing:0;text-transform:none}
+html:root #pageReports #earningsDetailsSection .polished-breakdown-table thead th{width:32%;padding:0 0 4px 10px;text-align:right;vertical-align:bottom;font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+html:root #pageReports #earningsDetailsSection .polished-breakdown-table thead small{display:block;font-size:10.5px;font-weight:500;letter-spacing:0;text-transform:none}
+html:root #pageReports #earningsDetailsSection .polished-breakdown-table tbody>tr>*{padding:6px 0 6px 10px;border-top:1px solid var(--line);vertical-align:middle}
+html:root #pageReports #earningsDetailsSection .polished-breakdown-table tbody th{padding-left:0;text-align:left;font-size:12px;font-weight:600;color:var(--text)}
+html:root #pageReports #earningsDetailsSection .polished-breakdown-table tbody td{text-align:right}
+html:root #pageReports #earningsDetailsSection .polished-breakdown-table .polished-dot{display:inline-block;margin-right:6px;vertical-align:middle}
+html:root #pageReports #earningsDetailsSection .polished-breakdown-table .polished-amount{display:block;font-size:14px;line-height:1.2;letter-spacing:0;color:var(--text)}
+html:root #pageReports #earningsDetailsSection .polished-breakdown-table .fin-row-converted{margin:0;font-size:10px}
+html:root #pageReports #earningsDetailsSection .polished-breakdown-table .is-total>*{font-weight:800}
+html:root #pageReports #earningsDetailsSection .polished-foot-row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:6px}
+html:root #pageReports #earningsDetailsSection .polished-foot-row .polished-foot{margin:0;font-size:10px;line-height:1.35;text-align:left}
+html:root #pageReports #workDayReviewContent{display:block;padding:0}
+html:root #pageReports #workDayReviewContent .review-scope{margin:0 0 6px;font-size:10.5px}
+html:root #pageReports #workDayReviewContent .review-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px;padding:0 0 8px;border:0}
+html:root #pageReports #workDayReviewContent .review-metric>span{margin:0;font-size:10.5px}
+html:root #pageReports #workDayReviewContent .review-metric>strong{font-size:18px;letter-spacing:0}
+html:root #pageReports #workDayReviewContent .review-progress{height:4px;margin:4px 0 2px}
+html:root #pageReports #workDayReviewContent .review-metric>small{margin:0;font-size:10.5px}
+html:root #pageReports #workDayReviewContent .review-sec{padding:8px 0 4px;border-top:1px solid var(--line)}
+html:root #pageReports #workDayReviewContent .review-sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+html:root #pageReports #workDayReviewContent .review-kicker{font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+html:root #pageReports #workDayReviewContent .review-triple,html:root #pageReports #workDayReviewContent .review-pauses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 12px;margin-top:6px}
+html:root #pageReports #workDayReviewContent .review-triple>div{min-width:0}
+html:root #pageReports #workDayReviewContent .review-triple>div>span{display:block;font-size:10.5px;color:var(--muted)}
+html:root #pageReports #workDayReviewContent .review-triple>div>strong{display:block;font-size:15px;line-height:1.2}
+html:root #pageReports #workDayReviewContent .review-triple .fin-row-converted-inline{margin-top:0;font-size:10px}
+html:root #pageReports #workDayReviewContent .review-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+html:root #pageReports #workDayReviewContent .review-chip{display:inline-flex;gap:4px;align-items:center;padding:3px 9px;border:1px solid var(--card-line);border-radius:99px;background:var(--panel-navy);font-size:10.5px;color:var(--muted)}
+html:root #pageReports #workDayReviewContent .review-chip b{font-weight:700;color:var(--text)}
+html:root #pageReports #workDayReviewContent .review-pause{display:flex;flex-direction:column;gap:1px;max-width:none;padding:0;font-size:12px}
+html:root #pageReports #workDayReviewContent .review-pause>span{max-width:none;font-size:10.5px;text-align:left;color:var(--muted)}
+html:root #pageReports #workDayReviewContent .review-pause>strong{font-size:12px;overflow-wrap:anywhere}
+html:root #pageReports #workDayReviewContent .review-pause>small{font-size:10.5px}
+html:root #pageReports #workDayReviewContent .note{margin:6px 0 0;font-size:10.5px}
+html:root #pageReports #rptCycleGrid .polished-forecast :is(.polished-eyebrow,.polished-pace>span:first-child){min-height:0;font-size:11px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted)}
+html:root #pageReports #rptCycleGrid .polished-forecast .fin-row-converted-inline{display:block !important;margin:0;font-size:10px;font-weight:400}
+html:root #pageReports #rptCycleGrid .polished-hero>.polished-amount{order:0}
+html:root #pageReports #rptCycleGrid .polished-pace>strong{margin-top:0}
+html:root #pageReports #rptCycleGrid .polished-forecast>:is(.polished-hero,.polished-pace){margin:4px 0 0;padding:0;gap:1px}
+html:root #pageReports #earningsBreakdownTable{max-width:640px}
+/* fin reportes sin texto */

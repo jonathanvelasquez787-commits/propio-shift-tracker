@@ -505,11 +505,22 @@ export function wireReportsTabs() {
   });
   const page = document.getElementById('pageReports');
   if (page) page.addEventListener('click', event => {
+    const helpBtn = event.target.closest('.rpt-help-btn');
+    if (helpBtn) {
+      const open = helpBtn.getAttribute('aria-expanded') !== 'true';
+      helpBtn.setAttribute('aria-expanded', String(open));
+      const panel = document.getElementById(helpBtn.getAttribute('aria-controls') || '');
+      if (panel) panel.hidden = !open;
+      return;
+    }
     const go = event.target.closest('[data-rpt-go]');
     if (!go) return;
     setReportsTab(go.getAttribute('data-rpt-go'));
     const target = document.getElementById(go.getAttribute('data-rpt-open') || '');
-    if (target) { target.open = true; target.scrollIntoView({ block: 'nearest' }); }
+    if (!target) return;
+    if (target.tagName === 'DETAILS') target.open = true;
+    else { const help = document.getElementById(`${target.id}Btn`); if (help && help.getAttribute('aria-expanded') !== 'true') help.click(); }
+    target.scrollIntoView({ block: 'nearest' });
   });
   bar.addEventListener('keydown', event => {
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
@@ -709,7 +720,12 @@ export function renderReportsDashboard() {
     const proj = reportsCycleProjection();
     const pace = cycleGoalPace();
     const projDelta = proj.projected - c.goal;
-    const projTone = projDelta >= 0 ? 'good' : 'pink';
+    const projHelpOpen = cycleGrid.querySelector('#rptProjectionHowBtn')?.getAttribute('aria-expanded') === 'true';
+    const projHelpLabel = escapeHtml(translateText('Cómo se calcula la proyección'));
+    const projHelp = {
+      button: `<button type="button" class="rpt-help-btn" id="rptProjectionHowBtn" aria-controls="rptProjectionHow" aria-expanded="${projHelpOpen}" aria-label="${projHelpLabel}" title="${projHelpLabel}">?</button>`,
+      panel: `<p class="rpt-help-text" id="rptProjectionHow"${projHelpOpen ? '' : ' hidden=""'}>${ui`Promedio diario (con libres y hoy) × ${CYCLE_LENGTH_DAYS} días. No es un pago asegurado.`}</p>`,
+    };
     const streak = computeComplianceStreak();
     const skipOff = settings.streakSkipOffDays !== false;
     const paceText = pace.met
@@ -731,11 +747,11 @@ export function renderReportsDashboard() {
         </div>
       </div>
       <div class="rpt-mini-card polished-forecast">
-        <div class="rpt-mini-title">${iconHtml('chart')} PROYECCIÓN DEL CICLO</div>
-        <div class="polished-hero"><span class="polished-eyebrow">Estimación con el promedio del ciclo</span><strong class="polished-amount">${money(proj.projected)}${financeConvertedInline(proj.projected)}</strong><div class="polished-days"><span>${proj.daysElapsed}/${CYCLE_LENGTH_DAYS} días transcurridos</span><span>${proj.daysRemaining} días restantes</span></div></div>
-        <div class="polished-pace"><span class="polished-eyebrow">Para llegar a tu meta</span><strong>${escapeHtml(paceText)}</strong>${!pace.met&&pace.workDaysLeft>0?ui`<span class="polished-amount">${money(pace.perDayUsd)}${financeConvertedInline(pace.perDayUsd)}</span><p>por día laboral · ${pace.workDaysLeft} restantes</p>`:pace.met?ui`<p>Todo lo que ganes de aquí en adelante es extra</p>`:ui`<p>No quedan días laborales en el ciclo.</p>`}</div>
-        <div class="polished-pace"><span>Falta para la meta del ciclo</span><strong>${money(pace.remainingUsd)}${financeConvertedInline(pace.remainingUsd)}</strong></div>
-        <details class="polished-disclosure" id="rptProjectionHow"><summary>Cómo se calcula la proyección</summary><div class="polished-detail"><div class="review-line"><span>Ganado en el ciclo</span><strong>${money(c.amount)}${financeConvertedInline(c.amount)}</strong></div><div class="review-line"><span>Promedio por día natural</span><strong>${money(proj.dailyAvg)}${financeConvertedInline(proj.dailyAvg)}</strong></div><div class="review-line"><span>vs tu meta del ciclo</span><strong style="color:var(--${projTone});">${projDelta >= 0 ? '+' : ''}${money(projDelta)}${financeConvertedInline(projDelta)}</strong></div><p class="note">Divide las ganancias registradas del ciclo, incluido Higher Rate, entre los días naturales transcurridos y extiende ese promedio al ciclo completo. Cuenta días libres y hoy, aunque todavía esté incompleto. No predice nuevas promociones ni garantiza ese ingreso.</p><p class="note">El ritmo para llegar a la meta usa los días laborales restantes; es un cálculo distinto.</p></div></details>
+        <div class="rpt-mini-title"><span>PROYECCIÓN DEL CICLO</span>${projHelp.button}</div>
+        ${projHelp.panel}
+        <div class="polished-hero"><span class="polished-eyebrow">Estimación</span><strong class="polished-amount">${money(proj.projected)}</strong>${financeConvertedInline(proj.projected)}<div class="polished-days"><span>Día ${proj.daysElapsed} de ${CYCLE_LENGTH_DAYS}</span><span>${money(proj.dailyAvg)} por día</span><span>${projDelta >= 0 ? '+' : ''}${money(projDelta)} vs meta</span></div></div>
+        <div class="polished-pace"><span class="polished-eyebrow">Para llegar a tu meta</span><strong>${escapeHtml(paceText)}</strong>${!pace.met&&pace.workDaysLeft>0?ui`<span class="polished-amount">${money(pace.perDayUsd)}</span>${financeConvertedInline(pace.perDayUsd)}<p>${pace.workDaysLeft} ${pace.workDaysLeft === 1 ? translateText('día laboral') : translateText('días laborales')}</p>`:pace.met?ui`<p>Todo lo que ganes de aquí en adelante es extra</p>`:ui`<p>No quedan días laborales en el ciclo.</p>`}</div>
+        <div class="polished-pace"><span>Falta para la meta</span><strong>${money(pace.remainingUsd)}</strong>${financeConvertedInline(pace.remainingUsd)}</div>
       </div>
       <div class="rpt-mini-card rpt-streak-card">
         <div class="rpt-mini-title">${iconHtml('flame')} RACHA DE CUMPLIMIENTO</div>
