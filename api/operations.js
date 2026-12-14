@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import { put, list, get, del } from '@vercel/blob';
 import { encryptRecoveryBundle } from '../lib/recovery-crypto.js';
+import { exportRecoveryBundle } from '../lib/recovery-export.js';
 import { cleanDiagnostic } from '../lib/diagnostic-redaction.js';
 
 function authorized(req) {
@@ -75,7 +76,8 @@ export default async function handler(req, res) {
     if (listing.hasMore) throw new Error('BACKUP_RETENTION_REVIEW_REQUIRED');
     if (!listing.blobs.some(blob => blob.pathname === pathname)) {
       step = 'export';
-      const bundle = await rpc('export_recovery_bundle');
+      const { bundle, stats } = await exportRecoveryBundle(rpc);
+      console.log(`operations: backup exported (pages ${stats.pages}, ${stats.ms} ms, left out ${stats.orphans} rows of deleted accounts)`);
       step = 'encrypt';
       const encrypted = JSON.stringify(encryptRecoveryBundle(bundle, process.env.BACKUP_PUBLIC_KEY));
       // At most 31 daily copies of 8 MiB, well below the Hobby storage quota.

@@ -4,6 +4,7 @@
   "outputDirectory": "public",
   "trailingSlash": false,
   "crons": [{ "path": "/api/operations", "schedule": "27 5 * * *" }],
+  "functions": { "api/operations.js": { "maxDuration": 60 } },
   "headers": [
     {
       "source": "/",
