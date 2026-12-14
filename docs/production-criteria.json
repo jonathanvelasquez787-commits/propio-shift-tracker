@@ -2342,7 +2342,11 @@
             "the paged export gives the same bundle as the single SQL function and restores in Postgres",
             "a failing page is repeated once and the failure names the page that broke",
             "rows of an account deleted during the run are left out and a broken cursor never loops",
-            "the nightly backup asks for pages, not for the whole bundle, and the function has room to finish"
+            "the nightly backup asks for pages, not for the whole bundle, and the function has room to finish",
+            "a save that lands during the export is never mixed into the copy",
+            "data that never stops changing fails the backup instead of keeping a mixed copy",
+            "a page is measured by the JSON it returns, not by its compressed size on disk",
+            "stalled calls end inside the time budget so the failure can still be recorded"
           ]
         },
         {
