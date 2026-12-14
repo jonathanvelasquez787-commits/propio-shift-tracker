@@ -11,12 +11,6 @@
       "app.html"
     ]
   },
-  "s_0019dd10": {
-    "source": "{{v18}} días restantes",
-    "files": [
-      "js/reports.js"
-    ]
-  },
   "s_001ac9f3": {
     "source": "Meta anual",
     "files": [
@@ -97,7 +91,8 @@
     "source": "Meta del ciclo",
     "files": [
       "app.html",
-      "js/reports.js"
+      "js/reports.js",
+      "js/shift-work-review.js"
     ]
   },
   "s_019e5553": {
@@ -215,6 +210,12 @@
       "app.html"
     ]
   },
+  "s_03bcdf8b": {
+    "source": "{{v0}} / {{v1}} min",
+    "files": [
+      "js/shift-work-review.js"
+    ]
+  },
   "s_03d7eb0b": {
     "source": "📅 Ese día todavía no llega — vas a ver un día futuro sin datos.",
     "files": [
@@ -249,8 +250,7 @@
     "source": "{{v0}}{{v1}}",
     "files": [
       "js/calendar.js",
-      "js/reports.js",
-      "js/shift-work-review.js"
+      "js/reports.js"
     ]
   },
   "s_04a978ba": {
@@ -454,6 +454,12 @@
       "js/app-main.js"
     ]
   },
+  "s_087fdb38": {
+    "source": "{{v28}} {{v29}}",
+    "files": [
+      "js/reports.js"
+    ]
+  },
   "s_08814f8e": {
     "source": "Productividad semanal",
     "files": [
@@ -513,12 +519,6 @@
     "source": "Shift iniciado",
     "files": [
       "js/app-main.js"
-    ]
-  },
-  "s_09c45375": {
-    "source": "Registros",
-    "files": [
-      "js/detail-views.js"
     ]
   },
   "s_09ca7a2c": {
@@ -605,6 +605,12 @@
       "js/orden-view.js"
     ]
   },
+  "s_0b19dca8": {
+    "source": "{{v19}} por día",
+    "files": [
+      "js/reports.js"
+    ]
+  },
   "s_0b4f0b56": {
     "source": "Revisá y recuperá llamadas sin sobrescribir cambios posteriores. Hasta 50 cambios · hasta 30 días, según espacio. Incluido en tu respaldo JSON.",
     "files": [
@@ -633,12 +639,6 @@
     "source": "${{v0}}",
     "files": [
       "js/calendar.js"
-    ]
-  },
-  "s_0bbf8b09": {
-    "source": "Cambio manual: $1 = {{v0}} {{v1}}.",
-    "files": [
-      "js/detail-views.js"
     ]
   },
   "s_0be62a37": {
@@ -722,8 +722,7 @@
   "s_0ccaee25": {
     "source": "Meta del ciclo actual",
     "files": [
-      "app.html",
-      "js/shift-work-review.js"
+      "app.html"
     ]
   },
   "s_0cd39ef0": {
@@ -886,12 +885,6 @@
     "source": "Final observado",
     "files": [
       "js/call-records-view.js"
-    ]
-  },
-  "s_0f362289": {
-    "source": "Dentro del plan o de la gracia: {{v0}} / {{v1}} min",
-    "files": [
-      "js/shift-work-review.js"
     ]
   },
   "s_0f6214cd": {
@@ -1158,14 +1151,20 @@
       "app.html"
     ]
   },
+  "s_13c32d60": {
+    "source": "{{v2}} {{v3}}",
+    "files": [
+      "js/reports.js"
+    ]
+  },
   "s_13d91da6": {
     "source": "Tu meta, tarifa y preferencias.",
     "files": [
       "app.html"
     ]
   },
-  "s_13fe0c9d": {
-    "source": "Dentro del plan o de la gracia",
+  "s_140066b5": {
+    "source": "Causas y puntos de control",
     "files": [
       "js/shift-work-review.js"
     ]
@@ -1287,7 +1286,6 @@
   "s_17360e3f": {
     "source": "{{v0}} – {{v1}}",
     "files": [
-      "js/app-main.js",
       "js/higher-rate-review.js"
     ]
   },
@@ -1343,12 +1341,6 @@
     "source": "La fuente oficial de tu pago es siempre la de tu empleador o\n    plataforma",
     "files": [
       "terminos.html"
-    ]
-  },
-  "s_17e78c3a": {
-    "source": "Ver causas y puntos de control",
-    "files": [
-      "js/shift-work-review.js"
     ]
   },
   "s_17e91e86": {
@@ -1839,6 +1831,12 @@
       "js/accounting-export.js"
     ]
   },
+  "s_1fdd0b1f": {
+    "source": "Equivale",
+    "files": [
+      "js/shift-work-review.js"
+    ]
+  },
   "s_1fffcb77": {
     "source": "Se retoma la pausa que esta llamada interrumpió, conservando su inicio.",
     "files": [
@@ -1885,6 +1883,12 @@
     "source": "Terminar turno",
     "files": [
       "app.html"
+    ]
+  },
+  "s_21735c18": {
+    "source": "ACW ahora: este rato sin llamada. ACW del día: suma de huecos. Meta del ciclo: suma de tus días laborales, o la que personalizaste.",
+    "files": [
+      "js/shift-work-review.js"
     ]
   },
   "s_218a616a": {
@@ -2105,6 +2109,12 @@
     "source": "Inicio de turno → primera llamada",
     "files": [
       "js/calls.js"
+    ]
+  },
+  "s_24a34e4b": {
+    "source": "Promedio diario (con libres y hoy) × {{v0}} días. No es un pago asegurado.",
+    "files": [
+      "js/reports.js"
     ]
   },
   "s_24a5cfd9": {
@@ -2802,6 +2812,12 @@
       "app.html"
     ]
   },
+  "s_302c28c7": {
+    "source": "Falta para la meta",
+    "files": [
+      "js/reports.js"
+    ]
+  },
   "s_302fc6ef": {
     "source": "Estas llamadas ya cambiaron. Cerrá esta ventana y revisá la tabla.",
     "files": [
@@ -2830,12 +2846,6 @@
     "source": "Corregida",
     "files": [
       "js/call-review-view.js"
-    ]
-  },
-  "s_30e84a4f": {
-    "source": "{{v31}} RACHA DE CUMPLIMIENTO",
-    "files": [
-      "js/reports.js"
     ]
   },
   "s_310608c4": {
@@ -2907,12 +2917,6 @@
       "js/app-main.js"
     ]
   },
-  "s_31aea8b2": {
-    "source": "{{v25}}{{v26}}",
-    "files": [
-      "js/reports.js"
-    ]
-  },
   "s_31b3c8a2": {
     "source": "{{v0}} minutos de ACW",
     "files": [
@@ -2935,6 +2939,12 @@
     "source": "Ganancias y meta",
     "files": [
       "app.html"
+    ]
+  },
+  "s_31f4e99d": {
+    "source": "ACW del día",
+    "files": [
+      "js/shift-work-review.js"
     ]
   },
   "s_3208ffe2": {
@@ -3448,6 +3458,12 @@
       "js/reports.js"
     ]
   },
+  "s_3a510142": {
+    "source": "{{v20}}{{v21}} vs meta",
+    "files": [
+      "js/reports.js"
+    ]
+  },
   "s_3a611d53": {
     "source": "No encontré los campos de fecha en Propio. Ponelos vos en el historial y tocá Traer otra vez.",
     "files": [
@@ -3555,12 +3571,6 @@
     "source": "Duración guardada: {{v0}} ms",
     "files": [
       "js/call-records-view.js"
-    ]
-  },
-  "s_3bbd21ac": {
-    "source": "ACW actual",
-    "files": [
-      "js/shift-work-review.js"
     ]
   },
   "s_3bd044df": {
@@ -3798,6 +3808,12 @@
       "js/reinforcement-feedback.js"
     ]
   },
+  "s_40bf9151": {
+    "source": "días laborales",
+    "files": [
+      "js/reports.js"
+    ]
+  },
   "s_40c99346": {
     "source": "Solo registro en esta PC",
     "files": [
@@ -4009,12 +4025,6 @@
       "js/reports.js",
       "js/shift-work-review.js",
       "js/weekly-summary.js"
-    ]
-  },
-  "s_44d23e63": {
-    "source": "El actual mide este tramo sin llamada ni pausa; el acumulado reúne los huecos clasificados como ACW del día seleccionado. No son el mismo contador.",
-    "files": [
-      "js/shift-work-review.js"
     ]
   },
   "s_44d62f1a": {
@@ -4229,6 +4239,12 @@
     "source": "Ej. 390",
     "files": [
       "app.html"
+    ]
+  },
+  "s_493db585": {
+    "source": "Día {{v17}} de {{v18}}",
+    "files": [
+      "js/reports.js"
     ]
   },
   "s_495e5d6e": {
@@ -4482,6 +4498,12 @@
     "source": "Exportación para contabilidad",
     "files": [
       "app.html"
+    ]
+  },
+  "s_4cf3611b": {
+    "source": "PROYECCIÓN DEL CICLO",
+    "files": [
+      "js/reports.js"
     ]
   },
   "s_4d0b3a92": {
@@ -4816,6 +4838,12 @@
       "js/app-main.js"
     ]
   },
+  "s_52c006a3": {
+    "source": "Plan · {{v0}}",
+    "files": [
+      "js/shift-work-review.js"
+    ]
+  },
   "s_52c661cc": {
     "source": "☕ ¡Ganaste un descanso! {productivo} min productivos — tienes derecho a {descanso} min.",
     "files": [
@@ -5010,12 +5038,6 @@
     "source": "Fin aproximado: la computadora se suspendió durante la llamada. Se guardó con el último momento en que se vio activa.",
     "files": [
       "js/call-records-view.js"
-    ]
-  },
-  "s_55899276": {
-    "source": "El ritmo para llegar a la meta usa los días laborales restantes; es un cálculo distinto.",
-    "files": [
-      "js/reports.js"
     ]
   },
   "s_55caeff2": {
@@ -5337,6 +5359,12 @@
       "js/positive-reinforcement.js"
     ]
   },
+  "s_5aaf8561": {
+    "source": "Día",
+    "files": [
+      "js/detail-views.js"
+    ]
+  },
   "s_5af8171c": {
     "source": "Fecha inválida",
     "files": [
@@ -5644,12 +5672,6 @@
     "source": "Esperando tu sesión de Propio",
     "files": [
       "js/automation-ui.js"
-    ]
-  },
-  "s_61743d69": {
-    "source": "Ganancias del día",
-    "files": [
-      "app.html"
     ]
   },
   "s_618438af": {
@@ -6026,12 +6048,6 @@
       "js/reports.js"
     ]
   },
-  "s_68dfe19e": {
-    "source": "Tiempo productivo",
-    "files": [
-      "js/shift-work-review.js"
-    ]
-  },
   "s_69232c9b": {
     "source": "Si cambia algo relevante se actualiza la fecha del encabezado y, si el cambio\n    afecta a cómo se tratan tus datos, se avisa dentro de la app antes de que\n    entre en vigor.",
     "files": [
@@ -6050,10 +6066,22 @@
       "app.html"
     ]
   },
+  "s_696bf018": {
+    "source": "Tomado · {{v0}}",
+    "files": [
+      "js/shift-work-review.js"
+    ]
+  },
   "s_6975415f": {
     "source": "Tarifa de Ajustes: {{v0}}/min",
     "files": [
       "js/finance-planning.js"
+    ]
+  },
+  "s_69e3f5ab": {
+    "source": "En vivo (estimado)",
+    "files": [
+      "js/detail-views.js"
     ]
   },
   "s_69e7eb3b": {
@@ -6104,12 +6132,6 @@
       "app.html"
     ]
   },
-  "s_6a8349a3": {
-    "source": "Divide las ganancias registradas del ciclo, incluido Higher Rate, entre los días naturales transcurridos y extiende ese promedio al ciclo completo. Cuenta días libres y hoy, aunque todavía esté incompleto. No predice nuevas promociones ni garantiza ese ingreso.",
-    "files": [
-      "js/reports.js"
-    ]
-  },
   "s_6a9af4c8": {
     "source": "Avisar tras (min conectado, 0 = apagado)",
     "files": [
@@ -6120,6 +6142,7 @@
     "source": "Productivo",
     "files": [
       "index.html",
+      "js/shift-work-review.js",
       "js/weekly-summary.js"
     ]
   },
@@ -6158,12 +6181,6 @@
     "source": "pasadas",
     "files": [
       "js/higher-rate.js"
-    ]
-  },
-  "s_6b510190": {
-    "source": "Importadas y manuales",
-    "files": [
-      "js/detail-views.js"
     ]
   },
   "s_6b6521ca": {
@@ -6456,7 +6473,8 @@
   "s_7001c6e3": {
     "source": "Ciclo",
     "files": [
-      "app.html"
+      "app.html",
+      "js/detail-views.js"
     ]
   },
   "s_7009060d": {
@@ -6687,12 +6705,6 @@
       "js/call-table-view.js"
     ]
   },
-  "s_74226abe": {
-    "source": "Falta para la meta del ciclo",
-    "files": [
-      "js/reports.js"
-    ]
-  },
   "s_742929fc": {
     "source": "Qué puedes registrar y cómo usar los números de tu jornada.",
     "files": [
@@ -6716,12 +6728,6 @@
     "source": "Llamada iniciada · turno abierto automáticamente",
     "files": [
       "js/app-main.js"
-    ]
-  },
-  "s_746ca045": {
-    "source": "Planeado: {{v0}}",
-    "files": [
-      "js/shift-work-review.js"
     ]
   },
   "s_748c2a7e": {
@@ -7113,12 +7119,6 @@
       "js/call-recovery.js"
     ]
   },
-  "s_7ab27cf5": {
-    "source": "Ganado en el ciclo",
-    "files": [
-      "js/reports.js"
-    ]
-  },
   "s_7ab57f55": {
     "source": "Cierre breve",
     "files": [
@@ -7191,6 +7191,12 @@
       "js/app-main.js"
     ]
   },
+  "s_7bbcc463": {
+    "source": "{{v26}} RACHA DE CUMPLIMIENTO",
+    "files": [
+      "js/reports.js"
+    ]
+  },
   "s_7bcfb42f": {
     "source": "Terminar shift",
     "files": [
@@ -7207,12 +7213,6 @@
     "source": "Último ajuste automático de reservas",
     "files": [
       "js/finance-review.js"
-    ]
-  },
-  "s_7bf7a2ca": {
-    "source": "En curso: {{v0}}",
-    "files": [
-      "js/shift-work-review.js"
     ]
   },
   "s_7bf97d42": {
@@ -7555,8 +7555,7 @@
     "source": "Meta diaria",
     "files": [
       "app.html",
-      "js/app-main.js",
-      "js/shift-work-review.js"
+      "js/app-main.js"
     ]
   },
   "s_82119816": {
@@ -7794,12 +7793,6 @@
     "source": "El navegador bloqueó el sonido de los avisos — toca \"Activar sonido\" para permitirlo mientras esta pestaña siga abierta.",
     "files": [
       "app.html"
-    ]
-  },
-  "s_85899ade": {
-    "source": "Minutos evaluados",
-    "files": [
-      "js/shift-work-review.js"
     ]
   },
   "s_8597d4b2": {
@@ -8326,12 +8319,6 @@
       "app.html"
     ]
   },
-  "s_8d40c5e0": {
-    "source": "En vivo",
-    "files": [
-      "js/detail-views.js"
-    ]
-  },
   "s_8d76e1eb": {
     "source": "Meta solo de este día",
     "files": [
@@ -8503,6 +8490,12 @@
       "js/call-table-view.js"
     ]
   },
+  "s_8fb73281": {
+    "source": "ACW ahora",
+    "files": [
+      "js/shift-work-review.js"
+    ]
+  },
   "s_8fcef020": {
     "source": "Únicamente para que la app funcione: mostrarte tus propios datos, calcular tu\n    adherencia, tus minutos productivos y tus ganancias, sincronizar todo entre\n    tus dispositivos y detectar fallos técnicos para corregirlos. No se usan para\n    ningún otro fin.",
     "files": [
@@ -8605,22 +8598,10 @@
       "js/automation-ui.js"
     ]
   },
-  "s_9199cd6e": {
-    "source": "Fuera del plan",
-    "files": [
-      "js/shift-work-review.js"
-    ]
-  },
   "s_919dbdb6": {
     "source": "Total ($)",
     "files": [
       "js/accounting-export.js"
-    ]
-  },
-  "s_91a508d3": {
-    "source": "Suma de las metas diarias de los días laborables del ciclo",
-    "files": [
-      "js/shift-work-review.js"
     ]
   },
   "s_91bf759c": {
@@ -8681,12 +8662,6 @@
     "source": "{{v0}} min · meta diaria",
     "files": [
       "js/finance-planning.js"
-    ]
-  },
-  "s_92827c5f": {
-    "source": "Estimación provisional",
-    "files": [
-      "js/detail-views.js"
     ]
   },
   "s_92eb302d": {
@@ -8760,6 +8735,12 @@
     "source": "· {{v0}} futura(s) omitida(s)",
     "files": [
       "js/app-main.js"
+    ]
+  },
+  "s_94410b70": {
+    "source": "Llamadas: día {{v0}} · ciclo {{v1}} · en vivo {{v2}}",
+    "files": [
+      "js/detail-views.js"
     ]
   },
   "s_945a917a": {
@@ -8894,12 +8875,6 @@
     "source": "Ciclo de pago",
     "files": [
       "app.html"
-    ]
-  },
-  "s_968e2bd3": {
-    "source": "Registrado: {{v0}}",
-    "files": [
-      "js/shift-work-review.js"
     ]
   },
   "s_96bdbba8": {
@@ -9187,12 +9162,6 @@
       "app.html"
     ]
   },
-  "s_9c39d9cf": {
-    "source": "{{v28}}{{v29}}{{v30}}",
-    "files": [
-      "js/reports.js"
-    ]
-  },
   "s_9c3c7f3c": {
     "source": "El pago por minuto debe ser mayor que cero.",
     "files": [
@@ -9463,7 +9432,8 @@
     "source": "Metas",
     "files": [
       "app.html",
-      "js/backup-recovery.js"
+      "js/backup-recovery.js",
+      "js/shift-work-review.js"
     ]
   },
   "s_a0761ad9": {
@@ -9643,12 +9613,6 @@
     "source": "Original",
     "files": [
       "js/theme-palettes.js"
-    ]
-  },
-  "s_a30439fc": {
-    "source": "Promedio por día natural",
-    "files": [
-      "js/reports.js"
     ]
   },
   "s_a31aea97": {
@@ -9861,12 +9825,6 @@
     "source": "mañana",
     "files": [
       "js/higher-rate.js"
-    ]
-  },
-  "s_a6c5442b": {
-    "source": "{{v16}}/{{v17}} días transcurridos",
-    "files": [
-      "js/reports.js"
     ]
   },
   "s_a6c71991": {
@@ -10260,7 +10218,8 @@
     "source": "Total",
     "files": [
       "js/accounting-export.js",
-      "js/app-main.js"
+      "js/app-main.js",
+      "js/detail-views.js"
     ]
   },
   "s_ad12096d": {
@@ -10278,7 +10237,6 @@
   "s_ad75d38b": {
     "source": "Ganancias del ciclo",
     "files": [
-      "app.html",
       "js/app-main.js"
     ]
   },
@@ -10434,12 +10392,6 @@
       "app.html"
     ]
   },
-  "s_b06def23": {
-    "source": "vs tu meta del ciclo",
-    "files": [
-      "js/reports.js"
-    ]
-  },
   "s_b08d5afb": {
     "source": "adherencia",
     "files": [
@@ -10552,12 +10504,6 @@
       "privacidad.html"
     ]
   },
-  "s_b269bc4d": {
-    "source": "Estimados en vivo",
-    "files": [
-      "js/detail-views.js"
-    ]
-  },
   "s_b285539d": {
     "source": "Todo",
     "files": [
@@ -10598,12 +10544,6 @@
     "source": "Tu dinero",
     "files": [
       "app.html"
-    ]
-  },
-  "s_b2ff322f": {
-    "source": "La base registrada incluye importaciones y montos manuales. Los estimados en vivo se actualizan con el historial de Propio. Higher Rate se calcula con tus ventanas; el total no confirma un pago recibido.",
-    "files": [
-      "js/detail-views.js"
     ]
   },
   "s_b3087cca": {
@@ -10892,12 +10832,6 @@
     "source": "Esto no vende publicidad ni comparte datos con nadie. Lo que registras\n          sirve para una sola cosa: que tú lo veas. Y siempre te lo puedes\n          llevar o borrar completo.",
     "files": [
       "index.html"
-    ]
-  },
-  "s_b8cef73f": {
-    "source": "Bono calculado",
-    "files": [
-      "js/detail-views.js"
     ]
   },
   "s_b8f71010": {
@@ -11409,6 +11343,12 @@
       "privacidad.html"
     ]
   },
+  "s_c27e0912": {
+    "source": "día laboral",
+    "files": [
+      "js/reports.js"
+    ]
+  },
   "s_c29d557f": {
     "source": "La llamada se cortó · una llamada no define tu día",
     "files": [
@@ -11790,12 +11730,6 @@
       "js/app-main.js"
     ]
   },
-  "s_c94f4ed5": {
-    "source": "por día laboral · {{v2}} restantes",
-    "files": [
-      "js/reports.js"
-    ]
-  },
   "s_c954f86e": {
     "source": "No se pudo guardar el perfil. Vuelve a intentar.",
     "files": [
@@ -11888,12 +11822,6 @@
     "source": "#2FD5FF",
     "files": [
       "app.html"
-    ]
-  },
-  "s_cc73ddb0": {
-    "source": "{{v14}}{{v15}}",
-    "files": [
-      "js/reports.js"
     ]
   },
   "s_cc9d8fbf": {
@@ -12648,6 +12576,12 @@
       "js/settings.js"
     ]
   },
+  "s_d860c5a9": {
+    "source": "Estimación",
+    "files": [
+      "js/reports.js"
+    ]
+  },
   "s_d86fe180": {
     "source": "Azul Oscuro",
     "files": [
@@ -12706,12 +12640,6 @@
     "source": "Tu ciclo de pago, resumido y proyectado",
     "files": [
       "app.html"
-    ]
-  },
-  "s_d9877c58": {
-    "source": "Estimación con el promedio del ciclo",
-    "files": [
-      "js/reports.js"
     ]
   },
   "s_d99569dd": {
@@ -12819,7 +12747,8 @@
   "s_db1d8dd6": {
     "source": "Pausas",
     "files": [
-      "js/boot.js"
+      "js/boot.js",
+      "js/shift-work-review.js"
     ]
   },
   "s_db206f2a": {
@@ -13045,12 +12974,6 @@
       "js/finance-planning.js"
     ]
   },
-  "s_ddaf48c4": {
-    "source": "Acumulado del día: {{v1}}",
-    "files": [
-      "js/shift-work-review.js"
-    ]
-  },
   "s_ddc98c6f": {
     "source": "¿Quitar la personalización de esta semana y volver a usar la plantilla? El horario propio de esta semana se borra — no afecta la plantilla ni otras semanas.",
     "files": [
@@ -13089,6 +13012,12 @@
       "js/positive-reinforcement.js"
     ]
   },
+  "s_de7e5dbc": {
+    "source": "En vivo es estimado hasta importar de Propio. No confirma un pago recibido.",
+    "files": [
+      "js/detail-views.js"
+    ]
+  },
   "s_dec67310": {
     "source": "Desactivado",
     "files": [
@@ -13116,12 +13045,6 @@
       "js/reinforcement-feedback.js"
     ]
   },
-  "s_df2e3edb": {
-    "source": "Equivalente de la meta",
-    "files": [
-      "js/shift-work-review.js"
-    ]
-  },
   "s_df4aef17": {
     "source": "14 días",
     "files": [
@@ -13145,12 +13068,6 @@
     "source": "Volumen",
     "files": [
       "app.html"
-    ]
-  },
-  "s_df951dfb": {
-    "source": "Personalizada para este ciclo",
-    "files": [
-      "js/shift-work-review.js"
     ]
   },
   "s_dfbb548d": {
@@ -13722,12 +13639,6 @@
       "js/automation-ui.js"
     ]
   },
-  "s_e8ec8ea9": {
-    "source": "{{v13}} PROYECCIÓN DEL CICLO",
-    "files": [
-      "js/reports.js"
-    ]
-  },
   "s_e8f1d885": {
     "source": "Detalle de llamada",
     "files": [
@@ -14056,12 +13967,6 @@
       "js/shift-work-review.js"
     ]
   },
-  "s_ee372ae2": {
-    "source": "{{v21}}{{v22}}",
-    "files": [
-      "js/reports.js"
-    ]
-  },
   "s_ee39700e": {
     "source": "Enfermedad",
     "files": [
@@ -14147,12 +14052,6 @@
     "source": "Este presupuesto no es mensual o conserva fracciones de centavo. Los pagos se agrupan por su fecha; no se calcula un saldo mensual pendiente ni un exceso.",
     "files": [
       "js/finance-planning.js"
-    ]
-  },
-  "s_f07686e2": {
-    "source": "{{v23}}{{v24}}",
-    "files": [
-      "js/reports.js"
     ]
   },
   "s_f0926646": {
@@ -14300,12 +14199,6 @@
     "files": [
       "privacidad.html",
       "terminos.html"
-    ]
-  },
-  "s_f29079d6": {
-    "source": "{{v33}} {{v34}}",
-    "files": [
-      "js/reports.js"
     ]
   },
   "s_f290b8b1": {
@@ -14818,6 +14711,12 @@
       "js/shift-work-review.js"
     ]
   },
+  "s_f9f6fecf": {
+    "source": "En curso · {{v0}}",
+    "files": [
+      "js/shift-work-review.js"
+    ]
+  },
   "s_fa366392": {
     "source": "${{v4}}/min",
     "files": [
@@ -15063,12 +14962,6 @@
     "source": "Guardar y entrar",
     "files": [
       "index.html"
-    ]
-  },
-  "s_fe643c25": {
-    "source": "Pausas: plan y registro",
-    "files": [
-      "js/shift-work-review.js"
     ]
   },
   "s_fe709478": {

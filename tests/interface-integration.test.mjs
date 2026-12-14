@@ -23,7 +23,7 @@ test('workday, allocation, recovery and support reside in their existing functio
 
 test('approved placements keep the existing Home controls and one copy of each detail',()=>{
  for(const id of ['callsSection','earningsAccordion','scheduleAccordion','blocksView','blocksCallsView'])assert.equal(within(id,'pageHome'),true,id);
- for(const id of ['earningsDayBreakdown','earningsCycleBreakdown','workDayReviewDetails'])assert.equal(within(id,'pageReports'),true,id);
+ for(const id of ['earningsBreakdownTable','workDayReviewDetails'])assert.equal(within(id,'pageReports'),true,id);
  assert.equal(ids.has('automationPanel'),false);
  assert.match(fs.readFileSync(new URL('../js/extension-box.js',import.meta.url),'utf8'),/'automationPanel'/);
  assert.equal(ids.has('automationStatusBtn'),false);
@@ -54,7 +54,7 @@ test('approved placements keep the existing Home controls and one copy of each d
  assert.equal(within('positiveEvidenceCard','pageHome'),false);
  assert.equal(within('callRecordingHelp','callEditModal'),true);
  for(const id of ['workDayReviewDetails','automationPanel','callRecordingHelp'])assert.equal(within(id,'pageHome'),false,id);
- for(const id of ['workDayReviewDetails','earningsDayBreakdown','earningsCycleBreakdown'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
+ for(const id of ['workDayReviewDetails','earningsBreakdownTable'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
 });
 
 test('en el panel angosto con tres botones la pildora usa letra chica para caber en la misma fila',()=>{
