@@ -42,7 +42,7 @@ export function renderWorkReview(context) {
     +`<p class="rpt-help-text" id="workDayGoalsHelp"${helpOpen?'':' hidden=""'}>${ui`ACW ahora: este rato sin llamada. ACW del día: suma de huecos. Meta del ciclo: suma de tus días laborales, o la que personalizaste.`}</p>`
     +`<div class="review-triple"><div><span>${escapeHtml(translateText('Productivo'))}</span><strong>${escapeHtml(context.formatMinutes(goal.min))} min</strong></div>`
     +`<div><span>${escapeHtml(translateText('Equivale'))}</span><strong>${context.money(goal.usd)}</strong>${context.converted(goal.usd)}</div>`
-    +`<div><span>${escapeHtml(translateText('Meta del ciclo'))}</span><strong>${context.money(context.cycleGoal)}</strong>${context.converted(context.cycleGoal)}</div></div></div>`;
+    +`<div><span>${escapeHtml(translateText('Meta del ciclo'))}</span><strong>${context.money(context.cycleGoal)}</strong>${context.converted(context.cycleGoal)}${context.cycleCustom?`<small class="review-custom">${escapeHtml(translateText('Personalizada para este ciclo'))}</small>`:''}</div></div></div>`;
   const chip = (label, value) => `<span class="review-chip">${escapeHtml(label)} <b>${escapeHtml(value)}</b></span>`;
   const chips = adherence ? Object.entries(adherence.reasons||{}).filter(([,min])=>min>0).map(([key,min])=>chip(context.reasonLabels[key]||key,context.formatMinutes(min)+' min')).join('')
     +(adherence.checkpoints||[]).map(item=>chip(context.translateLabel(item.label),item.note)).join('') : '';
