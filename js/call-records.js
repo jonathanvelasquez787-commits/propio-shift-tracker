@@ -35,6 +35,14 @@ export function observedCallRecord(call) {
     ...(call.propioBridge?.endedBy ? { endedBy: call.propioBridge.endedBy } : {}) };
 }
 
+// Llamada traída del CSV de Mochi. Desde 3.9.2 lleva importOrigin:'mochi'; las que se importaron con 3.9.1 no lo traen
+// y se reconocen por venir importadas sin Customer ID (Propio siempre trae uno).
+export function isMochiCall(call) {
+  if (call?.source !== 'import') return false;
+  if (call.importOrigin !== undefined) return call.importOrigin === 'mochi';
+  return !String(call.customerId ?? '').trim();
+}
+
 export function reportedCallRecord(call) {
   if (call?.records?.propio) return { ...call.records.propio };
   if (call?.source !== 'import') return null;
