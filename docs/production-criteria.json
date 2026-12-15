@@ -1999,6 +1999,28 @@
       ]
     },
     {
+      "id": "mochi-csv",
+      "area": "Importar el CSV de Mochi",
+      "acceptance": "El CSV de Mochi (cp1252 o UTF-8, fechas mes/día con / o -, horas con espacio duro) se lee sin Customer ID, se resume con lo que importCalls aceptaría de verdad, suma sin borrar, omite repetidas y traslapes mostrándolos, no reemplaza llamadas oficiales de Propio y no guarda nada hasta confirmar.",
+      "sources": [
+        "js/mochi-csv.js",
+        "js/mochi-import.js"
+      ],
+      "tests": [
+        {
+          "file": "tests/mochi-csv.test.mjs",
+          "namedCases": [
+            "el CSV de Mochi se lee con fechas mes/día de dos formas, horas con espacio duro y sin Customer ID",
+            "el CSV de Mochi acepta coma o tabulador, comillas, hora de 24 h y coma decimal, y avisa si faltan columnas",
+            "el simulacro de importar CSV de Mochi cuenta lo mismo que la importación real y no guarda nada",
+            "importar el mismo CSV de Mochi dos veces no duplica y una llamada oficial de Propio no se reemplaza",
+            "la vista previa de Mochi resume llamadas, fechas, horas, dinero y omitidas en español e inglés",
+            "el HTML trae todos los ids que usa la pantalla de Mochi y el cuadro de pegar se esconde con una clase"
+          ]
+        }
+      ]
+    },
+    {
       "id": "bridge",
       "area": "Extensiones e historial",
       "acceptance": "Puente valida mensajes, conecta sesión confirmada con Shift, detecta llamadas por controles o red y deduplica; historial oficial paginado sin acceder a otra cuenta.",

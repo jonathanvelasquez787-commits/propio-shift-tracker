@@ -125,6 +125,12 @@
       "js/reports.js"
     ]
   },
+  "s_02372adb": {
+    "source": "Ese archivo es demasiado grande para ser un CSV de llamadas.",
+    "files": [
+      "js/mochi-import.js"
+    ]
+  },
   "s_029c5a3e": {
     "source": "Iniciar o terminar tu turno",
     "files": [
@@ -151,6 +157,12 @@
   },
   "s_02d4810f": {
     "source": "Pago ($)",
+    "files": [
+      "app.html"
+    ]
+  },
+  "s_02e41cf1": {
+    "source": "Fechas leídas como mes/día.",
     "files": [
       "app.html"
     ]
@@ -1295,6 +1307,12 @@
       "js/higher-rate-review.js"
     ]
   },
+  "s_17368345": {
+    "source": "No reconozco este CSV. Faltan las columnas: {{v0}}.",
+    "files": [
+      "js/mochi-import.js"
+    ]
+  },
   "s_174c8eb2": {
     "source": "Finanzas → +",
     "files": [
@@ -1641,6 +1659,12 @@
     "source": "Sincronización y recuperación",
     "files": [
       "js/backup-recovery.js"
+    ]
+  },
+  "s_1bc29b68": {
+    "source": "{{v0}} llamada nueva",
+    "files": [
+      "js/mochi-import.js"
     ]
   },
   "s_1bd9f03f": {
@@ -2159,6 +2183,12 @@
       "js/automation-ui.js"
     ]
   },
+  "s_24cd136f": {
+    "source": "Se actualizan {{v0}} llamadas en vivo.",
+    "files": [
+      "js/mochi-import.js"
+    ]
+  },
   "s_24f5e6ba": {
     "source": "Firmar contrato",
     "files": [
@@ -2181,6 +2211,12 @@
     "source": "Reservado",
     "files": [
       "js/finance.js"
+    ]
+  },
+  "s_258a77f0": {
+    "source": "{{v0}} llamadas nuevas",
+    "files": [
+      "js/mochi-import.js"
     ]
   },
   "s_2594e9e0": {
@@ -2603,6 +2639,12 @@
       "js/calls.js"
     ]
   },
+  "s_2bedad58": {
+    "source": "Importando…",
+    "files": [
+      "js/mochi-import.js"
+    ]
+  },
   "s_2bf10ac3": {
     "source": "Si un día no te toca trabajar, tu racha sigue.",
     "files": [
@@ -2742,7 +2784,8 @@
       "js/app-main.js",
       "js/call-records-view.js",
       "js/call-table-view.js",
-      "js/finance-planning.js"
+      "js/finance-planning.js",
+      "js/mochi-import.js"
     ]
   },
   "s_2e69692c": {
@@ -2822,6 +2865,12 @@
     "source": "Ciclo de pago actualizado",
     "files": [
       "js/app-main.js"
+    ]
+  },
+  "s_2f5373ef": {
+    "source": "Elegir archivo CSV",
+    "files": [
+      "app.html"
     ]
   },
   "s_2f5f70b0": {
@@ -3140,6 +3189,12 @@
       "privacidad.html"
     ]
   },
+  "s_33f0aaf2": {
+    "source": "Importar {{v0}} llamadas",
+    "files": [
+      "js/mochi-import.js"
+    ]
+  },
   "s_33fbceca": {
     "source": "Propio Shift Tracker:",
     "files": [
@@ -3175,6 +3230,12 @@
     "source": "{{v0}} · +{{v1}}{{v2}}",
     "files": [
       "js/higher-rate.js"
+    ]
+  },
+  "s_347fc296": {
+    "source": "{{v0}} días",
+    "files": [
+      "js/mochi-import.js"
     ]
   },
   "s_34b0ecd0": {
@@ -5102,6 +5163,12 @@
       "index.html"
     ]
   },
+  "s_5532dce0": {
+    "source": "{{v0}} ilegible",
+    "files": [
+      "js/mochi-import.js"
+    ]
+  },
   "s_554babd2": {
     "source": "Superó meta",
     "files": [
@@ -5451,6 +5518,12 @@
       "js/positive-reinforcement.js"
     ]
   },
+  "s_5a72a8a1": {
+    "source": "{{v0}} día",
+    "files": [
+      "js/mochi-import.js"
+    ]
+  },
   "s_5aaf8561": {
     "source": "Día",
     "files": [
@@ -5770,6 +5843,18 @@
     "source": "Esperando tu sesión de Propio",
     "files": [
       "js/automation-ui.js"
+    ]
+  },
+  "s_6168735f": {
+    "source": "Se actualiza 1 llamada en vivo.",
+    "files": [
+      "js/mochi-import.js"
+    ]
+  },
+  "s_61739a24": {
+    "source": "{{v0}} que se traslapa",
+    "files": [
+      "js/mochi-import.js"
     ]
   },
   "s_618438af": {
@@ -6277,7 +6362,8 @@
   "s_6affc195": {
     "source": "No se pudo leer el archivo.",
     "files": [
-      "js/backup-recovery.js"
+      "js/backup-recovery.js",
+      "js/mochi-import.js"
     ]
   },
   "s_6b1e4ed4": {
@@ -6892,6 +6978,12 @@
       "js/calls.js"
     ]
   },
+  "s_750cc407": {
+    "source": "No encontré llamadas válidas en este archivo.",
+    "files": [
+      "js/mochi-import.js"
+    ]
+  },
   "s_750f6373": {
     "source": "Guardar estimación",
     "files": [
@@ -7098,6 +7190,12 @@
     "source": "Esperando a que la otra sesión guarde…",
     "files": [
       "js/session-switch.js"
+    ]
+  },
+  "s_7870ed88": {
+    "source": "Importar CSV de Mochi",
+    "files": [
+      "app.html"
     ]
   },
   "s_78721e00": {
@@ -8227,6 +8325,12 @@
       "app.html"
     ]
   },
+  "s_8a7be87d": {
+    "source": "Se omiten {{v0}}.",
+    "files": [
+      "js/mochi-import.js"
+    ]
+  },
   "s_8a9dbb75": {
     "source": "Usado {{v0}} de {{v1}}",
     "files": [
@@ -8463,6 +8567,12 @@
     "source": "Quitar nota",
     "files": [
       "app.html"
+    ]
+  },
+  "s_8d8ea3c4": {
+    "source": "{{v0}} repetidas",
+    "files": [
+      "js/mochi-import.js"
     ]
   },
   "s_8daa9a21": {
@@ -9106,6 +9216,12 @@
     "source": "{{v0}} llamadas completadas. Cada una cuenta, también las difíciles.",
     "files": [
       "js/positive-reinforcement.js"
+    ]
+  },
+  "s_979c5811": {
+    "source": "Se omite {{v0}}.",
+    "files": [
+      "js/mochi-import.js"
     ]
   },
   "s_97b283ee": {
@@ -9926,6 +10042,12 @@
       "js/auth.js"
     ]
   },
+  "s_a597c8f5": {
+    "source": "Importar {{v0}} llamada",
+    "files": [
+      "js/mochi-import.js"
+    ]
+  },
   "s_a5c262da": {
     "source": "al empezar; la barra fija de arriba muestra qué está corriendo y cuánto llevas.",
     "files": [
@@ -10675,6 +10797,12 @@
       "js/calls.js"
     ]
   },
+  "s_b2113b69": {
+    "source": "{{v0}} ilegibles",
+    "files": [
+      "js/mochi-import.js"
+    ]
+  },
   "s_b2307ed9": {
     "source": "Para cualquiera de estos puntos también puedes escribir a",
     "files": [
@@ -10721,6 +10849,12 @@
     "source": "Tu dinero",
     "files": [
       "app.html"
+    ]
+  },
+  "s_b2fbe27e": {
+    "source": "{{v0}} que se traslapan",
+    "files": [
+      "js/mochi-import.js"
     ]
   },
   "s_b3087cca": {
@@ -12697,6 +12831,12 @@
       "js/schedule.js"
     ]
   },
+  "s_d6548b74": {
+    "source": "{{v0}} h {{v1}} min",
+    "files": [
+      "js/mochi-import.js"
+    ]
+  },
   "s_d67a2695": {
     "source": "Cada 5 días en orden ganas 1 día de perdón",
     "files": [
@@ -12805,6 +12945,12 @@
     "source": "Azul Oscuro",
     "files": [
       "app.html"
+    ]
+  },
+  "s_d87bb423": {
+    "source": "{{v0}} futuras",
+    "files": [
+      "js/mochi-import.js"
     ]
   },
   "s_d8854e4f": {
@@ -13035,6 +13181,12 @@
     "source": "Datos del respaldo",
     "files": [
       "js/backup-recovery.js"
+    ]
+  },
+  "s_dbcbce74": {
+    "source": "Ninguna llamada nueva",
+    "files": [
+      "js/mochi-import.js"
     ]
   },
   "s_dc02ff7e": {
@@ -13955,6 +14107,12 @@
       "js/finance-planning.js"
     ]
   },
+  "s_ea29db0a": {
+    "source": "Se suman a tus llamadas. No se borra nada.",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_ea35bbad": {
     "source": "Sonido al {{v0}}%",
     "files": [
@@ -14493,6 +14651,12 @@
       "js/finance-review.js"
     ]
   },
+  "s_f3135d42": {
+    "source": "{{v0}} futura",
+    "files": [
+      "js/mochi-import.js"
+    ]
+  },
   "s_f35830ef": {
     "source": "Copia recuperada. También se conservó lo que tenías antes de restaurar.",
     "files": [
@@ -14882,6 +15046,12 @@
       "js/pay-receipts.js"
     ]
   },
+  "s_f84d37df": {
+    "source": "{{v0}} repetida",
+    "files": [
+      "js/mochi-import.js"
+    ]
+  },
   "s_f867dee3": {
     "source": "TOTAL DEL AÑO",
     "files": [
@@ -15012,7 +15182,8 @@
   "s_faa80647": {
     "source": "Importar",
     "files": [
-      "app.html"
+      "app.html",
+      "js/mochi-import.js"
     ]
   },
   "s_fad1e2b2": {
