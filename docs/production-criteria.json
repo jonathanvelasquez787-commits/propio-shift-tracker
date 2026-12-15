@@ -1169,6 +1169,8 @@
         "js/guide-theme.js",
         "js/goal-celebration.js",
         "js/call-celebration.js",
+        "js/saludo-tips.js",
+        "js/saludo-tips-view.js",
         "css/app-shell.css"
       ],
       "tests": [
@@ -1496,6 +1498,19 @@
             "Celebración al colgar: reinforcement.js la juega antes del aviso, solo con «Celebrar llamadas» activo, y deja el lector de pantalla enterado",
             "Celebración al colgar: si una ventana tapa la animación se corta y vuelve el aviso de texto; con ella a la vista no sale «Llamada guardada»",
             "Celebración al colgar: cada fila de «Ver Finanzas» lleva el id de su registro y la app conecta la celebración con sus textos"
+          ]
+        },
+        {
+          "file": "tests/tips-saludo.test.mjs",
+          "namedCases": [
+            "Tips del saludo: están los 18 textos corregidos y cada momento tiene con qué salir",
+            "Tips del saludo: la bolsa no repite hasta agotar los del momento y nunca repite el último",
+            "Tips del saludo: cada momento estratégico sale solo cuando corresponde",
+            "Tips del saludo: automático cada 20 min como máximo; el toque pasa al siguiente sin esperar",
+            "Tips del saludo: la memoria se guarda, se lee y resiste datos dañados",
+            "Tips del saludo: se parten por frases en páginas que caben y duran lo justo",
+            "Tips del saludo: la vista deja el texto de siempre en su sitio, pinta encima y vuelve sola",
+            "Tips del saludo: la app los pinta encima del texto de siempre sin reservar ni cambiar su alto"
           ]
         },
         {
