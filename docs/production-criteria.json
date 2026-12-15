@@ -2727,6 +2727,17 @@
             "closed monthly analysis skips history work; reopening uses current data and current width",
             "report call index is scoped to one read, preserves alternate sources and resets after errors"
           ]
+        },
+        {
+          "file": "tests/lectura-rapida-reportes.test.mjs",
+          "namedCases": [
+            "inside a report read the work start of a day is computed once however often it is asked",
+            "a day with many gaps reads the call history a couple of times, not once per gap",
+            "events, shift bounds, sessions and gaps are identical inside and outside a report read",
+            "each read gets its own dates and lists, so changing one result never changes the next",
+            "a change made in the middle of a read is never hidden by a remembered day",
+            "outside a report read nothing is remembered"
+          ]
         }
       ]
     },

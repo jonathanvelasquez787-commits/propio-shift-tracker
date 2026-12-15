@@ -28,7 +28,7 @@ function fixture() {
     callsForDay: () => h.calls, dayPauseIntervals: () => [], getGapAnnotation: () => h.annotations,
     translateText: value => value, gapLabelText: value => value };
   vm.createContext(h);
-  const names = ['dayEvents', 'dayShiftBounds', 'dayShiftSessions', 'workStartForConnection', 'dayWorkSessions', 'dayWorkBounds',
+  const names = ['dayEvents', 'readMemoStamp', 'copyRead', 'memoRead', 'computeDayShiftBounds', 'computeDayWorkSessions', 'dayShiftBounds', 'dayShiftSessions', 'workStartForConnection', 'dayWorkSessions', 'dayWorkBounds',
     'workingMinutesForDay', 'connectedMinutesForDay', 'mergeIntervals', 'overlapMinutesWithIntervals', 'gapKeyFor', 'suggestGapLabel',
     'gapClassification', 'dayGapRows', 'computeCurrentAcwStart', 'todayShiftBounds', 'currentStateLabel', 'getWorkSessionStatus'];
   vm.runInContext(names.map(name => app.get(name)).join('\n') + '\n' + table.get('dayActionRows'), h);

@@ -502,6 +502,36 @@ export function getActiveDayKey() {
   return defaultActiveDayKey();
 }
 
+// Dentro de una lectura de Reportes (callsForDay.reportReadIndex, que solo existe mientras dura el
+// render) el mismo día se recalculaba cientos de veces con los mismos datos: cada hueco entre
+// llamadas volvía a armar el turno del día y a recorrer TODAS las llamadas. Esta memoria vive dentro
+// de ese índice, así que desaparece con él. Fuera de la lectura (extensión, acciones) no hace nada.
+// Si algo cambia a mitad de la lectura (eventos, pausas, turno, ajustes, llamadas), se descarta sola.
+function readMemoStamp() {
+  const s = state || {};
+  return [s, s.events, s.events?.length, s.pauseHistory, s.pauseHistory?.length, s.dayNotes, s.shiftStartedAt,
+    s.shiftEndedAt, s.activePause?.startedAt, s.activeCall, settings, calls, calls.length];
+}
+// Cada lectura recibe su propia copia (los turnos y sesiones son planos: fechas y banderas).
+function copyRead(value) {
+  if (Array.isArray(value)) return value.map(copyRead);
+  if (!value || typeof value !== 'object') return value;
+  if (value instanceof Date) return new Date(value);
+  const copy = { ...value };
+  for (const key in copy) if (copy[key] instanceof Date) copy[key] = new Date(copy[key]);
+  return copy;
+}
+function memoRead(tag, key, work, copy = copyRead) {
+  const index = callsForDay.reportReadIndex;
+  if (!index || index.source !== calls) return work();
+  const stamp = readMemoStamp();
+  let memo = index.memo;
+  if (!memo || memo.stamp.length !== stamp.length || memo.stamp.some((part, i) => part !== stamp[i])) memo = index.memo = { stamp, values: new Map() };
+  const id = `${tag}|${key}`;
+  if (!memo.values.has(id)) memo.values.set(id, work());
+  return copy(memo.values.get(id));
+}
+
 export function callsForDay(dayKey = getActiveDayKey(), sourceCalls = calls) {
   const normalized = callDateKeyFromValue(dayKey);
   if (callsForDay.reportReadIndex?.source === sourceCalls) return [...(callsForDay.reportReadIndex.days.get(normalized) || [])];
@@ -510,10 +540,11 @@ export function callsForDay(dayKey = getActiveDayKey(), sourceCalls = calls) {
 
 export function dayEvents(dayKey = getActiveDayKey()) {
   const normalized = callDateKeyFromValue(dayKey);
-  return state.events.filter(e => {
+  // Los eventos siguen siendo los mismos objetos de state.events; solo el arreglo es propio.
+  return memoRead('events', normalized, () => state.events.filter(e => {
     const accountingDay = callDateKeyFromValue(e?.shiftDayKey);
     return accountingDay ? accountingDay === normalized : sameCallDay(e.ts, normalized);
-  });
+  }), list => [...list]);
 }
 
 export function dayPauseIntervals(dayKey = getActiveDayKey()) {
@@ -536,6 +567,10 @@ export function dayPauseIntervals(dayKey = getActiveDayKey()) {
 
 export function dayShiftBounds(dayKey = getActiveDayKey()) {
   const normalized = callDateKeyFromValue(dayKey);
+  return memoRead('bounds', normalized, () => computeDayShiftBounds(normalized));
+}
+
+function computeDayShiftBounds(normalized) {
   const isToday = normalized === todayCallDateKey();
   const events = dayEvents(normalized);
   const startEvent = events.find(e => e.type === 'shift' && /iniciado/i.test(e.title || ''));
@@ -730,6 +765,11 @@ export function workStartForConnection(connectionStart, sessionEnd = new Date())
 }
 
 export function dayWorkSessions(dayKey = getActiveDayKey()) {
+  const normalized = callDateKeyFromValue(dayKey);
+  return memoRead('work-sessions', normalized, () => computeDayWorkSessions(normalized));
+}
+
+function computeDayWorkSessions(dayKey) {
   return dayShiftSessions(dayKey).map(session => ({ ...session, connectionStart: session.start, start: workStartForConnection(session.start, session.end) }))
     .filter(session => session.end > session.start || (session.live && session.end.getTime() === session.start.getTime()));
 }
