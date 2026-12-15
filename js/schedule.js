@@ -1,6 +1,7 @@
 import { ui, translateText, translateMarkup, displayLocale } from './i18n.js';
 import { loadDetailViews } from './detail-views-loader.js';
 import { scheduleNeedsReason } from './orden-model.js';
+import { breakContractDay, canSignDay, contractIsActive, contractTypingProgress, signContractDays } from './schedule-contract.js';
 // app-main.js injects schedule helpers; app-context.js owns shared state and editor offsets.
 import {
   scheduleEditDay,
@@ -18,9 +19,10 @@ let ensureWeeklySchedule, formatHHMM, formatMinutes, formatWeekRangeLabel, iconH
 let minutesToHHMM, onReinforcementDayMetadataChanged, pad, saveAll, snapshotHistoricalPlanning;
 let startOfCycleWeek, timeLabel, toMinutes, toast, todayCallDateKey, weekStartKeyFromDate;
 let canPersistLocalChanges, escapeHtml, askOrderReason, recordScheduleReason;
+let baseDayConfigFor, dayConfigFor, openModal, closeModal;
 
 export function configureScheduleContext(context) {
-  ({ canPersistLocalChanges, escapeHtml, askOrderReason, recordScheduleReason } = context);
+  ({ canPersistLocalChanges, escapeHtml, askOrderReason, recordScheduleReason, baseDayConfigFor, dayConfigFor, openModal, closeModal } = context);
   ({ WEEKDAYS, WEEKDAY_LABELS, WEEKDAY_LABELS_SHORT, appConfirm, defaultDaySchedule, ensureWeeklySchedule,
     formatHHMM, formatMinutes, formatWeekRangeLabel, iconHtml, isScheduleWeekPast, minutesToHHMM,
     onReinforcementDayMetadataChanged, pad, saveAll, snapshotHistoricalPlanning,
@@ -106,6 +108,40 @@ export function configureScheduleContext(context) {
 
     export function scheduleWeekIsPast(offset = scheduleWeekOffset) {
       return isScheduleWeekPast(scheduleWeekStartDate(offset));
+    }
+
+    // Contrato de horario (js/schedule-contract.js): los 7 días de la semana que se mira, con su fecha real.
+    function scheduleWeekDays(offset = scheduleWeekOffset) {
+      const start = scheduleWeekStartDate(offset);
+      return Array.from({ length: 7 }, (_, i) => {
+        const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+        return { day: WEEKDAYS[(date.getDay() + 6) % 7], date, key: todayCallDateKey(date) };
+      });
+    }
+
+    function scheduleDateKeyForDay(day, offset = scheduleWeekOffset) {
+      const found = scheduleWeekDays(offset).find(entry => entry.day === day);
+      return found ? found.key : null;
+    }
+
+    // Solo la Semana específica tiene fechas; la Plantilla se repite cada semana y no se firma.
+    function scheduleDayContracted(day = scheduleEditDay, offset = scheduleWeekOffset) {
+      if (scheduleViewMode !== 'week') return false;
+      const key = scheduleDateKeyForDay(day, offset);
+      return !!key && contractIsActive(settings, key, todayCallDateKey());
+    }
+
+    // Horario que manda para ese día: el congelado por el contrato o el de la plantilla/semana.
+    function scheduleStoredConfig(day, target = activeScheduleTarget()) {
+      if (scheduleDayContracted(day)) return dayConfigFor(scheduleDateKeyForDay(day)) || target[day];
+      return target[day];
+    }
+
+    function scheduleDayLabel(entry) {
+      const month = new Intl.DateTimeFormat(displayLocale(), { month: 'short' }).format(entry.date).replace('.', '');
+      return displayLocale() === 'en-US'
+        ? `${WEEKDAY_LABELS_SHORT[entry.day]} ${month} ${entry.date.getDate()}`
+        : `${WEEKDAY_LABELS_SHORT[entry.day]} ${entry.date.getDate()} ${month}`;
     }
 
     function scheduleWeekOverride(offset = scheduleWeekOffset) {
@@ -232,10 +268,12 @@ export function configureScheduleContext(context) {
       markedTodayKey = todayKey;
       wrap.innerHTML = WEEKDAYS.map(k => {
         const active = k === scheduleEditDay;
-        const off = !target[k] || target[k].off;
+        const stored = scheduleStoredConfig(k, target);
+        const contracted = scheduleDayContracted(k);
+        const off = !stored || stored.off;
         const isToday = showToday && k === todayKey;
-        const hours = off ? translateText('Libre') : shortShiftRange(target[k].start, target[k].end);
-        return ui`<button class="day-tab ${active ? 'active' : ''} ${off ? 'off' : ''} ${isToday ? 'is-today' : ''}" data-day="${k}" type="button"><span class="day-tab-name">${WEEKDAY_LABELS_SHORT[k]}</span><span class="day-tab-hours">${hours}</span></button>`;
+        const hours = off ? translateText('Libre') : shortShiftRange(stored.start, stored.end);
+        return ui`<button class="day-tab ${active ? 'active' : ''} ${off ? 'off' : ''} ${isToday ? 'is-today' : ''} ${contracted ? 'is-contract' : ''}" data-day="${k}" type="button"><span class="day-tab-name">${WEEKDAY_LABELS_SHORT[k]}</span><span class="day-tab-hours">${hours}</span>${contracted ? `<span class="day-tab-lock" aria-hidden="true">${iconHtml('lock')}</span>` : ''}</button>`;
       }).join('');
       const todayTab = wrap.querySelector('.day-tab.is-today');
       if (todayTab) todayTab.setAttribute('aria-current', 'date');
@@ -666,6 +704,7 @@ export function configureScheduleContext(context) {
       if (!isWeekMode) {
         setScheduleFormDisabled(false);
         syncScheduleModeBanner(false);
+        syncScheduleContractUI();
         return;
       }
 
@@ -678,25 +717,27 @@ export function configureScheduleContext(context) {
 
       const isPast = scheduleWeekIsPast(scheduleWeekOffset);
       const hasCustom = scheduleWeekHasCustom(scheduleWeekOffset);
+      const dayContracted = scheduleDayContracted();
       const customInput = document.getElementById('scheduleWeekCustomInput');
       const lockedNote = document.getElementById('scheduleWeekLockedNote');
       if (customInput) {
         customInput.checked = hasCustom;
-        customInput.disabled = isPast;
+        customInput.disabled = isPast || dayContracted;
       }
       if (lockedNote) lockedNote.style.display = isPast ? '' : 'none';
 
       // Editable solo si: no está protegida por pasada, Y ya se activó
       // "Personalizar esta semana" (si no, se está viendo la plantilla nada
       // más como referencia, de solo lectura, hasta que se active).
-      setScheduleFormDisabled(isPast || !hasCustom);
+      setScheduleFormDisabled(isPast || !hasCustom || dayContracted);
       syncScheduleModeBanner(true, hasCustom);
+      syncScheduleContractUI(isPast);
     }
 
     export function syncShiftModalFields() {
       ensureWeeklySchedule();
       const target = activeScheduleTarget();
-      const cfg = target[scheduleEditDay] || defaultDaySchedule(true);
+      const cfg = scheduleStoredConfig(scheduleEditDay, target) || defaultDaySchedule(true);
       const dayOffInput = document.getElementById('dayOffInput');
       const startInput = document.getElementById('dayStartInput');
       const endInput = document.getElementById('dayEndInput');
@@ -743,6 +784,7 @@ export function configureScheduleContext(context) {
     export function scheduleFormIsDirty() {
       const cfg = readScheduleFormAsConfig();
       if (!cfg) return false;
+      if (scheduleDayContracted()) return false;
       const stored = activeScheduleTarget()[scheduleEditDay];
       // Mismo normalizeBlockForCompare que ya usa readBlocksFromEditor (ver ahí) — necesario desde que los bloques de Trabajo llevan `goalMin` (Meta de Productividad):
       const storedBlocks = (stored && Array.isArray(stored.blocks) ? stored.blocks : [])
@@ -828,9 +870,138 @@ export function configureScheduleContext(context) {
       return true;
     }
 
+    // ---- Contrato de horario ----
+    // Fila «Contrato» bajo las pestañas de día (solo Semana específica): firmar, ver o romper.
+    export function syncScheduleContractUI(isPast = false) {
+      const box = document.getElementById('scheduleContractBox');
+      if (!box) return;
+      const show = scheduleViewMode === 'week' && !isPast;
+      box.hidden = !show;
+      if (!show) return;
+      const key = scheduleDateKeyForDay(scheduleEditDay);
+      const signed = scheduleDayContracted();
+      const signable = !!key && canSignDay(settings, key, todayCallDateKey());
+      const entry = scheduleWeekDays().find(item => item.key === key);
+      const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+      box.classList.toggle('is-signed', signed);
+      set('scheduleContractTitle', signed ? translateText('Contrato firmado') : translateText('Contrato'));
+      set('scheduleContractValue', signed && entry ? scheduleDayLabel(entry) : signable ? translateText('Sin firmar') : translateText('Se firma un día antes'));
+      const main = document.getElementById('scheduleContractMainBtn');
+      if (main) { main.disabled = !signable; main.classList.toggle('is-idle', !signable && !signed); }
+      const arrow = document.getElementById('scheduleContractArrow');
+      if (arrow) arrow.toggleAttribute('hidden', !signable); // un SVG no tiene la propiedad hidden
+      const breakBtn = document.getElementById('scheduleContractBreakBtn');
+      if (breakBtn) breakBtn.hidden = !signed;
+      const hint = document.getElementById('scheduleContractHint');
+      if (hint) hint.hidden = !signed;
+    }
+
+    export function openContractSignModal() {
+      if (scheduleViewMode !== 'week' || scheduleWeekIsPast(scheduleWeekOffset)) return;
+      const today = todayCallDateKey();
+      const key = scheduleDateKeyForDay(scheduleEditDay);
+      if (!key || !canSignDay(settings, key, today)) return;
+      // El contrato congela lo guardado: lo que está a medio escribir no entra.
+      if (scheduleFormIsDirty()) { toast(translateText('Guarda el día antes de firmar el contrato.')); return; }
+      const days = scheduleWeekDays().filter(entry => canSignDay(settings, entry.key, today));
+      const current = days.find(entry => entry.key === key);
+      const dayLabel = document.getElementById('contractOptDayLabel');
+      if (dayLabel) dayLabel.textContent = ui`Solo ${scheduleDayLabel(current)}`;
+      const weekRow = document.getElementById('contractOptWeekRow');
+      const weekSub = document.getElementById('contractOptWeekSub');
+      const several = days.length > 1;
+      if (weekRow) weekRow.hidden = !several;
+      if (weekSub && several) {
+        const short = entry => `${WEEKDAY_LABELS_SHORT[entry.day]} ${entry.date.getDate()}`;
+        weekSub.textContent = ui`${short(days[0])} a ${short(days[days.length - 1])} · ${days.length} días`;
+      }
+      const pick = document.querySelector(`input[name="contractScope"][value="${several ? 'week' : 'day'}"]`);
+      if (pick) pick.checked = true;
+      openModal('contractSignModal');
+    }
+
+    export function confirmContractSign() {
+      if (canPersistLocalChanges && !canPersistLocalChanges()) return false;
+      if (scheduleViewMode !== 'week' || scheduleWeekIsPast(scheduleWeekOffset)) return false;
+      const today = todayCallDateKey();
+      const key = scheduleDateKeyForDay(scheduleEditDay);
+      const weekRow = document.getElementById('contractOptWeekRow');
+      const wantsWeek = !(weekRow && weekRow.hidden) && document.querySelector('input[name="contractScope"]:checked')?.value === 'week';
+      const picked = scheduleWeekDays().filter(entry => canSignDay(settings, entry.key, today) && (wantsWeek || entry.key === key));
+      if (!picked.length) { closeModal('contractSignModal'); return false; }
+      if (!persistScheduleMutation(() => {
+        snapshotHistoricalPlanning();
+        ensureWeeklySchedule();
+        signContractDays(settings, picked.map(entry => ({ dayKey: entry.key, config: baseDayConfigFor(entry.key) })), today, new Date().toISOString());
+      })) return false;
+      closeModal('contractSignModal');
+      syncShiftModalFields();
+      toast(translateText('Contrato firmado'));
+      return true;
+    }
+
+    let contractBreakDayKey = null;
+
+    function contractBreakMessage() {
+      const source = document.getElementById('contractBreakMessage');
+      return String(source ? source.textContent : '').replace(/\s+/g, ' ').normalize('NFC').trim();
+    }
+
+    // Pinta el mensaje: lo bien escrito en oscuro, lo que falta apagado; el botón de romper solo se prende al terminar.
+    export function syncContractBreakModal() {
+      const input = document.getElementById('contractBreakInput');
+      const quote = document.getElementById('contractBreakQuote');
+      if (!input || !quote) return;
+      const message = contractBreakMessage();
+      const progress = contractTypingProgress(input.value, message);
+      quote.textContent = '';
+      const done = document.createElement('span');
+      done.className = 'ok';
+      done.textContent = message.slice(0, progress.matched);
+      const rest = document.createElement('span');
+      rest.className = 'rest';
+      rest.textContent = message.slice(progress.matched);
+      quote.append(done, rest);
+      const percent = progress.total ? Math.round(progress.matched / progress.total * 100) : 0;
+      const count = document.getElementById('contractBreakCount');
+      if (count) count.textContent = ui`${progress.matched} / ${progress.total} letras`;
+      const pct = document.getElementById('contractBreakPct');
+      if (pct) pct.textContent = `${percent} %`;
+      const bar = document.getElementById('contractBreakBar');
+      if (bar) bar.style.width = `${percent}%`;
+      const field = document.getElementById('contractBreakField');
+      if (field) field.classList.toggle('is-wrong', progress.wrong);
+      const ok = document.getElementById('contractBreakOkBtn');
+      if (ok) ok.disabled = !progress.exact;
+    }
+
+    export function openContractBreakModal() {
+      if (!scheduleDayContracted()) return;
+      contractBreakDayKey = scheduleDateKeyForDay(scheduleEditDay);
+      const input = document.getElementById('contractBreakInput');
+      if (input) input.value = '';
+      syncContractBreakModal();
+      openModal('contractBreakModal');
+      if (input) setTimeout(() => input.focus(), 30);
+    }
+
+    export function confirmContractBreak() {
+      if (canPersistLocalChanges && !canPersistLocalChanges()) return false;
+      const input = document.getElementById('contractBreakInput');
+      if (!contractBreakDayKey || !input || !contractTypingProgress(input.value, contractBreakMessage()).exact) return false;
+      const key = contractBreakDayKey;
+      if (!persistScheduleMutation(() => { breakContractDay(settings, key, todayCallDateKey()); })) return false;
+      contractBreakDayKey = null;
+      closeModal('contractBreakModal');
+      syncShiftModalFields();
+      toast(translateText('Contrato roto'));
+      return true;
+    }
+
     // Guardar día modifica únicamente el día seleccionado.
     export async function saveShiftWindow() {
       if (scheduleViewMode === 'week' && scheduleWeekIsPast(scheduleWeekOffset)) return; // protegido, no debería llegar aquí (botón deshabilitado)
+      if (typeof scheduleDayContracted === 'function' && scheduleDayContracted()) { toast(translateText('Para cambiar este horario tienes que romper el contrato.')); return; }
       const midnightOffenders = blockRowsWithEqualTimes();
       if (midnightOffenders.length) {
         toast(blockEqualTimesMessage(midnightOffenders));
@@ -892,11 +1063,15 @@ export function configureScheduleContext(context) {
         return;
       }
       const scope = scheduleViewMode === 'week' ? translateText('de esa semana') : '';
-      return reviewScheduleChange(cfg, WEEKDAYS.filter(key => key !== 'sat' && key !== 'sun'), () => {
+      // Los días con contrato no se tocan.
+      const weekdayKeys = WEEKDAYS.filter(key => key !== 'sat' && key !== 'sun' && !(typeof scheduleDayContracted === 'function' && scheduleDayContracted(key)));
+      const skippedNote = weekdayKeys.length < 5 ? ` ${translateText('Se saltaron los días con contrato.')}` : '';
+      if (!weekdayKeys.length) { toast(translateText('Para cambiar este horario tienes que romper el contrato.')); return; }
+      return reviewScheduleChange(cfg, weekdayKeys, () => {
         if (!persistScheduleMutation(() => {
           snapshotHistoricalPlanning();
           const target = activeScheduleTarget({ createIfMissing: true });
-          WEEKDAYS.filter(k => k !== 'sat' && k !== 'sun').forEach(k => {
+          weekdayKeys.forEach(k => {
             target[k] = {
               off: cfg.off,
               start: cfg.start,
@@ -906,7 +1081,7 @@ export function configureScheduleContext(context) {
           });
         })) return false;
         renderDayTabs();
-        toast(ui`Horario copiado a Lunes-Viernes ${scope}`.trim());
+        toast(`${ui`Horario copiado a Lunes-Viernes ${scope}`.trim()}${skippedNote}`);
       });
     }
 
@@ -926,14 +1101,17 @@ export function configureScheduleContext(context) {
         return;
       }
       const scope = scheduleViewMode === 'week' ? translateText('de esa semana') : '';
-      return reviewScheduleChange(cfg, ['sat','sun'], () => {
+      // Los días con contrato no se tocan.
+      const weekendKeys = ['sat', 'sun'].filter(key => !(typeof scheduleDayContracted === 'function' && scheduleDayContracted(key)));
+      const skippedNote = weekendKeys.length < 2 ? ` ${translateText('Se saltaron los días con contrato.')}` : '';
+      if (!weekendKeys.length) { toast(translateText('Para cambiar este horario tienes que romper el contrato.')); return; }
+      return reviewScheduleChange(cfg, weekendKeys, () => {
         if (!persistScheduleMutation(() => {
           snapshotHistoricalPlanning();
           const target = activeScheduleTarget({ createIfMissing: true });
-          target.sat = { off: cfg.off, start: cfg.start, end: cfg.end, blocks: cfg.blocks.map(b => ({ ...b })) };
-          target.sun = { off: cfg.off, start: cfg.start, end: cfg.end, blocks: cfg.blocks.map(b => ({ ...b })) };
+          weekendKeys.forEach(k => { target[k] = { off: cfg.off, start: cfg.start, end: cfg.end, blocks: cfg.blocks.map(b => ({ ...b })) }; });
         })) return false;
         renderDayTabs();
-        toast(ui`Horario copiado a Sábado y Domingo ${scope}`.trim());
+        toast(`${ui`Horario copiado a Sábado y Domingo ${scope}`.trim()}${skippedNote}`);
       });
     }

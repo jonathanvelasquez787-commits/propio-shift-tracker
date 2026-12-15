@@ -64,11 +64,13 @@ function resetPickerHtml(context, effects) {
   const chips = [[counts[0], counts[0] === 1 ? translateText('llamada') : translateText('llamadas')], [counts[1], counts[1] === 1 ? translateText('acción') : translateText('acciones')], [counts[2], counts[2] === 1 ? translateText('pausa') : translateText('pausas')]]
     .map(([n, label]) => `<span class="reset-chip">${n} ${t(label)}</span>`).join('');
   const check = '<svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><polyline points="5 12 10 17 19 6"/></svg>';
+  // Con contratos de horario firmados, la casilla Horario queda apagada: no se borra por esta vía.
+  const scheduleLocked = !!(context.scheduleContractsLocked && context.scheduleContractsLocked());
   const picks = [
     [RESET_PICK_IDS[0], translateText('Llamadas'), translateText('Las llamadas de todos los días'), true],
     [RESET_PICK_IDS[1], translateText('Turnos'), translateText('Tus turnos y las notas de cada día'), true],
     [RESET_PICK_IDS[2], translateText('Pausas y acciones'), translateText('Pausas y registro de acciones'), true],
-    [RESET_PICK_IDS[3], translateText('Horario'), translateText('Tu horario de siempre y el de cada semana'), true],
+    [RESET_PICK_IDS[3], translateText('Horario'), scheduleLocked ? translateText('Bloqueado: hay contratos firmados') : translateText('Tu horario de siempre y el de cada semana'), !scheduleLocked, scheduleLocked],
     [RESET_PICK_IDS[4], translateText('Metas'), translateText('Tus metas del día, del ciclo y del año'), true],
     [RESET_PICK_IDS[5], translateText('Higher Rate'), translateText('Ventanas, historial y bonos de llamadas'), false],
     [RESET_PICK_IDS[6], translateText('Perfil'), translateText('Tu nombre y tu emoji'), true],
@@ -76,7 +78,7 @@ function resetPickerHtml(context, effects) {
     [RESET_PICK_IDS[8], translateText('Finanzas'), translateText('Categorías, pagos, plan y recibos'), false],
   ];
   const del = t(translateText('Se borra')), keep = t(translateText('Se conserva'));
-  const rows = picks.map(([id, title, sub, on]) => `<label class="reset-pick" for="${id}"><input id="${id}" type="checkbox"${on ? ' checked' : ''}/><span class="reset-pick-box">${check}</span><span class="reset-pick-text"><strong>${t(title)}</strong><small>${t(sub)}</small></span><span class="reset-pick-tag reset-pick-del">${del}</span><span class="reset-pick-tag reset-pick-keep">${keep}</span></label>`).join('');
+  const rows = picks.map(([id, title, sub, on, locked]) => `<label class="reset-pick" for="${id}"><input id="${id}" type="checkbox"${on ? ' checked' : ''}${locked ? ' disabled' : ''}/><span class="reset-pick-box">${check}</span><span class="reset-pick-text"><strong>${t(title)}</strong><small>${t(sub)}</small></span><span class="reset-pick-tag reset-pick-del">${del}</span><span class="reset-pick-tag reset-pick-keep">${keep}</span></label>`).join('');
   const how = effects.filter(Boolean).map(line => `<li>${escapeHtml(line)}</li>`).join('');
   return `<div class="reset-picker"><div class="reset-top"><span class="reset-have">${t(translateText('Hoy tenés:'))}</span>${chips}<button type="button" class="reset-how-btn" id="resetHowBtn" aria-expanded="false" aria-controls="resetHowPanel" aria-label="${t(translateText('¿Cómo funciona?'))}" title="${t(translateText('¿Cómo funciona?'))}">${t(translateText('?'))}</button></div><div class="recovery-card reset-how-panel" id="resetHowPanel" hidden><ul class="confirmation-effects">${how}</ul></div><div class="reset-label">${t(translateText('Qué querés borrar'))}</div>${rows}</div>`;
 }

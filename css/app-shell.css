@@ -3833,3 +3833,39 @@ html:root #greetingSubtitle .greeting-tip[hidden] { display: none; }
 html:root #greetingSubtitle .greeting-tip-probe { visibility: hidden; top: 0; transform: none; }
 @media (min-width: 761px) { html:root #greetingSubtitle .greeting-tip { font-size: 12px; line-height: 13px; } }
 /* fin tips del saludo */
+/* contrato de horario */
+html:root #scheduleContractBox { margin: 12px 0 0; }
+html:root #scheduleContractBox[hidden], html:root #scheduleContractBox [hidden] { display: none; }
+html:root #scheduleContractBox .sched-contract-card { display: flex; align-items: center; gap: 10px; padding: 4px 18px; overflow: visible; }
+html:root #scheduleContractBox .sched-contract-main { display: flex; align-items: center; gap: 12px; flex: 1 1 auto; min-width: 0; min-height: 42px; padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+html:root #scheduleContractBox .sched-contract-main:disabled { cursor: default; opacity: 1; }
+html:root #scheduleContractBox .sched-contract-main.is-idle { opacity: .6; }
+html:root #scheduleContractBox .sched-contract-ico .ic-svg { width: 15px; height: 15px; display: block; color: var(--muted); }
+html:root #scheduleContractBox .sched-contract-title { font-size: 14px; font-weight: 800; }
+html:root #scheduleContractBox .sched-contract-val { margin-left: auto; font-size: 12.5px; color: var(--muted); font-weight: 500; }
+html:root #scheduleContractBox .sched-contract-arrow { width: 14px; height: 14px; flex: none; color: var(--muted); }
+html:root #scheduleContractBox .sched-contract-break { flex: none; margin-left: 0; padding: 4px 10px; border: 1px solid currentColor; border-radius: 999px; background: transparent; color: var(--danger-red, #f87171); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+html:root #scheduleContractBox .sched-contract-hint { margin: 6px 2px 13px; display: flex; gap: 6px; align-items: center; }
+html:root #scheduleContractBox :is(.sched-contract-hint, .sched-contract-break, .sched-contract-arrow)[hidden] { display: none; }
+html:root #scheduleContractBox .sched-contract-hint .ic-svg { width: 13px; height: 13px; flex: none; }
+html:root #scheduleDayTabs .day-tab.is-contract { position: relative; }
+html:root #scheduleDayTabs .day-tab-lock { position: absolute; top: 4px; right: 5px; width: 11px; height: 11px; display: inline-flex; opacity: .75; }
+html:root #scheduleDayTabs .day-tab-lock .ic-svg { width: 11px; height: 11px; }
+html:root #contractSignModal .contract-opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin: 0 0 8px; border: 1px solid var(--line-2); border-radius: 12px; cursor: pointer; }
+html:root #contractSignModal .contract-opt[hidden] { display: none; }
+html:root #contractSignModal .contract-opt:has(input:checked) { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+html:root #contractSignModal .contract-opt input { margin-top: 3px; }
+html:root #contractSignModal .contract-opt small { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
+html:root #contractBreakModal .contract-quote { margin: 0 0 10px; padding: 12px; border: 1px solid var(--line-2); border-radius: 12px; font-size: 13.5px; line-height: 1.55; user-select: none; -webkit-user-select: none; }
+html:root #contractBreakModal .contract-quote .ok { color: var(--text); }
+html:root #contractBreakModal .contract-quote .rest { color: var(--muted); opacity: .65; }
+html:root #contractBreakModal .contract-field.is-wrong textarea { border-color: var(--danger-red, #f87171); }
+html:root #contractBreakModal .contract-count { display: flex; justify-content: space-between; margin: 6px 0 4px; font-size: 12px; color: var(--muted); }
+html:root #contractBreakModal .contract-bar { height: 4px; margin-bottom: 12px; border-radius: 4px; background: var(--line); overflow: hidden; }
+html:root #contractBreakModal .contract-bar i { display: block; width: 0; height: 100%; background: rgb(var(--rail-lunch-rgb)); }
+html:root #contractBreakModal .contract-break-ok { background: transparent; border-color: currentColor; color: var(--danger-red, #f87171); }
+html:root #contractBreakModal .contract-break-ok:disabled { opacity: .45; cursor: not-allowed; }
+html:root #dayNoteContractNote { margin-bottom: 10px; }
+html:root #dayNoteContractNote[hidden] { display: none; }
+html:root #dayNoteModal :is([data-daynote-status], .dn-chip.is-free):disabled { opacity: .45; cursor: not-allowed; }
+/* fin contrato de horario */

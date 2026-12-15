@@ -3005,6 +3005,34 @@
           ]
         }
       ]
+    },
+    {
+      "id": "horario-contrato",
+      "area": "Horario: contrato que congela un día",
+      "acceptance": "Desde un día antes se puede firmar un día o la semana en Semana específica; el horario de ese día queda congelado (la plantilla y las semanas personalizadas no lo mueven), no se puede guardar, copiar ni pasar a Libre o Trabajado, y la casilla Horario del reinicio queda apagada. Solo se libera escribiendo un mensaje largo sin poder pegarlo, y romper libera solo ese día.",
+      "sources": [
+        "js/schedule-contract.js"
+      ],
+      "tests": [
+        {
+          "file": "tests/horario-contrato.test.mjs",
+          "namedCases": [
+            "contrato: solo se firma desde mañana, nunca hoy ni días pasados ni un día ya firmado",
+            "contrato: firmar congela el horario del día y la plantilla ya no lo mueve",
+            "contrato: lo firmado no cambia con una semana personalizada nueva",
+            "contrato: romper libera solo ese día y lo devuelve a la plantilla",
+            "contrato: un contrato solo manda hasta el final de su día",
+            "contrato: el mensaje no distingue mayúsculas ni espacios repetidos, pero sí letras, tildes y signos",
+            "contrato: Horario no deja guardar ni copiar sobre un día firmado",
+            "contrato: el formulario de un día firmado va apagado, con el horario congelado y sin avisos de cambios",
+            "contrato: la Plantilla no tiene contrato, solo la Semana específica",
+            "contrato: Editar día no deja pasar un día firmado a Libre ni a Trabajado",
+            "contrato: Reiniciar todos los datos no borra el Horario mientras haya contratos",
+            "contrato: el mensaje no se puede pegar ni arrastrar, ni copiar del recuadro",
+            "contrato: romper el contrato exige el mensaje completo y vuelve a comprobarlo al confirmar"
+          ]
+        }
+      ]
     }
   ],
   "limits": [

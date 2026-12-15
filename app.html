@@ -434,6 +434,19 @@
     <div class="day-tabs sched-weekstrip" id="scheduleDayTabs" role="group" aria-label="Día a editar"></div>
   </div>
 
+  <div class="sched-contract" id="scheduleContractBox" hidden>
+    <div class="accordion-card sched-v271 sched-contract-card">
+      <button class="sched-contract-main" id="scheduleContractMainBtn" type="button">
+        <span class="sched-contract-ico" aria-hidden="true"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+        <span class="sched-contract-title" id="scheduleContractTitle">Contrato</span>
+        <span class="sched-contract-val" id="scheduleContractValue">Sin firmar</span>
+        <svg class="ic-svg sched-contract-arrow" id="scheduleContractArrow" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
+      </button>
+      <button class="sched-contract-break" id="scheduleContractBreakBtn" type="button" hidden>Romper</button>
+    </div>
+    <p class="sched-hint sched-contract-hint" id="scheduleContractHint" hidden><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Para cambiar este horario tienes que romper el contrato.</span></p>
+  </div>
+
   <div class="sched-day-card sched-dayrow">
     <div class="sched-dayrow-name" id="schedDayCardTitle">Lunes</div>
     <div class="sched-dayrow-field sched-time-field">
@@ -2206,6 +2219,7 @@ $0.72"></textarea>
 <option value="work">Trabajado</option>
 <option value="off">Libre</option>
 </select>
+<div class="mc-info-box" id="dayNoteContractNote" hidden><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>Este día tiene contrato firmado: no se puede cambiar a Libre ni a Trabajado.</span></div>
 <div class="day-tabs sched-segmented" id="dayNoteStatusTabs" role="group" aria-label="Estado del día">
 <button class="day-tab" type="button" data-daynote-status="" aria-pressed="false">Automático</button>
 <button class="day-tab" type="button" data-daynote-status="work" aria-pressed="false">Trabajado</button>
@@ -2485,6 +2499,48 @@ $0.72"></textarea>
 <button class="mc-btn-warn-pill" id="onboardingBackBtn" type="button" hidden>Atrás</button>
 <button class="mc-btn-primary cyan" id="onboardingNextBtn" type="button">Siguiente</button>
 <button class="mc-btn-primary cyan" id="onboardingSaveBtn" type="button" hidden><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><polyline points="5 12 10 17 19 6"/></svg> Guardar y empezar</button>
+</div>
+</div>
+</div>
+<div aria-hidden="true" class="modal-overlay" id="contractSignModal">
+<div aria-labelledby="contractSignTitle" aria-modal="true" class="modal-card" role="dialog">
+<div class="modal-head mc-modal-head">
+<div class="mc-header-icon" aria-hidden="true"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+<div>
+<h3 id="contractSignTitle">Firmar contrato</h3>
+<p>Elige qué días quedan firmados.</p>
+</div>
+<button aria-label="Cerrar" class="modal-close" data-close-modal="contractSignModal" type="button">×</button>
+</div>
+<label class="contract-opt"><input type="radio" name="contractScope" value="day"/><span><b id="contractOptDayLabel">Solo este día</b></span></label>
+<label class="contract-opt" id="contractOptWeekRow"><input type="radio" name="contractScope" value="week" checked/><span><b>Toda la semana</b><small id="contractOptWeekSub"></small></span></label>
+<div class="mc-info-box"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>Con el contrato firmado no podrás cambiar el horario ni marcar el día como Libre o Trabajado. Solo podrás romperlo escribiendo un mensaje largo.</span></div>
+<div class="modal-actions mc-action-row">
+<button class="mc-btn-primary blue" id="contractSignOkBtn" type="button">Firmar contrato</button>
+<button class="mc-btn-warn-pill" data-close-modal="contractSignModal" type="button" style="background:transparent; border-color:var(--line); color:var(--text);">Cancelar</button>
+</div>
+</div>
+</div>
+<div aria-hidden="true" class="modal-overlay" id="contractBreakModal">
+<div aria-labelledby="contractBreakTitle" aria-modal="true" class="modal-card" role="dialog">
+<div class="modal-head mc-modal-head">
+<div class="mc-header-icon warn" aria-hidden="true"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+<div>
+<h3 id="contractBreakTitle">Romper el contrato</h3>
+<p>Escribe el mensaje igual, letra por letra. No se puede pegar.</p>
+</div>
+<button aria-label="Cerrar" class="modal-close" data-close-modal="contractBreakModal" type="button">×</button>
+</div>
+<span id="contractBreakMessage" hidden>Firmé este contrato para tener disciplina y cumplir lo que me prometí. Sé que cambiar mi horario durante el día es negociar con mi mente: unas horas ahorita y más después. Nadie me obliga a romperlo. Si lo rompo, es porque elijo la comodidad sobre mi palabra, y acepto que hoy no fui el profesional que dije que iba a ser.</span>
+<p class="contract-quote" id="contractBreakQuote"></p>
+<div class="contract-field" id="contractBreakField">
+<textarea id="contractBreakInput" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Mensaje para romper el contrato" style="width:100%;"></textarea>
+</div>
+<div class="contract-count"><span id="contractBreakCount"></span><span id="contractBreakPct"></span></div>
+<div class="contract-bar"><i id="contractBreakBar"></i></div>
+<div class="modal-actions mc-action-row">
+<button class="mc-btn-primary blue" data-close-modal="contractBreakModal" id="contractBreakKeepBtn" type="button">Mantener contrato</button>
+<button class="mc-btn-warn-pill contract-break-ok" id="contractBreakOkBtn" type="button" disabled>Romper contrato</button>
 </div>
 </div>
 </div>

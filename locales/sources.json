@@ -1193,6 +1193,12 @@
       "js/finance-review.js"
     ]
   },
+  "s_14f6782f": {
+    "source": "Mantener contrato",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_1518ef18": {
     "source": "({{v0}} de otras fechas no se importaron)",
     "files": [
@@ -2153,6 +2159,12 @@
       "js/automation-ui.js"
     ]
   },
+  "s_24f5e6ba": {
+    "source": "Firmar contrato",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_254330de": {
     "source": "Sin ventanas pasadas todavía.",
     "files": [
@@ -2530,6 +2542,12 @@
       "app.html"
     ]
   },
+  "s_2b327228": {
+    "source": "Solo {{v0}}",
+    "files": [
+      "js/schedule.js"
+    ]
+  },
   "s_2b32f6ce": {
     "source": "La app no pudo abrirse con esta sesión. Prueba de nuevo, o cierra sesión y vuelve a entrar.",
     "files": [
@@ -2649,6 +2667,12 @@
     "source": "de esa semana",
     "files": [
       "js/schedule.js"
+    ]
+  },
+  "s_2d007ca1": {
+    "source": "Toda la semana",
+    "files": [
+      "app.html"
     ]
   },
   "s_2d0c3881": {
@@ -3658,6 +3682,13 @@
       "app.html"
     ]
   },
+  "s_3d4597cd": {
+    "source": "Contrato",
+    "files": [
+      "app.html",
+      "js/schedule.js"
+    ]
+  },
   "s_3d4ca758": {
     "source": "Estado del día",
     "files": [
@@ -4000,6 +4031,12 @@
     "source": "Todavía no has tomado descansos.",
     "files": [
       "js/app-main.js"
+    ]
+  },
+  "s_438f672a": {
+    "source": "Se firma un día antes",
+    "files": [
+      "js/schedule.js"
     ]
   },
   "s_43b540ae": {
@@ -4445,10 +4482,22 @@
       "app.html"
     ]
   },
+  "s_4b68b0d4": {
+    "source": "Se saltaron los días con contrato.",
+    "files": [
+      "js/schedule.js"
+    ]
+  },
   "s_4b786cc9": {
     "source": "Continuar con Google",
     "files": [
       "index.html"
+    ]
+  },
+  "s_4b7f41ed": {
+    "source": "Con el contrato firmado no podrás cambiar el horario ni marcar el día como Libre o Trabajado. Solo podrás romperlo escribiendo un mensaje largo.",
+    "files": [
+      "app.html"
     ]
   },
   "s_4b9f7879": {
@@ -5013,6 +5062,13 @@
       "js/reinforcement-feedback.js"
     ]
   },
+  "s_54b1aad8": {
+    "source": "Para cambiar este horario tienes que romper el contrato.",
+    "files": [
+      "app.html",
+      "js/schedule.js"
+    ]
+  },
   "s_54c53860": {
     "source": "Desde",
     "files": [
@@ -5345,6 +5401,12 @@
     "source": "Esperando permiso para esta PC",
     "files": [
       "js/automation-ui.js"
+    ]
+  },
+  "s_59660759": {
+    "source": "Contrato roto",
+    "files": [
+      "js/schedule.js"
     ]
   },
   "s_598ad9c9": {
@@ -5765,6 +5827,12 @@
     "source": "{{v0}} y {{v1}} se cruzan.",
     "files": [
       "js/schedule.js"
+    ]
+  },
+  "s_625ef633": {
+    "source": "Solo este día",
+    "files": [
+      "app.html"
     ]
   },
   "s_629fff94": {
@@ -7771,6 +7839,12 @@
       "js/backup-recovery.js"
     ]
   },
+  "s_8491d42c": {
+    "source": "Elige qué días quedan firmados.",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_8497d1bd": {
     "source": "No se pudo verificar tu sesión.",
     "files": [
@@ -7909,6 +7983,12 @@
     "source": "{{v6}} Break",
     "files": [
       "js/reports.js"
+    ]
+  },
+  "s_85f8ca24": {
+    "source": "Escribe el mensaje igual, letra por letra. No se puede pegar.",
+    "files": [
+      "app.html"
     ]
   },
   "s_86106e25": {
@@ -8367,6 +8447,12 @@
       "app.html"
     ]
   },
+  "s_8d3bb3a8": {
+    "source": "Romper",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_8d76e1eb": {
     "source": "Meta solo de este día",
     "files": [
@@ -8730,6 +8816,12 @@
       "app.html"
     ]
   },
+  "s_93100132": {
+    "source": "Guarda el día antes de firmar el contrato.",
+    "files": [
+      "js/schedule.js"
+    ]
+  },
   "s_932b0549": {
     "source": "Adherencia real",
     "files": [
@@ -8850,6 +8942,13 @@
     "source": "Selecciona una llamada para editarla.",
     "files": [
       "app.html"
+    ]
+  },
+  "s_952cc3c4": {
+    "source": "Sin firmar",
+    "files": [
+      "app.html",
+      "js/schedule.js"
     ]
   },
   "s_9532c786": {
@@ -10109,6 +10208,12 @@
       "js/positive-reinforcement.js"
     ]
   },
+  "s_aa2b83ef": {
+    "source": "Romper el contrato",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_aa33e520": {
     "source": "Ahora puedes editar cada día.",
     "files": [
@@ -10286,6 +10391,12 @@
       "js/accounting-export.js",
       "js/app-main.js",
       "js/detail-views.js"
+    ]
+  },
+  "s_ad0e205f": {
+    "source": "{{v0}} a {{v1}} · {{v2}} días",
+    "files": [
+      "js/schedule.js"
     ]
   },
   "s_ad12096d": {
@@ -10655,6 +10766,12 @@
       "js/app-main.js"
     ]
   },
+  "s_b3fb4ad1": {
+    "source": "Firmé este contrato para tener disciplina y cumplir lo que me prometí. Sé que cambiar mi horario durante el día es negociar con mi mente: unas horas ahorita y más después. Nadie me obliga a romperlo. Si lo rompo, es porque elijo la comodidad sobre mi palabra, y acepto que hoy no fui el profesional que dije que iba a ser.",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_b3fcf515": {
     "source": "Ejemplo:",
     "files": [
@@ -10873,6 +10990,12 @@
     "source": "Registrar una llamada",
     "files": [
       "app.html"
+    ]
+  },
+  "s_b7db2bdd": {
+    "source": "Bloqueado: hay contratos firmados",
+    "files": [
+      "js/backup-recovery.js"
     ]
   },
   "s_b821ecea": {
@@ -11624,6 +11747,12 @@
     "source": "Trabajado: se exige Adherencia y suma a tu meta del ciclo, aunque tu horario diga que es libre.",
     "files": [
       "js/app-main.js"
+    ]
+  },
+  "s_c673324c": {
+    "source": "Romper contrato",
+    "files": [
+      "app.html"
     ]
   },
   "s_c683e5a6": {
@@ -12774,6 +12903,13 @@
       "privacidad.html"
     ]
   },
+  "s_da4762b7": {
+    "source": "Este día tiene contrato firmado: no se puede cambiar a Libre ni a Trabajado.",
+    "files": [
+      "app.html",
+      "js/app-main.js"
+    ]
+  },
   "s_da55e9a4": {
     "source": "Conectá la extensión con tu cuenta antes de traer llamadas.",
     "files": [
@@ -13200,6 +13336,12 @@
     "source": "Debes registrar un correo real: es el único medio para recuperar el acceso si olvidas la contraseña.",
     "files": [
       "terminos.html"
+    ]
+  },
+  "s_dfd1530c": {
+    "source": "{{v0}} / {{v1}} letras",
+    "files": [
+      "js/schedule.js"
     ]
   },
   "s_dfda91d1": {
@@ -13720,6 +13862,12 @@
     "files": [
       "app.html",
       "js/reports.js"
+    ]
+  },
+  "s_e8ac9f53": {
+    "source": "Contrato firmado",
+    "files": [
+      "js/schedule.js"
     ]
   },
   "s_e8c61633": {
