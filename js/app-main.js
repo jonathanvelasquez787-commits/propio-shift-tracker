@@ -13,7 +13,8 @@ import { markGoalMet, keepGoalCelebration } from './goal-celebration.js';
 import { settingsWithinBudget, reportLocalPersistenceFailure, readMeta, jsonbBytes, preserveRecoveryCopy, listRecoveryCopies } from './sync.js';
 // Boot importa este módulo solo después de verificar la sesión e hidratar sus datos.
 
-import { FINANCE_CATEGORIES, FINANCE_CUSTOM_CATEGORY_PALETTE, financeRowIsMeta, renderFinanceSection, renderFinancePreview, financeGastosSummary, setFinanceTab, syncFinanceRowTargetFields, financeConvertedInline, financeConvertedNote, financeSwapPriority, financeFindRow, financeApplySignedAmount, reviewFinanceAction, financeToggleManualPaid, financeDeleteRow, openFinanceRowModal, saveFinanceRowModal, selectFinanceCategoryChip, openFinanceNewCatPanel, closeFinanceNewCatPanel, createFinanceCategory, financeDeleteCategory, updateFinanceTotalsScrollHint, financeRunAutoFillCascade, configureFinanceContext, openFinanceSpentModal, saveFinanceSpentModal, updateFinanceSpentPreview, financeUndoSpentOutside } from './finance.js';
+import { FINANCE_CATEGORIES, FINANCE_CUSTOM_CATEGORY_PALETTE, financeRowIsMeta, renderFinanceSection, renderFinancePreview, financeGastosSummary, setFinanceTab, syncFinanceRowTargetFields, financeConvertedInline, financeConvertedNote, financeSwapPriority, financeFindRow, financeApplySignedAmount, reviewFinanceAction, financeToggleManualPaid, financeDeleteRow, openFinanceRowModal, saveFinanceRowModal, selectFinanceCategoryChip, openFinanceNewCatPanel, closeFinanceNewCatPanel, createFinanceCategory, financeDeleteCategory, updateFinanceTotalsScrollHint, financeRunAutoFillCascade, configureFinanceContext, openFinanceSpentModal, saveFinanceSpentModal, updateFinanceSpentPreview, financeUndoSpentOutside, financePreviewRowView } from './finance.js';
+import { configureCallCelebration } from './call-celebration.js';
 
 import {
   REPORTS_MONTHLY_PAGE_SIZE,
@@ -4727,6 +4728,27 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
     configurePositiveReinforcementContext({
       callDateKeyFromValue, callsForDay, closeModal, escapeHtml, openModal,
       saveSettingsOnly, saveStateOnly, todayCallDateKey,
+    });
+    configureCallCelebration({
+      // Lo mismo que pinta renderEarningsCurrency, para que el monto cuente hacia arriba con su formato.
+      earningsTexts: (usd) => {
+        const converted = convertedAmountText(usd);
+        const secondary = !!converted && !converted.endsWith('—') && settings.earningsPreferSecondary === true;
+        const goal = effectiveDailyGoal(getActiveDayKey()).usd;
+        return {
+          main: secondary ? converted.replace(/^≈\s*/, '') : money(usd),
+          other: secondary ? `≈ ${money(usd)}` : converted,
+          pct: goal > 0 ? Math.min(100, (usd / goal) * 100) : 0,
+        };
+      },
+      // «+ L 32» junto al monto en dólares; si el monto principal ya está en la otra moneda, se usan dólares.
+      chipText: (usd) => {
+        const converted = convertedAmountText(usd);
+        const useConverted = !!converted && !converted.endsWith('—') && settings.earningsPreferSecondary !== true;
+        return `+ ${useConverted ? converted.replace(/^≈\s*/, '') : money(usd)}`;
+      },
+      financeRowView: financePreviewRowView,
+      canPlayFor: (dayKey) => !!dayKey && isViewingToday() && getActiveDayKey() === dayKey,
     });
 
     // Pedido del usuario : Volumen/Avisos con sonido/Adherencia/ Descanso por productividad salieron de Horario — no son horario, son cómo y cuándo te avisa la app.

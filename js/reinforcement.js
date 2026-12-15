@@ -3,7 +3,8 @@ import { reinforcementFeedbackSilenced } from './call-feedback.js';
 import { calls, settings, state } from './app-context.js';
 import { initGameAudio, playGameSound, syncGameAudio } from './reinforcement-audio.js';
 import { activeWorkSinceLastCall, monetaryMilestones } from './reinforcement-rules.js';
-import { chooseCallFeedback, configureReinforcementFeedback, normalizeInactivityMinutes, notifyReinforcement, reinforcementFeedbackEnabled, reinforcementText } from './reinforcement-feedback.js';
+import { callFeedbackAmount, chooseCallFeedback, configureReinforcementFeedback, normalizeInactivityMinutes, notifyReinforcement, reinforcementFeedbackEnabled, reinforcementText } from './reinforcement-feedback.js';
+import { playCallCelebration } from './call-celebration.js';
 import {
   createDefaultReinforcementState,
   initPositiveReinforcement,
@@ -318,11 +319,20 @@ function processCallReinforcement(call, source, dayKey) {
   if (!callIsRecentlyProductive(call, dayKey)) return false;
   state.game.ledger[key] = { ...(existing || {}), dayKey, feedback: true };
   const previousCalls = callsForDay(dayKey).filter((item) => item.id !== call.id);
-  notifyReinforcement(chooseCallFeedback(call, { previousCalls, bonus: higherRateBonusAmount, money, convertedAmountText }));
   const stats = importedCallStats(callsForDay(dayKey), dayKey);
+  const feedbackOptions = { previousCalls, bonus: higherRateBonusAmount, money, convertedAmountText };
+  // Si el monto de «Ganancias de hoy» está a la vista, la celebración visual reemplaza al texto de «llamada normal».
+  const celebrated = reinforcementFeedbackEnabled() && !reinforcementFeedbackSilenced() && dayKey === currentGameDayKey()
+    && playCallCelebration({
+      dayKey, afterUsd: stats.earnings, gainUsd: callFeedbackAmount(call, higherRateBonusAmount),
+      onCancel: () => { const normal = chooseCallFeedback(call, { ...feedbackOptions, onlyNormal: true }); if (normal) notifyReinforcement(normal); },
+    });
+  const feedbackText = chooseCallFeedback(call, { ...feedbackOptions, omitNormal: celebrated });
+  if (feedbackText) notifyReinforcement(feedbackText);
+  else if (celebrated) announceGameStatus(chooseCallFeedback(call, feedbackOptions));
   onReinforcementMonetaryProgress(dayKey, stats.earnings, effectiveDailyGoal(dayKey).usd);
   saveStateOnly();
-  return true;
+  return { celebrated };
 }
 
 export function onReinforcementCallSaved(call, source = 'manual', { save = true } = {}) {
@@ -330,9 +340,10 @@ export function onReinforcementCallSaved(call, source = 'manual', { save = true 
   const dayKey = callDateKeyFromValue(call.shiftDayKey)
     || callDateKeyFromValue(call.callDate)
     || currentGameDayKey();
-  processCallReinforcement(call, source, dayKey);
+  const result = processCallReinforcement(call, source, dayKey);
   onPositiveCallSaved(call, source, dayKey);
   if (save) saveStateOnly();
+  return result?.celebrated === true;
 }
 
 function syncMoneyProgress(dayKey) {

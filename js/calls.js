@@ -667,11 +667,10 @@ export function autoSaveLiveCall(startedAtISO, endedAtISO, liveContext = null) {
       callContext.render?.();
       return false;
     }
-    if (!callFeedbackSilenced()) {
-      toast(ui`Llamada guardada (${formatDuration(durationMin * 60000)}) — edítala en Tabla de llamadas si hace falta`);
-      playCallSavedSound?.('callEnded');
-    }
-    onReinforcementCallSaved(candidate, 'live');
+    if (!callFeedbackSilenced()) playCallSavedSound?.('callEnded');
+    // Si la celebración al colgar está a la vista, ella confirma el guardado y el aviso de texto sobra.
+    const celebrated = onReinforcementCallSaved(candidate, 'live') === true;
+    if (!callFeedbackSilenced() && !celebrated) toast(ui`Llamada guardada (${formatDuration(durationMin * 60000)}) — edítala en Tabla de llamadas si hace falta`);
     return true;
   }
 
