@@ -114,7 +114,7 @@ export function parseMochiCsv(text, deps) {
       : !/^(yes|no)$/i.test(billable) || !/^(yes|no)$/i.test(dropped) ? 'flags' : null;
     if (reason) { diagnostics.push({ customerId: '', callDate: callDate || cell('date'), callStart: callStart || cell('time'), line, reason }); continue; }
     // Mochi no trae Customer ID: se guarda vacío para que nunca se confunda con una llamada oficial de Propio.
-    const row = { id: makeLocalId(), customerId: '', callDate, callStart, durationMin, billable, dropped, pay,
+    const row = { id: makeLocalId(), customerId: '', importOrigin: 'mochi', callDate, callStart, durationMin, billable, dropped, pay,
       startISO: start.toISOString(), endISO: new Date(start.getTime() + durationMin * 60000).toISOString(),
       countsAsProductive: billable.toLowerCase() === 'yes' && dropped.toLowerCase() === 'no' };
     const key = callDedupeKey(row);

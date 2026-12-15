@@ -3330,12 +3330,6 @@
       "js/positive-reinforcement.js"
     ]
   },
-  "s_36a691c3": {
-    "source": "#{{v1}}",
-    "files": [
-      "js/call-table-view.js"
-    ]
-  },
   "s_36a6be5b": {
     "source": "Escribe qué te quieres regalar y cuántos días (de 1 a 365).",
     "files": [
@@ -10404,6 +10398,12 @@
       "js/app-main.js"
     ]
   },
+  "s_ab2459c4": {
+    "source": "Mochi y respaldo",
+    "files": [
+      "js/call-table-view.js"
+    ]
+  },
   "s_ab37691f": {
     "source": "Tiempo clasificado como Otro (huecos largos sin Break/Lunch real)",
     "files": [
@@ -13062,6 +13062,12 @@
       "js/calls-fetch.js"
     ]
   },
+  "s_da657f77": {
+    "source": "Importado de Mochi",
+    "files": [
+      "js/call-table-view.js"
+    ]
+  },
   "s_da73fc0d": {
     "source": "Todo lo que ganes de aquí en adelante es extra",
     "files": [
@@ -13452,6 +13458,12 @@
     "source": "Volumen",
     "files": [
       "app.html"
+    ]
+  },
+  "s_df6e7b5e": {
+    "source": "Registro informado por Mochi",
+    "files": [
+      "js/call-records-view.js"
     ]
   },
   "s_df951dfb": {
@@ -14050,7 +14062,8 @@
   "s_e8f1d885": {
     "source": "Detalle de llamada",
     "files": [
-      "app.html"
+      "app.html",
+      "js/calls.js"
     ]
   },
   "s_e91ba16f": {
@@ -14619,6 +14632,12 @@
     "files": [
       "privacidad.html",
       "terminos.html"
+    ]
+  },
+  "s_f27fd9d5": {
+    "source": "Registro de Mochi",
+    "files": [
+      "js/call-table-view.js"
     ]
   },
   "s_f290b8b1": {

@@ -1,4 +1,4 @@
-import { compareCallRecords, preserveCallRecords, unfinishedCallIntervals } from './call-records.js';
+import { compareCallRecords, preserveCallRecords, unfinishedCallIntervals, isMochiCall } from './call-records.js';
 
 // Nota simple de por que el final de la medicion es aproximado (la extension cerro la llamada sin ver la desconexion).
 function approxEndHtml(tool, translateText, esc) {
@@ -71,7 +71,7 @@ export function openCallRecords(context, callId, acwStart = null, reviewId = nul
   const start = acwStart || propio?.endISO || tool?.endISO;
   const elapsed = acwStart ? Math.max(0, Date.now() - Date.parse(start)) : null;
   const corrected = !!call?.manualCorrectionAt;
-  const title = corrected && acwStart ? translateText('El ACW sigue tu corrección guardada') : propio ? tool && acwStart ? translateText('El ACW sigue el final de Propio') : translateText('Registro informado por Propio')
+  const title = corrected && acwStart ? translateText('El ACW sigue tu corrección guardada') : propio ? tool && acwStart ? translateText('El ACW sigue el final de Propio') : isMochiCall(call) ? translateText('Registro informado por Mochi') : translateText('Registro informado por Propio')
     : tool ? translateText('La medición original sigue guardada') : acwStart ? translateText('ACW desde el turno o una pausa') : translateText('Vínculos pendientes de revisión');
   document.getElementById('callRecordsSubtitle').textContent = call ? call.callDate : translateText('Tus observaciones se conservan');
   let html = `<div class="record-explain"><strong>${esc(title)}</strong><p>${esc(corrected ? translateText('Tu corrección guardada se usa en el registro. Las fuentes originales se conservan como respaldo.') : propio && tool ? translateText('Propio tiene prioridad. La observación original sigue guardada como respaldo.') : tool ? translateText('La llamada aún no está confirmada en el historial de Propio. No se borra por ausencia.') : translateText('Consultá el origen de los tiempos y los registros disponibles.'))}</p></div>`;
@@ -101,7 +101,7 @@ export function openCallRecords(context, callId, acwStart = null, reviewId = nul
     if (!propio && tool) {
       html += `<div class="record-mini"><div><span>Propio</span><strong class="record-mini-state">${esc(translateText('PENDIENTE'))}</strong></div><div><span>${esc(translateText('Medición guardada'))}</span><strong>${esc(`${equationClock(tool.startISO)} → ${equationClock(tool.endISO)} · ${formatDuration(tool.durationMs)} · ${money(tool.pay)}`)}${financeConvertedInline(tool.pay)}</strong></div></div>${approxEndHtml(tool, translateText, esc)}`;
     } else if (propio) {
-    html += `<div class="record-sources"><article class="record-source is-propio"><header><strong>Propio</strong><span>${esc(corrected ? translateText('RESPALDO') : translateText('PRIORIDAD'))}</span></header>`;
+    html += `<div class="record-sources"><article class="record-source is-propio"><header><strong>${isMochiCall(call) ? 'Mochi' : 'Propio'}</strong><span>${esc(corrected ? translateText('RESPALDO') : translateText('PRIORIDAD'))}</span></header>`;
     html += `<dl>${row(translateText('Inicio informado'),esc(clock(propio.startISO)))}${row(translateText('Final calculado*'),esc(clock(propio.endISO)))}${row(translateText('Duración informada'),esc(ui`${propio.durationMin} min`))}${row(translateText('Pago informado'),amount(propio.pay))}</dl><p class="record-source-note">${esc(translateText('*Inicio + duración del historial. Propio no expone aquí los segundos originales.'))}</p>`;
     html += `</article><article class="record-source"><header><strong>${esc(translateText('Medición guardada'))}</strong><span>${esc(translateText('RESPALDO'))}</span></header>`;
     html += tool ? `<dl>${row(translateText('Inicio observado'),esc(clock(tool.startISO)))}${row(translateText('Final observado'),esc(clock(tool.endISO)))}${row(translateText('Duración observada'),esc(formatDuration(tool.durationMs)))}${row(translateText('Pago estimado'),amount(tool.pay))}</dl><p class="record-source-note">${esc(translateText('Tiempos detectados; se conservan aunque el historial cambie.'))}</p>${approxEndHtml(tool, translateText, esc)}`

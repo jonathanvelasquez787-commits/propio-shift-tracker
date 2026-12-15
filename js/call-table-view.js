@@ -1,5 +1,5 @@
 import { callRecordSource, matchesCallReview, callRecordTag, isToolOnlyCall, possibleRepeatPairs } from './call-review-model.js';
-import { callElapsedMs, compareCallRecords } from './call-records.js';
+import { callElapsedMs, compareCallRecords, isMochiCall } from './call-records.js';
 
 export function renderCallTable(context) {
   const { ui, translateText, translateMarkup, getActiveDayKey, formatCallDayLabel, callsForDay, dayActionRows, tableFilterMode,
@@ -68,6 +68,7 @@ export function renderCallTable(context) {
         if (entry.kind === 'call') {
           const c = entry.call;
           const comparison = compareCallRecords(c);
+          const mochi = isMochiCall(c);
           const seconds = Math.floor(callElapsedMs(c) / 1000);
           const durationText = c.source === 'live' ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2,'0')}` : `${c.durationMin} min`;
           const billableText = String(c.billable).toLowerCase() === 'yes' ? translateText('Billable') : translateText('No billable');
@@ -79,16 +80,16 @@ export function renderCallTable(context) {
           const diffText = diffMs < 60000 ? ui`${Math.round(diffMs / 1000)} s de diferencia` : ui`${Math.round(diffMs / 60000)} min de diferencia`;
           const repeatHtml = pair ? ui`<div class="call-repeat-hint"><span>Posible repetida con #${escapeHtml(pair.propioCall.customerId)} (${diffText})</span><button class="call-join-btn" type="button" data-call-join="${escapeHtml(c.id)}|${escapeHtml(pair.propioCall.id)}">Juntar</button></div>` : '';
           const sourceLabel = { estimated: c.propioBridge ? translateText('Estimado · extensión') : translateText('Medición exacta · pago estimado'),
-            official: translateText('Oficial · importado'), 'official-correction': translateText('Oficial corregida'),
+            official: mochi ? translateText('Importado de Mochi') : translateText('Oficial · importado'), 'official-correction': translateText('Oficial corregida'),
             'manual-correction': translateText('Corregida por vos'), manual: translateText('Manual'), unknown: translateText('Origen sin confirmar') }[callRecordSource(c)];
 
           return ui`
             <div class="tbl-row">
               <span class="tbl-row-icon type-call">${iconHtml('phone')}</span>
               <div class="tbl-row-main">
-                <div class="tbl-row-title"><span class="record-id">#${escapeHtml(c.customerId)}</span> <span class="tbl-type-badge type-call">Llamada</span>${callRecordTag(c) ? ` <span class="call-origin-tag" data-origin="${callRecordTag(c)}">${tagLabel[callRecordTag(c)]}</span>` : ''}</div>
+                <div class="tbl-row-title">${String(c.customerId || '').trim() ? `<span class="record-id">#${escapeHtml(c.customerId)}</span> ` : ''}<span class="tbl-type-badge type-call">Llamada</span>${callRecordTag(c) ? ` <span class="call-origin-tag" data-origin="${callRecordTag(c)}">${tagLabel[callRecordTag(c)]}</span>` : ''}</div>
                 <div class="tbl-row-sub">${escapeHtml(billableText)} · ${escapeHtml(droppedText)} · ${escapeHtml(sourceLabel)}${c.records?.tool?.endedBy ? ` · ${escapeHtml(translateText('Fin aproximado'))}` : ''}</div>
-                <span class="tbl-row-sub">${comparison.propio ? comparison.tool ? translateText('Propio y respaldo') : translateText('Registro de Propio') : comparison.tool ? translateText('Respaldo · pendiente de Propio') : translateText('Ver registros')}${Math.abs(comparison.differenceMs || 0) >= 1000 ? ui` · Diferencia: ${Math.round(Math.abs(comparison.differenceMs) / 1000)} s` : ''}</span>
+                <span class="tbl-row-sub">${comparison.propio ? comparison.tool ? (mochi ? translateText('Mochi y respaldo') : translateText('Propio y respaldo')) : (mochi ? translateText('Registro de Mochi') : translateText('Registro de Propio')) : comparison.tool ? translateText('Respaldo · pendiente de Propio') : translateText('Ver registros')}${Math.abs(comparison.differenceMs || 0) >= 1000 ? ui` · Diferencia: ${Math.round(Math.abs(comparison.differenceMs) / 1000)} s` : ''}</span>
                 ${repeatHtml}
               </div>
               <div class="tbl-row-right">

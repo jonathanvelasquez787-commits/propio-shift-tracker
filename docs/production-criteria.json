@@ -2017,6 +2017,16 @@
             "la vista previa de Mochi resume llamadas, fechas, horas, dinero y omitidas en español e inglés",
             "el HTML trae todos los ids que usa la pantalla de Mochi y el cuadro de pegar se esconde con una clase"
           ]
+        },
+        {
+          "file": "tests/mochi-etiqueta.test.mjs",
+          "namedCases": [
+            "una llamada del CSV de Mochi se reconoce, también las que se importaron con la 3.9.1 sin marca",
+            "el CSV de Mochi deja cada fila marcada como importada de Mochi",
+            "la lista muestra «Importado de Mochi» y «Registro de Mochi» sin el # vacío; las de Propio no cambian",
+            "el detalle dice «Registro informado por Mochi» y la tarjeta se llama Mochi; en Propio sigue igual",
+            "el título de «Detalle de llamada» pierde el # vacío solo en las de Mochi"
+          ]
         }
       ]
     },

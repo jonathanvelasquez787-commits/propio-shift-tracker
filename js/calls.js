@@ -5,7 +5,7 @@ import { calls, settings, state, setAppCalls as setCalls, setAppState, setAppSet
 import { ignorePropioCall } from './propio-bridge.js';
 import { callFeedbackSilenced, withBridgeCallFeedback } from './call-feedback.js';
 import { PAY_ESTIMATE_RULE, roundedPayMinutes, callPayMinutes } from './pay-estimate.js';
-import { observedCallRecord, withHigherRateChoice } from './call-records.js';
+import { observedCallRecord, withHigherRateChoice, isMochiCall } from './call-records.js';
 
 let HIGHER_RATE_TIERS, MAX_CALL_DURATION_MIN, appConfirm, autoStartShiftFromCalls, callDateKeyFromValue, callDedupeKey;
 let callsForDay, callsOverlap, closeModal, connectedMinutesForDay, convertedAmountText, dayAdherence;
@@ -120,7 +120,7 @@ export function openCallEditor(callId, options = {}) {
   const billableInput = document.getElementById('callEditBillableInput');
   const droppedInput = document.getElementById('callEditDroppedInput');
 
-  if (title) title.textContent = ui`Detalle de llamada · #${call.customerId}`;
+  if (title) title.textContent = isMochiCall(call) && !String(call.customerId || '').trim() ? translateText('Detalle de llamada') : ui`Detalle de llamada · #${call.customerId}`;
   document.getElementById('callEditFields').hidden = false;
   document.getElementById('callRecordsContent').innerHTML = '';
   if (preview) preview.textContent = ui`${call.callDate} · ${call.callStart} — la fecha y la hora no se editan aquí.`;
