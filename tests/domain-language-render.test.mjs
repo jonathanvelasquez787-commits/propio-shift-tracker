@@ -214,7 +214,7 @@ test('finance preview localizes allocated and saved labels without translating p
   const h = vm.createContext({ ui, translateText, document: { getElementById: id => elements.get(id) },
     financePendingPreviewItems: () => items, financeCategoryDef: () => ({ rgb: '1,2,3' }),
     financeCategoryIconHtml: () => '', escapeHtml: String, money: String, financeConvertedInline: () => '' });
-  vm.runInContext(declarations('../js/finance.js', ['renderFinancePreview']), h);
+  vm.runInContext(declarations('../js/finance.js', ['financePreviewRowHtml', 'renderFinancePreview']), h);
   h.renderFinancePreview();
   const result = elements.get('financePreviewFirst').innerHTML + elements.get('financePreviewRows').innerHTML;
   assert.equal(result.split('>Reserved<').length - 1, 2);

@@ -210,22 +210,16 @@ export function financeGastosSummary() {
   return { count: rows.filter(r => Number(r.targetAmount) > 0).length, target, assigned, pending };
 }
 
-export function renderFinancePreview() {
-  const box = document.getElementById('financePreviewBox');
-  const rowsEl = document.getElementById('financePreviewRows');
-  const firstEl = document.getElementById('financePreviewFirst');
-  if (!box || !rowsEl) return;
-  const items = financePendingPreviewItems(3);
-  if (!items.length) { box.style.display = 'none'; return; }
-  box.style.display = '';
-  const rowHtml = ({ row, isMeta }) => {
-    const cat = financeCategoryDef(row.categoryId);
-    const target = Number(row.targetAmount) || 0;
-    const assigned = Number(row.assignedAmount) || 0;
-    const pct = target > 0 ? Math.min(100, (assigned / target) * 100) : 0;
-    const faltante = Math.max(0, target - assigned);
-    const barColor = isMeta ? 'var(--purple)' : 'var(--warn)';
-    return ui`
+// HTML de una fila de «Ver Finanzas». Con `assignedOverride` pinta lo que la fila mostraría con ese reservado
+// (la celebración al colgar lo usa para contar hacia arriba).
+function financePreviewRowHtml({ row, isMeta }, assignedOverride) {
+  const cat = financeCategoryDef(row.categoryId);
+  const target = Number(row.targetAmount) || 0;
+  const assigned = assignedOverride != null && Number.isFinite(Number(assignedOverride)) ? Math.max(0, Number(assignedOverride)) : (Number(row.assignedAmount) || 0);
+  const pct = target > 0 ? Math.min(100, (assigned / target) * 100) : 0;
+  const faltante = Math.max(0, target - assigned);
+  const barColor = isMeta ? 'var(--purple)' : 'var(--warn)';
+  return ui`
       <div class="fin-preview-row">
         <span class="fin-preview-icon" style="--cat-rgb:${cat.rgb};">${financeCategoryIconHtml(cat)}</span>
         <div class="fin-preview-main">
@@ -239,7 +233,27 @@ export function renderFinancePreview() {
         </div>
       </div>
     `;
-  };
+}
+
+// La fila de «Ver Finanzas» tal como se vería con `assignedOverride` reservado, para que la celebración
+// al colgar copie sus textos y su barra sin repintar la fila de verdad.
+export function financePreviewRowView(rowId, assignedOverride) {
+  const row = [...financeGastoRowsSorted(), ...financeMetaRowsSorted()].find(r => String(r.id) === String(rowId));
+  if (!row) return null;
+  const holder = document.createElement('div');
+  holder.innerHTML = financePreviewRowHtml({ row, isMeta: financeRowIsMeta(row) }, assignedOverride);
+  return { assigned: Number(row.assignedAmount) || 0, el: holder.firstElementChild };
+}
+
+export function renderFinancePreview() {
+  const box = document.getElementById('financePreviewBox');
+  const rowsEl = document.getElementById('financePreviewRows');
+  const firstEl = document.getElementById('financePreviewFirst');
+  if (!box || !rowsEl) return;
+  const items = financePendingPreviewItems(3);
+  if (!items.length) { box.style.display = 'none'; return; }
+  box.style.display = '';
+  const rowHtml = (item) => financePreviewRowHtml(item);
   // La primera fila vive dentro del encabezado (siempre visible); el resto, en el cuerpo plegable.
   if (firstEl) {
     firstEl.innerHTML = rowHtml(items[0]);
@@ -247,6 +261,10 @@ export function renderFinancePreview() {
   } else {
     rowsEl.innerHTML = items.map(rowHtml).join('');
   }
+  // Cada fila lleva el id de su registro para que la celebración al colgar sepa cuál iluminar.
+  const stamp = (host, list) => host?.querySelectorAll?.(':scope > .fin-preview-row').forEach((el, index) => { if (list[index]?.row && el.dataset) el.dataset.finRowId = String(list[index].row.id); });
+  stamp(firstEl, items.slice(0, 1));
+  stamp(rowsEl, firstEl ? items.slice(1) : items);
 }
 
 let financeActiveTab = 'gastos';

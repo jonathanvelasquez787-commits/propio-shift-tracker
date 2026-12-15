@@ -1168,6 +1168,7 @@
         "js/help-tooltips.js",
         "js/guide-theme.js",
         "js/goal-celebration.js",
+        "js/call-celebration.js",
         "css/app-shell.css"
       ],
       "tests": [
@@ -1483,6 +1484,18 @@
             "Celebración dorada: sigue en bucle mientras la meta esté cumplida y no se reinicia en cada repintado",
             "Celebración dorada: se apaga al dejar de cumplir la meta o con movimiento reducido, y marca el aro",
             "Celebración dorada: la app mantiene la celebración en Hoy y en Ciclo mientras la meta esté cumplida"
+          ]
+        },
+        {
+          "file": "tests/celebracion-al-colgar.test.mjs",
+          "namedCases": [
+            "Celebración al colgar: el CSS usa solo variables de la app, sin degradados ni colores nuevos, y respeta movimiento reducido",
+            "Celebración al colgar: las filas de Finanzas que recibieron plata salen del último reparto reciente y no de uno viejo",
+            "Celebración al colgar: sin pantalla donde mostrarla no hace nada y el aviso de texto queda como siempre",
+            "Celebración al colgar: con la celebración a la vista se calla «llamada normal», pero «mejor llamada», «larga» y Higher Rate se siguen avisando",
+            "Celebración al colgar: reinforcement.js la juega antes del aviso, solo con «Celebrar llamadas» activo, y deja el lector de pantalla enterado",
+            "Celebración al colgar: si una ventana tapa la animación se corta y vuelve el aviso de texto; con ella a la vista no sale «Llamada guardada»",
+            "Celebración al colgar: cada fila de «Ver Finanzas» lleva el id de su registro y la app conecta la celebración con sus textos"
           ]
         },
         {

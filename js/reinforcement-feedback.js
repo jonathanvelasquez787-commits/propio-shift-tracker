@@ -123,7 +123,16 @@ function callPay(call) {
   return Number.isFinite(amount) ? Math.max(0, amount) : 0;
 }
 
-export function chooseCallFeedback(call, { previousCalls = [], bonus = 0, money, convertedAmountText } = {}) {
+// Lo que sumó la llamada: su pago más el bono Higher Rate (el mismo monto que dice el aviso).
+export function callFeedbackAmount(call, bonus = 0) {
+  if (!call) return 0;
+  const extra = Math.max(0, Number(typeof bonus === 'function' ? bonus(call) : bonus) || 0);
+  return callPay(call) + extra;
+}
+
+// `omitNormal`: la celebración visual ya mostró el monto, así que el texto de «llamada normal» sobra;
+// «mejor llamada», «llamada larga» y «Higher Rate» se siguen avisando.
+export function chooseCallFeedback(call, { previousCalls = [], bonus = 0, money, convertedAmountText, omitNormal = false, onlyNormal = false } = {}) {
   if (!call) return '';
   const formatMoney = typeof money === 'function' ? money : (value) => `$${value.toFixed(2)}`;
   const withConversion = (value) => {
@@ -137,9 +146,11 @@ export function chooseCallFeedback(call, { previousCalls = [], bonus = 0, money,
   const seed = call.id || 0;
   const prior = previousCalls.filter((item) => item && (call.id == null || String(item.id) !== String(call.id)));
   const best = amount > 0 && prior.length > 0 && prior.every((item) => amount > callPay(item) + bonusFor(item));
+  // `onlyNormal`: solo el texto de «llamada normal» que `omitNormal` quitó (vacío si esta fue la mejor del día).
+  if (onlyNormal) return best ? '' : reinforcementText('call-normal', { amount: withConversion(amount) }, seed);
   const messages = [];
   if (best) messages.push(reinforcementText('call-best', { amount: withConversion(amount) }, seed));
-  else messages.push(reinforcementText('call-normal', { amount: withConversion(amount) }, seed));
+  else if (!omitNormal) messages.push(reinforcementText('call-normal', { amount: withConversion(amount) }, seed));
   if (duration >= LONG_CALL_MINUTES) messages.push(reinforcementText('call-long', { minutes: Math.round(duration * 10) / 10 }, seed));
   if (currentBonus > 0) messages.push(reinforcementText('call-higher', { bonus: withConversion(currentBonus) }, seed));
   return messages.join(' · ');
