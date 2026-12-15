@@ -47,7 +47,8 @@ import {
   configureCalendarContext,
 } from './calendar.js';
 
-import { renderHomeBlocksFold, followShiftWindow, updateScheduleRowSummary, addBlockRow, applyScheduleOffset, copyDayToAll, copyDayToWeekend, ensureScheduleWeekOverride, formatBlockDurationLabel, removeBlockRowAt, removeScheduleWeekOverride, saveShiftWindow, scheduleFormIsDirty, refreshScheduleTodayMark, showScheduleToday, scheduleWeekHasCustom, scheduleWeekIsPast, syncShiftModalFields, syncScheduleOffsetUI, configureScheduleContext, updateShiftLenChip, renderDayBar, updateScheduleMoreSummary } from './schedule.js';
+import { renderHomeBlocksFold, followShiftWindow, updateScheduleRowSummary, addBlockRow, applyScheduleOffset, copyDayToAll, copyDayToWeekend, ensureScheduleWeekOverride, formatBlockDurationLabel, removeBlockRowAt, removeScheduleWeekOverride, saveShiftWindow, scheduleFormIsDirty, refreshScheduleTodayMark, showScheduleToday, scheduleWeekHasCustom, scheduleWeekIsPast, syncShiftModalFields, syncScheduleOffsetUI, configureScheduleContext, updateShiftLenChip, renderDayBar, updateScheduleMoreSummary, openContractSignModal, confirmContractSign, openContractBreakModal, syncContractBreakModal, confirmContractBreak } from './schedule.js'
+import { contractIsActive, hasActiveContracts } from './schedule-contract.js';
 
 
 import {
@@ -517,6 +518,7 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
         // Horario real por SEMANA ESPECÍFICA (con su propia fecha de inicio), aparte de la
         // plantilla recurrente de arriba (weeklySchedule). La plantilla sigue siendo el default.
         scheduleOverridesByWeek: {},
+        scheduleContracts: {},
         userName: '',
         // Emoji opcional que se muestra junto al nombre en el saludo (ver greetingText), editable
         // en Metas junto con "Tu nombre".
@@ -3056,6 +3058,11 @@ function setDayNote(dayKey, { category, comment, forcedStatus }) {
   const cat = String(category || '');
   const note = String(comment || '').trim();
   const forced = ['work', 'off'].includes(forcedStatus) ? forcedStatus : '';
+  // Contrato de horario: ese día no se puede pasar a Libre ni a Trabajado.
+  if (typeof contractIsActive === 'function' && contractIsActive(settings, normalized, todayCallDateKey()) && forced !== ((before[normalized] && before[normalized].forcedStatus) || '')) {
+    toast(translateText('Este día tiene contrato firmado: no se puede cambiar a Libre ni a Trabajado.'));
+    return false;
+  }
   // Sin categoría, sin comentario Y sin Estado forzado = no hay nada que guardar; se borra la
   // entrada en vez de dejar un objeto vacío colgando en localStorage.
   if (!cat && !note && !forced) {
@@ -3996,7 +4003,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
         if (!canPersistLocalChanges()) return false;
         // Pantalla "Reiniciar todos los datos": 9 casillas. Lo que no se marca se conserva.
         const FINANCE_SETTING_KEYS = ['financeCategories', 'financeAutoFill', 'financeLastDistribution', 'financePayments', 'financePlanning', 'customFinanceCategories', 'payReceipts', 'financeSpentOutside'];
-        const SCHEDULE_SETTING_KEYS = ['shiftStart', 'shiftEnd', 'lateArrivalMode', 'weeklySchedule', 'scheduleOverridesByWeek', 'adherenceGraceMin', 'freelancer', 'scheduleHistoryByDay'];
+        const SCHEDULE_SETTING_KEYS = ['shiftStart', 'shiftEnd', 'lateArrivalMode', 'weeklySchedule', 'scheduleOverridesByWeek', 'adherenceGraceMin', 'freelancer', 'scheduleHistoryByDay', 'scheduleContracts'];
         const GOALS_SETTING_KEYS = ['productiveGoalMin', 'earningsGoal', 'adherenceGoalPct', 'acwMaxGoalMin', 'cycleGoalOverrides', 'yearGoalOverrides', 'dailyGoalOverrides', 'historyStartDateOverride'];
         const PROFILE_SETTING_KEYS = ['userName', 'userEmoji', 'onboarded'];
         // Claves del estado por casilla; los ajustes que no están en ninguna lista son "Ajustes".
@@ -4009,7 +4016,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
         const erases = id => { const box = document.getElementById(id); return box ? !!box.checked : true; };
         const erase = {
           calls: erases('resetEraseCallsInput'), shifts: erases('resetEraseShiftsInput'), pauses: erases('resetErasePausesInput'),
-          schedule: erases('resetEraseScheduleInput'), goals: erases('resetEraseGoalsInput'), higherRate: erases('resetEraseHigherRateInput'),
+          schedule: erases('resetEraseScheduleInput') && !(typeof hasActiveContracts === 'function' && hasActiveContracts(settings, todayCallDateKey())), goals: erases('resetEraseGoalsInput'), higherRate: erases('resetEraseHigherRateInput'),
           profile: erases('resetEraseProfileInput'), settings: erases('resetEraseSettingsInput'),
           finance: !!document.getElementById('resetEraseFinanceInput')?.checked,
         };
@@ -4674,6 +4681,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
         data: () => ({ state, calls, settings }), account: () => readMeta().userId,
         restore: previous => { setAppState(previous.state); setAppCalls(previous.calls); setAppSettings(previous.settings); applyTheme(); render(); },
         preserve: (snapshot, kind) => preserveRecoveryCopy(readMeta().userId, snapshot, `before-${kind}`),
+        scheduleContractsLocked: () => hasActiveContracts(settings, todayCallDateKey()),
         copies: () => listRecoveryCopies(readMeta().userId), appConfirm, canPersistLocalChanges, applyImportedPayload, render, toast }, ...args);
     }
 
@@ -4731,7 +4739,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       formatHHMM, formatMinutes, formatWeekRangeLabel, iconHtml, isScheduleWeekPast, minutesToHHMM,
       onReinforcementDayMetadataChanged, pad, saveAll, snapshotHistoricalPlanning, startOfCycleWeek,
       timeLabel, toMinutes, toast, todayCallDateKey, weekStartKeyFromDate, canPersistLocalChanges, escapeHtml,
-      askOrderReason, recordScheduleReason,
+      askOrderReason, recordScheduleReason, baseDayConfigFor, dayConfigFor, openModal, closeModal,
     });
     configureCallsContext({
       HIGHER_RATE_TIERS, MAX_CALL_DURATION_MIN, appConfirm, autoStartShiftFromCalls, callDateKeyFromValue, callDedupeKey,
@@ -6000,6 +6008,14 @@ function syncDayNoteStatusUI() {
   if (hint) hint.textContent = DAY_NOTE_STATUS_HINTS[current] || DAY_NOTE_STATUS_HINTS[''];
 }
 
+// Con contrato firmado, «Estado» y las categorías que pasan el día a Libre quedan apagados.
+function syncDayNoteContractLock(dayKey) {
+  const locked = contractIsActive(settings, dayKey, todayCallDateKey());
+  document.querySelectorAll('#dayNoteStatusTabs [data-daynote-status], #dayNoteCategoryChips .dn-chip.is-free').forEach(btn => { btn.disabled = locked; });
+  const note = document.getElementById('dayNoteContractNote');
+  if (note) note.hidden = !locked;
+}
+
 function openDayNoteModal(dayKey, focusTarget = null) {
   const normalized = callDateKeyFromValue(dayKey);
   if (!normalized) return;
@@ -6017,6 +6033,7 @@ function openDayNoteModal(dayKey, focusTarget = null) {
   dayNoteAutoOff = false;
   syncDayNoteStatusUI();
   syncDayNoteCategoryUI();
+  syncDayNoteContractLock(normalized);
   openModal('dayNoteModal');
   // openModal ya enfoca con setTimeout(...,0); este retraso mayor lo pisa a propósito.
   if (focusTarget === 'status') setTimeout(() => document.querySelector('#dayNoteStatusTabs .day-tab.active')?.focus(), 30);
@@ -7309,6 +7326,15 @@ export function render() {
       }
     });
     document.getElementById('copyDayToAllBtn').addEventListener('click', copyDayToAll);
+    document.getElementById('scheduleContractMainBtn').addEventListener('click', openContractSignModal);
+    document.getElementById('scheduleContractBreakBtn').addEventListener('click', openContractBreakModal);
+    document.getElementById('contractSignOkBtn').addEventListener('click', confirmContractSign);
+    document.getElementById('contractBreakOkBtn').addEventListener('click', confirmContractBreak);
+    const contractBreakInput = document.getElementById('contractBreakInput');
+    contractBreakInput.addEventListener('input', syncContractBreakModal);
+    // El mensaje se escribe a mano: nada de pegar ni arrastrar texto.
+    ['paste', 'drop'].forEach(type => contractBreakInput.addEventListener(type, e => e.preventDefault()));
+    contractBreakInput.addEventListener('beforeinput', e => { if (['insertFromPaste', 'insertFromPasteAsQuotation', 'insertFromDrop'].includes(e.inputType)) e.preventDefault(); });
     document.getElementById('workDayReviewDetails').addEventListener('toggle', () => { if(document.getElementById('workDayReviewDetails').open && currentPage === 'reports') openWorkDayReview(); });
     document.getElementById('payDatesRetryBtn').addEventListener('click', () => usePayReceipts('retry'));
     document.getElementById('payDatesBody').addEventListener('click', event => {
