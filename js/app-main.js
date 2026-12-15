@@ -160,6 +160,8 @@ import { disorderBreakdown, carryDebtMin, breakOverrunMinute, cleanOrderReason, 
 import { renderMiOrden, setMiOrdenEditing } from './orden-view.js';
 import { initExtensionBox } from './extension-box.js';
 import { fillCallsFetchToday, initCallsFetch } from './calls-fetch.js';
+import { parseMochiCsv } from './mochi-csv.js';
+import { initMochiImport } from './mochi-import.js';
 
 import {
   state, calls, settings, reportsMonthlyOffset, calMonthOffset, calViewMode, calYearOffset,
@@ -4260,11 +4262,13 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       return Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= 2 * 60000;
     }
 
-    function importCalls(rawText) {
+    // options.prepared: filas ya leídas (CSV de Mochi). options.dryRun: devuelve lo que aceptaría sin guardar nada.
+    function importCalls(rawText, options = {}) {
       if (!canPersistLocalChanges()) return false;
       const ta = document.getElementById('callInput');
-      const background = typeof rawText === 'string';
-      let parsed = parseCalls(background ? rawText : ta.value);
+      const prepared = options?.prepared;
+      const background = typeof rawText === 'string' && !prepared;
+      let parsed = prepared || parseCalls(background ? rawText : ta.value);
       const parseDiagnostics = parsed.diagnostics || [];
       if (!parsed.length) {
         if (!background && parseDiagnostics.length) renderImportSkippedSummary([], [], [], [], [], [], parseDiagnostics);
@@ -4421,6 +4425,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
         skippedOverlaps.push({ ...c, withCustomerId: overlapsWith.customerId, withCallStart: overlapsWith.callStart });
       }
 
+      if (options?.dryRun) return { accepted: accepted.map(item => ({ call: item.call, replacementKind: item.replacementKind })), skippedDuplicates, skippedOverlaps, futureRows, diagnostics: parseDiagnostics };
       if (background && (overlapSkipped > recordReviews.length || futureRows.length)) return false;
       const resolvedReviewIds = new Set([...accepted.map(item => `${item.call.customerId}|${item.call.startISO}`), ...skippedDuplicates.map(call => `${call.customerId}|${call.startISO}`)]);
       const reviewsRemoved = (state.callRecordReviews || []).some(review => resolvedReviewIds.has(review.id));
@@ -4520,7 +4525,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
         if (!background) playCallSavedSound('callPasted');
       }
       if (background) return overlapSkipped === recordReviews.length && !futureRows.length;
-      ta.value = '';
+      if (!prepared) ta.value = '';
       renderImportSkippedSummary(skippedDuplicates, skippedOverlaps, futureRows, replacedLive, correctedOfficial, importedRows.filter(item => !item.replacementKind).map(item => item.call), parseDiagnostics);
 
       if (!unique.length && (overlapSkipped || skippedDuplicates.length || futureRows.length)) {
@@ -7425,6 +7430,7 @@ export function render() {
       renderImportSkippedSummary([], []);
       syncCallImportPlaceholder();
       fillCallsFetchToday();
+      mochiImport?.reset();
       openModal('callsModal');
     });
     document.getElementById('addCallManualBtn').addEventListener('click', openManualCallModal);
@@ -7462,6 +7468,13 @@ export function render() {
     });
     document.getElementById('importBtn').addEventListener('click', importCalls);
     initCallsFetch(document, globalThis.chrome, globalThis.location);
+    const mochiImport = initMochiImport(document, {
+      parse: text => parseMochiCsv(text, { toDateFromInputs, callDedupeKey, makeLocalId, maxDurationMin: MAX_CALL_DURATION_MIN }),
+      plan: rows => importCalls('', { prepared: rows, dryRun: true }),
+      commit: rows => importCalls('', { prepared: rows }),
+      money: amount => `${money(amount)}${convertedAmountText(amount) ? ` (${convertedAmountText(amount)})` : ''}`,
+      toast,
+    });
     document.getElementById('importResultRetryBtn').addEventListener('click', () => { if (importOutcomeArgs) renderImportSkippedSummary(...importOutcomeArgs); });
     document.getElementById('callSearchInput').addEventListener('input', renderTable);
     document.getElementById('callSourceFilter').addEventListener('change', renderTable);

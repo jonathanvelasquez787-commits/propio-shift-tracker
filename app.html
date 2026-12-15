@@ -1871,7 +1871,7 @@ $0.72"></textarea>
 <button class="mc-btn-primary cyan" id="importBtn" type="button"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M4 19h16"/></svg> Importar</button>
 <button class="mc-btn-warn-pill" id="clearCallsBtn" type="button"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><path d="M6 7V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v3"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/></svg> Limpiar</button>
 </div>
-<div class="note">Después de importar, el campo se vacía y las filas se guardan localmente en el navegador.</div>
+<div class="note" id="callsPasteNote">Después de importar, el campo se vacía y las filas se guardan localmente en el navegador.</div>
 <div class="calls-fetch" id="callsFetchBox" hidden>
 <div class="calls-fetch-title">Traer de Propio</div>
 <div class="calls-fetch-row">
@@ -1881,6 +1881,27 @@ $0.72"></textarea>
 <button class="calls-fetch-btn" id="callsFetchBtn" type="button">Traer</button>
 </div>
 <div class="note" id="callsFetchStatus" role="status" aria-live="polite" hidden></div>
+</div>
+<div class="mochi-import" id="mochiImportBox">
+<div class="calls-fetch-title">Importar CSV de Mochi</div>
+<div class="mochi-pick" id="mochiPick">
+<input accept=".csv,text/csv,text/plain" id="mochiCsvFile" style="display:none;" type="file"/>
+<button class="calls-fetch-btn" id="mochiPickBtn" type="button"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/></svg> Elegir archivo CSV</button>
+<span class="note">Se suman a tus llamadas. No se borra nada.</span>
+</div>
+<div class="mochi-preview" id="mochiPreview" role="status" aria-live="polite" hidden>
+<div class="mochi-file" id="mochiFileName"></div>
+<div class="mochi-count" id="mochiCount"></div>
+<div id="mochiRange"></div>
+<div id="mochiTotals"></div>
+<div class="mochi-small">Fechas leídas como mes/día.</div>
+<div class="mochi-small" id="mochiSkips" hidden></div>
+<div class="mochi-small" id="mochiReplaced" hidden></div>
+</div>
+<div class="mochi-actions" id="mochiActions" hidden>
+<button class="mc-btn-primary cyan" id="mochiImportBtn" type="button"></button>
+<button class="calls-fetch-btn" id="mochiCancelBtn" type="button">Cancelar</button>
+</div>
 </div>
 <div class="note" id="importSkippedSummary" style="display:none;"></div>
 <button class="mc-btn-secondary" id="importResultRetryBtn" type="button" hidden>Reintentar detalle de importación</button>
