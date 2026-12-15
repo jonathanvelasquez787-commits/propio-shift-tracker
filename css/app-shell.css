@@ -3824,3 +3824,12 @@ html:root .gh-ring.is-call-pop {
   .call-sparks, .call-coin { display: none; }
 }
 /* fin celebracion al colgar */
+
+/* tips del saludo */
+html:root #greetingSubtitle { position: relative; cursor: pointer; }
+html:root #greetingSubtitle.is-tip { visibility: hidden; }
+html:root #greetingSubtitle .greeting-tip { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); display: block; visibility: visible; font-size: 11px; line-height: 12px; overflow-wrap: anywhere; }
+html:root #greetingSubtitle .greeting-tip[hidden] { display: none; }
+html:root #greetingSubtitle .greeting-tip-probe { visibility: hidden; top: 0; transform: none; }
+@media (min-width: 761px) { html:root #greetingSubtitle .greeting-tip { font-size: 12px; line-height: 13px; } }
+/* fin tips del saludo */

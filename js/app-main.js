@@ -1,5 +1,7 @@
 import { renderWeekSummary as renderWeekSummaryView } from './weekly-summary.js';
 import { ui, translateText, translateMarkup, displayLocale, translateDocument } from './i18n.js';
+import { mountGreetingTips } from './saludo-tips-view.js';
+import { minutesToPlannedEnd } from './saludo-tips.js';
 import { applyAppearance, wireAppearance } from './appearance.js';
 import { loadDetailViews } from './detail-views-loader.js';
 import { wireAchievementHelp } from './help-tooltips.js';
@@ -1349,6 +1351,45 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
       return dayShiftBounds(todayCallDateKey());
     }
 
+    // Lo que necesitan los tips del saludo para saber en qué momento del turno está (ver saludo-tips.js).
+    function greetingTipContext(nowMs) {
+      const dayKey = todayCallDateKey();
+      const bounds = todayShiftBounds();
+      const shiftStartMs = bounds.start ? bounds.start.getTime() : null;
+      let lastCall = null;
+      const todayCalls = callsForDay(dayKey);
+      for (const call of todayCalls) {
+        const endMs = Date.parse(call.endISO);
+        if (!Number.isFinite(endMs) || (lastCall && endMs <= lastCall.endMs)) continue;
+        // «Sin pago» solo cuenta si el pago viene de un registro real (Propio o la herramienta): una
+        // llamada recién colgada todavía no trae su pago y no debe tomarse por mala.
+        const paidFromRecord = !!(call.records?.propio || call.records?.tool);
+        const bad = String(call.dropped).toLowerCase() === 'yes' || (paidFromRecord && parseMoney(call.pay) <= 0);
+        lastCall = { id: String(call.id || call.startISO), endMs, bad };
+      }
+      let lastPauseEndMs = null;
+      for (const pause of state.pauseHistory || []) {
+        const endMs = Date.parse(pause?.endedAt);
+        if (Number.isFinite(endMs) && (!shiftStartMs || endMs >= shiftStartMs) && (!lastPauseEndMs || endMs > lastPauseEndMs)) lastPauseEndMs = endMs;
+      }
+      const pauseStartMs = state.activePause ? Date.parse(state.activePause.startedAt) : null;
+      const callStartMs = state.activeCall ? Date.parse(state.activeCall.startedAt) : null;
+      return {
+        nowMs,
+        dayKey,
+        viewingToday: isViewingToday(),
+        status: currentStateLabel(),
+        shiftStartMs,
+        activeCallStartMs: Number.isFinite(callStartMs) ? callStartMs : null,
+        activeCallKey: state.activeCall?.startedAt || null,
+        pause: state.activePause && Number.isFinite(pauseStartMs) ? { startMs: pauseStartMs, key: state.activePause.startedAt } : null,
+        lastPauseEndMs,
+        lastCall,
+        callsToday: todayCalls.length,
+        minToPlannedEnd: minutesToPlannedEnd(dayConfigFor(dayKey), new Date(nowMs)),
+      };
+    }
+
     function currentStateLabel() {
       const bounds = todayShiftBounds();
       if (!bounds.start) return 'No iniciado';
@@ -1475,6 +1516,7 @@ function resetActiveDayIfStale() {
 // Detecta si cambió el día de calendario real mientras la pestaña sigue abierta (ej. te quedaste
 // trabajando pasada la medianoche).
 let lastKnownCalendarDay = todayCallDateKey();
+let greetingTips = null;
 function checkDayRollover() {
   const today = todayCallDateKey();
   if (today === lastKnownCalendarDay) return false;
@@ -5574,10 +5616,11 @@ function renderHeader() {
   }
   const greetingTitleEl = document.getElementById('greetingTitle');
   if (greetingTitleEl) greetingTitleEl.textContent = greetingText(now);
-  const greetingSubtitleText = translateText('Jamás negocio con mis excusas');
   const greetingSubtitleEl = document.getElementById('greetingSubtitle');
-  if (greetingSubtitleEl && greetingSubtitleEl.textContent !== greetingSubtitleText) {
-    greetingSubtitleEl.textContent = greetingSubtitleText;
+  if (greetingSubtitleEl) {
+    // El texto de siempre se queda; los tips salen encima, en el mismo espacio (saludo-tips-view.js).
+    greetingTips = greetingTips || mountGreetingTips({ el: greetingSubtitleEl, getContext: greetingTipContext, storage: typeof localStorage !== 'undefined' ? localStorage : null });
+    greetingTips.tick(translateText('Jamás negocio con mis excusas'));
   }
 
   const daySelector = document.getElementById('daySelector');
