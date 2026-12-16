@@ -15,8 +15,8 @@ const ui=(parts,...values)=>parts.reduce((out,part,i)=>out+part+(values[i]??''),
 test('call review distinguishes estimates, official corrections, user corrections and unverified legacy sources',()=>{
   assert.equal(callRecordSource({source:'live'}),'estimated');
   assert.equal(callRecordSource({source:'import',propioBridge:{payEstimated:true}}),'estimated');
-  assert.equal(callRecordSource({source:'import',propioBridge:{payEstimated:false},officialCorrection:{kind:'reconciled'}}),'official');
-  assert.equal(callRecordSource({source:'import',officialCorrection:{kind:'corrected'}}),'official-correction');
+  assert.equal(callRecordSource({source:'import',customerId:'AB-59143',propioBridge:{payEstimated:false},officialCorrection:{kind:'reconciled'}}),'official');
+  assert.equal(callRecordSource({source:'import',customerId:'AB-59143',officialCorrection:{kind:'corrected'}}),'official-correction');
   assert.equal(callRecordSource({source:'import',manualCorrectionAt:'2026-10-19T14:00:00Z'}),'manual-correction');
   assert.equal(callRecordSource({source:'manual'}),'manual');assert.equal(callRecordSource({}),'unknown');
 });
