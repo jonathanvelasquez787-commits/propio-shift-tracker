@@ -25,6 +25,7 @@ export function mochiPreviewModel(plan) {
     replaced: plan.accepted.length - fresh.length,
     minutes: Math.round(fresh.reduce((sum, call) => sum + (Number(call.durationMin) || 0), 0)),
     pay: Math.round(fresh.reduce((sum, call) => sum + moneyNumber(call.pay), 0) * 100) / 100,
+    bonus: Math.round(fresh.reduce((sum, call) => sum + (call.frozenHigherRateBonus?.amount || 0), 0) * 100) / 100,
     dayCount: new Set(fresh.map(call => call.callDate)).size,
     first: days[0] || null,
     last: days[days.length - 1] || null,
@@ -72,7 +73,8 @@ export function initMochiImport(doc, api) {
   const preview = el('mochiPreview'), actions = el('mochiActions'), importBtn = el('mochiImportBtn'), cancelBtn = el('mochiCancelBtn');
   const fileName = el('mochiFileName'), countLine = el('mochiCount'), rangeLine = el('mochiRange'), totalsLine = el('mochiTotals');
   const skipsLine = el('mochiSkips'), replacedLine = el('mochiReplaced');
-  if (!card || !file || !pickRow || !pickBtn || !preview || !actions || !importBtn || !cancelBtn || !fileName || !countLine || !rangeLine || !totalsLine || !skipsLine || !replacedLine) return null;
+  const bonusLine = el('mochiBonus');
+  if (!card || !file || !pickRow || !pickBtn || !preview || !actions || !importBtn || !cancelBtn || !fileName || !countLine || !rangeLine || !totalsLine || !skipsLine || !replacedLine || !bonusLine) return null;
   let rows = null, busy = false;
 
   const setLine = (node, text) => { node.textContent = text; node.hidden = !text; };
@@ -91,7 +93,9 @@ export function initMochiImport(doc, api) {
     fileName.textContent = name;
     setLine(countLine, mochiCountText(model.count));
     setLine(rangeLine, model.count ? mochiRangeText(model) : '');
-    setLine(totalsLine, model.count ? `${mochiDurationText(model.minutes)} · ${api.money(model.pay)}` : '');
+    setLine(totalsLine, model.count ? `${mochiDurationText(model.minutes)} · ${api.money(model.pay + model.bonus)}` : '');
+    const bonusText = `$${model.bonus.toFixed(2)}`;
+    setLine(bonusLine, model.bonus ? ui`Incluye ${bonusText} de Higher Rate.` : '');
     setLine(skipsLine, mochiSkipsText(model));
     setLine(replacedLine, !model.replaced ? '' : model.replaced === 1 ? translateText('Se actualiza 1 llamada en vivo.') : ui`Se actualizan ${model.replaced} llamadas en vivo.`);
     importBtn.textContent = total === 1 ? ui`Importar ${total} llamada` : total ? ui`Importar ${total} llamadas` : translateText('Importar');

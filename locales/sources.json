@@ -3737,6 +3737,12 @@
       "app.html"
     ]
   },
+  "s_3d10e29a": {
+    "source": "Incluye {{v0}} de Higher Rate.",
+    "files": [
+      "js/mochi-import.js"
+    ]
+  },
   "s_3d4597cd": {
     "source": "Contrato",
     "files": [
@@ -5803,6 +5809,12 @@
       "js/boot.js"
     ]
   },
+  "s_606aac3d": {
+    "source": "De Mochi o de esta app. No se borra nada.",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_608afca6": {
     "source": "⚠️ No se pudo guardar — el almacenamiento del navegador está lleno. Libera espacio (por ejemplo, un sonido personalizado en Avisos) y vuelve a intentar el cambio.",
     "files": [
@@ -7184,12 +7196,6 @@
     "source": "Esperando a que la otra sesión guarde…",
     "files": [
       "js/session-switch.js"
-    ]
-  },
-  "s_7870ed88": {
-    "source": "Importar CSV de Mochi",
-    "files": [
-      "app.html"
     ]
   },
   "s_78721e00": {
@@ -14126,12 +14132,6 @@
       "js/finance-planning.js"
     ]
   },
-  "s_ea29db0a": {
-    "source": "Se suman a tus llamadas. No se borra nada.",
-    "files": [
-      "app.html"
-    ]
-  },
   "s_ea35bbad": {
     "source": "Sonido al {{v0}}%",
     "files": [
@@ -14368,6 +14368,12 @@
     "source": "Meses usados en la estimación",
     "files": [
       "js/finance-planning.js"
+    ]
+  },
+  "s_ed774a5f": {
+    "source": "Importar CSV",
+    "files": [
+      "app.html"
     ]
   },
   "s_eda38b05": {
