@@ -5,13 +5,13 @@ import { calMonthOffset, calViewMode, calYearOffset, calls, settings, setCalMont
 let RATE, callsForDay, closeModal, convertedAmountText, dayIsEffectivelyOff, dayNoteCategoryMeta;
 let dayShiftBounds, effectiveDailyGoal, escapeHtml, formatMinutes, getDayNote, higherRateBonusForCalls;
 let iconHtml, importedCallStats, money, openModal, pad, productiveMinutesForDay, saveSettingsOnly;
-let toast, todayCallDateKey, todayRange;
+let toast, todayCallDateKey, todayRange, withReportCallReadIndex;
 
 export function configureCalendarContext(context) {
   ({ RATE, callsForDay, closeModal, convertedAmountText, dayIsEffectivelyOff, dayNoteCategoryMeta,
     dayShiftBounds, effectiveDailyGoal, escapeHtml, formatMinutes, getDayNote, higherRateBonusForCalls,
     iconHtml, importedCallStats, money, openModal, pad, productiveMinutesForDay, saveSettingsOnly,
-    toast, todayCallDateKey, todayRange } = context);
+    toast, todayCallDateKey, todayRange, withReportCallReadIndex = work => work() } = context);
 }
 
 // Calendario de productividad: minutos productivos por día del mes vs meta, con badge de bono
@@ -51,6 +51,10 @@ function calDayTier(dayKey, goalMin = effectiveDailyGoal(dayKey).min) {
 }
 
 export function renderCalendarMonth() {
+  return withReportCallReadIndex(renderCalendarMonthView);
+}
+
+function renderCalendarMonthView() {
   const grid = document.getElementById('calDayGrid');
   const label = document.getElementById('calMonthLabel');
   const nextBtn = document.getElementById('calMonthNextBtn');
@@ -315,6 +319,10 @@ export function useAutoCalHistoryStartModal() {
 // Pinta la vista anual completa: 2 tarjetas (Total del año / Meta anual) + grid de 12 meses con
 // mini-heatmap. Reutiliza importedCallStats/ productiveMinutesForDay/calTierForDay tal cual.
 export function renderCalYear() {
+  return withReportCallReadIndex(renderCalYearView);
+}
+
+function renderCalYearView() {
   const label = document.getElementById('calYearLabel');
   const prevBtn = document.getElementById('calYearPrevBtn');
   const nextBtn = document.getElementById('calYearNextBtn');

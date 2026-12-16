@@ -27,13 +27,14 @@ function harness() {
     localStorageRevision: { isCurrent: () => true, record() {} }, settingsWithinBudget: () => true,
     reportLocalPersistenceFailure() {}, STORAGE_QUOTA_TOAST: 'write rejected', toast() {}, render() {},
     todayCallDateKey: dayKey,
+    callsForDay: () => [], callDateKeyFromValue: value => value,
     callDateToDate: key => new Date(Number(key.slice(6)), Number(key.slice(0, 2)) - 1, Number(key.slice(3, 5))),
     localStorage: { getItem: key => values.get(key) ?? null, setItem(key, value) { writes.push(key); values.set(key, value); }, removeItem: key => values.delete(key) },
     orderDayInfo: key => { h.computed++; return { key, status: 'ok' }; } });
   vm.runInContext('let storageSnapshotPending = false;\nlet pastDaysRevision = 0;\nconst MI_ORDEN_HISTORY_DAYS = 90;\n'
     + 'let miOrdenHistoryCache = { signature: \'\', at: 0, days: [], refs: null };\n'
     + functions('../js/app-main.js', ['safeLocalStorageSet', 'canPersistLocalChanges', 'saveAll', 'persistFullSnapshot', 'saveStateOnly',
-      'saveSettingsOnly', 'liveChangeIsToday', 'orderDayKeyOffset', 'orderPastDays']), h);
+      'saveSettingsOnly', 'liveChangeIsToday', 'orderDayKeyOffset', 'orderPastDays', 'withReportCallReadIndex']), h);
   h.saveAll({ render: false });
   writes.length = 0;
   return { h, writes };

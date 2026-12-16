@@ -2365,7 +2365,10 @@ function orderPastDays(dayKey) {
   if (cache.signature === signature && now - cache.at < (openFromBefore ? 30000 : 600000)
     && cache.refs && cache.refs.state === state && cache.refs.settings === settings) return cache.days;
   const days = [];
-  for (let offset = MI_ORDEN_HISTORY_DAYS; offset >= 1; offset--) days.push(orderDayInfo(orderDayKeyOffset(dayKey, -offset)));
+  // Con el índice por día: sin él, cada hueco de cada día recorre todas las llamadas.
+  withReportCallReadIndex(() => {
+    for (let offset = MI_ORDEN_HISTORY_DAYS; offset >= 1; offset--) days.push(orderDayInfo(orderDayKeyOffset(dayKey, -offset)));
+  });
   miOrdenHistoryCache = { signature, at: now, days, refs: { state, settings } };
   return days;
 }
@@ -4692,7 +4695,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       const range=accountingExportRange();
       for(const id of ['accountingExportCsvBtn','accountingExportPdfBtn'])document.getElementById(id).disabled=!range;
       if(!range){target.textContent=translateText('Elegí Desde y Hasta para revisar qué vas a exportar.');return;}
-      const days=accountingExportDays(range),count=days.reduce((sum,day)=>sum+day.dayCalls.length,0),earned=days.reduce((sum,day)=>sum+day.stats.earnings,0);
+      const days=withReportCallReadIndex(()=>accountingExportDays(range)),count=days.reduce((sum,day)=>sum+day.dayCalls.length,0),earned=days.reduce((sum,day)=>sum+day.stats.earnings,0);
       target.innerHTML=ui`<div><strong>${escapeHtml(range.label)}</strong><span>Días: ${days.length} · Llamadas: ${count}</span></div><div class="accounting-scope-amount"><strong>${money(earned)}</strong>${financeConvertedInline(earned)}</div>`;
     }
 
@@ -4782,7 +4785,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       RATE, callsForDay, closeModal, convertedAmountText, dayIsEffectivelyOff, dayNoteCategoryMeta,
       dayShiftBounds, effectiveDailyGoal, escapeHtml, formatMinutes, getDayNote, higherRateBonusForCalls,
       iconHtml, importedCallStats, money, openModal, pad, productiveMinutesForDay, saveSettingsOnly,
-      toast, todayCallDateKey, todayRange,
+      toast, todayCallDateKey, todayRange, withReportCallReadIndex,
     });
     configureScheduleContext({
       WEEKDAYS, WEEKDAY_LABELS, WEEKDAY_LABELS_SHORT, appConfirm, defaultDaySchedule, ensureWeeklySchedule,
@@ -6911,7 +6914,7 @@ export function render() {
       const pctEl = document.getElementById('sidebarProgressPct');
       const subEl = document.getElementById('sidebarProgressSub');
       if (!ring || !pctEl || !subEl) return;
-      const summary = weekSummaryForOffset(0);
+      const summary = withReportCallReadIndex(() => weekSummaryForOffset(0));
       const weeklyGoalMin = Math.max(1, Number(settings.productiveGoalMin) || 0) * 7;
       const pct = Math.max(0, Math.min(100, Math.round((summary.totals.productive / weeklyGoalMin) * 100)));
       ring.style.setProperty('--ring-pct', String(pct));
