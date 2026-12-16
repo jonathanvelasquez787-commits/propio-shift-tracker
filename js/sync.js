@@ -14,6 +14,7 @@ import { getSupabase } from './supabase-client.js';
 import { applySavedColors } from './appearance-colors.js';
 import { DATA_SCHEMA_VERSION, SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { normalizeLanguage, saveLanguagePreference, readPendingLoginLanguage, clearPendingLoginLanguage } from './language-preference.js';
+import { activeCallStore, callStoreBroken } from './call-store.js';
 
 export const APP_KEYS = {
   state: 'propio_shift_tracker_state_es_v4',
@@ -163,10 +164,17 @@ function parseKey(key, fallback) {
   }
 }
 
+// Protegidas con typeof: algunas pruebas cargan este archivo sin sus imports.
+function callStoreNow() { return typeof activeCallStore === 'function' ? activeCallStore() : null; }
+function callStoreBrokenNow() { return typeof callStoreBroken === 'function' ? Boolean(callStoreBroken()) : false; }
+
 export function readLocalSnapshot() {
+  // Con el almacén de llamadas dañado jamás se devuelve «cero llamadas»: se subiría como borrado a la nube.
+  if (callStoreBrokenNow()) throw new Error('CALL_STORE_UNAVAILABLE');
+  const store = callStoreNow();
   return {
     state: parseKey(APP_KEYS.state, {}),
-    calls: parseKey(APP_KEYS.calls, []),
+    calls: store ? store.snapshotCalls() : parseKey(APP_KEYS.calls, []),
     settings: parseKey(APP_KEYS.settings, {}),
   };
 }
@@ -209,8 +217,11 @@ export function restoreRecoveryCopy(id, userId) {
   preserveRecoveryCopy(userId, readLocalSnapshot(), 'before-restore');
   const before = window.localStorage.getItem(META_KEY);
   writeMeta({ dirty: true }, { required: true });
-  try { writeLocalSnapshot(copy.snapshot); }
+  let written;
+  try { written = writeLocalSnapshot(copy.snapshot); }
   catch (error) { restoreRawKey(META_KEY, before); throw error; }
+  // Con el almacén grande la escritura es asíncrona: quien llama debe esperar la promesa.
+  if (written && typeof written.then === 'function') return written.catch((error) => { restoreRawKey(META_KEY, before); throw error; });
 }
 
 // JSONB's text encoding adds a space after structural commas and colons.
@@ -247,8 +258,12 @@ function callBatches(upserts, deletes) {
 }
 
 export function localHasData() {
-  const snap = readLocalSnapshot();
-  const hasCalls = Array.isArray(snap.calls) && snap.calls.length > 0;
+  if (callStoreBrokenNow()) throw new Error('CALL_STORE_UNAVAILABLE');
+  const store = callStoreNow();
+  const snap = store
+    ? { state: parseKey(APP_KEYS.state, {}), calls: [], settings: parseKey(APP_KEYS.settings, {}) }
+    : readLocalSnapshot();
+  const hasCalls = store ? store.count() > 0 : Array.isArray(snap.calls) && snap.calls.length > 0;
   const hasState = snap.state && Object.keys(snap.state).length > 0;
   const hasSettings = snap.settings && Object.keys(snap.settings).length > 0;
   return Boolean(hasCalls || hasState || hasSettings);
@@ -309,6 +324,44 @@ function canonicalCalls(calls) {
 // Escribe sin marcar "sucio": lo usa la hidratación desde la nube, que por
 // definición ya está sincronizada.
 export function writeLocalSnapshot(snapshot) {
+  const store = callStoreNow();
+  // Con el almacén grande devuelve una promesa (las llamadas se escriben en IndexedDB); si no, es síncrona como siempre.
+  return store ? writeLocalSnapshotWithStore(snapshot, store) : writeLocalSnapshotLegacy(snapshot);
+}
+
+async function writeLocalSnapshotWithStore(snapshot, store) {
+  const keys = [APP_KEYS.state, APP_KEYS.settings];
+  const next = {
+    [APP_KEYS.state]: JSON.stringify(snapshot.state ?? {}),
+    [APP_KEYS.settings]: JSON.stringify(snapshot.settings ?? {}),
+  };
+  const previous = {};
+  keys.forEach((key) => { previous[key] = window.localStorage.getItem(key); });
+  // Escribir sin marcar «sucio» solo durante cada escritura, nunca mientras se espera a IndexedDB.
+  const quiet = (write) => {
+    const was = hydrating;
+    hydrating = true;
+    try { write(); } finally { hydrating = was; }
+  };
+  const written = [];
+  try {
+    quiet(() => { for (const key of keys) { window.localStorage.setItem(key, next[key]); written.push(key); } });
+    // Un solo paso atómico: si falla, las llamadas anteriores quedan intactas.
+    await store.replaceAll(snapshot.calls ?? [], { writeMarker: (json) => quiet(() => window.localStorage.setItem(APP_KEYS.calls, json)) });
+  } catch (err) {
+    quiet(() => written.forEach((key) => {
+      try {
+        if (previous[key] === null) window.localStorage.removeItem(key);
+        else window.localStorage.setItem(key, previous[key]);
+      } catch {}
+    }));
+    const error = new Error(translateText('No hay espacio local suficiente para descargar tus datos de la nube.'));
+    error.cause = err;
+    throw error;
+  }
+}
+
+function writeLocalSnapshotLegacy(snapshot) {
   const next = {
     [APP_KEYS.state]: JSON.stringify(snapshot.state ?? {}),
     [APP_KEYS.calls]: JSON.stringify(snapshot.calls ?? []),
@@ -427,6 +480,7 @@ export function clearLocalAppData() {
   } finally {
     hydrating = false;
   }
+  callStoreNow()?.clear();
 }
 
 // ---------------------------------------------------------------------------
@@ -828,7 +882,7 @@ export async function resolveBoot(userId) {
         preserveRecoveryCopy(current.userId, readLocalSnapshot(), 'account-switch', current);
       const previousMeta = window.localStorage.getItem(META_KEY);
       writeMeta({ ...pending.meta, userId, dirty: true }, { required: true });
-      try { writeLocalSnapshot(pending.snapshot); }
+      try { await writeLocalSnapshot(pending.snapshot); }
       catch (error) { restoreRawKey(META_KEY, previousMeta); throw error; }
       syncEpoch++;
       window.localStorage.setItem(RECOVERY_KEY, JSON.stringify(recoveryCopies().map(copy =>
@@ -915,8 +969,15 @@ export function adoptCloud(cloud, userId) {
   }
   const previousMeta = window.localStorage.getItem(META_KEY);
   writeMeta({ userId, lastSyncedUpdatedAt: cloud.updated_at, dirty: false }, { required: true });
+  const finish = () => {
+    syncEpoch++;
+    cloudCallHashes = hashesForCalls(cloud.calls ?? []);
+    cloudCallOwner = userId;
+    cloudCallRevision = cloud.updated_at;
+  };
+  let written;
   try {
-    writeLocalSnapshot({
+    written = writeLocalSnapshot({
       state: cloud.state ?? {},
       calls: cloud.calls ?? [],
       settings: cloud.settings ?? {},
@@ -925,10 +986,14 @@ export function adoptCloud(cloud, userId) {
     try { restoreRawKey(META_KEY, previousMeta); } catch {}
     throw error;
   }
-  syncEpoch++;
-  cloudCallHashes = hashesForCalls(cloud.calls ?? []);
-  cloudCallOwner = userId;
-  cloudCallRevision = cloud.updated_at;
+  // Con el almacén grande hay que esperar (quien llama usa await); sin él todo sigue síncrono.
+  if (written && typeof written.then === 'function') {
+    return written.then(finish, (error) => {
+      try { restoreRawKey(META_KEY, previousMeta); } catch {}
+      throw error;
+    });
+  }
+  finish();
 }
 
 export function adoptLocal(userId, cloud) {

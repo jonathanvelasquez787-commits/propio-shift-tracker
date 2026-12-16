@@ -154,6 +154,7 @@ import {
 import { acwMinutesForBlock } from './block-acw.js';
 
 import { activeAppKeys } from './sync.js';
+import { activeCallStore } from './call-store.js';
 import { CONNECTED_LIVE_GRACE_MIN, GAP_AUTO_OTHER_THRESHOLD_MIN, PAUSE_SLOT_MAX_DISTANCE_MIN, WEEKDAYS, WEEKDAY_JS_INDEX, baseDayConfigFor, buildPlannedSlots, callDateKeyFromValue, callDateToDate, callsForDay, computeCurrentAcwStart, currentShiftAccountingDayKey, cycleAnchorDate, dateAtTime, dateKey, dayConfigFor, dayEvents, dayGapRows, dayIsEffectivelyOff, dayPauseIntervals, dayPausesForSlotStats, dayShiftBounds, dayShiftSessions, dayWorkBounds, dayWorkSessions, defaultActiveDayKey, defaultDaySchedule, defaultWeeklySchedule, ensureBlockProductivityGoals, ensureWeeklySchedule, findPlannedSlotForActivePause, formatHHMM, gapClassification, gapKeyFor, getActiveDayKey, getDayNote, getEffectiveScheduleForDay, getGapAnnotation, getPropioBridgePlan, getShiftWindow, getWorkSessionStatus, manualGapPauseIntervals, mergeIntervals, mergeOverlappingPauseEntries, migrateDayConfigToBlocks, minutesToHHMM, overlapMinutesWithIntervals, pad, pauseAssignmentCache, pauseDurationExcludingCalls, pauseForSlot, previousCalendarDay, referenceDurationMinForActivePause, reinforcementScheduleIntervals, sameCallDay, startOfCycleWeek, subtractCallsFromPauseInterval, suggestGapLabel, toDateFromInputs, toMinutes, todayCallDateKey, weekStartKeyForDayKey, weekStartKeyFromDate, weekdayKeyForDayKey, workStartForConnection, configureBridgePlan } from './bridge-plan.js';
 export { WEEKDAYS, callDateKeyFromValue, callDateToDate, callsForDay, dayConfigFor, dayEvents, dayGapRows, dayIsEffectivelyOff, dayShiftBounds, defaultDaySchedule, ensureWeeklySchedule, formatHHMM, getActiveDayKey, getDayNote, getPropioBridgePlan, getWorkSessionStatus, mergeIntervals, minutesToHHMM, pad, previousCalendarDay, sameCallDay, startOfCycleWeek, toDateFromInputs, toMinutes, todayCallDateKey, weekStartKeyFromDate, weekdayKeyForDayKey } from './bridge-plan.js';
 import { disorderBreakdown, carryDebtMin, breakOverrunMinute, cleanOrderReason, orderSummary, sanitizeOrderTope, favorMinutes, dayOrderStatus, walkStreak, rewardProgress } from './orden-model.js';
@@ -421,6 +422,17 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
     }
     verifyAppOwner();
     setAppState(loadState());
+    // Las llamadas se guardan en IndexedDB en segundo plano. Si un guardado falla se avisa como siempre y el
+    // siguiente guardado reescribe todo. El marcador de localStorage solo se toca si ninguna otra pestaña lo cambió.
+    const callStoreInUse = typeof activeCallStore === 'function' ? activeCallStore() : null;
+    callStoreInUse?.setHooks({
+      writeMarker: json => { if (localStorageRevision.isCurrent()) safeLocalStorageSet(CALLS_KEY, json); },
+      onFailure: () => {
+        storageSnapshotPending = true;
+        reportLocalPersistenceFailure('quota');
+        toast(STORAGE_QUOTA_TOAST);
+      },
+    });
     setAppCalls(loadCalls());
     export function setCalls(value) { setAppCalls(value); }
     setAppSettings(loadSettings());
@@ -493,6 +505,13 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
 
     function loadCalls() {
       try {
+        if (callStoreInUse) {
+          const stored = callStoreInUse.snapshotCalls();
+          const withIds = normalizeCallsArray(stored);
+          // Igual que antes: las llamadas sin id reciben uno y se guardan ya.
+          if (stored.some(c => c && !c.id)) callStoreInUse.stage(withIds);
+          return withIds;
+        }
         const raw = localStorage.getItem(CALLS_KEY);
         const parsed = raw ? JSON.parse(raw) : [];
         if (!Array.isArray(parsed)) return [];
@@ -1224,6 +1243,8 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
         toast(translateText('Tus ajustes superan el espacio permitido para sincronizar. Reduce un sonido personalizado o el tamaño de tus ajustes antes de guardar.'));
         return false;
       }
+      // Con IndexedDB las llamadas no pasan por localStorage: se anotan al final, solo lo que cambió.
+      const callStore = typeof activeCallStore === 'function' ? activeCallStore() : null;
       const keys = [STORAGE_KEY, CALLS_KEY, SETTINGS_KEY];
       const previous = {};
       try {
@@ -1237,12 +1258,13 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
 
       const next = {
         [STORAGE_KEY]: JSON.stringify(state),
-        [CALLS_KEY]: JSON.stringify(calls),
+        ...(callStore ? {} : { [CALLS_KEY]: JSON.stringify(calls) }),
         [SETTINGS_KEY]: JSON.stringify(settings),
       };
       let ok = true;
       const written = [];
       for (const key of keys) {
+        if (callStore && key === CALLS_KEY) continue;
         // Lo que no cambió no se vuelve a escribir (las llamadas pesan ~0.5 KB cada una).
         if (previous[key] === next[key]) continue;
         if (!safeLocalStorageSet(key, next[key])) {
@@ -1252,6 +1274,7 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
         written.push(key);
       }
 
+      if (ok && callStore) callStore.stage(calls);
       storageSnapshotPending = !ok;
       if (!ok) {
         // Restaura solo las claves escritas; no borres datos intactos si tampoco se pueden reescribir.
