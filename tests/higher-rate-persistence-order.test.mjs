@@ -51,7 +51,7 @@ test('a rejected retroactive Higher Rate window cannot persist game receipts bef
       effects.push('game success');
     },
   });
-  vm.runInContext('let storageSnapshotPending = false;\n' + functions('../js/app-main.js',
+  vm.runInContext('let storageSnapshotPending = false;\nlet pastDaysRevision = 0;\n' + functions('../js/app-main.js',
     ['safeLocalStorageSet', 'canPersistLocalChanges', 'saveAll', 'persistFullSnapshot', 'saveStateOnly'])
     + '\n' + functions('../js/higher-rate.js', ['higherRateWindowBounds', 'callQualifiesForHigherRateWindow',
       'higherRateBonusForCall', 'higherRateGameBonusSnapshot', 'reconcileHigherRateGameChanges',

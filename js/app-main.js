@@ -1195,6 +1195,9 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
 
     const STORAGE_QUOTA_TOAST = translateText('⚠️ No se pudo guardar — el almacenamiento del navegador está lleno. Libera espacio (por ejemplo, un sonido personalizado en Avisos) y vuelve a intentar el cambio.');
     let storageSnapshotPending = false;
+    // Sube con todo guardado que pudo cambiar días PASADOS; Mi orden la usa para no recalcular 90 días
+    // en cada llamada. Solo lo de hoy (llamada, break, lunch) pide { pastDays: false }.
+    let pastDaysRevision = 0;
 
     function canPersistLocalChanges() {
       const expectedOwner = typeof window === 'undefined' ? undefined : window[Symbol.for('propio.expectedAppOwner')];
@@ -1206,12 +1209,14 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
     }
 
     export function saveAll(options = {}) {
-      const ok = persistFullSnapshot();
+      // { live: true }: llamada, break o lunch de HOY solo cambian el estado; no se reescriben las llamadas.
+      const ok = options.live === true ? saveStateOnly(options) : persistFullSnapshot(options);
       if (options.render !== false) render();
       return ok;
     }
 
-    function persistFullSnapshot() {
+    function persistFullSnapshot(options) {
+      if (!(options && (options.pastDays === false || (options.live === true && liveChangeIsToday())))) pastDaysRevision++;
       if (!canPersistLocalChanges()) return false;
       if (!settingsWithinBudget(settings)) {
         storageSnapshotPending = true;
@@ -1238,6 +1243,8 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
       let ok = true;
       const written = [];
       for (const key of keys) {
+        // Lo que no cambió no se vuelve a escribir (las llamadas pesan ~0.5 KB cada una).
+        if (previous[key] === next[key]) continue;
         if (!safeLocalStorageSet(key, next[key])) {
           ok = false;
           break;
@@ -1258,7 +1265,8 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
       return ok;
     }
 
-    export function saveStateOnly() {
+    export function saveStateOnly(options) {
+      if (!(options && (options.pastDays === false || (options.live === true && liveChangeIsToday())))) pastDaysRevision++;
       if (!canPersistLocalChanges()) return false;
       // Tras un fallo, cualquier guardado debe incluir también las llamadas y ajustes pendientes.
       if (storageSnapshotPending) return persistFullSnapshot();
@@ -1269,6 +1277,7 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
     }
 
     export function saveSettingsOnly() {
+      pastDaysRevision++;
       if (!canPersistLocalChanges()) return false;
       if (!settingsWithinBudget(settings)) {
         storageSnapshotPending = true;
@@ -2310,7 +2319,7 @@ function orderDayInfo(dayKey) {
 }
 
 const MI_ORDEN_HISTORY_DAYS = 90;
-let miOrdenHistoryCache = { signature: '', at: 0, days: [] };
+let miOrdenHistoryCache = { signature: '', at: 0, days: [], refs: null };
 
 function orderDayKeyOffset(dayKey, offset) {
   const date = callDateToDate(dayKey);
@@ -2319,14 +2328,22 @@ function orderDayKeyOffset(dayKey, offset) {
   return todayCallDateKey(date);
 }
 
-// Dias anteriores (del mas viejo al mas nuevo). Se guardan unos segundos para no recalcular 90 dias en cada dibujo.
+// Dias anteriores (del mas viejo al mas nuevo). Se guardan para no recalcular 90 dias en cada dibujo ni
+// en cada llamada: valen mientras no cambie nada que pueda tocar dias pasados (pastDaysRevision sube
+// en cada guardado, salvo llamada/break/lunch de hoy; agregar o quitar llamadas siempre guarda) ni
+// se reemplacen el estado o los ajustes.
+// Con un turno abierto desde un dia anterior el dia pasado sigue corriendo con el reloj: ahi solo 30 s.
 function orderPastDays(dayKey) {
-  const signature = `${dayKey}|${calls.length}|${settings.adherenceGraceMin}`;
+  const signature = `${dayKey}|${pastDaysRevision}|${settings.adherenceGraceMin}`;
   const now = Date.now();
-  if (miOrdenHistoryCache.signature === signature && now - miOrdenHistoryCache.at < 30000) return miOrdenHistoryCache.days;
+  const openFromBefore = !!state.shiftStartedAt && !state.shiftEndedAt
+    && todayCallDateKey(new Date(state.shiftStartedAt)) !== todayCallDateKey();
+  const cache = miOrdenHistoryCache;
+  if (cache.signature === signature && now - cache.at < (openFromBefore ? 30000 : 600000)
+    && cache.refs && cache.refs.state === state && cache.refs.settings === settings) return cache.days;
   const days = [];
   for (let offset = MI_ORDEN_HISTORY_DAYS; offset >= 1; offset--) days.push(orderDayInfo(orderDayKeyOffset(dayKey, -offset)));
-  miOrdenHistoryCache = { signature, at: now, days };
+  miOrdenHistoryCache = { signature, at: now, days, refs: { state, settings } };
   return days;
 }
 
@@ -3559,6 +3576,11 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       return event;
     }
 
+    // Con un turno abierto desde otro día, llamada/break/lunch sí pueden mover un día pasado: ahí sube la revisión.
+    function liveChangeIsToday() {
+      return !state.shiftStartedAt || todayCallDateKey(new Date(state.shiftStartedAt)) === todayCallDateKey();
+    }
+
     function startShift(options = {}) {
       if (!canPersistLocalChanges()) return false;
       const before = JSON.parse(JSON.stringify(state));
@@ -3633,7 +3655,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       if (!canPersistLocalChanges()) return false;
       const before = JSON.parse(JSON.stringify(state));
       const persistPause = () => {
-        if (saveAll() !== false) return true;
+        if (saveAll({ live: true }) !== false) return true;
         setAppState(before); render(); return false;
       };
       const now = new Date();
@@ -3708,7 +3730,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       onReinforcementPauseEnded(pauseRecord, { onTime });
       };
       if (!deferSave) {
-        if (saveAll() === false) { setAppState(before); render(); return false; }
+        if (saveAll({ live: true }) === false) { setAppState(before); render(); return false; }
         finish();
       }
       return {
@@ -3766,7 +3788,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
         interruptedPauseRollback,
         ...(options.propioBridge ? { propioBridge: { ...options.propioBridge } } : {}),
       };
-      if (saveAll() === false) { setAppState(before); render(); return false; }
+      if (saveAll({ live: true }) === false) { setAppState(before); render(); return false; }
       interruptedPauseRollback?.finish?.();
       toast(needsAutoShift ? translateText('Llamada iniciada · turno abierto automáticamente') : translateText('Llamada iniciada'));
       return true;
@@ -3787,7 +3809,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       // llamada acababa de terminar hasta que se guardaba.
       state.lastCallEndedAt = endedAt;
       state.pendingLiveCallBackup = { startedAtISO: startedAt, endedAtISO: endedAt, candidate: null, liveContext };
-      if (saveStateOnly() === false) { setAppState(previousState); render(); return false; }
+      if (saveStateOnly({ live: true }) === false) { setAppState(previousState); render(); return false; }
       render();
       return autoSaveLiveCall(startedAt, endedAt, liveContext);
     }
