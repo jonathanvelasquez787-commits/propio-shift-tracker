@@ -538,22 +538,52 @@ export function callsForDay(dayKey = getActiveDayKey(), sourceCalls = calls) {
   return sourceCalls.filter(c => callDateKeyFromValue(c.callDate) === normalized);
 }
 
+// Dentro de una lectura (reportReadIndex) los eventos y las pausas se reparten por día una sola vez.
+// Antes cada consulta de un día recorría TODO el historial de pausas y eventos, y con años de turnos
+// eso se repetía miles de veces por pantalla. El día de cada uno se decide igual que en el filtro de
+// siempre: el día contable guardado (shiftDayKey) o, si no lo trae, el día de su hora.
+function readDayBuckets(kind) {
+  const index = callsForDay.reportReadIndex;
+  if (!index || index.source !== calls) return null;
+  const list = kind === 'events' ? state.events : state.pauseHistory;
+  if (!Array.isArray(list)) return null;
+  const slot = kind === 'events' ? 'eventDays' : 'pauseDays';
+  const hit = index[slot];
+  if (hit && hit.list === list && hit.length === list.length) return hit.days;
+  const days = new Map();
+  for (const item of list) {
+    const accountingDay = callDateKeyFromValue(item?.shiftDayKey);
+    const stamp = kind === 'events' ? item?.ts : item?.startedAt;
+    const key = accountingDay || (stamp ? dateKey(new Date(stamp)) : '');
+    if (!key) continue;
+    const bucket = days.get(key);
+    if (bucket) bucket.push(item); else days.set(key, [item]);
+  }
+  index[slot] = { list, length: list.length, days };
+  return days;
+}
+
 export function dayEvents(dayKey = getActiveDayKey()) {
   const normalized = callDateKeyFromValue(dayKey);
   // Los eventos siguen siendo los mismos objetos de state.events; solo el arreglo es propio.
-  return memoRead('events', normalized, () => state.events.filter(e => {
-    const accountingDay = callDateKeyFromValue(e?.shiftDayKey);
-    return accountingDay ? accountingDay === normalized : sameCallDay(e.ts, normalized);
-  }), list => [...list]);
+  return memoRead('events', normalized, () => {
+    const buckets = readDayBuckets('events');
+    if (buckets) return buckets.get(normalized) || [];
+    return state.events.filter(e => {
+      const accountingDay = callDateKeyFromValue(e?.shiftDayKey);
+      return accountingDay ? accountingDay === normalized : sameCallDay(e.ts, normalized);
+    });
+  }, list => [...list]);
 }
 
 export function dayPauseIntervals(dayKey = getActiveDayKey()) {
   const normalized = callDateKeyFromValue(dayKey);
-  const arr = state.pauseHistory
+  const buckets = readDayBuckets('pauses');
+  const arr = (buckets ? (buckets.get(normalized) || []) : state.pauseHistory
     .filter(p => {
       const accountingDay = callDateKeyFromValue(p?.shiftDayKey);
       return accountingDay ? accountingDay === normalized : sameCallDay(p.startedAt, normalized);
-    })
+    }))
     .map(p => ({ type: p.type, start: new Date(p.startedAt), end: new Date(p.endedAt) }));
   const activePauseDay = state.activePause
     ? (callDateKeyFromValue(state.activePause.shiftDayKey)
@@ -748,20 +778,88 @@ export function workStartForConnection(connectionStart, sessionEnd = new Date())
     ? previous : windowFor(dayKey);
   if (!planned) return new Date(connectionStart);
   let start = Math.max(connectionStart.getTime(), planned.start.getTime());
-  const evidence = [...calls, ...(state.activeCall ? [state.activeCall] : [])];
-  const parsedTimes = workStartForConnection.parsed ??= new WeakMap();
-  for (const call of evidence) {
-    const startText = call.startISO || call.startedAt, endText = call.endISO;
-    let times = parsedTimes.get(call);
-    if (!times || times.startText !== startText || times.endText !== endText) {
-      times = { startText, endText, from: Date.parse(startText), to: endText ? Date.parse(endText) : NaN };
-      parsedTimes.set(call, times);
-    }
-    const from = times.from, to = endText ? times.to : Date.parse(new Date().toISOString());
-    if (Number.isFinite(from) && Number.isFinite(to) && to > connectionStart.getTime() && from <= sessionEnd.getTime() &&
-        from < planned.start.getTime() && (to > from || (call === state.activeCall && to === from))) start = Math.min(start, Math.max(connectionStart.getTime(), from));
-  }
+  const earliestFrom = earliestCallEvidenceFrom(connectionStart.getTime(), sessionEnd.getTime(), planned.start.getTime());
+  if (earliestFrom !== Infinity) start = Math.min(start, Math.max(connectionStart.getTime(), earliestFrom));
   return new Date(start);
+}
+
+// Inicio de la primera llamada que prueba que se trabajó antes de lo planeado: la que empezó antes
+// del inicio planeado, terminó después de conectarse y empezó antes de que cerrara la sesión.
+// Fuera de una lectura recorre las llamadas una por una, como siempre. Dentro (reportReadIndex),
+// con años de historial, esa pasada se repetía por cada sesión de cada día: ahora se ordenan las
+// llamadas por inicio una sola vez y se busca con búsqueda binaria; el resultado es el mismo.
+function callEvidenceFrom(call, connectionMs, sessionEndMs, plannedStartMs) {
+  const parsedTimes = workStartForConnection.parsed ??= new WeakMap();
+  const startText = call.startISO || call.startedAt, endText = call.endISO;
+  let times = parsedTimes.get(call);
+  if (!times || times.startText !== startText || times.endText !== endText) {
+    times = { startText, endText, from: Date.parse(startText), to: endText ? Date.parse(endText) : NaN };
+    parsedTimes.set(call, times);
+  }
+  const from = times.from, to = endText ? times.to : Date.parse(new Date().toISOString());
+  if (Number.isFinite(from) && Number.isFinite(to) && to > connectionMs && from <= sessionEndMs &&
+      from < plannedStartMs && (to > from || (call === state.activeCall && to === from))) return from;
+  return Infinity;
+}
+
+function callEvidenceIndex(index) {
+  const hit = index.evidence;
+  if (hit && hit.list === calls && hit.length === calls.length) return hit;
+  const rows = [], open = [];
+  for (const call of calls) {
+    const from = Date.parse(call.startISO || call.startedAt);
+    if (!Number.isFinite(from)) continue;
+    if (!call.endISO) { open.push(call); continue; }
+    const to = Date.parse(call.endISO);
+    if (Number.isFinite(to) && to > from) rows.push({ from, to });
+  }
+  rows.sort((a, b) => a.from - b.from);
+  const froms = new Float64Array(rows.length), tos = new Float64Array(rows.length), maxTo = new Float64Array(rows.length);
+  let running = -Infinity;
+  rows.forEach((row, i) => {
+    froms[i] = row.from; tos[i] = row.to;
+    if (row.to > running) running = row.to;
+    maxTo[i] = running;
+  });
+  return index.evidence = { list: calls, length: calls.length, froms, tos, maxTo, open };
+}
+
+// Primer índice i con values[i] >= limit (o > limit si strict) en un arreglo ordenado.
+function firstIndexAtLeast(values, limit, strict = false) {
+  let lo = 0, hi = values.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (strict ? values[mid] > limit : values[mid] >= limit) hi = mid; else lo = mid + 1;
+  }
+  return lo;
+}
+
+const EVIDENCE_INDEX_AFTER_QUERIES = 12;
+
+function earliestCallEvidenceFrom(connectionMs, sessionEndMs, plannedStartMs) {
+  let best = Infinity;
+  if (state.activeCall) best = Math.min(best, callEvidenceFrom(state.activeCall, connectionMs, sessionEndMs, plannedStartMs));
+  const index = callsForDay.reportReadIndex;
+  if (!index || index.source !== calls) {
+    for (const call of calls) best = Math.min(best, callEvidenceFrom(call, connectionMs, sessionEndMs, plannedStartMs));
+    return best;
+  }
+  // Armar el índice cuesta una pasada con orden: solo vale la pena cuando la lectura pregunta por
+  // muchas sesiones (Reportes, Mi orden, Calendario). El reloj de cada segundo pregunta por una o
+  // dos y se queda con la pasada simple.
+  index.evidenceQueries = (index.evidenceQueries || 0) + 1;
+  if (!index.evidence && index.evidenceQueries <= EVIDENCE_INDEX_AFTER_QUERIES) {
+    for (const call of calls) best = Math.min(best, callEvidenceFrom(call, connectionMs, sessionEndMs, plannedStartMs));
+    return best;
+  }
+  const evidence = callEvidenceIndex(index);
+  for (const call of evidence.open) best = Math.min(best, callEvidenceFrom(call, connectionMs, sessionEndMs, plannedStartMs));
+  if (!Number.isFinite(sessionEndMs) || !Number.isFinite(plannedStartMs)) return best;
+  const hi = Math.min(firstIndexAtLeast(evidence.froms, plannedStartMs), firstIndexAtLeast(evidence.froms, sessionEndMs, true));
+  for (let i = firstIndexAtLeast(evidence.maxTo, connectionMs, true); i < hi; i++) {
+    if (evidence.tos[i] > connectionMs) { best = Math.min(best, evidence.froms[i]); break; }
+  }
+  return best;
 }
 
 export function dayWorkSessions(dayKey = getActiveDayKey()) {
