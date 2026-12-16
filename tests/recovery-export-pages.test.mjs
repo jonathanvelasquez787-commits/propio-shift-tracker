@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { generateKeyPairSync } from 'node:crypto';
+import { encryptRecoveryBundle, decryptRecoveryBundle } from '../lib/recovery-crypto.js';
 import { applicationDatabase } from './helpers/postgres-fixture.mjs';
 import { restoreRecoveryBundle } from '../lib/restore-recovery.js';
 import { exportRecoveryBundle } from '../lib/recovery-export.js';
@@ -42,16 +44,17 @@ test('the paged export gives the same bundle as the single SQL function and rest
     const {bundle,stats}=await exportRecoveryBundle(rpc,{budget:30000,wait:idle});
     assert.equal(bundle.format,original.format);
     assert.equal(bundle.schema_version,original.schema_version);
-    for(const key of TABLES)assert.deepEqual(canon(bundle[key]),canon(original[key]),key);
+    for(const key of TABLES)assert.deepEqual(canon(bundle[key]),key==='daily_backups'?[]:canon(original[key]),key);
     assert.deepEqual(Object.keys(bundle.schema_manifest).sort(),Object.keys(original.schema_manifest).sort());
     for(const key of Object.keys(original.schema_manifest))assert.deepEqual(canon(bundle.schema_manifest[key]),canon(original.schema_manifest[key]),`schema ${key}`);
-    assert.ok(perPart.daily_backups>1&&perPart.calls>1,'small budgets must split large tables into several pages');
+    assert.ok(perPart.user_data>1&&perPart.calls>1,'small budgets must split large tables into several pages');
+    assert.equal(perPart.daily_backups,undefined);
     assert.equal(stats.orphans,0);
 
     const target=await applicationDatabase();
     try {
       const counts=await restoreRecoveryBundle(target,bundle);
-      assert.equal(counts.auth_users,3);assert.equal(counts.calls,1301);assert.equal(counts.daily_backups,18);
+      assert.equal(counts.auth_users,3);assert.equal(counts.calls,1301);assert.equal(counts.daily_backups,0);
     } finally { await target.close(); }
 
     await assert.rejects(rpc('export_recovery_page',{p_part:'secrets',p_after:null,p_budget:1}),/EXPORT_PART_UNKNOWN/);
@@ -91,9 +94,9 @@ test('a failing page is repeated once and the failure names the page that broke'
 });
 
 test('rows of an account deleted during the run are left out and a broken cursor never loops',async()=>{
-  const data=sample();data.calls.push({user_id:'gone',call_id:'9'});data.daily_backups.push({backup_date:'2026-12-01',user_id:'gone'});
+  const data=sample();data.calls.push({user_id:'gone',call_id:'9'});data.user_data.push({user_id:'gone'});
   const {bundle,stats}=await exportRecoveryBundle(fakeRpc(data),{wait:idle});
-  assert.equal(stats.orphans,2);assert.equal(bundle.calls.length,3);assert.equal(bundle.daily_backups.length,0);
+  assert.equal(stats.orphans,2);assert.equal(bundle.calls.length,3);assert.deepEqual(bundle.user_data,[{user_id:'u1'}]);
   assert.equal(bundle.auth_users.length,3);assert.equal(bundle.format,'pst-backup-v1');
   const stuck=async(name,body)=>name==='export_recovery_stamp'?fakeRpc({})(name,body):name==='export_recovery_schema'?[]:{rows:[{id:'x',user_id:'x'}],next:body.p_after||[1]};
   await assert.rejects(exportRecoveryBundle(stuck,{wait:idle}),/EXPORT_CURSOR_STUCK/);
@@ -156,6 +159,39 @@ test('a page is measured by the JSON it returns, not by its compressed size on d
       total+=page.rows.length;after=page.next;
     } while(after);
     assert.equal(total,21);
+  } finally { await db.close(); }
+});
+
+test('the nightly copy holds each call once and a recovered project starts its own daily copies',async()=>{
+  const {publicKey,privateKey}=generateKeyPairSync('rsa',{modulusLength:2048,
+    publicKeyEncoding:{type:'spki',format:'pem'},privateKeyEncoding:{type:'pkcs8',format:'pem'}});
+  const {db,rpc,user}=await liveDatabase();
+  try {
+    await db.query(`insert into public.calls(user_id,call_id,payload)
+      select $1,'c'||g,jsonb_build_object('id','c'||g,'note','only-once-'||g) from generate_series(1,300) g`,[user]);
+    await db.query(`update public.user_data set settings='{"theme":"lavender"}',created_at=now()-interval '3 days' where user_id=$1`,[user]);
+    await db.query('select public.create_daily_backup()');
+    await db.query(`insert into public.daily_backups(backup_date,user_id,snapshot)
+      select current_date-g,user_id,snapshot from public.daily_backups,generate_series(1,30) g`);
+    const {bundle}=await exportRecoveryBundle(rpc,{wait:idle});
+    assert.equal(bundle.daily_backups.length,0);
+    assert.equal(JSON.stringify(bundle).split('"only-once-7"').length-1,1);
+
+    const recovered=decryptRecoveryBundle(encryptRecoveryBundle(bundle,publicKey),privateKey);
+    const target=await applicationDatabase();
+    try {
+      await restoreRecoveryBundle(target,recovered);
+      for(const query of ['select user_id,call_id,payload from public.calls order by call_id',
+        'select user_id,state,settings,calls from public.user_data'])
+        assert.deepEqual((await target.query(query)).rows,(await db.query(query)).rows,query);
+      const copies=(await target.query(`select backup_date=current_date as today,jsonb_array_length(snapshot->'calls') as calls from public.daily_backups`)).rows;
+      assert.deepEqual(copies,[{today:true,calls:301}]);
+      const {r:readiness}=(await target.query('select public.production_readiness() as r')).rows[0];
+      assert.equal(readiness.checks.backup_coverage,true);
+      const {revision}=(await target.query('select updated_at::text as revision from public.user_data')).rows[0];
+      const back=(await target.query('select public.restore_user_backup($1,current_date,$2::timestamptz) as r',[user,revision])).rows[0].r;
+      assert.equal(back.ok,true);
+    } finally { await target.close(); }
   } finally { await db.close(); }
 });
 

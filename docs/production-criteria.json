@@ -2418,6 +2418,7 @@
           "file": "tests/recovery-export-pages.test.mjs",
           "namedCases": [
             "the paged export gives the same bundle as the single SQL function and restores in Postgres",
+            "the nightly copy holds each call once and a recovered project starts its own daily copies",
             "a failing page is repeated once and the failure names the page that broke",
             "rows of an account deleted during the run are left out and a broken cursor never loops",
             "the nightly backup asks for pages, not for the whole bundle, and the function has room to finish",
