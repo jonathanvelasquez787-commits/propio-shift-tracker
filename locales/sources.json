@@ -8848,12 +8848,6 @@
       "js/accounting-export.js"
     ]
   },
-  "s_91bf759c": {
-    "source": "*Inicio + duración del historial. Propio no expone aquí los segundos originales.",
-    "files": [
-      "js/call-records-view.js"
-    ]
-  },
   "s_91cae9c1": {
     "source": "Eliminar ventana",
     "files": [
@@ -10242,6 +10236,12 @@
   },
   "s_a8a362c0": {
     "source": "Cerrar selector de temas",
+    "files": [
+      "app.html"
+    ]
+  },
+  "s_a8b1e515": {
+    "source": "Mochi",
     "files": [
       "app.html"
     ]
@@ -13600,6 +13600,12 @@
     "files": [
       "app.html",
       "js/call-table-view.js"
+    ]
+  },
+  "s_e145a657": {
+    "source": "*Inicio + duración del historial. {{v0}} no expone aquí los segundos originales.",
+    "files": [
+      "js/call-records-view.js"
     ]
   },
   "s_e167bc5b": {

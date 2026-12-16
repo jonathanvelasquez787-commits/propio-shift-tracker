@@ -1,8 +1,9 @@
-import { compareCallRecords } from './call-records.js';
+import { compareCallRecords, isMochiCall } from './call-records.js';
 
 export function callRecordSource(call) {
   if (call?.manualCorrectionAt) return 'manual-correction';
   if (call?.source === 'live' || call?.propioBridge?.payEstimated || call?.propioBridge?.timingEstimated) return 'estimated';
+  if (isMochiCall(call)) return 'mochi';
   if (call?.source === 'import') return call?.officialCorrection?.kind === 'corrected' ? 'official-correction' : 'official';
   if (call?.source === 'manual') return 'manual';
   return 'unknown';

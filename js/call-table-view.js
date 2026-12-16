@@ -80,14 +80,14 @@ export function renderCallTable(context) {
           const diffText = diffMs < 60000 ? ui`${Math.round(diffMs / 1000)} s de diferencia` : ui`${Math.round(diffMs / 60000)} min de diferencia`;
           const repeatHtml = pair ? ui`<div class="call-repeat-hint"><span>Posible repetida con #${escapeHtml(pair.propioCall.customerId)} (${diffText})</span><button class="call-join-btn" type="button" data-call-join="${escapeHtml(c.id)}|${escapeHtml(pair.propioCall.id)}">Juntar</button></div>` : '';
           const sourceLabel = { estimated: c.propioBridge ? translateText('Estimado · extensión') : translateText('Medición exacta · pago estimado'),
-            official: mochi ? translateText('Importado de Mochi') : translateText('Oficial · importado'), 'official-correction': translateText('Oficial corregida'),
+            official: translateText('Oficial · importado'), mochi: translateText('Importado de Mochi'), 'official-correction': translateText('Oficial corregida'),
             'manual-correction': translateText('Corregida por vos'), manual: translateText('Manual'), unknown: translateText('Origen sin confirmar') }[callRecordSource(c)];
 
           return ui`
             <div class="tbl-row">
               <span class="tbl-row-icon type-call">${iconHtml('phone')}</span>
               <div class="tbl-row-main">
-                <div class="tbl-row-title">${String(c.customerId || '').trim() ? `<span class="record-id">#${escapeHtml(c.customerId)}</span> ` : ''}<span class="tbl-type-badge type-call">Llamada</span>${callRecordTag(c) ? ` <span class="call-origin-tag" data-origin="${callRecordTag(c)}">${tagLabel[callRecordTag(c)]}</span>` : ''}</div>
+                <div class="tbl-row-title">${String(c.customerId || '').trim() ? `<span class="record-id">#${escapeHtml(c.customerId)}</span> ` : ''}<span class="tbl-type-badge type-call">Llamada</span>${callRecordTag(c) ? ` <span class="call-origin-tag" data-origin="${callRecordTag(c)}">${mochi && callRecordTag(c) !== 'tool' ? (callRecordTag(c) === 'both' ? 'Mochi + Tool' : 'Mochi') : tagLabel[callRecordTag(c)]}</span>` : ''}</div>
                 <div class="tbl-row-sub">${escapeHtml(billableText)} · ${escapeHtml(droppedText)} · ${escapeHtml(sourceLabel)}${c.records?.tool?.endedBy ? ` · ${escapeHtml(translateText('Fin aproximado'))}` : ''}</div>
                 <span class="tbl-row-sub">${comparison.propio ? comparison.tool ? (mochi ? translateText('Mochi y respaldo') : translateText('Propio y respaldo')) : (mochi ? translateText('Registro de Mochi') : translateText('Registro de Propio')) : comparison.tool ? translateText('Respaldo · pendiente de Propio') : translateText('Ver registros')}${Math.abs(comparison.differenceMs || 0) >= 1000 ? ui` · Diferencia: ${Math.round(Math.abs(comparison.differenceMs) / 1000)} s` : ''}</span>
                 ${repeatHtml}

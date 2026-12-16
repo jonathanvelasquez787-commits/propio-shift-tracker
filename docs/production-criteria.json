@@ -2027,6 +2027,14 @@
             "el detalle dice «Registro informado por Mochi» y la tarjeta se llama Mochi; en Propio sigue igual",
             "el título de «Detalle de llamada» pierde el # vacío solo en las de Mochi"
           ]
+        },
+        {
+          "file": "tests/mochi-etiqueta-filtro.test.mjs",
+          "namedCases": [
+            "la etiqueta verde de la lista dice Mochi en las de Mochi y Propio en las de Propio, también con medición de la tool",
+            "el filtro Estado separa las llamadas de Mochi de las oficiales de Propio y la lista sigue diciendo «Importado de Mochi»",
+            "la nota de pie del detalle dice «Mochi no expone…» en las de Mochi y «Propio no expone…» en las de Propio"
+          ]
         }
       ]
     },
