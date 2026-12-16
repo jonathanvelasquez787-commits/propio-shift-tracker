@@ -660,7 +660,10 @@ export function autoSaveLiveCall(startedAtISO, endedAtISO, liveContext = null) {
   if (result.ok) {
     state.pendingLiveCallBackup = null;
     financeRunAutoFillCascade();
-    if (saveAll() === false) {
+    // Una llamada de hoy en un turno de hoy no cambia ningún día pasado (Mi orden no recalcula).
+    const liveIsToday = callDateKeyFromValue(candidate?.callDate) === todayCallDateKey()
+      && (!state.shiftStartedAt || todayCallDateKey(new Date(state.shiftStartedAt)) === todayCallDateKey());
+    if (saveAll(liveIsToday ? { pastDays: false } : undefined) === false) {
       setCalls(previous.calls); setAppState(previous.state); setAppSettings(previous.settings);
       state.pendingLiveCallBackup = { startedAtISO, endedAtISO, candidate, liveContext: liveContext ? JSON.parse(JSON.stringify(liveContext)) : null };
       manualCallLiveBackupPending = true;

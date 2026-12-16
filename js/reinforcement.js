@@ -256,7 +256,7 @@ export function onReinforcementMonetaryProgress(dayKey, earnings, goal, { silent
   if (!record) return progress;
   progress.crossed.forEach((pct) => { state.game.ledger[`money-hit:${dayKey}:${pct}`] = true; });
   if (progress.crossed.length) {
-    saveStateOnly();
+    saveStateOnly({ pastDays: false });
     if (!silent) notifyReinforcement(reinforcementText('milestone', { percent: progress.crossed.join('%, '), amount: `${money?.(earnings) || `$${Number(earnings).toFixed(2)}`} ${convertedAmountText?.(earnings) || ''}`.trim() }), { effect: true, sound: 'impulse', dayKey });
   }
   return progress;
@@ -285,13 +285,13 @@ export function checkReinforcementInactivity(now = Date.now()) {
     // Legacy receipts have no delivery time; establish a baseline without replaying them.
     if (previous === true || !Number.isFinite(previous.elapsedMs) || elapsed < previous.elapsedMs) {
       state.game.ledger[key] = { elapsedMs: elapsed };
-      saveStateOnly();
+      saveStateOnly({ pastDays: false });
       return false;
     }
     if (elapsed - previous.elapsedMs < interval) return false;
   }
   state.game.ledger[key] = { elapsedMs: elapsed };
-  saveStateOnly();
+  saveStateOnly({ pastDays: false });
   notifyReinforcement(reinforcementText('idle'), { repeat: settings.reinforcement?.inactivityRepeat === true });
   return true;
 }
@@ -313,7 +313,7 @@ function processCallReinforcement(call, source, dayKey) {
       state.game.ledger[droppedKey] = true;
       notifyReinforcement(reinforcementText('dropped'));
     }
-    saveStateOnly();
+    saveStateOnly({ pastDays: false });
     return false;
   }
   if (!callIsRecentlyProductive(call, dayKey)) return false;
@@ -331,7 +331,7 @@ function processCallReinforcement(call, source, dayKey) {
   if (feedbackText) notifyReinforcement(feedbackText);
   else if (celebrated) announceGameStatus(chooseCallFeedback(call, feedbackOptions));
   onReinforcementMonetaryProgress(dayKey, stats.earnings, effectiveDailyGoal(dayKey).usd);
-  saveStateOnly();
+  saveStateOnly({ pastDays: false });
   return { celebrated };
 }
 
@@ -342,7 +342,7 @@ export function onReinforcementCallSaved(call, source = 'manual', { save = true 
     || currentGameDayKey();
   const result = processCallReinforcement(call, source, dayKey);
   onPositiveCallSaved(call, source, dayKey);
-  if (save) saveStateOnly();
+  if (save) saveStateOnly({ pastDays: false });
   return result?.celebrated === true;
 }
 
@@ -373,13 +373,13 @@ export function onReinforcementDayReset(dayKey) {
   Object.keys(state.game.ledger).forEach((key) => {
     if (prefixes.some((prefix) => key.startsWith(prefix))) delete state.game.ledger[key];
   });
-  saveStateOnly();
+  saveStateOnly({ pastDays: false });
 }
 
 export function onReinforcementDayMetadataChanged(dayKey) {
   ensureGameState();
   syncMoneyProgress(String(dayKey || ''));
-  saveStateOnly();
+  saveStateOnly({ pastDays: false });
 }
 
 export function onReinforcementPauseEnded(pauseRecord, { onTime = false } = {}) {
@@ -390,7 +390,7 @@ export function onReinforcementPauseEnded(pauseRecord, { onTime = false } = {}) 
     const previous = state.game.ledger[key];
     if (!previous || previous.endedAt !== pauseRecord.endedAt) {
       state.game.ledger[key] = { type: 'pause', dayKey, onTime, endedAt: pauseRecord.endedAt };
-      saveStateOnly();
+      saveStateOnly({ pastDays: false });
       if (onTime) notifyReinforcement(reinforcementText('pause', { pause: pauseRecord.type === 'lunch' ? translateText('Lunch') : translateText('Break') }, pauseRecord.startedAt), { sound: 'pause', dayKey });
     }
   }
@@ -405,13 +405,13 @@ export function onReinforcementPauseStarted(type) {
     const receipt = state.game.ledger[key];
     if (receipt) state.game.ledger[key] = { ...receipt, onTime: false, endedAt: '' };
   }
-  saveStateOnly();
+  saveStateOnly({ pastDays: false });
 }
 
 export function onReinforcementDayRollover() {
   // ensureGameState conserva el día en que arrancó un turno nocturno todavía activo.
   ensureGameState();
-  saveStateOnly();
+  saveStateOnly({ pastDays: false });
 }
 
 let gameInitialized = false;
