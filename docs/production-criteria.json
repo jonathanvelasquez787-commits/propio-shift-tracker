@@ -3117,7 +3117,7 @@
     {
       "id": "rapidez-apertura",
       "area": "Abrir la app con historiales grandes",
-      "acceptance": "Mi orden, la barra lateral, exportar contabilidad y el Calendario leen las llamadas por día en una sola pasada y dan los mismos números que antes.",
+      "acceptance": "Mi orden, la barra lateral, exportar contabilidad, el Calendario y Reportes leen llamadas, eventos y pausas por día en una sola pasada y dan los mismos números que antes.",
       "sources": [],
       "tests": [
         {
@@ -3126,6 +3126,15 @@
             "Mi orden en frío usa el índice por día y da exactamente lo mismo que sin él",
             "la barra lateral y exportar contabilidad leen por día sin recorrer todas las llamadas",
             "el Calendario de mes y de año dibuja con el índice por día"
+          ]
+        },
+        {
+          "file": "tests/rapidez-lecturas.test.mjs",
+          "namedCases": [
+            "eventos y pausas por día salen del índice sin recorrer todo el historial y dan lo mismo",
+            "la hora de entrada con llamadas anteriores sale de un índice ordenado y da lo mismo que recorrer todas",
+            "las ganancias del ciclo salen de los días del índice, en el mismo orden, sin recorrer todas las llamadas",
+            "Mi orden y las pantallas con eventos de la extensión dan los mismos días con y sin índice"
           ]
         }
       ]

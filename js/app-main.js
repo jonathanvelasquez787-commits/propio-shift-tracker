@@ -1110,11 +1110,34 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
 
     // Suma las ganancias (pay de llamadas reales) de todos los días dentro de un ciclo ya
     // delimitado (start/end).
-    function cycleEarningsForBounds(start, end, payDate) {
-      const inCycleCalls = calls.filter(c => {
+    // Llamadas cuyo día cae dentro del ciclo, en el orden del arreglo. Dentro de una lectura
+    // (reportReadIndex) salen de los días del índice en vez de convertir la fecha de TODAS las
+    // llamadas cada vez que alguna pantalla pide las ganancias del ciclo.
+    function callsInCycleBounds(start, end) {
+      const index = callsForDay.reportReadIndex;
+      const atMidnight = d => d instanceof Date && d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0 && d.getMilliseconds() === 0;
+      if (index && index.source === calls && atMidnight(start) && atMidnight(end)) {
+        const picked = [];
+        for (let i = 0; i < 400; i++) {
+          const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+          if (day > end) break;
+          const list = index.days.get(todayCallDateKey(day));
+          if (list) for (const call of list) picked.push(call);
+        }
+        if (picked.length > 1) {
+          const positions = index.positions ??= new Map(calls.map((call, i) => [call, i]));
+          picked.sort((a, b) => positions.get(a) - positions.get(b));
+        }
+        return picked;
+      }
+      return calls.filter(c => {
         const d = callDateToDate(c.callDate);
         return d && d >= start && d <= end;
       });
+    }
+
+    function cycleEarningsForBounds(start, end, payDate) {
+      const inCycleCalls = callsInCycleBounds(start, end);
       // El bono de Higher Rate se suma a las ganancias reportadas por Propio, que no lo expone en
       // los datos importados.
       const higherRateBonus = higherRateBonusForCalls(inCycleCalls);
