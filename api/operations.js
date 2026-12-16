@@ -1,8 +1,43 @@
 import { timingSafeEqual } from 'node:crypto';
 import { put, list, get, del } from '@vercel/blob';
 import { encryptRecoveryBundle } from '../lib/recovery-crypto.js';
-import { exportRecoveryBundle } from '../lib/recovery-export.js';
+import { runRecoveryBackup, manifestPath, legacyPath } from '../lib/recovery-run.js';
 import { cleanDiagnostic } from '../lib/diagnostic-redaction.js';
+
+// The nightly backup is started by several cron entries (vercel.json) so that a
+// run which runs out of time is continued by the next one on the same UTC day.
+// The last of them must finish the day or the failure is recorded.
+const LAST_BACKUP_HOUR_UTC = 10;
+// Free Blob storage is 1 GB; past it the store is blocked for a month. Raise this
+// (BACKUP_STORAGE_LIMIT_MB) only together with the Blob plan.
+const STORAGE_LIMIT_BYTES = (Number(process.env.BACKUP_STORAGE_LIMIT_MB) || 800) * 1024 * 1024;
+
+const blobStore = {
+  async list(prefix) {
+    const found = [];
+    let cursor;
+    for (let pages = 0; pages < 20; pages++) {
+      const page = await list({ prefix, limit: 1000, cursor });
+      found.push(...page.blobs);
+      if (!page.hasMore) return found;
+      cursor = page.cursor;
+    }
+    throw new Error('BACKUP_RETENTION_REVIEW_REQUIRED');
+  },
+  async write(pathname, text) {
+    try {
+      await put(pathname, text, { access: 'private', addRandomSuffix: false, allowOverwrite: false, contentType: 'application/json' });
+      return 'saved';
+    } catch (error) {
+      // A simultaneous run may have committed the immutable file.
+      const existing = await get(pathname, { access: 'private' });
+      if (!existing || existing.statusCode !== 200) throw error;
+      await existing.stream.cancel();
+      return 'exists';
+    }
+  },
+  async remove(urls) { if (urls.length) await del(urls); },
+};
 
 function authorized(req) {
   const expected = process.env.CRON_SECRET;
@@ -48,10 +83,20 @@ export default async function handler(req, res) {
     if (mode === 'download') {
       const date = String(req.query?.date || '');
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ error: 'DATE_INVALID' });
-      const file = await get(`recovery/${date}.json`, { access: 'private' });
-      if (!file || file.statusCode !== 200) return res.status(404).json({ error: 'BACKUP_NOT_FOUND' });
+      const part = req.query?.part === undefined ? null : String(req.query.part);
+      if (part !== null && !/^\d{4}_[0-9a-f-]{36}_\d+_\d+\.json$/.test(part)) return res.status(400).json({ error: 'PART_INVALID' });
+      // A day is its manifest plus its parts (download each part by name); a day
+      // saved before the parts existed is the single file.
+      const wanted = part ? [`recovery/${date}/${part}`] : [manifestPath(date), legacyPath(date)];
+      let file = null;
+      for (const pathname of wanted) {
+        file = await get(pathname, { access: 'private' });
+        if (file?.statusCode === 200) break;
+        file = null;
+      }
+      if (!file) return res.status(404).json({ error: 'BACKUP_NOT_FOUND' });
       res.setHeader('Content-Type', 'application/json');
-      res.setHeader('Content-Disposition', `attachment; filename="propio-recovery-${date}.encrypted.json"`);
+      res.setHeader('Content-Disposition', `attachment; filename="propio-recovery-${date}${part ? `-${part}` : ''}.encrypted.json"`);
       const reader = file.stream.getReader();
       for (;;) { const { value, done } = await reader.read(); if (done) break; res.write(value); }
       return res.end();
@@ -69,34 +114,23 @@ export default async function handler(req, res) {
     }
     step = 'config';
     if (!process.env.BACKUP_PUBLIC_KEY || !process.env.BLOB_STORE_ID) throw new Error('BACKUP_NOT_CONFIGURED');
-    const day = new Date().toISOString().slice(0, 10);
-    const pathname = `recovery/${day}.json`;
-    step = 'list';
-    const listing = await list({ prefix: 'recovery/', limit: 100 });
-    if (listing.hasMore) throw new Error('BACKUP_RETENTION_REVIEW_REQUIRED');
-    if (!listing.blobs.some(blob => blob.pathname === pathname)) {
-      step = 'export';
-      const { bundle, stats } = await exportRecoveryBundle(rpc);
-      console.log(`operations: backup exported (pages ${stats.pages}, passes ${stats.passes}, ${stats.ms} ms, left out ${stats.orphans} rows of deleted accounts)`);
-      step = 'encrypt';
-      const encrypted = JSON.stringify(encryptRecoveryBundle(bundle, process.env.BACKUP_PUBLIC_KEY));
-      // At most 31 daily copies of 8 MiB, well below the Hobby storage quota.
-      if (Buffer.byteLength(encrypted) > 8 * 1024 * 1024) throw new Error('BACKUP_TOO_LARGE');
-      step = 'save';
-      try {
-        await put(pathname, encrypted, { access: 'private', addRandomSuffix: false,
-          allowOverwrite: false, contentType: 'application/json' });
-      } catch(error) {
-        // A simultaneous daily run may have committed the immutable copy.
-        const existing = await get(pathname, { access: 'private' });
-        if (!existing || existing.statusCode !== 200) throw error;
-        await existing.stream.cancel();
-      }
+    const startedAt = new Date();
+    const day = startedAt.toISOString().slice(0, 10);
+    const finalRun = startedAt.getUTCHours() >= LAST_BACKUP_HOUR_UTC;
+    const result = await runRecoveryBackup({
+      rpc, store: blobStore, publicKey: process.env.BACKUP_PUBLIC_KEY, day, finalRun,
+      onStep: name => { step = name; }, storageLimit: STORAGE_LIMIT_BYTES,
+    });
+    if (result.status === 'partial') {
+      console.log(`operations: backup continues (parts ${result.parts}, accounts ${result.accounts ?? '-'}, calls ${result.calls ?? '-'}${result.lostRace ? ', another run is saving the same part' : ''})`);
+      // Not a failure: the next cron entry of the day carries on. Only the last one has to finish.
+      if (finalRun) throw new Error('BACKUP_INCOMPLETE');
+      return res.status(202).json({ ok: true, partial: true, date: day, parts: result.parts });
     }
-    step = 'cleanup';
-    const cutoff = Date.now() - 31 * 86400000;
-    const stale = listing.blobs.filter(blob => new Date(blob.uploadedAt).getTime() < cutoff);
-    if (stale.length) await del(stale.map(blob => blob.url));
+    if (!result.existing) {
+      const { stats } = result;
+      console.log(`operations: backup saved (parts ${result.parts}, accounts ${result.accounts}, calls ${result.calls}, pages ${stats.pages}, ${stats.ms} ms of this run, left out ${stats.leftOut} rows of deleted accounts)`);
+    }
     step = 'record';
     await rpc('record_operation', { p_kind: 'backup', p_ok: true });
     return res.status(200).json({ ok: true, date: day });
