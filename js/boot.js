@@ -25,6 +25,7 @@ import {
   readMeta,
   getLocalPersistenceFailure,
   describeSnapshot,
+  APP_KEYS,
   readLocalSnapshot,
   sameSnapshot,
   applyLightThemeDefault,
@@ -42,6 +43,7 @@ import {
   deviceId,
   deviceLabel,
 } from './sync.js';
+import { initCallStore } from './call-store.js';
 import { startSessionNote } from './session-note.js';
 import { resolveSessionGate, startSessionPause } from './session-switch.js';
 
@@ -294,8 +296,8 @@ function injectRecoveryCopies(userId) {
     select.appendChild(option);
   });
   document.getElementById('restoreRecoveryCopyBtn').addEventListener('click', () => {
-    const restore = () => {
-      try { restoreRecoveryCopy(select.value, userId); window.location.reload(); }
+    const restore = async () => {
+      try { await restoreRecoveryCopy(select.value, userId); window.location.reload(); }
       catch (error) { if (typeof window.toast === 'function') window.toast(error.message); }
     };
     window.appConfirm(translateText('¿Restaurar esta copia? Los datos actuales también quedarán conservados en este navegador.'), restore);
@@ -699,6 +701,14 @@ async function boot() {
     return;
   }
 
+  // Las llamadas viven en IndexedDB: se abren y se leen ANTES de mirar cualquier dato local.
+  // (typeof: algunas pruebas arman este arranque sin el módulo)
+  const callStore = typeof initCallStore === 'function' ? await initCallStore({ key: APP_KEYS.calls }) : { mode: 'legacy' };
+  if (callStore.mode === 'broken') {
+    fail(translateText('No se pudieron leer tus datos guardados. ') + 'CALL_STORE_UNAVAILABLE');
+    return;
+  }
+
   setBootMessage(translateText('Verificando tu sesión…'));
 
   let session = null;
@@ -777,13 +787,13 @@ async function boot() {
         // En este navegador quedaron datos de otra cuenta. Jamás se suben a la
         // cuenta nueva: se descartan y se baja lo que corresponda.
         resetForUser(userId);
-        if (decision.cloud) adoptCloud(decision.cloud, userId);
+        if (decision.cloud) await adoptCloud(decision.cloud, userId);
         else adoptLocal(userId, null);
         break;
 
       case BOOT.USE_CLOUD:
         setBootMessage(translateText('Descargando tus datos…'));
-        adoptCloud(decision.cloud, userId);
+        await adoptCloud(decision.cloud, userId);
         break;
 
       case BOOT.USE_LOCAL:
@@ -806,7 +816,7 @@ async function boot() {
           return;
         }
         if (choice === 'cloud') {
-          adoptCloud(decision.cloud, userId);
+          await adoptCloud(decision.cloud, userId);
         } else {
           preserveRecoveryCopy(userId, { state: decision.cloud.state, calls: decision.cloud.calls,
             settings: decision.cloud.settings }, 'conflict-cloud');

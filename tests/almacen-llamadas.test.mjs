@@ -1,0 +1,336 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import { ui, translateText, translateMarkup, displayLocale } from '../js/i18n.js';
+import { applySavedColors } from '../js/appearance-colors.js';
+import { LANGUAGE_PREFERENCE_KEY, PENDING_LOGIN_LANGUAGE_KEY, normalizeLanguage, readLanguagePreference, saveLanguagePreference, readPendingLoginLanguage, clearPendingLoginLanguage } from '../js/language-preference.js';
+import { initCallStore, activeCallStore, callStoreBroken } from '../js/call-store.js';
+
+const KEY = 'propio_shift_tracker_calls_es_v4';
+const STATE_KEY = 'propio_shift_tracker_state_es_v4';
+const SETTINGS_KEY = 'propio_shift_tracker_settings_es_v1';
+
+const makeCalls = (count, start = 0) => Array.from({ length: count }, (_, i) => ({
+  id: `c${start + i}`, customerId: String(1000 + start + i), pay: '1.44', startISO: `2026-11-${String(1 + ((start + i) % 28)).padStart(2, '0')}T10:00:00.000Z`,
+}));
+
+function fakeStorage(initial = {}) {
+  const values = new Map(Object.entries(initial));
+  return { values, getItem: key => (values.has(key) ? values.get(key) : null), setItem: (key, value) => { values.set(key, String(value)); }, removeItem: key => { values.delete(key); } };
+}
+
+// IndexedDB mínima: cada transacción trabaja sobre una copia y solo se confirma si no falló (todo o nada).
+function fakeIndexedDB() {
+  const fake = { committed: { calls: new Map(), meta: new Map() }, log: [], failWrites: false, corrupt: false, afterFirstCommit: null, transactions: 0 };
+  const stores = new Set();
+  const db = {
+    objectStoreNames: { contains: name => stores.has(name) },
+    createObjectStore: name => { stores.add(name); },
+    close() {},
+    onversionchange: null,
+    transaction(_names, mode) {
+      fake.transactions++;
+      const writing = mode === 'readwrite';
+      const failNow = writing && fake.failWrites;
+      const draft = { calls: new Map(fake.committed.calls), meta: new Map(fake.committed.meta) };
+      const ops = [];
+      const tx = { oncomplete: null, onerror: null, onabort: null, error: null, aborted: false,
+        abort() { tx.aborted = true; setTimeout(() => tx.onabort?.(), 0); },
+        objectStore(name) {
+          const data = draft[name];
+          const run = (apply) => {
+            const request = { result: undefined, error: null, onsuccess: null, onerror: null };
+            queueMicrotask(() => {
+              if (tx.aborted) return;
+              try { request.result = apply(); request.onsuccess?.(); } catch (error) {
+                request.error = error; tx.error = error; tx.aborted = true;
+                request.onerror?.();
+                setTimeout(() => tx.onabort?.(), 0);
+              }
+            });
+            return request;
+          };
+          return {
+            put: record => run(() => {
+              if (failNow) throw new DOMException('sin espacio', 'QuotaExceededError');
+              data.set(record.id, { ...record });
+              ops.push(`put:${record.id}`);
+            }),
+            delete: id => run(() => { data.delete(id); ops.push(`delete:${id}`); }),
+            clear: () => run(() => { data.clear(); ops.push('clear'); }),
+            get: id => run(() => (data.has(id) ? { ...data.get(id) } : undefined)),
+            getAll: () => run(() => [...data.values()].map(record => ({ ...record }))),
+          };
+        } };
+      setTimeout(() => {
+        if (tx.aborted) return;
+        if (writing) {
+          if (fake.corrupt) for (const [id, record] of draft.calls) { draft.calls.set(id, { ...record, json: `${record.json} ` }); break; }
+          fake.committed.calls = draft.calls;
+          fake.committed.meta = draft.meta;
+          fake.log.push(ops);
+        }
+        tx.oncomplete?.();
+        if (writing && fake.afterFirstCommit) { const hook = fake.afterFirstCommit; fake.afterFirstCommit = null; hook(); }
+      }, 0);
+      return tx;
+    },
+  };
+  fake.idb = {
+    open() {
+      const request = { result: db, error: null, onsuccess: null, onerror: null, onupgradeneeded: null, onblocked: null };
+      setTimeout(() => {
+        if (!stores.size) { stores.add('calls'); stores.add('meta'); request.onupgradeneeded?.(); }
+        request.onsuccess?.();
+      }, 0);
+      return request;
+    },
+  };
+  return fake;
+}
+
+const markerOf = storage => JSON.parse(storage.getItem(KEY));
+const open = (env, extra = {}) => initCallStore({ key: KEY, idb: env.fake.idb, storage: env.storage, ...extra });
+const newEnv = (legacyCalls = null) => ({ fake: fakeIndexedDB(), storage: fakeStorage(legacyCalls ? { [KEY]: JSON.stringify(legacyCalls) } : {}) });
+
+test('sin IndexedDB las llamadas siguen en localStorage como antes', async () => {
+  const storage = fakeStorage({ [KEY]: JSON.stringify(makeCalls(3)) });
+  const raw = storage.getItem(KEY);
+  const result = await initCallStore({ key: KEY, idb: null, storage });
+  assert.equal(result.mode, 'legacy');
+  assert.equal(activeCallStore(), null);
+  assert.equal(callStoreBroken(), false);
+  assert.equal(storage.getItem(KEY), raw);
+});
+
+test('al abrir la primera vez las llamadas pasan a IndexedDB y localStorage queda con un marcador', async () => {
+  const env = newEnv(makeCalls(5));
+  const result = await open(env);
+  assert.equal(result.mode, 'idb');
+  assert.equal(activeCallStore(), result.store);
+  assert.deepEqual(result.store.snapshotCalls(), makeCalls(5));
+  assert.equal(env.fake.committed.calls.size, 5);
+  const marker = markerOf(env.storage);
+  assert.equal(marker.idb, 1);
+  assert.equal(marker.n, 5);
+  assert.ok(env.storage.getItem(KEY).length < 100, 'localStorage ya no carga las llamadas');
+});
+
+test('guardar una llamada nueva, editar una o borrar una escribe solo ese registro', async () => {
+  const env = newEnv(makeCalls(5));
+  const { store } = await open(env);
+  store.setHooks({ writeMarker: json => env.storage.setItem(KEY, json) });
+  const last = () => env.fake.log.at(-1).filter(op => op !== 'put:state');
+  const calls = [...makeCalls(5), ...makeCalls(1, 5)];
+  store.stage(calls); await store.whenIdle();
+  assert.deepEqual(last(), ['put:c5']);
+  assert.equal(markerOf(env.storage).n, 6);
+  const edited = calls.map(call => (call.id === 'c2' ? { ...call, pay: '9.99' } : call));
+  store.stage(edited); await store.whenIdle();
+  assert.deepEqual(last(), ['put:c2']);
+  const before = env.fake.log.length;
+  store.stage(edited); await store.whenIdle();
+  assert.equal(env.fake.log.length, before, 'sin cambios no se escribe nada');
+  store.stage(edited.slice(0, 5)); await store.whenIdle();
+  assert.deepEqual(last(), ['delete:c5']);
+  assert.equal(markerOf(env.storage).n, 5);
+});
+
+test('el orden de las llamadas se conserva al reabrir', async () => {
+  const env = newEnv(makeCalls(4));
+  const { store } = await open(env);
+  const inserted = [...makeCalls(2), { id: 'medio', pay: '5.00' }, ...makeCalls(2, 2)];
+  store.stage(inserted); await store.whenIdle();
+  const reopened = await open(env);
+  assert.deepEqual(reopened.store.snapshotCalls().map(call => call.id), ['c0', 'c1', 'medio', 'c2', 'c3']);
+  assert.deepEqual(reopened.store.snapshotCalls(), inserted);
+});
+
+test('dos llamadas con el mismo id o sin id no se pierden', async () => {
+  const list = [{ id: 'a', x: 1 }, { id: 'a', x: 2 }, { x: 3 }, { x: 4 }, { id: '', x: 5 }];
+  const env = newEnv(list);
+  const { store } = await open(env);
+  assert.deepEqual(store.snapshotCalls(), list);
+  store.stage([...list, { id: 'a', x: 6 }]); await store.whenIdle();
+  const reopened = await open(env);
+  assert.deepEqual(reopened.store.snapshotCalls(), [...list, { id: 'a', x: 6 }]);
+});
+
+test('si el guardado falla avisa una vez y el siguiente guardado reescribe todo', async () => {
+  const env = newEnv(makeCalls(3));
+  const { store } = await open(env);
+  const failures = [];
+  store.setHooks({ writeMarker: json => env.storage.setItem(KEY, json), onFailure: error => failures.push(error) });
+  const markerBefore = env.storage.getItem(KEY);
+  env.fake.failWrites = true;
+  const calls = [...makeCalls(3), ...makeCalls(1, 3)];
+  store.stage(calls);
+  store.stage([...calls, ...makeCalls(1, 4)]);
+  await store.whenIdle();
+  assert.equal(failures.length, 1, 'un solo aviso aunque haya varios guardados en cola');
+  assert.equal(env.fake.committed.calls.size, 3, 'la base sigue como estaba');
+  assert.equal(env.storage.getItem(KEY), markerBefore);
+  env.fake.failWrites = false;
+  const final = [...calls, ...makeCalls(1, 4)];
+  store.stage(final); await store.whenIdle();
+  assert.equal(env.fake.log.at(-1)[0], 'clear', 'tras un fallo se reescribe todo');
+  assert.equal(env.fake.committed.calls.size, 5);
+  assert.equal(markerOf(env.storage).n, 5);
+  assert.deepEqual((await open(env)).store.snapshotCalls(), final);
+  assert.equal(failures.length, 1);
+});
+
+test('bajar datos de la nube es atómico: si falla quedan las llamadas anteriores', async () => {
+  const env = newEnv(makeCalls(3));
+  const { store } = await open(env);
+  env.fake.failWrites = true;
+  await assert.rejects(store.replaceAll(makeCalls(10)));
+  env.fake.failWrites = false;
+  assert.deepEqual(store.snapshotCalls(), makeCalls(3));
+  assert.equal(env.fake.committed.calls.size, 3);
+  assert.equal(markerOf(env.storage).n, 3);
+  assert.deepEqual((await open(env)).store.snapshotCalls(), makeCalls(3));
+  const markers = [];
+  await store.replaceAll(makeCalls(2, 20), { writeMarker: json => { markers.push(json); env.storage.setItem(KEY, json); } });
+  assert.equal(markers.length, 1);
+  assert.equal(JSON.parse(markers[0]).n, 2);
+  assert.deepEqual((await open(env)).store.snapshotCalls(), makeCalls(2, 20));
+});
+
+test('con marcador y base vacía no arranca y nunca devuelve cero llamadas', async () => {
+  const env = newEnv();
+  env.storage.setItem(KEY, JSON.stringify({ idb: 1, rev: 'x', n: 3 }));
+  const result = await open(env);
+  assert.equal(result.mode, 'broken');
+  assert.equal(callStoreBroken(), true);
+  assert.equal(activeCallStore(), null);
+  // Base con registro de estado pero sin llamadas, y el marcador diciendo que había 3.
+  const env2 = newEnv(makeCalls(3));
+  await open(env2);
+  env2.fake.committed.calls = new Map();
+  env2.fake.committed.meta.set('state', { id: 'state', rev: 'otro', n: 0 });
+  assert.equal((await open(env2)).mode, 'broken');
+  // Sin IndexedDB pero con marcador: tampoco se lee como si no hubiera llamadas.
+  const env3 = newEnv();
+  env3.storage.setItem(KEY, JSON.stringify({ idb: 1, rev: 'x', n: 3 }));
+  assert.equal((await initCallStore({ key: KEY, idb: null, storage: env3.storage })).mode, 'broken');
+  assert.equal(callStoreBroken(), true);
+});
+
+test('si la copia no coincide la migración se cancela y localStorage queda intacto', async () => {
+  const env = newEnv(makeCalls(4));
+  const raw = env.storage.getItem(KEY);
+  env.fake.corrupt = true;
+  const result = await open(env);
+  assert.equal(result.mode, 'legacy');
+  assert.equal(activeCallStore(), null);
+  assert.equal(env.storage.getItem(KEY), raw);
+});
+
+test('si otra pestaña cambia las llamadas durante la copia se vuelve a empezar', async () => {
+  const env = newEnv(makeCalls(4));
+  env.fake.afterFirstCommit = () => env.storage.setItem(KEY, JSON.stringify(makeCalls(7)));
+  const result = await open(env);
+  assert.equal(result.mode, 'idb');
+  assert.deepEqual(result.store.snapshotCalls(), makeCalls(7));
+  assert.equal(markerOf(env.storage).n, 7);
+});
+
+test('cada guardado cambia el marcador para que otras pestañas lo noten', async () => {
+  const env = newEnv(makeCalls(2));
+  const { store } = await open(env);
+  const seen = new Set([env.storage.getItem(KEY)]);
+  store.setHooks({ writeMarker: (json) => { env.storage.setItem(KEY, json); seen.add(json); } });
+  let calls = makeCalls(2);
+  for (let i = 0; i < 3; i++) {
+    calls = [...calls, ...makeCalls(1, 2 + i)];
+    store.stage(calls); await store.whenIdle();
+  }
+  assert.equal(seen.size, 4, 'el marcador de la apertura y uno distinto por cada guardado');
+});
+
+test('varios guardados seguidos dejan un solo marcador con el último estado', async () => {
+  const env = newEnv(makeCalls(2));
+  const { store } = await open(env);
+  const markers = [];
+  store.setHooks({ writeMarker: json => { markers.push(JSON.parse(json)); env.storage.setItem(KEY, json); } });
+  store.stage([...makeCalls(2), ...makeCalls(1, 2)]);
+  store.stage([...makeCalls(2), ...makeCalls(2, 2)]);
+  store.stage([...makeCalls(2), ...makeCalls(3, 2)]);
+  await store.whenIdle();
+  assert.equal(markers.length, 1);
+  assert.equal(markers[0].n, 5);
+  assert.equal(markerOf(env.storage).n, 5);
+});
+
+test('si el cierre llega entre lo escrito y el marcador se acepta lo escrito', async () => {
+  const env = newEnv(makeCalls(3));
+  const { store } = await open(env);
+  const oldMarker = env.storage.getItem(KEY);
+  store.stage([...makeCalls(3), ...makeCalls(2, 3)]); await store.whenIdle();
+  env.storage.setItem(KEY, oldMarker);
+  const reopened = await open(env);
+  assert.equal(reopened.mode, 'idb');
+  assert.equal(reopened.store.count(), 5);
+  assert.equal(markerOf(env.storage).n, 5);
+});
+
+test('sin marcador ni llamadas guardadas lo que quedó en la base de una cuenta anterior se descarta', async () => {
+  const env = newEnv(makeCalls(3));
+  await open(env);
+  env.storage.removeItem(KEY);
+  const result = await open(env);
+  assert.equal(result.mode, 'idb');
+  assert.equal(result.store.count(), 0);
+  await result.store.whenIdle();
+  assert.equal(env.fake.committed.calls.size, 0);
+});
+
+function syncHarness(env) {
+  const source = fs.readFileSync(new URL('../js/sync.js', import.meta.url), 'utf8')
+    .replace(/^import .*;\r?$/gm, '')
+    .replace(/\bexport (?=(?:async )?(?:function|const))/g, '')
+    .replace(/^export \{ DATA_SCHEMA_VERSION \};\r?$/gm, '');
+  const session = fakeStorage();
+  const context = vm.createContext({ ui, translateText, translateMarkup, displayLocale, applySavedColors,
+    LANGUAGE_PREFERENCE_KEY, PENDING_LOGIN_LANGUAGE_KEY, normalizeLanguage, readLanguagePreference, saveLanguagePreference, readPendingLoginLanguage, clearPendingLoginLanguage,
+    activeCallStore, callStoreBroken,
+    Date, Math, JSON, Map, Set, Promise, Error, navigator: { userAgent: 'Audit', platform: 'Audit' },
+    DATA_SCHEMA_VERSION: 2, SUPABASE_URL: 'https://audit.invalid', SUPABASE_ANON_KEY: 'audit',
+    window: { localStorage: env.storage, sessionStorage: session },
+    setTimeout: () => 1, clearTimeout() {}, getSupabase: () => ({}) });
+  vm.runInContext(source, context);
+  return code => vm.runInContext(code, context);
+}
+
+test('readLocalSnapshot, localHasData, adoptCloud y clearLocalAppData usan el almacén', async () => {
+  const env = newEnv(makeCalls(3));
+  env.storage.setItem(STATE_KEY, '{"a":1}');
+  env.storage.setItem(SETTINGS_KEY, '{"b":2}');
+  const { store } = await open(env);
+  const run = syncHarness(env);
+  assert.equal(JSON.stringify(run('readLocalSnapshot()').calls), JSON.stringify(makeCalls(3)));
+  assert.equal(run('localHasData()'), true);
+
+  const cloud = { state: { s: 1 }, settings: { t: 2 }, calls: makeCalls(2, 10), updated_at: '2026-12-15T10:00:00Z' };
+  await run(`adoptCloud(${JSON.stringify(cloud)}, 'u1')`);
+  assert.deepEqual(store.snapshotCalls(), makeCalls(2, 10));
+  assert.equal(markerOf(env.storage).n, 2);
+  assert.equal(env.storage.getItem(STATE_KEY), '{"s":1}');
+  assert.equal(run('readMeta().dirty'), false);
+  assert.equal(JSON.stringify(run('readLocalSnapshot()').calls), JSON.stringify(makeCalls(2, 10)));
+
+  run('clearLocalAppData()');
+  await store.whenIdle();
+  assert.equal(env.storage.getItem(KEY), null);
+  assert.equal(store.count(), 0);
+  assert.equal(env.fake.committed.calls.size, 0);
+
+  const broken = newEnv();
+  broken.storage.setItem(KEY, JSON.stringify({ idb: 1, rev: 'x', n: 3 }));
+  await open(broken);
+  const runBroken = syncHarness(broken);
+  assert.throws(() => runBroken('readLocalSnapshot()'), /CALL_STORE_UNAVAILABLE/);
+  assert.throws(() => runBroken('localHasData()'), /CALL_STORE_UNAVAILABLE/);
+});
