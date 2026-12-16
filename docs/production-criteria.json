@@ -2404,14 +2404,17 @@
         "api/health.js",
         "api/operations.js",
         "lib/external-monitor.js",
-        "lib/recovery-export.js"
+        "lib/recovery-export.js",
+        "lib/recovery-files.js",
+        "lib/recovery-run.js"
       ],
       "tests": [
         {
           "file": "tests/operations.test.mjs",
           "namedCases": [
             "operations require the independent secret before requesting private data",
-            "monitor verifies database readiness and the live app headers, records failures"
+            "monitor verifies database readiness and the live app headers, records failures",
+            "a download names a day and, when it names a part, only one of our part files"
           ]
         },
         {
@@ -2425,7 +2428,16 @@
             "a save that lands during the export is never mixed into the copy",
             "data that never stops changing fails the backup instead of keeping a mixed copy",
             "a page is measured by the JSON it returns, not by its compressed size on disk",
-            "stalled calls end inside the time budget so the failure can still be recorded"
+            "stalled calls end inside the time budget so the failure can still be recorded",
+            "a save by one account never makes the others be read again",
+            "restoring parts works with accounts that wiped their data and with names the signup rule would swap",
+            "the id right below an account is where a page that includes it starts",
+            "a night is saved as parts and the manifest is written last",
+            "a run that runs out of time is continued by the next one without repeating or skipping an account",
+            "a finished day, in either format, is not exported again and old nights are removed",
+            "the backup stops visibly before the free storage of the Blob store is used up",
+            "two runs saving the same part: the second one stops without breaking the first",
+            "a downloaded folder is checked against its manifest before it is restored"
           ]
         },
         {

@@ -68,3 +68,12 @@ test('a backup without its keys fails at the config step and says so',async t=>{
   assert.equal(res.result.body.reason,'config: Error BACKUP_NOT_CONFIGURED');
   assert.equal(lines.at(-1),'operations: backup failed (config: Error BACKUP_NOT_CONFIGURED)');
 });
+test('a download names a day and, when it names a part, only one of our part files', async t => {
+  const old = process.env.CRON_SECRET;
+  t.after(() => { if (old === undefined) delete process.env.CRON_SECRET; else process.env.CRON_SECRET = old; });
+  process.env.CRON_SECRET = 'test-only-operations';
+  const ask = async query => { const res = response(); await handler({ method: 'GET', headers: { authorization: 'Bearer test-only-operations' }, query: { mode: 'download', ...query } }, res); return res.result; };
+  assert.equal((await ask({ date: 'yesterday' })).body.error, 'DATE_INVALID');
+  for (const part of ['../manifest.json', 'manifest.json', '0001_x_1_1.json', '0001_11111111-1111-4111-8111-111111111111_1_1.json/../x'])
+    assert.equal((await ask({ date: '2026-12-17', part })).body.error, 'PART_INVALID', part);
+});
