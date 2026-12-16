@@ -17,6 +17,7 @@ import { PAY_ESTIMATE_RULE, roundedPayMinutes, callPayMinutes } from '../js/pay-
 import { preserveCallRecords } from '../js/call-records.js';
 import { appMainSource } from './helpers/app-main-source.mjs';
 import { parseMochiCsv, decodeCsvBytes } from '../js/mochi-csv.js';
+import { accountingCsvContent } from '../js/accounting-export.js';
 import { mochiPreviewModel, mochiCountText, mochiRangeText, mochiDurationText, mochiSkipsText } from '../js/mochi-import.js';
 import { toDateFromInputs as planToDate } from '../js/bridge-plan.js';
 
@@ -188,11 +189,49 @@ test('el HTML trae todos los ids que usa la pantalla de Mochi y el cuadro de peg
   const ui = fs.readFileSync(new URL('../js/mochi-import.js', import.meta.url), 'utf8');
   const main = fs.readFileSync(new URL('../js/app-main.js', import.meta.url), 'utf8');
   const ids = [...ui.matchAll(/el\('([A-Za-z]+)'\)/g)].map(m => m[1]);
-  assert.equal(ids.length, 13);
+  assert.equal(ids.length, 14);
   for (const id of ids) assert.equal(html.split(`id="${id}"`).length - 1, 1, id);
   assert.equal(html.split('id="callsPasteNote"').length - 1, 1);
   const block = css.slice(css.indexOf('/* mochi csv */'), css.indexOf('/* fin mochi csv */'));
   assert.ok(block.includes('.mochi-previewing') && block.includes('#callsPasteNote') && !/gradient/i.test(block));
   assert.ok(main.includes("initMochiImport(document, {") && main.includes('mochiImport?.reset();'));
   assert.ok(html.indexOf('id="mochiImportBox"') > html.indexOf('id="callsModal"') && html.indexOf('id="mochiImportBox"') < html.indexOf('id="importSkippedSummary"'));
+});
+
+test('el CSV que exporta la app se lee desde el detalle de llamadas, con sus columnas en español o en inglés', () => {
+  const file = (head, rows) => ['\uFEFFResumen por día,Agosto', 'Moneda,USD', 'Fecha,Llamadas,Productivo (min),Adherencia (%),Ganancias ($)', 'lun 4 de ago,2,21,,2.73', 'Total,2,21,,2.73', '', 'Detalle de llamadas', head, ...rows].join('\r\n');
+  const es = 'Fecha,Customer ID,Inicio,Duración (min),Billable,Dropped,Pago base ($),Higher Rate ($),Total ($)';
+  const en = 'Date,Customer ID,Home,Duration (min),Billable,Dropped,Base pay ($),Higher Rate ($),Total ($)';
+  const rows = ['08/04/2025,111,9:00 AM,9,Yes,No,1.08,0.18,1.26', '08/04/2025,,9:30 AM,12,Yes,No,1.44,0.00,1.44', '08/04/2025,333,10:00 AM,5,Yes,No,0.60,0.07,0.67', '08/04/2025,444,10:30 AM,x,Yes,No,0.60,0.00,0.60'];
+  for (const head of [es, en]) {
+    const parsed = parseMochiCsv(file(head, rows), standaloneDeps());
+    assert.deepEqual(parsed.missing, []);
+    assert.deepEqual(parsed.rows.map(r => [r.customerId, r.callDate, r.callStart, r.durationMin, r.pay, r.importOrigin]),
+      [['111', '08/04/2025', '9:00 AM', 9, '1.08', undefined], ['', '08/04/2025', '9:30 AM', 12, '1.44', 'mochi'], ['333', '08/04/2025', '10:00 AM', 5, '0.60', undefined]]);
+    assert.deepEqual(parsed.rows.map(r => r.frozenHigherRateBonus), [{ tier: 'silver', amount: .18, windowId: '' }, undefined, { tier: 'Higher Rate', amount: .07, windowId: '' }]);
+    assert.deepEqual(parsed.diagnostics.map(d => d.reason), ['duration']);
+  }
+});
+
+test('exportar e importar el CSV de la app devuelve el mismo detalle y no duplica', t => {
+  const x = harness(t);
+  x.h.document.documentElement = {};
+  vm.runInContext(declarations.get('csvField'), x.h);
+  const ctx = { translateText, formatCallDayLabel: key => key, formatMinutes: String, csvField: x.h.csvField, parseMoney: x.h.parseMoney, higherRateBonusForCall };
+  const exported = () => accountingCsvContent(ctx, { label: 'Agosto' }, x.h.accountingExportDays({ start: new Date(2025, 7, 4), end: new Date(2025, 7, 5) }));
+  const read = text => parseMochiCsv(text, { toDateFromInputs: x.h.toDateFromInputs, callDedupeKey: x.h.callDedupeKey, makeLocalId: x.h.makeLocalId, maxDurationMin: 1440 }).rows;
+  x.import([['111', '08/04/2025', '9:00 AM', '9', 'Yes', 'No', '$1.08'], ['222', '08/05/2025', '10:00 AM', '5', 'Yes', 'No', '$0.60']]);
+  calls[0].frozenHigherRateBonus = { tier: 'bronze', windowId: 'w1' };
+  for (const language of ['es', 'en']) {
+    setLanguage(language);
+    const original = exported(), before = calls;
+    const repeated = mochiPreviewModel(x.h.importCalls('', { prepared: read(original), dryRun: true }));
+    assert.deepEqual([repeated.count, repeated.repeated], [0, 2]);
+    setAppCalls([]);
+    const rows = read(original), preview = mochiPreviewModel(x.h.importCalls('', { prepared: rows, dryRun: true }));
+    assert.deepEqual([preview.count, preview.pay, preview.bonus], [2, 1.68, .09]);
+    x.h.importCalls('', { prepared: rows });
+    assert.equal(exported(), original);
+    setAppCalls(before);
+  }
 });

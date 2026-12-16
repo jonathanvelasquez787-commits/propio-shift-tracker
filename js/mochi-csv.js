@@ -1,4 +1,4 @@
-// Lee el CSV que exporta Mochi y lo deja como filas listas para importCalls.
+// Lee el CSV que exporta Mochi, o el de esta app, y lo deja como filas listas para importCalls.
 // No toca la app: lo que necesita de ella llega en `deps`.
 
 const REQUIRED = [
@@ -83,11 +83,68 @@ function normalizePay(raw) {
   return text;
 }
 
+// CSV de «Exportar contabilidad» de esta app (español o inglés): se lee la tabla «Detalle de llamadas».
+const OWN = [
+  ['date', ['fecha', 'date']], ['customer', ['customer id']], ['time', ['inicio', 'home', 'start']],
+  ['minutes', ['duración (min)', 'duration (min)']], ['billable', ['billable']], ['dropped', ['dropped']],
+  ['pay', ['pago base ($)', 'base pay ($)']], ['bonus', ['higher rate ($)']],
+];
+const OWN_TIERS = [['bronze', .01], ['silver', .02], ['gold', .03]];
+
+// El bono viaja congelado: la ventana Higher Rate que lo pagó puede no existir donde se importa.
+// Con un nivel que no se reconoce, la app conserva el monto exacto del archivo.
+function ownBonus(amount, minutes) {
+  const tier = OWN_TIERS.find(([, rate]) => (rate * minutes).toFixed(2) === amount.toFixed(2));
+  return { tier: tier ? tier[0] : 'Higher Rate', amount, windowId: '' };
+}
+
+function parseOwnCsv(table, deps) {
+  const { toDateFromInputs, callDedupeKey, makeLocalId, maxDurationMin } = deps;
+  let columns = null;
+  const header = table.findIndex(({ cells }) => {
+    const names = cells.map(name => name.trim().toLowerCase());
+    const found = OWN.map(([key, labels]) => [key, names.findIndex(name => labels.includes(name))]);
+    if (found.some(([, index]) => index < 0)) return false;
+    columns = Object.fromEntries(found);
+    return true;
+  });
+  if (header < 0) return null;
+  const rows = [], diagnostics = [], seen = new Set();
+  rows.diagnostics = diagnostics;
+  for (const { cells, line } of table.slice(header + 1)) {
+    const cell = key => String(cells[columns[key]] ?? '').trim();
+    const customerId = cell('customer');
+    const callDate = normalizeDate(cell('date')), callStart = normalizeTime(cell('time'));
+    const billable = cell('billable'), dropped = cell('dropped');
+    const durationMin = cell('minutes') === '' ? NaN : Number(cell('minutes').replace(',', '.'));
+    const pay = normalizePay(cell('pay')), amount = Number(pay.replace(/[$,\s]/g, ''));
+    const bonus = Number(normalizePay(cell('bonus')).replace(/[$,\s]/g, ''));
+    const start = callDate && callStart ? toDateFromInputs(callDate, callStart) : null;
+    const reason = !start ? 'date-time'
+      : !Number.isFinite(durationMin) || durationMin < 0 || durationMin > maxDurationMin ? 'duration'
+      : !Number.isFinite(amount) || amount < 0 || amount > 1e9 || !Number.isFinite(bonus) || bonus < 0 || bonus > 1e9 ? 'pay'
+      : !/^(yes|no)$/i.test(billable) || !/^(yes|no)$/i.test(dropped) ? 'flags' : null;
+    if (reason) { diagnostics.push({ customerId, callDate: callDate || cell('date'), callStart: callStart || cell('time'), line, reason }); continue; }
+    const row = { id: makeLocalId(), customerId, callDate, callStart, durationMin, billable, dropped, pay,
+      startISO: start.toISOString(), endISO: new Date(start.getTime() + durationMin * 60000).toISOString(),
+      countsAsProductive: billable.toLowerCase() === 'yes' && dropped.toLowerCase() === 'no' };
+    // Una llamada que salió sin Customer ID es de Mochi: se sigue mostrando como tal.
+    if (!customerId) row.importOrigin = 'mochi';
+    if (bonus > 0) row.frozenHigherRateBonus = ownBonus(bonus, durationMin);
+    const key = callDedupeKey(row);
+    if (seen.has(key)) { diagnostics.push({ ...row, line, reason: 'duplicate-input' }); continue; }
+    seen.add(key); rows.push(row);
+  }
+  return { rows, diagnostics, missing: [] };
+}
+
 export function parseMochiCsv(text, deps) {
   const { toDateFromInputs, callDedupeKey, makeLocalId, maxDurationMin } = deps;
   const raw = String(text ?? '').replace(/^\uFEFF/, '');
   const firstLine = raw.split(/\r?\n/).find(line => line.trim()) || '';
   const table = splitCsv(raw, detectDelimiter(firstLine));
+  const own = parseOwnCsv(table, deps);
+  if (own) return own;
   const rows = [], diagnostics = [], seen = new Set();
   rows.diagnostics = diagnostics;
   const headerRow = table[0];

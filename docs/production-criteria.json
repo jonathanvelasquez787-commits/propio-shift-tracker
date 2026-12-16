@@ -2010,8 +2010,8 @@
     },
     {
       "id": "mochi-csv",
-      "area": "Importar el CSV de Mochi",
-      "acceptance": "El CSV de Mochi (cp1252 o UTF-8, fechas mes/día con / o -, horas con espacio duro) se lee sin Customer ID, se resume con lo que importCalls aceptaría de verdad, suma sin borrar, omite repetidas y traslapes mostrándolos, no reemplaza llamadas oficiales de Propio y no guarda nada hasta confirmar.",
+      "area": "Importar el CSV de Mochi o el de esta app",
+      "acceptance": "El CSV de Mochi (cp1252 o UTF-8, fechas mes/día con / o -, horas con espacio duro) se lee sin Customer ID, se resume con lo que importCalls aceptaría de verdad, suma sin borrar, omite repetidas y traslapes mostrándolos, no reemplaza llamadas oficiales de Propio y no guarda nada hasta confirmar. El mismo botón lee el CSV que exporta la app (detalle de llamadas, en español o inglés), con su Customer ID y su Higher Rate.",
       "sources": [
         "js/mochi-csv.js",
         "js/mochi-import.js"
@@ -2025,7 +2025,9 @@
             "el simulacro de importar CSV de Mochi cuenta lo mismo que la importación real y no guarda nada",
             "importar el mismo CSV de Mochi dos veces no duplica y una llamada oficial de Propio no se reemplaza",
             "la vista previa de Mochi resume llamadas, fechas, horas, dinero y omitidas en español e inglés",
-            "el HTML trae todos los ids que usa la pantalla de Mochi y el cuadro de pegar se esconde con una clase"
+            "el HTML trae todos los ids que usa la pantalla de Mochi y el cuadro de pegar se esconde con una clase",
+            "el CSV que exporta la app se lee desde el detalle de llamadas, con sus columnas en español o en inglés",
+            "exportar e importar el CSV de la app devuelve el mismo detalle y no duplica"
           ]
         },
         {

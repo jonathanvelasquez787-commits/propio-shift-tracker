@@ -3882,6 +3882,7 @@ html:root .mochi-count{font-size:20px;font-weight:800}
 html:root .mochi-small{font-size:12px;color:var(--muted)}
 html:root .mochi-actions{display:flex;gap:10px}
 html:root .mochi-actions .mc-btn-primary{flex:1 1 0;min-width:0}
+html:root .mochi-actions .calls-fetch-btn{flex:0 0 auto;width:auto}
 html:root #callsModal .modal-card.mochi-previewing :is(#callInput,.mc-hint-row,.mc-action-row,#callsPasteNote,#callsFetchBox){display:none}
 @media (max-width:420px){html:root .mochi-pick{flex-wrap:wrap}}
 /* fin mochi csv */
