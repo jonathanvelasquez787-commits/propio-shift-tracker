@@ -554,6 +554,7 @@ export function renderReportsDashboard() {
   // con las 3 tarjetas de "Objetivos del día" (comparadas contra tu meta)
   const kpi = reportsKpiData(dayKey);
   const day=reportDayAssessment({isOff:dayIsEffectivelyOff(dayKey),hasShift:!!dayShiftBounds(dayKey).start,callCount:kpi.callCount,productiveMin:kpi.productiveMin,goalMin:effectiveDailyGoal(dayKey).min});
+  const adherenceShown=day.kind==='nodata'?null:kpi.adherencePct;
   const notEvaluated=day.kind==='nodata'?translateText('Sin registros: meta sin evaluar'):day.kind==='off'?translateText('Día libre: meta sin evaluar'):null;
   const conclusion=document.getElementById('rptDayConclusion');
   if(conclusion){
@@ -580,7 +581,7 @@ export function renderReportsDashboard() {
     if (history) history.innerHTML = ui`<span class="rpt-history-label">Adherencia</span><div class="rpt-history-stats"><span>Mejor <strong>${adherenceHistory.bestPct === null ? '—' : adherenceHistory.bestPct + '%'}</strong></span><span>Peor <strong>${adherenceHistory.worstPct === null ? '—' : adherenceHistory.worstPct + '%'}</strong></span><span>Promedio <strong>${adherenceHistory.avgPct === null ? '—' : adherenceHistory.avgPct + '%'}</strong></span></div>`;
     const productivePct = goalMin > 0 ? Math.min(100, (kpi.productiveMin / goalMin) * 100) : 0;
     const earningsPct = goalUsd > 0 ? Math.min(100, (kpi.earnings / goalUsd) * 100) : 0;
-    const adherencePct = kpi.adherencePct === null ? 0 : Math.min(100, (kpi.adherencePct / goalAdherence) * 100);
+    const adherencePct = adherenceShown === null ? 0 : Math.min(100, (adherenceShown / goalAdherence) * 100);
     const deltaLine = (val, unit) => {
       if (val === null || !Number.isFinite(val)) return commonComparison ? '' : ui`<div class="rpt-goal-delta flat">Sin comparación disponible con ayer</div>`;
       if (val === 0) return ui`<div class="rpt-goal-delta flat">Sin cambio vs ayer</div>`;
@@ -596,10 +597,10 @@ export function renderReportsDashboard() {
         ${deltaLine(kpi.productiveDeltaMin, ' min')}
       </div>
       <div class="rpt-goal-card gh-goal-card" style="margin-top:0;">
-        <div class="gh-goal-top"><span>Adherencia</span><b>${kpi.adherencePct === null ? '—' : kpi.adherencePct} <span>/ ${goalAdherence}%</span></b></div>
+        <div class="gh-goal-top"><span>Adherencia</span><b>${adherenceShown === null ? '—' : adherenceShown} <span>/ ${goalAdherence}%</span></b></div>
         <div class="rpt-goal-bar good"><div style="width:${adherencePct}%;"></div></div>
         <div class="gh-goal-foot">${notEvaluated ? '' : (kpi.adherencePct===null?translateText('Sin adherencia calculable para esta fecha'):kpi.adherencePct >= goalAdherence ? translateText('¡Meta alcanzada!') : ui`Faltan ${Math.max(0, goalAdherence - kpi.adherencePct)}%`)}</div>
-        ${deltaLine(kpi.adherenceDeltaPts, '%')}
+        ${day.kind === 'nodata' ? '' : deltaLine(kpi.adherenceDeltaPts, '%')}
       </div>
       <div class="rpt-goal-card gh-goal-card" style="margin-top:0;">
         <div class="gh-goal-top"><span>Ganancias</span><b>${money(kpi.earnings)} <span>/ ${money(goalUsd)}</span></b></div>
@@ -811,7 +812,7 @@ export function renderReportsDashboard() {
       </div>`;
     kpisEl.innerHTML = [
       kpiCard('blue', icons.clock, translateText('Productividad'), formatMinutes(kpi.productiveMin), `/ ${formatMinutes(goalMin)} min`, pct(kpi.productiveMin, goalMin), prodHelp),
-      kpiCard('teal', icons.check, translateText('Adherencia'), kpi.adherencePct === null ? '—' : String(kpi.adherencePct), `/ ${goalAdherence}%`, kpi.adherencePct === null ? 0 : pct(kpi.adherencePct, goalAdherence), adhHelp),
+      kpiCard('teal', icons.check, translateText('Adherencia'), adherenceShown === null ? '—' : String(adherenceShown), `/ ${goalAdherence}%`, adherenceShown === null ? 0 : pct(adherenceShown, goalAdherence), adhHelp),
       kpiCard('good', icons.dollar, translateText('Ganancias de hoy'), money(kpi.earnings), `/ ${money(goalUsd)}`, pct(kpi.earnings, goalUsd), earnHelp),
       kpiCard('cyan', icons.flag, translateText('Ganado del ciclo'), money(cyc.amount), `/ ${money(cyc.goal)}`, pct(cyc.amount, cyc.goal), `${Math.round(cyc.pctOfGoal)}% · ${proj.daysElapsed}/${CYCLE_LENGTH_DAYS} ${translateText('días transcurridos')}`),
     ].join('');
