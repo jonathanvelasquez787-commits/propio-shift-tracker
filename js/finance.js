@@ -134,6 +134,11 @@ function financeSpentOutsideRecords() {
     return true;
   });
 }
+// Los registros borrados con «Borrar» quedan guardados con cleared:true: siguen restando del Disponible,
+// pero ya no salen en el renglón ni los toca «Deshacer».
+function financeSpentVisibleRecords() {
+  return financeSpentOutsideRecords().filter(record => record.cleared !== true);
+}
 function financeSpentOutsideTotal() {
   return financeSpentOutsideRecords().reduce((sum, record) => sum + record.usd, 0);
 }
@@ -650,11 +655,11 @@ export function updateFinanceAutoFillSetting(checked) {
 function renderFinanceSpentLine() {
   const line = document.getElementById('financeSpentLine');
   if (!line) return;
-  const records = financeSpentOutsideRecords();
+  const records = financeSpentVisibleRecords();
   const total = records.reduce((sum, record) => sum + record.usd, 0);
   const converted = convertedAmountText(total) ? ` (${convertedAmountText(total)})` : '';
   const html = records.length
-    ? ui`Gastado fuera de la app: <strong>${money(total)}</strong>${converted} <span class="fin-spent-sep">·</span> <button class="fin-spent-undo" id="financeSpentUndoBtn" type="button">Deshacer</button>`
+    ? ui`Gastado fuera de la app: <strong>${money(total)}</strong>${converted} <span class="fin-spent-sep">·</span> <span class="fin-spent-actions"><button class="fin-spent-undo" id="financeSpentUndoBtn" type="button">Deshacer</button> <span class="fin-spent-sep">·</span> <button class="fin-spent-undo" id="financeSpentClearBtn" type="button">Borrar</button></span>`
     : '';
   line.hidden = !records.length;
   if (line.dataset?.sig !== html) {
@@ -719,11 +724,36 @@ export function saveFinanceSpentModal() {
 
 export function financeUndoSpentOutside() {
   const records = financeSpentOutsideRecords();
-  const last = records.at(-1);
+  const visible = financeSpentVisibleRecords();
+  const last = visible.at(-1);
   if (!last) return false;
-  if (!financeSaveSpentOutside(records.slice(0, -1), translateText('No se deshizo porque no se pudo guardar.'))) return false;
+  if (!financeSaveSpentOutside(records.filter(record => record !== last), translateText('No se deshizo porque no se pudo guardar.'))) return false;
   render();
   toast(ui`Se deshizo: ${money(last.usd)}${convertedAmountText(last.usd) ? ` (${convertedAmountText(last.usd)})` : ''} vuelve al Disponible.`);
+  return true;
+}
+
+// «Borrar»: el renglón se va para siempre y el dinero NO vuelve a Disponible (los registros quedan marcados).
+export function financeClearSpentOutside() {
+  const owner = settings;
+  const shown = financeSpentVisibleRecords();
+  if (!shown.length) return false;
+  const total = shown.reduce((sum, record) => sum + record.usd, 0);
+  const converted = convertedAmountText(total) ? ` (${convertedAmountText(total)})` : '';
+  const ids = new Set(shown.map(record => record.id));
+  appConfirm(ui`El renglón desaparece y los ${money(total)}${converted} no vuelven a Disponible. Tus llamadas y ganancias no cambian. No se puede deshacer.`, () => {
+    if (settings !== owner) return false;
+    const records = financeSpentOutsideRecords();
+    if (!records.some(record => ids.has(record.id) && record.cleared !== true)) return false;
+    const next = records.map(record => ids.has(record.id) && record.cleared !== true ? { ...record, cleared: true } : record);
+    if (!financeSaveSpentOutside(next, translateText('No se borró porque no se pudo guardar.'))) return false;
+    render();
+    return true;
+  });
+  const heading = document.getElementById('confirmModalTitle');
+  if (heading) heading.textContent = translateText('¿Borrar este dinero?');
+  const okBtn = document.getElementById('confirmModalOkBtn');
+  if (okBtn) okBtn.textContent = translateText('Sí, borrar');
   return true;
 }
 

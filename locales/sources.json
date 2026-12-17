@@ -4567,6 +4567,12 @@
       "index.html"
     ]
   },
+  "s_4ba94693": {
+    "source": "¿Borrar este dinero?",
+    "files": [
+      "js/finance.js"
+    ]
+  },
   "s_4bbc583d": {
     "source": "Revisa tu conexión.",
     "files": [
@@ -5914,6 +5920,12 @@
       "app.html"
     ]
   },
+  "s_6252c331": {
+    "source": "Borrar",
+    "files": [
+      "js/finance.js"
+    ]
+  },
   "s_6256ec1e": {
     "source": "{{v0}} y {{v1}} se cruzan.",
     "files": [
@@ -7104,6 +7116,12 @@
     "source": "Fecha pasada",
     "files": [
       "js/pay-receipts.js"
+    ]
+  },
+  "s_76823b5f": {
+    "source": "No se borró porque no se pudo guardar.",
+    "files": [
+      "js/finance.js"
     ]
   },
   "s_76889f4f": {
@@ -8744,6 +8762,12 @@
     "source": "¿Por qué dudas? Si ya lo has logrado antes, enfoca tu mente en tu meta, no en las excusas.",
     "files": [
       "js/saludo-tips.js"
+    ]
+  },
+  "s_8fc207dd": {
+    "source": "Sí, borrar",
+    "files": [
+      "js/finance.js"
     ]
   },
   "s_8fcef020": {
@@ -11259,6 +11283,12 @@
     "source": "Encendido",
     "files": [
       "app.html"
+    ]
+  },
+  "s_bb29f10a": {
+    "source": "El renglón desaparece y los {{v0}}{{v1}} no vuelven a Disponible. Tus llamadas y ganancias no cambian. No se puede deshacer.",
+    "files": [
+      "js/finance.js"
     ]
   },
   "s_bb2b86de": {
