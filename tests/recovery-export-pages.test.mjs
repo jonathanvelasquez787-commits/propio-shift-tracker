@@ -91,7 +91,7 @@ test('the paged export gives the same bundle as the single SQL function and rest
 });
 
 // The same tables in memory, paged by the same keys as export_recovery_page.
-const KEYS = { auth_users: ['id'], auth_identities: ['id'], profiles: ['user_id'], user_data: ['user_id'], calls: ['user_id', 'call_id'], daily_backups: ['backup_date', 'user_id'] };
+const KEYS = { auth_users: ['id'], auth_identities: ['id'], profiles: ['user_id'], user_data: ['user_id'], calls: ['user_id', 'call_id'], event_months: ['user_id', 'month'], daily_backups: ['backup_date', 'user_id'] };
 const compare = (left, right) => { for (let i = 0; i < left.length; i++) { if (left[i] < right[i]) return -1; if (left[i] > right[i]) return 1; } return 0; };
 function fakeRpc(data, { failures = {}, pageSize = 2, before = () => {} } = {}) {
   const seen = {};

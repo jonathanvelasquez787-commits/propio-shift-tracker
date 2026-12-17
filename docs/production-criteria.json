@@ -2484,6 +2484,18 @@
           ]
         },
         {
+          "file": "tests/respaldo-meses-de-eventos.test.mjs",
+          "namedCases": [
+            "el respaldo por tandas trae los meses de cada cuenta igual que la función SQL y se restaura en Postgres",
+            "un respaldo hecho antes de los meses se restaura, y uno con meses mal armados se rechaza",
+            "los meses grandes se insertan en varias consultas y llegan completos",
+            "un mes guardado durante el respaldo nunca queda mezclado en la copia",
+            "meses que nunca dejan de cambiar hacen fallar el respaldo en vez de guardar una copia mezclada",
+            "una parte también se corta por el tamaño de los meses y los meses de cuentas borradas se dejan fuera",
+            "la noche guarda los meses en sus partes, el manifiesto no cambia y la carpeta se verifica con el script"
+          ]
+        },
+        {
           "file": "tests/external-monitor.test.mjs",
           "namedCases": [
             "independent probe verifies health and app security headers",
