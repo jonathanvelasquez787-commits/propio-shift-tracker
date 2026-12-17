@@ -854,6 +854,16 @@
       ],
       "tests": [
         {
+          "file": "tests/recibos-viejos.test.mjs",
+          "namedCases": [
+            "los recibos de hace más de 14 días se podan y los recientes se conservan",
+            "sin la hora de hoy normalizar no poda y una clave con día ilegible no se borra",
+            "tres años de anotaciones (24 llamadas al día) ya no llenan los 2 MiB de la nube",
+            "ensureGameState poda el estado vivo y no toca lo de hoy",
+            "corregir una llamada de un día viejo no vuelve a crear recibos de dinero"
+          ]
+        },
+        {
           "file": "tests/game-phase6.test.mjs",
           "namedCases": [
             "el bono manual de Higher Rate no se suma dos veces y los tiles conservan su efecto fuera de ventana",

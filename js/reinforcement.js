@@ -29,6 +29,25 @@ export function configureGameContext(context) {
 const LEDGER_PREFIXES = Object.freeze(['reinforce-call:', 'money-hit:', 'pause-return:', 'idle-support:', 'dropped-support:']);
 const LEGACY_RECEIPT_FIELDS = Object.freeze(['surprise', 'gross', 'applied', 'amount', 'visual']);
 
+// Un recibo solo evita repetir un aviso de la llamada o el día en curso (una llamada cuenta solo si terminó hace
+// menos de 30 minutos). Los de hace más de LEDGER_KEEP_DAYS días no sirven y llenaban los 2 MiB de la nube.
+const LEDGER_KEEP_DAYS = 14;
+
+function dayKeyIsStale(dayKey, now) {
+  const match = String(dayKey).match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!match || !Number.isFinite(now)) return false;
+  const today = new Date(now);
+  const receiptDay = Date.UTC(Number(match[3]), Number(match[1]) - 1, Number(match[2])) / 86400000;
+  const todayNumber = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000;
+  return receiptDay < todayNumber - LEDGER_KEEP_DAYS;
+}
+
+function receiptIsStale(key, now) {
+  const prefix = LEDGER_PREFIXES.find((candidate) => key.startsWith(candidate));
+  const day = prefix ? key.slice(prefix.length).match(/^(\d{2}\/\d{2}\/\d{4})(?::|$)/) : null;
+  return Boolean(day) && dayKeyIsStale(day[1], now);
+}
+
 export function createDefaultGameState() {
   return {
     version: 1,
@@ -37,13 +56,14 @@ export function createDefaultGameState() {
   };
 }
 
-export function normalizeGameState(raw) {
+export function normalizeGameState(raw, { now } = {}) {
   const fallback = createDefaultGameState();
   const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const rawLedger = source.ledger && typeof source.ledger === 'object' && !Array.isArray(source.ledger) ? source.ledger : {};
   const ledger = Object.fromEntries(Object.entries(rawLedger)
     .filter(([key, value]) => typeof key === 'string' && key.length <= 180
       && LEDGER_PREFIXES.some((prefix) => key.startsWith(prefix))
+      && !receiptIsStale(key, now)
       && (value === true || (value && typeof value === 'object' && !Array.isArray(value))))
     .slice(-30000)
     .map(([key, value]) => {
@@ -92,7 +112,7 @@ function currentGameDayKey() {
 }
 
 export function ensureGameState() {
-  state.game = normalizeGameState(state.game);
+  state.game = normalizeGameState(state.game, { now: Date.now() });
   return state.game;
 }
 
@@ -253,7 +273,7 @@ export function onReinforcementMonetaryProgress(dayKey, earnings, goal, { silent
   ensureGameState();
   const claimed = [25, 50, 75, 100].filter((pct) => state.game.ledger[`money-hit:${dayKey}:${pct}`]);
   const progress = monetaryMilestones(earnings, goal, claimed);
-  if (!record) return progress;
+  if (!record || dayKeyIsStale(dayKey, Date.now())) return progress;
   progress.crossed.forEach((pct) => { state.game.ledger[`money-hit:${dayKey}:${pct}`] = true; });
   if (progress.crossed.length) {
     saveStateOnly({ pastDays: false });
