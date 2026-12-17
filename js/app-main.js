@@ -462,7 +462,7 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
         gapAnnotations: src.gapAnnotations && typeof src.gapAnnotations === 'object' ? src.gapAnnotations : {},
         dayNotes: src.dayNotes && typeof src.dayNotes === 'object' && !Array.isArray(src.dayNotes) ? src.dayNotes : {},
         dayInterruptions: src.dayInterruptions && typeof src.dayInterruptions === 'object' && !Array.isArray(src.dayInterruptions) ? src.dayInterruptions : {},
-        game: normalizeGameState(src.game),
+        game: normalizeGameState(src.game, { now: Date.now() }),
         activeDayKey: src.activeDayKey ? String(src.activeDayKey) : null,
         pendingLiveCallBackup: src.pendingLiveCallBackup && typeof src.pendingLiveCallBackup === 'object' && !Array.isArray(src.pendingLiveCallBackup)
           ? src.pendingLiveCallBackup
