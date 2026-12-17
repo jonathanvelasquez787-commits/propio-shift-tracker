@@ -155,6 +155,7 @@ import { acwMinutesForBlock } from './block-acw.js';
 
 import { activeAppKeys } from './sync.js';
 import { activeCallStore } from './call-store.js';
+import { activeEventStore, slimStateJson, patchStateMarker, markerOfStoredState, parseEventMarker, stateWithEvents } from './event-store.js';
 import { hasRoomForCalls, hasRoomToReplace } from './storage-room.js';
 import { CONNECTED_LIVE_GRACE_MIN, GAP_AUTO_OTHER_THRESHOLD_MIN, PAUSE_SLOT_MAX_DISTANCE_MIN, WEEKDAYS, WEEKDAY_JS_INDEX, baseDayConfigFor, buildPlannedSlots, callDateKeyFromValue, callDateToDate, callsForDay, computeCurrentAcwStart, currentShiftAccountingDayKey, cycleAnchorDate, dateAtTime, dateKey, dayConfigFor, dayEvents, dayGapRows, dayIsEffectivelyOff, dayPauseIntervals, dayPausesForSlotStats, dayShiftBounds, dayShiftSessions, dayWorkBounds, dayWorkSessions, defaultActiveDayKey, defaultDaySchedule, defaultWeeklySchedule, ensureBlockProductivityGoals, ensureWeeklySchedule, findPlannedSlotForActivePause, formatHHMM, gapClassification, gapKeyFor, getActiveDayKey, getDayNote, getEffectiveScheduleForDay, getGapAnnotation, getPropioBridgePlan, getShiftWindow, getWorkSessionStatus, manualGapPauseIntervals, mergeIntervals, mergeOverlappingPauseEntries, migrateDayConfigToBlocks, minutesToHHMM, overlapMinutesWithIntervals, pad, pauseAssignmentCache, pauseDurationExcludingCalls, pauseForSlot, previousCalendarDay, referenceDurationMinForActivePause, reinforcementScheduleIntervals, sameCallDay, startOfCycleWeek, subtractCallsFromPauseInterval, suggestGapLabel, toDateFromInputs, toMinutes, todayCallDateKey, weekStartKeyForDayKey, weekStartKeyFromDate, weekdayKeyForDayKey, workStartForConnection, configureBridgePlan } from './bridge-plan.js';
 export { WEEKDAYS, callDateKeyFromValue, callDateToDate, callsForDay, dayConfigFor, dayEvents, dayGapRows, dayIsEffectivelyOff, dayShiftBounds, defaultDaySchedule, ensureWeeklySchedule, formatHHMM, getActiveDayKey, getDayNote, getPropioBridgePlan, getWorkSessionStatus, mergeIntervals, minutesToHHMM, pad, previousCalendarDay, sameCallDay, startOfCycleWeek, toDateFromInputs, toMinutes, todayCallDateKey, weekStartKeyFromDate, weekdayKeyForDayKey } from './bridge-plan.js';
@@ -422,7 +423,25 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
       if (expectedAppOwner !== undefined && readMeta().userId !== expectedAppOwner) throw new Error('APP_OWNER_CHANGED');
     }
     verifyAppOwner();
+    // Turnos y pausas: con el almacén por mes en uso, localStorage guarda el state SIN events/pauseHistory y con el marcador
+    // de la última escritura confirmada; en memoria el state sigue completo. Sin almacén todo es como siempre.
+    // (typeof: algunas pruebas arman este archivo sin el módulo)
+    let eventMarker = null;
     setAppState(loadState());
+    const eventStoreInUse = typeof activeEventStore === 'function' ? activeEventStore() : null;
+    eventStoreInUse?.setHooks({
+      writeMarker: json => {
+        if (!localStorageRevision.isCurrent()) return;
+        eventMarker = parseEventMarker(json);
+        const next = patchStateMarker(localStorage.getItem(STORAGE_KEY), json);
+        if (next !== null) safeLocalStorageSet(STORAGE_KEY, next);
+      },
+      onFailure: () => {
+        storageSnapshotPending = true;
+        reportLocalPersistenceFailure('quota');
+        toast(STORAGE_QUOTA_TOAST);
+      },
+    });
     // Las llamadas se guardan en IndexedDB en segundo plano. Si un guardado falla se avisa como siempre y el
     // siguiente guardado reescribe todo. El marcador de localStorage solo se toca si ninguna otra pestaña lo cambió.
     const callStoreInUse = typeof activeCallStore === 'function' ? activeCallStore() : null;
@@ -489,14 +508,21 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
-        const merged = normalizeStateObject(parsed);
+        const eventStore = typeof activeEventStore === 'function' ? activeEventStore() : null;
+        if (eventStore) eventMarker = markerOfStoredState(parsed);
+        // Con el almacén, los turnos y pausas vienen de IndexedDB y no de localStorage.
+        const source = eventStore ? stateWithEvents(parsed, eventStore) : parsed;
+        const merged = normalizeStateObject(source);
         // Migración: los eventos y pausas guardados antes de que existiera el sistema de IDs no
         // tienen 'id'. Su botón de borrar comparaba contra '' y como ningún registro viejo tiene id
         // === '', el filtro no quitaba nada.
-        const hadMissingIds = (Array.isArray(parsed.events) && parsed.events.some(e => e && !e.id))
-          || (Array.isArray(parsed.pauseHistory) && parsed.pauseHistory.some(p => p && !p.id));
+        const hadMissingIds = (Array.isArray(source.events) && source.events.some(e => e && !e.id))
+          || (Array.isArray(source.pauseHistory) && source.pauseHistory.some(p => p && !p.id));
         if (hadMissingIds) {
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch {}
+          try {
+            localStorage.setItem(STORAGE_KEY, eventStore ? slimStateJson(merged, eventMarker) : JSON.stringify(merged));
+            eventStore?.stage({ events: merged.events, pauseHistory: merged.pauseHistory });
+          } catch {}
         }
         return merged;
       } catch {
@@ -1269,6 +1295,8 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
       }
       // Con IndexedDB las llamadas no pasan por localStorage: se anotan al final, solo lo que cambió.
       const callStore = typeof activeCallStore === 'function' ? activeCallStore() : null;
+      // Con el almacén de turnos y pausas, state sale de localStorage sin ellos y los meses que cambiaron se anotan al final.
+      const eventStore = typeof activeEventStore === 'function' ? activeEventStore() : null;
       const keys = [STORAGE_KEY, CALLS_KEY, SETTINGS_KEY];
       const previous = {};
       try {
@@ -1281,7 +1309,7 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
       }
 
       const next = {
-        [STORAGE_KEY]: JSON.stringify(state),
+        [STORAGE_KEY]: eventStore ? slimStateJson(state, eventMarker) : JSON.stringify(state),
         ...(callStore ? {} : { [CALLS_KEY]: JSON.stringify(calls) }),
         [SETTINGS_KEY]: JSON.stringify(settings),
       };
@@ -1299,6 +1327,7 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
       }
 
       if (ok && callStore) callStore.stage(calls);
+      if (ok && eventStore) eventStore.stage({ events: state.events, pauseHistory: state.pauseHistory });
       storageSnapshotPending = !ok;
       if (!ok) {
         // Restaura solo las claves escritas; no borres datos intactos si tampoco se pueden reescribir.
@@ -1317,7 +1346,9 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
       if (!canPersistLocalChanges()) return false;
       // Tras un fallo, cualquier guardado debe incluir también las llamadas y ajustes pendientes.
       if (storageSnapshotPending) return persistFullSnapshot();
-      const ok = safeLocalStorageSet(STORAGE_KEY, JSON.stringify(state));
+      const eventStore = typeof activeEventStore === 'function' ? activeEventStore() : null;
+      const ok = safeLocalStorageSet(STORAGE_KEY, eventStore ? slimStateJson(state, eventMarker) : JSON.stringify(state));
+      if (ok && eventStore) eventStore.stage({ events: state.events, pauseHistory: state.pauseHistory });
       if (!ok) { storageSnapshotPending = true; toast(STORAGE_QUOTA_TOAST); }
       reportLocalPersistenceFailure(ok ? null : 'quota');
       return ok;

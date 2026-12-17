@@ -46,6 +46,7 @@ import {
   deviceLabel,
 } from './sync.js';
 import { initCallStore } from './call-store.js';
+import { openEventStoreForState } from './event-store.js';
 import { initRecoveryStore } from './recovery-store.js';
 import { startSessionNote } from './session-note.js';
 import { resolveSessionGate, startSessionPause } from './session-switch.js';
@@ -715,6 +716,13 @@ async function boot() {
   await recoveryOpen;
   if (callStore.mode === 'broken') {
     fail(translateText('No se pudieron leer tus datos guardados. ') + 'CALL_STORE_UNAVAILABLE');
+    return;
+  }
+  // Turnos y pausas (state.events y state.pauseHistory) viven en IndexedDB, un registro por mes; también se abren ANTES
+  // de mirar cualquier dato local. Sin IndexedDB todo sigue dentro de state, como antes.
+  const eventStore = typeof openEventStoreForState === 'function' ? await openEventStoreForState({ key: APP_KEYS.state }) : { mode: 'legacy' };
+  if (eventStore.mode === 'broken') {
+    fail(translateText('No se pudieron leer tus datos guardados. ') + 'EVENT_STORE_UNAVAILABLE');
     return;
   }
 
