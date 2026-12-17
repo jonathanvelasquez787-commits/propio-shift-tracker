@@ -554,7 +554,8 @@ export function renderReportsDashboard() {
   // con las 3 tarjetas de "Objetivos del día" (comparadas contra tu meta)
   const kpi = reportsKpiData(dayKey);
   const day=reportDayAssessment({isOff:dayIsEffectivelyOff(dayKey),hasShift:!!dayShiftBounds(dayKey).start,callCount:kpi.callCount,productiveMin:kpi.productiveMin,goalMin:effectiveDailyGoal(dayKey).min});
-  const adherenceShown=day.kind==='nodata'?null:kpi.adherencePct;
+  const inventedAdherence=day.kind==='nodata'&&kpi.adherencePct!==null;
+  const adherenceShown=inventedAdherence?null:kpi.adherencePct;
   const notEvaluated=day.kind==='nodata'?translateText('Sin registros: meta sin evaluar'):day.kind==='off'?translateText('Día libre: meta sin evaluar'):null;
   const conclusion=document.getElementById('rptDayConclusion');
   if(conclusion){
@@ -600,7 +601,7 @@ export function renderReportsDashboard() {
         <div class="gh-goal-top"><span>Adherencia</span><b>${adherenceShown === null ? '—' : adherenceShown} <span>/ ${goalAdherence}%</span></b></div>
         <div class="rpt-goal-bar good"><div style="width:${adherencePct}%;"></div></div>
         <div class="gh-goal-foot">${notEvaluated ? '' : (kpi.adherencePct===null?translateText('Sin adherencia calculable para esta fecha'):kpi.adherencePct >= goalAdherence ? translateText('¡Meta alcanzada!') : ui`Faltan ${Math.max(0, goalAdherence - kpi.adherencePct)}%`)}</div>
-        ${day.kind === 'nodata' ? '' : deltaLine(kpi.adherenceDeltaPts, '%')}
+        ${inventedAdherence && Number.isFinite(kpi.adherenceDeltaPts) ? '' : deltaLine(kpi.adherenceDeltaPts, '%')}
       </div>
       <div class="rpt-goal-card gh-goal-card" style="margin-top:0;">
         <div class="gh-goal-top"><span>Ganancias</span><b>${money(kpi.earnings)} <span>/ ${money(goalUsd)}</span></b></div>
