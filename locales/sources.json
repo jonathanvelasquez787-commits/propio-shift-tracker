@@ -14412,6 +14412,13 @@
       "js/schedule.js"
     ]
   },
+  "s_edaf27eb": {
+    "source": "No hay espacio suficiente para importar. No se cambió nada.",
+    "files": [
+      "js/backup-recovery.js",
+      "js/mochi-import.js"
+    ]
+  },
   "s_edcfda5c": {
     "source": "Tu horario semanal, por defecto y por excepción",
     "files": [

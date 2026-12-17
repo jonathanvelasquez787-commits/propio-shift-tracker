@@ -129,27 +129,54 @@ export function confirmReplacement(context, kind, change, options = {}) {
   effects.push(translateText('El cambio se sincroniza con tu cuenta al reconectar. Antes se guarda una copia privada en este navegador, accesible desde Reiniciar → Copias recuperables.'));
   if (kind !== 'import') effects.push(translateText('El historial oficial de Propio no se borra; una sincronización posterior puede volver a incorporarlo.'));
   let settled = false;
-  context.appConfirm(translateText('Revisá el alcance. Podés cancelar sin cambiar nada.'), () => {
-    if (settled) return false;
-    settled = true;
+  // Los datos siguen siendo los que se revisaron y no hay una actividad a medias.
+  const stillSame = () => {
     const current = context.data();
     if (!account || context.account() !== account || current.state !== owner.state || current.settings !== owner.settings
       || replacementSignature(current) !== expected || !context.canPersistLocalChanges()) {
-      context.toast(translateText('Los datos cambiaron. Abrí de nuevo esta acción antes de confirmar.')); return false;
+      context.toast(translateText('Los datos cambiaron. Abrí de nuevo esta acción antes de confirmar.')); return null;
     }
     if (current.state.activeCall || current.state.activePause || current.state.pendingLiveCallBackup) {
-      context.toast(translateText('Terminá o descartá la actividad pendiente antes de reemplazar datos.')); return false;
+      context.toast(translateText('Terminá o descartá la actividad pendiente antes de reemplazar datos.')); return null;
     }
+    return current;
+  };
+  // Primero la copia de lo de ahora, después el cambio. Con IndexedDB la copia tarda un instante:
+  // el cambio espera a que quede escrita y se vuelve a comprobar que nada se movió.
+  const run = () => {
+    const current = stillSame();
+    if (!current) return false;
     const before = clone(current);
-    try { context.preserve(before, kind); }
+    const apply = () => {
+      try {
+        if (change() === false) throw Error('SAVE_REJECTED');
+      } catch {
+        context.restore(before);
+        context.toast(translateText('No se guardó el cambio. Tus datos anteriores se conservaron.')); return false;
+      }
+      return true;
+    };
+    let kept;
+    try { kept = context.preserve(before, kind); }
     catch (error) { context.toast(error.message || translateText('No se pudo conservar la copia anterior. No se cambiaron tus datos.')); return false; }
-    try {
-      if (change() === false) throw Error('SAVE_REJECTED');
-    } catch {
-      context.restore(before);
-      context.toast(translateText('No se guardó el cambio. Tus datos anteriores se conservaron.')); return false;
+    if (kept && typeof kept.then === 'function') {
+      return kept.then(() => (stillSame() ? apply() : false),
+        error => { context.toast(error.message || translateText('No se pudo conservar la copia anterior. No se cambiaron tus datos.')); return false; });
     }
-    return true;
+    return apply();
+  };
+  const noRoom = () => { context.toast(translateText('No hay espacio suficiente para importar. No se cambió nada.')); return false; };
+  context.appConfirm(translateText('Revisá el alcance. Podés cancelar sin cambiar nada.'), () => {
+    if (settled) return false;
+    settled = true;
+    // Al restaurar un respaldo: si no cabe, se avisa ANTES de tocar nada.
+    if (kind === 'import' && typeof context.room === 'function') {
+      let enough = true;
+      try { enough = context.room(incoming, context.data()); } catch { enough = true; }
+      if (enough && typeof enough.then === 'function') return enough.then(ok => (ok === false ? noRoom() : run()), () => run());
+      if (enough === false) return noRoom();
+    }
+    return run();
   });
   const heading = document.getElementById('confirmModalTitle');
   if (heading) heading.textContent = kind === 'day' ? translateText('Reiniciar día') : kind === 'reset' ? translateText('Reiniciar todos los datos') : translateText('Restaurar respaldo');
@@ -190,15 +217,17 @@ export function importBackupFile(context, file, maxBytes) {
   reader.readAsText(file);
 }
 
-export function openSnapshotRecovery(context) {
+export async function openSnapshotRecovery(context) {
   const { ui, translateText, escapeHtml } = context;
-  const account = context.account(), copies = context.copies().slice().reverse();
+  const account = context.account(), copies = (await context.copies()).slice().reverse();
   if (!copies.length) return context.toast(translateText('Todavía no hay copias recuperables para tu cuenta en este navegador.'));
-  context.appConfirm(translateText('Elegí una copia para revisar antes de restaurar. Se reemplazará el conjunto completo, no solo el día borrado.'), () => {
+  if (context.account() !== account) return;
+  context.appConfirm(translateText('Elegí una copia para revisar antes de restaurar. Se reemplazará el conjunto completo, no solo el día borrado.'), async () => {
     if (context.account() !== account || !context.canPersistLocalChanges()) return false;
     const id = document.getElementById('snapshotRecoverySelect')?.value;
-    const copy = context.copies().find(item => item.id === id);
-    if (!copy || !validateImportPayload(copy.snapshot, translateText, context.validFinanceSettings).ok) return false;
+    // La lista trae solo cabeceras; el paquete completo se pide de a una copia.
+    const copy = await context.copy(id);
+    if (!copy || context.account() !== account || !validateImportPayload(copy.snapshot, translateText, context.validFinanceSettings).ok) return false;
     confirmReplacement(context, 'import', () => {
       if (context.applyImportedPayload(clone(copy.snapshot)) === false) return false;
       context.toast(translateText('Copia recuperada. También se conservó lo que tenías antes de restaurar.')); return true;
@@ -210,6 +239,6 @@ export function openSnapshotRecovery(context) {
   const details = document.getElementById('confirmModalDetails');
   if (details) details.innerHTML = ui`<label class="note" for="snapshotRecoverySelect">Copia guardada en este navegador</label><select id="snapshotRecoverySelect" style="width:100%;max-width:100%;margin:8px 0 14px;">${copies.map(copy => {
     const date = new Date(copy.createdAt);
-    return `<option value="${escapeHtml(copy.id)}">${escapeHtml(`${context.fmtDate(date)} ${context.fmtTime(date)} · ${snapshotCounts(copy.snapshot)[0]}`)} ${escapeHtml(translateText('llamadas'))}</option>`;
+    return `<option value="${escapeHtml(copy.id)}">${escapeHtml(`${context.fmtDate(date)} ${context.fmtTime(date)} · ${copy.counts?.calls ?? snapshotCounts(copy.snapshot)[0]}`)} ${escapeHtml(translateText('llamadas'))}</option>`;
   }).join('')}</select><p class="alert-hint">Estas copias son locales, privadas de tu cuenta y no sustituyen un respaldo JSON descargado. Borrar los datos del navegador también las elimina.</p>`;
 }

@@ -131,6 +131,14 @@ export function initMochiImport(doc, api) {
     importBtn.textContent = translateText('Importando…');
     // Con miles de filas importar tarda un momento: se deja pintar el aviso antes.
     await new Promise(resolve => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => setTimeout(resolve, 0)) : setTimeout(resolve, 0)));
+    // Si no hay espacio se avisa ANTES de empezar y no se cambia nada (el archivo sigue en la vista previa).
+    let enough = true;
+    try { if (api.room) enough = (await api.room(rows)) !== false; } catch { enough = true; }
+    if (!enough) {
+      api.toast(translateText('No hay espacio suficiente para importar. No se cambió nada.'));
+      busy = false; importBtn.textContent = label; importBtn.disabled = false; cancelBtn.disabled = false;
+      return;
+    }
     let result;
     try { result = api.commit(rows); } catch { result = false; }
     busy = false;
