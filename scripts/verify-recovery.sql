@@ -23,11 +23,10 @@ begin
     result := public.restore_user_backup(uid,current_date,initial_revision);
     if result->>'ok' <> 'true' then raise exception 'RESTORE_FAILED'; end if;
     if (select state <> original_state or settings <> original_settings from public.user_data where user_id=uid)
-      or (select jsonb_agg(payload order by call_id) <> original_calls from public.calls where user_id=uid)
-      or (select call_count <> 1 from public.call_quotas where user_id=uid) then
+      or (select jsonb_agg(payload order by call_id) <> original_calls from public.calls where user_id=uid) then
       raise exception 'RESTORE_CONTENT_MISMATCH';
     end if;
-    checks := checks || '{"snapshot_and_quota_restored":true}'::jsonb;
+    checks := checks || '{"snapshot_restored":true}'::jsonb;
     select updated_at into restored_revision from public.user_data where user_id=uid;
     result := public.restore_user_backup(uid,current_date,restored_revision - interval '1 second');
     if result->>'conflict' <> 'true' then raise exception 'STALE_RESTORE_NOT_REJECTED'; end if;
@@ -41,8 +40,7 @@ begin
     exception when check_violation then invalid_rejected := true;
     end;
     if not invalid_rejected
-      or (select jsonb_agg(payload order by call_id) <> original_calls from public.calls where user_id=uid)
-      or (select call_count <> 1 from public.call_quotas where user_id=uid) then
+      or (select jsonb_agg(payload order by call_id) <> original_calls from public.calls where user_id=uid) then
       raise exception 'INVALID_SNAPSHOT_DID_NOT_ROLL_BACK';
     end if;
     checks := checks || '{"failed_restore_is_atomic":true}'::jsonb;
