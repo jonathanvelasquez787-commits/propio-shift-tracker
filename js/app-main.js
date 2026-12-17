@@ -15,7 +15,7 @@ import { markGoalMet, keepGoalCelebration } from './goal-celebration.js';
 import { settingsWithinBudget, reportLocalPersistenceFailure, readMeta, jsonbBytes, preserveRecoveryCopy, listRecoveryCopies } from './sync.js';
 // Boot importa este módulo solo después de verificar la sesión e hidratar sus datos.
 
-import { FINANCE_CATEGORIES, FINANCE_CUSTOM_CATEGORY_PALETTE, financeRowIsMeta, renderFinanceSection, renderFinancePreview, financeGastosSummary, setFinanceTab, syncFinanceRowTargetFields, financeConvertedInline, financeConvertedNote, financeSwapPriority, financeFindRow, financeApplySignedAmount, reviewFinanceAction, financeToggleManualPaid, financeDeleteRow, openFinanceRowModal, saveFinanceRowModal, selectFinanceCategoryChip, openFinanceNewCatPanel, closeFinanceNewCatPanel, createFinanceCategory, financeDeleteCategory, updateFinanceTotalsScrollHint, financeRunAutoFillCascade, configureFinanceContext, openFinanceSpentModal, saveFinanceSpentModal, updateFinanceSpentPreview, financeUndoSpentOutside, financePreviewRowView } from './finance.js';
+import { FINANCE_CATEGORIES, FINANCE_CUSTOM_CATEGORY_PALETTE, financeRowIsMeta, renderFinanceSection, renderFinancePreview, financeGastosSummary, setFinanceTab, syncFinanceRowTargetFields, financeConvertedInline, financeConvertedNote, financeSwapPriority, financeFindRow, financeApplySignedAmount, reviewFinanceAction, financeToggleManualPaid, financeDeleteRow, openFinanceRowModal, saveFinanceRowModal, selectFinanceCategoryChip, openFinanceNewCatPanel, closeFinanceNewCatPanel, createFinanceCategory, financeDeleteCategory, updateFinanceTotalsScrollHint, financeRunAutoFillCascade, configureFinanceContext, openFinanceSpentModal, saveFinanceSpentModal, updateFinanceSpentPreview, financeUndoSpentOutside, financeClearSpentOutside, financePreviewRowView } from './finance.js';
 import { configureCallCelebration } from './call-celebration.js';
 
 import {
@@ -7961,6 +7961,7 @@ export function render() {
       if (deleteBtn) { financeDeleteRow(deleteBtn.getAttribute('data-fin-cat'), deleteBtn.getAttribute('data-fin-delete')); return; }
       if (e.target.closest('#financeSpentBtn')) { openFinanceSpentModal(); return; }
       if (e.target.closest('#financeSpentUndoBtn')) { financeUndoSpentOutside(); return; }
+      if (e.target.closest('#financeSpentClearBtn')) { financeClearSpentOutside(); return; }
       if (e.target.closest('#addFinanceGastoBtn')) { openFinanceRowModal('gasto'); return; }
       if (e.target.closest('#addFinanceMetaBtn')) { openFinanceRowModal('meta'); return; }
     });

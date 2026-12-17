@@ -3609,6 +3609,7 @@ html:root .fin-spent-line[hidden]{display:none}
 html:root .fin-spent-line strong{color:var(--text);font-weight:800}
 html:root .fin-spent-undo{margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
 html:root .fin-spent-sep{margin:0 3px}
+html:root .fin-spent-actions{white-space:nowrap}
 html:root:not(.theme-dark) .fin-spent-btn{color:var(--accent-blue-2)}
 html:root[data-palette]:not([data-palette="original"]) .fin-spent-btn{color:var(--cyan)}
 @media (min-width:761px){

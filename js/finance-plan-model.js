@@ -52,7 +52,8 @@ export function validFinanceSpent(record) {
   return record && typeof record === 'object' && !Array.isArray(record)
     && typeof record.id === 'string' && !!record.id.trim()
     && typeof record.usd === 'number' && Number.isFinite(record.usd) && record.usd > 0 && record.usd <= 1e9
-    && typeof record.at === 'string' && Number.isFinite(Date.parse(record.at));
+    && typeof record.at === 'string' && Number.isFinite(Date.parse(record.at))
+    && (record.cleared === undefined || typeof record.cleared === 'boolean');
 }
 
 export function financePaymentRows(records, month, rowId = null) {
