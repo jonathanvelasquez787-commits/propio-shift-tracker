@@ -15,6 +15,7 @@ import { applySavedColors } from './appearance-colors.js';
 import { DATA_SCHEMA_VERSION, SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { normalizeLanguage, saveLanguagePreference, readPendingLoginLanguage, clearPendingLoginLanguage } from './language-preference.js';
 import { activeCallStore, callStoreBroken } from './call-store.js';
+import { activeRecoveryStore, countsOf } from './recovery-store.js';
 
 export const APP_KEYS = {
   state: 'propio_shift_tracker_state_es_v4',
@@ -22,7 +23,7 @@ export const APP_KEYS = {
   settings: 'propio_shift_tracker_settings_es_v1',
 };
 const META_KEY = 'propio_sync_meta_v1';
-const RECOVERY_KEY = 'propio_recovery_copies_v1';
+export const RECOVERY_KEY = 'propio_recovery_copies_v1';
 const DEBOUNCE_MS = 250;
 const MAX_WAIT_MS = 1500; // Bound continuous editing without uploading each keystroke.
 
@@ -181,37 +182,147 @@ export function readLocalSnapshot() {
 
 // Private local copies are shown only to their owner after sign-in. If there
 // is no room for a backup, never destroy the source to make room for it.
+//
+// Las copias viven en IndexedDB (recovery-store.js, sin tope de tamaño): ahí las funciones devuelven
+// una promesa y listRecoveryCopies da solo las cabeceras (id, fecha, motivo, conteos); el paquete
+// completo se pide con getRecoveryCopy. Sin IndexedDB todo sigue en localStorage y es síncrono.
+// Quien llama usa `await`, que sirve con las dos formas.
+// Protegida con typeof: algunas pruebas cargan este archivo sin sus imports.
+function recoveryStoreNow() { return typeof activeRecoveryStore === 'function' ? activeRecoveryStore() : null; }
+const isPromise = value => Boolean(value) && typeof value.then === 'function';
+
 function recoveryCopies() {
   const value = parseKey(RECOVERY_KEY, []);
   return (Array.isArray(value) ? value : []).filter(copy => copy?.userId && copy?.snapshot);
 }
 
+function noRoomForCopy(cause) {
+  const error = new Error(translateText('No hay espacio para conservar la copia anterior. Exporta tu JSON antes de reemplazar datos o cambiar de cuenta.'));
+  error.cause = cause;
+  return error;
+}
+
+function hashText(text) {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ code, 2654435761);
+    h2 = Math.imul(h2 ^ code, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+
+// Huella del paquete: dos copias iguales dan la misma. Sirve para no cargar copias pesadas al comparar.
+function snapshotFingerprint(snapshot) {
+  try {
+    return hashText(`${stableJson((snapshot && snapshot.state) ?? {})}|${stableJson(canonicalCalls((snapshot && snapshot.calls) ?? []))}|${stableJson((snapshot && snapshot.settings) ?? {})}`);
+  } catch {
+    return null;
+  }
+}
+
+function preserveInStore(store, userId, snapshot, reason, meta) {
+  // Lo que depende de ESTE momento se congela antes de esperar nada: si la app cambia mientras se escribe, la copia no cambia.
+  const json = JSON.stringify(snapshot);
+  const fingerprint = snapshotFingerprint(snapshot);
+  const copy = { id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, userId,
+    createdAt: new Date().toISOString(), reason, meta: { ...meta, userId } };
+  return (async () => {
+    try {
+      for (const head of await store.heads(userId)) {
+        if (head.reason !== reason || !fingerprint || head.fingerprint !== fingerprint) continue;
+        const stored = await store.get(head.id);
+        if (stored && sameSnapshot(stored.snapshot, snapshot)) return head.id;
+      }
+      await store.put({ ...copy, counts: countsOf(snapshot), fingerprint, json });
+      return copy.id;
+    } catch (cause) {
+      throw noRoomForCopy(cause);
+    }
+  })();
+}
+
 export function preserveRecoveryCopy(userId, snapshot = readLocalSnapshot(), reason = 'conflict-local', meta = readMeta()) {
   if (!userId) throw new Error('RECOVERY_OWNER_REQUIRED');
+  const store = recoveryStoreNow();
+  if (store) return preserveInStore(store, userId, snapshot, reason, meta);
   const copies = recoveryCopies();
   const duplicate = copies.find(copy => copy.userId === userId && copy.reason === reason && sameSnapshot(copy.snapshot, snapshot));
   if (duplicate) return duplicate.id;
   const copy = { id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, userId,
     createdAt: new Date().toISOString(), reason, snapshot, meta: { ...meta, userId } };
   try { window.localStorage.setItem(RECOVERY_KEY, JSON.stringify([...copies, copy])); }
-  catch (cause) {
-    const error = new Error(translateText('No hay espacio para conservar la copia anterior. Exporta tu JSON antes de reemplazar datos o cambiar de cuenta.'));
-    error.cause = cause;
-    throw error;
-  }
+  catch (cause) { throw noRoomForCopy(cause); }
   return copy.id;
 }
 
+// Guarda lo que hay ahora antes de reemplazarlo. Con el almacén grande devuelve una promesa que además
+// vuelve a copiar si algo cambió mientras se escribía; sin él todo es síncrono y no devuelve nada.
+function keepLocalBeforeReplace(userId, reason, meta) {
+  const first = readLocalSnapshot();
+  const kept = preserveRecoveryCopy(userId, first, reason, meta);
+  if (!isPromise(kept)) return undefined;
+  return kept.then(async () => {
+    let saved = first;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const now = readLocalSnapshot();
+      if (sameSnapshot(now, saved)) return;
+      await preserveRecoveryCopy(userId, now, reason, meta);
+      saved = now;
+    }
+  });
+}
+
+// Cabeceras (id, createdAt, reason, meta, counts) de las copias de una cuenta, de la más vieja a la más nueva.
+// En localStorage son las copias completas.
 export function listRecoveryCopies(userId) {
   if (authenticatedUserId !== undefined && authenticatedUserId !== userId) return [];
+  const store = recoveryStoreNow();
+  if (store) return store.heads(userId);
   return recoveryCopies().filter(copy => copy.userId === userId);
 }
 
+// La copia completa, con su `snapshot`.
+export function getRecoveryCopy(id, userId) {
+  if (authenticatedUserId !== undefined && authenticatedUserId !== userId) return null;
+  const store = recoveryStoreNow();
+  if (store) return store.get(id).then(copy => (copy && copy.userId === userId ? copy : null));
+  return recoveryCopies().find(copy => copy.id === id && copy.userId === userId) || null;
+}
+
+// Texto corto de lo que trae una copia (llamadas y acciones), con cabecera o con copia completa.
+export function describeRecoveryCopy(copy) {
+  const counts = copy?.counts || countsOf(copy?.snapshot);
+  return describeCounts(counts.calls, counts.events);
+}
+
 export function forgetRecoveryCopies(userId) {
+  const store = recoveryStoreNow();
+  if (store) return store.forget(userId);
   window.localStorage.setItem(RECOVERY_KEY, JSON.stringify(recoveryCopies().filter(copy => copy.userId !== userId)));
 }
 
+function retagRecoveryCopies(userId, from, to) {
+  const store = recoveryStoreNow();
+  if (store) return store.retag(userId, from, to);
+  window.localStorage.setItem(RECOVERY_KEY, JSON.stringify(recoveryCopies().map(copy =>
+    copy.userId === userId && copy.reason === from ? { ...copy, reason: to } : copy)));
+}
+
+async function restoreFromStore(id, userId) {
+  const copy = await getRecoveryCopy(id, userId);
+  if (!copy || readMeta().userId !== userId) throw new Error('RECOVERY_NOT_AVAILABLE');
+  await preserveRecoveryCopy(userId, readLocalSnapshot(), 'before-restore');
+  const before = window.localStorage.getItem(META_KEY);
+  writeMeta({ dirty: true }, { required: true });
+  try { await writeLocalSnapshot(copy.snapshot); }
+  catch (error) { restoreRawKey(META_KEY, before); throw error; }
+}
+
 export function restoreRecoveryCopy(id, userId) {
+  if (recoveryStoreNow()) return restoreFromStore(id, userId);
   const copy = listRecoveryCopies(userId).find(item => item.id === id);
   if (!copy || readMeta().userId !== userId) throw new Error('RECOVERY_NOT_AVAILABLE');
   preserveRecoveryCopy(userId, readLocalSnapshot(), 'before-restore');
@@ -269,14 +380,18 @@ export function localHasData() {
   return Boolean(hasCalls || hasState || hasSettings);
 }
 
+function describeCounts(calls, events) {
+  const parts = [ui`${calls} llamada${calls === 1 ? '' : 's'}`];
+  if (events) parts.push(events === 1 ? ui`${events} acción registrada` : ui`${events} acciones registradas`);
+  return parts.join(' · ');
+}
+
 export function describeSnapshot(snap) {
   const calls = Array.isArray(snap && snap.calls) ? snap.calls.length : 0;
   const events = Array.isArray(snap && snap.state && snap.state.events)
     ? snap.state.events.length
     : 0;
-  const parts = [ui`${calls} llamada${calls === 1 ? '' : 's'}`];
-  if (events) parts.push(events === 1 ? ui`${events} acción registrada` : ui`${events} acciones registradas`);
-  return parts.join(' · ');
+  return describeCounts(calls, events);
 }
 
 // Postgres guarda jsonb con las claves reordenadas, así que un JSON.stringify
@@ -875,18 +990,18 @@ export const BOOT = {
 export async function resolveBoot(userId) {
   retireLegacyQaStorage();
   if (readMeta().userId !== userId || !localHasData()) {
-    const pending = listRecoveryCopies(userId).filter(copy => copy.reason === 'account-switch').at(-1);
+    const pendingHead = (await listRecoveryCopies(userId)).filter(copy => copy.reason === 'account-switch').at(-1);
+    const pending = pendingHead ? await getRecoveryCopy(pendingHead.id, userId) : null;
     if (pending) {
       const current = readMeta();
       if (current.userId && current.userId !== userId && current.dirty && localHasData())
-        preserveRecoveryCopy(current.userId, readLocalSnapshot(), 'account-switch', current);
+        await preserveRecoveryCopy(current.userId, readLocalSnapshot(), 'account-switch', current);
       const previousMeta = window.localStorage.getItem(META_KEY);
       writeMeta({ ...pending.meta, userId, dirty: true }, { required: true });
       try { await writeLocalSnapshot(pending.snapshot); }
       catch (error) { restoreRawKey(META_KEY, previousMeta); throw error; }
       syncEpoch++;
-      window.localStorage.setItem(RECOVERY_KEY, JSON.stringify(recoveryCopies().map(copy =>
-        copy.userId === userId && copy.reason === 'account-switch' ? { ...copy, reason: 'recovered-account' } : copy)));
+      await retagRecoveryCopies(userId, 'account-switch', 'recovered-account');
     }
   }
   const offlineMeta = readMeta();
@@ -965,8 +1080,14 @@ function isEmptyCloud(cloud) {
 export function adoptCloud(cloud, userId) {
   const meta = readMeta();
   if (meta.dirty && meta.userId === userId && !sameSnapshot(readLocalSnapshot(), cloud)) {
-    preserveRecoveryCopy(userId);
+    const kept = keepLocalBeforeReplace(userId, 'conflict-local', meta);
+    // Con el almacén grande la copia se escribe primero y solo entonces se reemplaza lo local.
+    if (kept) return kept.then(() => adoptCloudNow(cloud, userId));
   }
+  return adoptCloudNow(cloud, userId);
+}
+
+function adoptCloudNow(cloud, userId) {
   const previousMeta = window.localStorage.getItem(META_KEY);
   writeMeta({ userId, lastSyncedUpdatedAt: cloud.updated_at, dirty: false }, { required: true });
   const finish = () => {
@@ -1007,8 +1128,13 @@ export function adoptLocal(userId, cloud) {
 export function resetForUser(userId) {
   const meta = readMeta();
   if (userId && meta.userId && meta.userId !== userId && meta.dirty && localHasData()) {
-    preserveRecoveryCopy(meta.userId, readLocalSnapshot(), 'account-switch', meta);
+    const kept = keepLocalBeforeReplace(meta.userId, 'account-switch', meta);
+    if (kept) return kept.then(() => resetForUserNow(userId));
   }
+  return resetForUserNow(userId);
+}
+
+function resetForUserNow(userId) {
   syncEpoch++;
   cloudCallHashes = new Map();
   cloudCallOwner = null;
@@ -1060,7 +1186,7 @@ export async function yieldToCloud(userId, { canApply = () => true } = {}) {
   try {
     const cloud = await fetchCloud(userId);
     if (!canApply()) return false;
-    if (cloud && !isEmptyCloud(cloud)) adoptCloud(cloud, userId);
+    if (cloud && !isEmptyCloud(cloud)) await adoptCloud(cloud, userId);
     return true;
   } catch { return false; }
 }

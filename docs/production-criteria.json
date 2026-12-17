@@ -3156,6 +3156,62 @@
           ]
         }
       ]
+    },
+    {
+      "id": "almacen-copias",
+      "area": "Copias recuperables en IndexedDB (sin el tope de 5 MB de localStorage)",
+      "acceptance": "Las copias recuperables viven en IndexedDB sin tope de tamaño ni de cantidad y nunca se borra ninguna salvo al eliminar la cuenta; las que estaban en localStorage pasan en una transacción, se releen una por una y solo entonces se quita la clave vieja (si algo no coincide o no hay espacio todo queda en localStorage); la lista trae solo cabeceras y el paquete se pide de a una copia; la copia se congela al pedirla y la misma copia no se duplica; si no se puede guardar la copia no se reemplaza nada; sin IndexedDB todo sigue en localStorage y síncrono.",
+      "sources": [
+        "js/recovery-store.js"
+      ],
+      "tests": [
+        {
+          "file": "tests/almacen-copias.test.mjs",
+          "namedCases": [
+            "sin IndexedDB las copias siguen en localStorage como antes",
+            "al abrir la primera vez las copias de localStorage pasan a IndexedDB sin perder ninguna",
+            "si la copia releída no coincide la migración se cancela y localStorage queda intacto",
+            "si IndexedDB no tiene espacio al migrar, las copias siguen en localStorage",
+            "una copia grande entra sin tope y no se borra ninguna",
+            "guardar la misma copia dos veces con el mismo motivo no la duplica",
+            "la copia queda congelada al pedirla aunque los datos cambien mientras se escribe",
+            "si IndexedDB no tiene espacio avisa con el mensaje de siempre y no guarda nada",
+            "las copias de otra cuenta no se ven ni se piden y forget solo quita las de esa cuenta",
+            "restaurar una copia guarda antes lo de ahora y devuelve el paquete elegido",
+            "adoptCloud espera a que la copia de lo local quede escrita antes de reemplazarlo",
+            "adoptCloud no reemplaza lo local si la copia no se pudo guardar",
+            "resetForUser guarda lo de la otra cuenta antes de borrarlo y resolveBoot lo devuelve a su dueño",
+            "sin almacén de copias adoptCloud y resetForUser siguen siendo síncronos"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "espacio-importar",
+      "area": "Aviso de espacio antes de importar",
+      "acceptance": "Antes de importar el CSV de Mochi o de restaurar un respaldo se mide el espacio de localStorage (escribiendo una clave temporal) y de IndexedDB (navigator.storage.estimate); si no cabe se avisa «No hay espacio suficiente para importar. No se cambió nada.» (también en inglés) y no se copia ni se cambia nada; lo que el navegador no sabe medir no bloquea; al restaurar, el cambio espera a que la copia previa quede escrita y se vuelve a comprobar que nada se movió.",
+      "sources": [
+        "js/storage-room.js"
+      ],
+      "tests": [
+        {
+          "file": "tests/espacio-importar.test.mjs",
+          "namedCases": [
+            "sin espacio en localStorage o en el disco se avisa antes de importar y no se cambia nada",
+            "lo que el navegador no sabe medir no bloquea y un error raro tampoco",
+            "las cuentas de espacio cuentan las llamadas en IndexedDB o en localStorage",
+            "el CSV de Mochi no empieza si no hay espacio: avisa, no guarda y deja la vista previa",
+            "el CSV de Mochi con espacio, o sin poder medirlo, importa como siempre",
+            "restaurar un respaldo sin espacio avisa antes de copiar o cambiar nada",
+            "restaurar un respaldo con la copia asíncrona espera a que se guarde antes de cambiar",
+            "si la copia asíncrona falla no se cambia nada y se dice por qué",
+            "si los datos cambian mientras se guarda la copia no se reemplaza nada",
+            "sin medidor de espacio restaurar y reiniciar siguen siendo síncronos",
+            "el aviso de espacio está en español e inglés y lo usan el Importar de Mochi y la restauración",
+            "hasRoomForCalls mide con las cuentas de las llamadas nuevas"
+          ]
+        }
+      ]
     }
   ],
   "limits": [

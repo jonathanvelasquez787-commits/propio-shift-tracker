@@ -12,7 +12,7 @@ import { portalRecordsText } from './propio-history-records.js';
 import { callFeedbackSilenced, withBridgeCallFeedback, withSilentCallFeedback } from './call-feedback.js';
 import { preserveCallRecords, compareCallRecords, acwCallRecord, latestCompletedCall } from './call-records.js';
 import { markGoalMet, keepGoalCelebration } from './goal-celebration.js';
-import { settingsWithinBudget, reportLocalPersistenceFailure, readMeta, jsonbBytes, preserveRecoveryCopy, listRecoveryCopies } from './sync.js';
+import { settingsWithinBudget, reportLocalPersistenceFailure, readMeta, jsonbBytes, preserveRecoveryCopy, listRecoveryCopies, getRecoveryCopy } from './sync.js';
 // Boot importa este módulo solo después de verificar la sesión e hidratar sus datos.
 
 import { FINANCE_CATEGORIES, FINANCE_CUSTOM_CATEGORY_PALETTE, financeRowIsMeta, renderFinanceSection, renderFinancePreview, financeGastosSummary, setFinanceTab, syncFinanceRowTargetFields, financeConvertedInline, financeConvertedNote, financeSwapPriority, financeFindRow, financeApplySignedAmount, reviewFinanceAction, financeToggleManualPaid, financeDeleteRow, openFinanceRowModal, saveFinanceRowModal, selectFinanceCategoryChip, openFinanceNewCatPanel, closeFinanceNewCatPanel, createFinanceCategory, financeDeleteCategory, updateFinanceTotalsScrollHint, financeRunAutoFillCascade, configureFinanceContext, openFinanceSpentModal, saveFinanceSpentModal, updateFinanceSpentPreview, financeUndoSpentOutside, financeClearSpentOutside, financePreviewRowView } from './finance.js';
@@ -155,6 +155,7 @@ import { acwMinutesForBlock } from './block-acw.js';
 
 import { activeAppKeys } from './sync.js';
 import { activeCallStore } from './call-store.js';
+import { hasRoomForCalls, hasRoomToReplace } from './storage-room.js';
 import { CONNECTED_LIVE_GRACE_MIN, GAP_AUTO_OTHER_THRESHOLD_MIN, PAUSE_SLOT_MAX_DISTANCE_MIN, WEEKDAYS, WEEKDAY_JS_INDEX, baseDayConfigFor, buildPlannedSlots, callDateKeyFromValue, callDateToDate, callsForDay, computeCurrentAcwStart, currentShiftAccountingDayKey, cycleAnchorDate, dateAtTime, dateKey, dayConfigFor, dayEvents, dayGapRows, dayIsEffectivelyOff, dayPauseIntervals, dayPausesForSlotStats, dayShiftBounds, dayShiftSessions, dayWorkBounds, dayWorkSessions, defaultActiveDayKey, defaultDaySchedule, defaultWeeklySchedule, ensureBlockProductivityGoals, ensureWeeklySchedule, findPlannedSlotForActivePause, formatHHMM, gapClassification, gapKeyFor, getActiveDayKey, getDayNote, getEffectiveScheduleForDay, getGapAnnotation, getPropioBridgePlan, getShiftWindow, getWorkSessionStatus, manualGapPauseIntervals, mergeIntervals, mergeOverlappingPauseEntries, migrateDayConfigToBlocks, minutesToHHMM, overlapMinutesWithIntervals, pad, pauseAssignmentCache, pauseDurationExcludingCalls, pauseForSlot, previousCalendarDay, referenceDurationMinForActivePause, reinforcementScheduleIntervals, sameCallDay, startOfCycleWeek, subtractCallsFromPauseInterval, suggestGapLabel, toDateFromInputs, toMinutes, todayCallDateKey, weekStartKeyForDayKey, weekStartKeyFromDate, weekdayKeyForDayKey, workStartForConnection, configureBridgePlan } from './bridge-plan.js';
 export { WEEKDAYS, callDateKeyFromValue, callDateToDate, callsForDay, dayConfigFor, dayEvents, dayGapRows, dayIsEffectivelyOff, dayShiftBounds, defaultDaySchedule, ensureWeeklySchedule, formatHHMM, getActiveDayKey, getDayNote, getPropioBridgePlan, getWorkSessionStatus, mergeIntervals, minutesToHHMM, pad, previousCalendarDay, sameCallDay, startOfCycleWeek, toDateFromInputs, toMinutes, todayCallDateKey, weekStartKeyFromDate, weekdayKeyForDayKey } from './bridge-plan.js';
 import { disorderBreakdown, carryDebtMin, breakOverrunMinute, cleanOrderReason, orderSummary, sanitizeOrderTope, favorMinutes, dayOrderStatus, walkStreak, rewardProgress } from './orden-model.js';
@@ -4749,6 +4750,9 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       return saveAll();
     }
 
+    // Las llamadas ya viven en IndexedDB (y no en localStorage) cuando hay almacén de llamadas.
+    const callsInIndexedDb = () => Boolean(typeof activeCallStore === 'function' && activeCallStore());
+
     async function useSnapshotTools(action, ...args) {
       const owner = state, preferences = settings, account = readMeta().userId;
       const view = await loadDetailViews({ retry: true });
@@ -4758,7 +4762,9 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
         restore: previous => { setAppState(previous.state); setAppCalls(previous.calls); setAppSettings(previous.settings); applyTheme(); render(); },
         preserve: (snapshot, kind) => preserveRecoveryCopy(readMeta().userId, snapshot, `before-${kind}`),
         scheduleContractsLocked: () => hasActiveContracts(settings, todayCallDateKey()),
-        copies: () => listRecoveryCopies(readMeta().userId), appConfirm, canPersistLocalChanges, applyImportedPayload, render, toast }, ...args);
+        copies: () => listRecoveryCopies(readMeta().userId), copy: id => getRecoveryCopy(id, readMeta().userId),
+        room: (incoming, current) => hasRoomToReplace(incoming, current, { callsInLocalStorage: !callsInIndexedDb() }),
+        appConfirm, canPersistLocalChanges, applyImportedPayload, render, toast }, ...args);
     }
 
     function handleImportJsonFile(e) {
@@ -7543,6 +7549,7 @@ export function render() {
       parse: text => parseMochiCsv(text, { toDateFromInputs, callDedupeKey, makeLocalId, maxDurationMin: MAX_CALL_DURATION_MIN }),
       plan: rows => importCalls('', { prepared: rows, dryRun: true }),
       commit: rows => importCalls('', { prepared: rows }),
+      room: rows => hasRoomForCalls(rows, { callsInLocalStorage: !callsInIndexedDb() }),
       money: amount => `${money(amount)}${convertedAmountText(amount) ? ` (${convertedAmountText(amount)})` : ''}`,
       toast,
     });

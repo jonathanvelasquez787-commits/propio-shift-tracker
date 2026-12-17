@@ -25,6 +25,8 @@ import {
   readMeta,
   getLocalPersistenceFailure,
   describeSnapshot,
+  describeRecoveryCopy,
+  RECOVERY_KEY,
   APP_KEYS,
   readLocalSnapshot,
   sameSnapshot,
@@ -44,6 +46,7 @@ import {
   deviceLabel,
 } from './sync.js';
 import { initCallStore } from './call-store.js';
+import { initRecoveryStore } from './recovery-store.js';
 import { startSessionNote } from './session-note.js';
 import { resolveSessionGate, startSessionPause } from './session-switch.js';
 
@@ -256,7 +259,7 @@ function injectAccountPanel(profile, email) {
       const result = await pushSnapshot();
       if (!current()) { window.location.replace('/'); return; }
       if (!result.ok || result.pending || readMeta().dirty) {
-        try { preserveRecoveryCopy(meta.userId, readLocalSnapshot(), 'account-switch'); }
+        try { await preserveRecoveryCopy(meta.userId, readLocalSnapshot(), 'account-switch'); }
         catch (error) {
           setSyncStatus('error', error.message);
           if (typeof window.toast === 'function') window.toast(error.message);
@@ -274,8 +277,10 @@ function injectAccountPanel(profile, email) {
   });
 }
 
-function injectRecoveryCopies(userId) {
-  const copies = listRecoveryCopies(userId);
+async function injectRecoveryCopies(userId) {
+  // La lista puede tardar un instante (IndexedDB); si falla, simplemente no se muestra la sección.
+  let copies;
+  try { copies = await listRecoveryCopies(userId); } catch { return; }
   if (!copies.length) return;
   const card = document.querySelector('#goalsModal .modal-card');
   if (!card) return;
@@ -292,7 +297,7 @@ function injectRecoveryCopies(userId) {
   copies.toReversed().forEach(copy => {
     const option = document.createElement('option');
     option.value = copy.id;
-    option.textContent = `${new Date(copy.createdAt).toLocaleString(displayLocale())} · ${describeSnapshot(copy.snapshot)}`;
+    option.textContent = `${new Date(copy.createdAt).toLocaleString(displayLocale())} · ${describeRecoveryCopy(copy)}`;
     select.appendChild(option);
   });
   document.getElementById('restoreRecoveryCopyBtn').addEventListener('click', () => {
@@ -431,7 +436,7 @@ function injectDeleteAccount(userId, getCurrentUserId = () => readMeta().userId)
           }
           return;
         }
-        try { forgetRecoveryCopies(userId); } catch {}
+        try { await forgetRecoveryCopies(userId); } catch {}
         const currentUserId = getCurrentUserId();
         const localOwnerId = readMeta().userId;
         if ((currentUserId && currentUserId !== userId) || (localOwnerId && localOwnerId !== userId)) {
@@ -439,7 +444,7 @@ function injectDeleteAccount(userId, getCurrentUserId = () => readMeta().userId)
           return;
         }
         // A rejected local cleanup must not keep a remotely deleted identity active.
-        if (localOwnerId === userId) { try { resetForUser(null); } catch {} }
+        if (localOwnerId === userId) { try { await resetForUser(null); } catch {} }
         setAccessToken(null, null);
         try {
           await signOut();
@@ -703,7 +708,11 @@ async function boot() {
 
   // Las llamadas viven en IndexedDB: se abren y se leen ANTES de mirar cualquier dato local.
   // (typeof: algunas pruebas arman este arranque sin el módulo)
+  // Las copias recuperables se abren a la vez; si fallan, siguen en localStorage y el arranque no se entera.
+  const recoveryOpen = typeof initRecoveryStore === 'function'
+    ? initRecoveryStore({ key: RECOVERY_KEY }).catch(() => ({ mode: 'legacy' })) : Promise.resolve({ mode: 'legacy' });
   const callStore = typeof initCallStore === 'function' ? await initCallStore({ key: APP_KEYS.calls }) : { mode: 'legacy' };
+  await recoveryOpen;
   if (callStore.mode === 'broken') {
     fail(translateText('No se pudieron leer tus datos guardados. ') + 'CALL_STORE_UNAVAILABLE');
     return;
@@ -786,7 +795,7 @@ async function boot() {
       case BOOT.OTHER_ACCOUNT:
         // En este navegador quedaron datos de otra cuenta. Jamás se suben a la
         // cuenta nueva: se descartan y se baja lo que corresponda.
-        resetForUser(userId);
+        await resetForUser(userId);
         if (decision.cloud) await adoptCloud(decision.cloud, userId);
         else adoptLocal(userId, null);
         break;
@@ -818,7 +827,7 @@ async function boot() {
         if (choice === 'cloud') {
           await adoptCloud(decision.cloud, userId);
         } else {
-          preserveRecoveryCopy(userId, { state: decision.cloud.state, calls: decision.cloud.calls,
+          await preserveRecoveryCopy(userId, { state: decision.cloud.state, calls: decision.cloud.calls,
             settings: decision.cloud.settings }, 'conflict-cloud');
           adoptLocal(userId, decision.cloud);
           shouldPushLocal = true;
