@@ -753,7 +753,7 @@ export function financeClearSpentOutside() {
   const heading = document.getElementById('confirmModalTitle');
   if (heading) heading.textContent = translateText('¿Borrar este dinero?');
   const okBtn = document.getElementById('confirmModalOkBtn');
-  if (okBtn) okBtn.textContent = translateText('Sí, borrar');
+  if (okBtn) okBtn.innerHTML = `${iconHtml('check')} ${escapeHtml(translateText('Sí, borrar'))}`;
   return true;
 }
 
