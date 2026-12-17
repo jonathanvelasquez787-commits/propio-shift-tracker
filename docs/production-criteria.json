@@ -844,6 +844,21 @@
           "namedCases": [
             "an account past 100,000 calls keeps syncing and its daily copy can be restored"
           ]
+        },
+        {
+          "file": "tests/meses-de-eventos.test.mjs",
+          "namedCases": [
+            "un cliente que no manda meses sigue subiendo igual y no hay dos versiones de la función",
+            "un mes se sube, se reemplaza y se borra sin tocar los demás",
+            "una cuenta puede guardar 20 años de meses y leerlos en orden",
+            "un mes mal formado, repetido o enorme se rechaza y no se escribe nada",
+            "si la nube cambió, la subida avisa conflicto y no escribe ningún mes",
+            "cada cuenta ve solo sus meses y quien no inició sesión no ve nada",
+            "la copia diaria guarda los meses y restaurarla devuelve exactamente esos meses",
+            "el respaldo externo puede leer los meses por páginas y la huella cambia cuando cambia un mes",
+            "la revisión de salud vigila la tabla nueva y borrar una cuenta o sus datos borra sus meses",
+            "el archivo que se pega en Supabase se puede correr otra vez sin perder nada y termina en LISTO"
+          ]
         }
       ]
     },
