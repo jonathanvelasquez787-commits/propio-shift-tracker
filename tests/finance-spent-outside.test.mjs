@@ -21,7 +21,7 @@ function harness(t) {
   setAppState({});setAppCalls([{id:'earnings',pay:200,callDate:'10/12/2026'}]);
   let rejected=false,hold=false,decline=false,sequence=0,snapshot=JSON.stringify(settings);const messages=[],opened=[],closed=[],confirms=[],pending=[];
   const save=()=>{if(rejected)return false;snapshot=JSON.stringify(settings);return true;};
-  const context={money:n=>'$'+Number(n).toFixed(2),convertedAmountText:n=>`≈ L ${(n*Number(settings.exchangeRate)).toFixed(2)}`,parseMoney:Number,higherRateBonusForCalls:()=>0,saveSettingsOnly:save,render(){},escapeHtml:String,iconHtml:()=>'',toast:m=>messages.push(m),appConfirm:(m,run)=>{confirms.push(m);if(hold){pending.push(run);return;}if(!decline)run();},openModal:id=>opened.push(id),closeModal:id=>closed.push(id),makeLocalId:()=>`new-${++sequence}`,renderEmojiPicker(){},usdCeilFromCurrencyAmount:(n,rate)=>Math.ceil(n/rate*100)/100};
+  const context={money:n=>'$'+Number(n).toFixed(2),convertedAmountText:n=>`≈ L ${(n*Number(settings.exchangeRate)).toFixed(2)}`,parseMoney:Number,higherRateBonusForCalls:()=>0,saveSettingsOnly:save,render(){},escapeHtml:String,iconHtml:name=>name==='check'?'<svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><polyline points="5 12 10 17 19 6"/></svg>':'',toast:m=>messages.push(m),appConfirm:(m,run)=>{confirms.push(m);if(hold){pending.push(run);return;}if(!decline)run();},openModal:id=>opened.push(id),closeModal:id=>closed.push(id),makeLocalId:()=>`new-${++sequence}`,renderEmojiPicker(){},usdCeilFromCurrencyAmount:(n,rate)=>Math.ceil(n/rate*100)/100};
   configureFinanceContext(context);
   const rows=[food,rent,goal];
   return {field,messages,opened,closed,confirms,pending,rows,holdConfirm:()=>{hold=true;},declineConfirm:()=>{decline=true;},reject:()=>{rejected=true;},allow:()=>{rejected=false;},reload:()=>setAppSettings(JSON.parse(snapshot)),
@@ -134,7 +134,7 @@ test('Borrar pide confirmar con el monto, quita el renglón y el dinero NO vuelv
   assert.equal(h.confirms.length,1);
   assert.match(h.confirms[0],/^El renglón desaparece y los \$64\.10 \(≈ L 1717\.88\) no vuelven a Disponible\. Tus llamadas y ganancias no cambian\. No se puede deshacer\.$/);
   assert.equal(h.field('confirmModalTitle').textContent,'¿Borrar este dinero?');
-  assert.equal(h.field('confirmModalOkBtn').textContent,'Sí, borrar');
+  assert.match(h.field('confirmModalOkBtn').innerHTML,/^<svg[^>]*>.*<\/svg> Sí, borrar$/);
   assert.equal(settings.financeSpentOutside.length,1);assert.equal(settings.financeSpentOutside[0].cleared,true);assert.equal(settings.financeSpentOutside[0].usd,64.1);
   assert.equal(h.avail(),'$85.90');
   assert.equal(h.field('financeSpentLine').hidden,true);assert.equal(h.field('financeSpentLine').innerHTML,'');
