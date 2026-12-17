@@ -1366,7 +1366,8 @@
             "reportes hoy: estilo con variables del tema, 4 columnas en compu y 2x2 en celular",
             "reportes pulido: Detalle sin hueco extra y el ritmo por día del Ciclo en una línea",
             "reportes hoy: un día pasado sin turno ni llamadas muestra Adherencia con guion y sin «vs ayer»",
-            "reportes hoy: con turno la tarjeta Adherencia sigue mostrando su porcentaje y el cambio contra ayer"
+            "reportes hoy: con turno la tarjeta Adherencia sigue mostrando su porcentaje y el cambio contra ayer",
+            "reportes hoy: hoy sin turno todavía conserva «Sin comparación disponible con ayer» en Adherencia"
           ]
         },
         {

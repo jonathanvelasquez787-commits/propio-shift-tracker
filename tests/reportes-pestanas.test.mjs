@@ -263,7 +263,7 @@ test('la versión compacta conserva lempiras, días restantes y la meta personal
   assert.match(read('../css/app-shell.css'), /\/\* reportes datos de vuelta \*\/[\s\S]*\.polished-extra\{grid-column:1 \/ -1/);
 });
 
-function renderTarjetasHoy({ hasShift, kpi }) {
+function renderTarjetasHoy({ hasShift, kpi, activeDay = '12/15/2026' }) {
   const nodes = parse(js, { ecmaVersion: 'latest', sourceType: 'module' }).body.map(node => node.declaration || node);
   const pick = name => { const node = nodes.find(item => item.type === 'FunctionDeclaration' && item.id.name === name); assert.ok(node, name); return js.slice(node.start, node.end); };
   const grid = {
@@ -280,7 +280,7 @@ function renderTarjetasHoy({ hasShift, kpi }) {
   };
   const h = vm.createContext({ ui, translateText, escapeHtml: value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;'), iconHtml: () => '',
     document: { getElementById: id => elements[id] || null },
-    getActiveDayKey: () => '12/15/2026', todayCallDateKey: () => '12/16/2026', formatCallDayLabel: () => 'mar 15 de dic',
+    getActiveDayKey: () => activeDay, todayCallDateKey: () => '12/16/2026', formatCallDayLabel: () => 'mar 15 de dic',
     reportsKpiData: () => kpi, dayIsEffectivelyOff: () => false, dayShiftBounds: () => ({ start: hasShift ? new Date(2026, 11, 15, 7) : null }),
     effectiveDailyGoal: () => ({ min: 360, usd: 43.2 }), settings: { adherenceGoalPct: 95 },
     formatMinutes: value => String(value), money: value => `$${Number(value).toFixed(2)}`, financeConvertedInline: () => '', convertedAmountText: () => '',
@@ -312,4 +312,13 @@ test('reportes hoy: con turno la tarjeta Adherencia sigue mostrando su porcentaj
   const cero = renderTarjetasHoy({ hasShift: true, kpi: { ...conTurno, adherencePct: 0, adherenceDeltaPts: -86 } })[1];
   assert.match(cero, /rpt-kpi-val">0 <span>/);
   assert.match(cero, /↓ 86% vs ayer/);
+});
+
+test('reportes hoy: hoy sin turno todavía conserva «Sin comparación disponible con ayer» en Adherencia', () => {
+  const sinTurno = { productiveMin: 0, productiveDeltaMin: -168, adherencePct: null, adherenceDeltaPts: null, callCount: 0, callCountDelta: -14, earnings: 0, earningsDelta: -8.4 };
+  const [productividad, adherencia] = renderTarjetasHoy({ hasShift: false, kpi: sinTurno, activeDay: '12/16/2026' });
+  assert.match(adherencia, /rpt-kpi-val">— <span>/);
+  assert.match(adherencia, /Sin registros: meta sin evaluar/);
+  assert.match(adherencia, /Sin comparación disponible con ayer/);
+  assert.match(productividad, /↓ 168 min vs ayer/);
 });
