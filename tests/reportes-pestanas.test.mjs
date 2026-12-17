@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { parse } from 'acorn';
+import { ui, translateText } from '../js/i18n.js';
 
 const html = readFileSync(new URL('../app.html', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../css/app-shell.css', import.meta.url), 'utf8');
@@ -259,4 +261,55 @@ test('la versión compacta conserva lempiras, días restantes y la meta personal
   assert.match(extra, /financeConvertedInline\(projDelta\)/);
   assert.match(review, /context\.cycleCustom\?[^:]*Personalizada para este ciclo/);
   assert.match(read('../css/app-shell.css'), /\/\* reportes datos de vuelta \*\/[\s\S]*\.polished-extra\{grid-column:1 \/ -1/);
+});
+
+function renderTarjetasHoy({ hasShift, kpi }) {
+  const nodes = parse(js, { ecmaVersion: 'latest', sourceType: 'module' }).body.map(node => node.declaration || node);
+  const pick = name => { const node = nodes.find(item => item.type === 'FunctionDeclaration' && item.id.name === name); assert.ok(node, name); return js.slice(node.start, node.end); };
+  const grid = {
+    html: '', set innerHTML(value) { this.html = value; }, get innerHTML() { return this.html; },
+    querySelectorAll() {
+      return this.html.split('<div class="rpt-goal-card').slice(1).map(chunk => ({
+        querySelector: selector => { const found = new RegExp(`class="${selector.slice(1)}[^"]*"[^>]*>([^<]*)<`).exec(chunk); return found ? { textContent: found[1] } : null; },
+      }));
+    },
+  };
+  const elements = {
+    rptDashboard: {}, rptKpis: { innerHTML: '' }, rptGoalsGrid: grid, rptGoalsStatus: { textContent: '', hidden: true },
+    rptGoalsComparison: { textContent: '', hidden: true }, rptAdherenceHistoryContent: { innerHTML: '' }, rptDayConclusion: { hidden: false, innerHTML: '' },
+  };
+  const h = vm.createContext({ ui, translateText, escapeHtml: value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;'), iconHtml: () => '',
+    document: { getElementById: id => elements[id] || null },
+    getActiveDayKey: () => '12/15/2026', todayCallDateKey: () => '12/16/2026', formatCallDayLabel: () => 'mar 15 de dic',
+    reportsKpiData: () => kpi, dayIsEffectivelyOff: () => false, dayShiftBounds: () => ({ start: hasShift ? new Date(2026, 11, 15, 7) : null }),
+    effectiveDailyGoal: () => ({ min: 360, usd: 43.2 }), settings: { adherenceGoalPct: 95 },
+    formatMinutes: value => String(value), money: value => `$${Number(value).toFixed(2)}`, financeConvertedInline: () => '', convertedAmountText: () => '',
+    reportsAdherenceStats: () => ({ bestPct: null, worstPct: null, avgPct: null }),
+    reportsCycleBreakdown: () => ({ amount: 0, goal: 432, pctOfGoal: 0 }), reportsCycleProjection: () => ({ daysElapsed: 5, daysRemaining: 9 }), CYCLE_LENGTH_DAYS: 14, renderReportsMonthlyChart() {} });
+  vm.runInContext(`${pick('reportDayAssessment')}\n${pick('renderReportsDashboard')}`, h);
+  h.renderReportsDashboard();
+  return elements.rptKpis.innerHTML.split('<div class="rpt-kpi"').slice(1);
+}
+
+test('reportes hoy: un día pasado sin turno ni llamadas muestra Adherencia con guion y sin «vs ayer»', () => {
+  const vacio = { productiveMin: 0, productiveDeltaMin: -168, adherencePct: 0, adherenceDeltaPts: -86, callCount: 0, callCountDelta: -14, earnings: 0, earningsDelta: -8.4 };
+  const [productividad, adherencia] = renderTarjetasHoy({ hasShift: false, kpi: vacio });
+  assert.match(adherencia, /rpt-kpi-val">— <span>/);
+  assert.match(adherencia, /Sin registros: meta sin evaluar/);
+  assert.doesNotMatch(adherencia, /vs ayer/);
+  assert.match(adherencia, /width:0%/);
+  assert.match(productividad, /↓ 168 min vs ayer/);
+  const igual = renderTarjetasHoy({ hasShift: false, kpi: { ...vacio, adherenceDeltaPts: 0 } })[1];
+  assert.doesNotMatch(igual, /vs ayer/);
+  assert.match(igual, /rpt-kpi-val">— <span>/);
+});
+
+test('reportes hoy: con turno la tarjeta Adherencia sigue mostrando su porcentaje y el cambio contra ayer', () => {
+  const conTurno = { productiveMin: 120, productiveDeltaMin: -10, adherencePct: 80, adherenceDeltaPts: -6, callCount: 9, callCountDelta: -1, earnings: 5, earningsDelta: -1 };
+  const adherencia = renderTarjetasHoy({ hasShift: true, kpi: conTurno })[1];
+  assert.match(adherencia, /rpt-kpi-val">80 <span>/);
+  assert.match(adherencia, /↓ 6% vs ayer/);
+  const cero = renderTarjetasHoy({ hasShift: true, kpi: { ...conTurno, adherencePct: 0, adherenceDeltaPts: -86 } })[1];
+  assert.match(cero, /rpt-kpi-val">0 <span>/);
+  assert.match(cero, /↓ 86% vs ayer/);
 });
