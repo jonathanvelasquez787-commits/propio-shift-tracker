@@ -346,6 +346,13 @@
           ]
         },
         {
+          "file": "tests/eventos-sin-tope.test.mjs",
+          "namedCases": [
+            "setEvent ya no borra turnos y pausas viejos: pasados 500 eventos se conservan todos",
+            "el evento más nuevo queda al frente y el más viejo sigue al final"
+          ]
+        },
+        {
           "file": "tests/audit-persistence.test.mjs",
           "namedCases": [
             "confirmed full reset writes an empty snapshot without mistaking its own changes for another tab",

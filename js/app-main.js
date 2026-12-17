@@ -3622,7 +3622,6 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
         ...(shiftDayKey ? { shiftDayKey } : {}),
       };
       state.events.unshift(event);
-      state.events = state.events.slice(0, 500);
       return event;
     }
 
