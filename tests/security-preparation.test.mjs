@@ -126,15 +126,8 @@ test('telemetry enforces both global and per-IP limits', () => {
   assert.match(source, /createHash\('sha256'\)/);
 });
 
-test('security hardening migration enforces call quota and bounds telemetry storage', () => {
+test('security hardening migration bounds telemetry storage', () => {
   const sql = read('supabase/migrations/0004_security_hardening.sql');
-  assert.match(sql, /create table if not exists public\.call_quotas/i);
-  assert.match(sql, /pg_advisory_xact_lock/);
-  assert.match(sql, /call_count\s*<\s*100000/);
-  assert.match(sql, /before insert on public\.calls/i);
-  assert.match(sql, /before delete on public\.calls/i);
-  assert.match(sql, /after delete on public\.calls/i);
-  assert.match(read('supabase/migrations/0003_phase_5.sql'), /if \(select count\(\*\) from public\.calls where user_id = uid\) > 100000 then raise exception 'TOO_MANY_CALLS'/);
   assert.match(sql, /create or replace function public\.prune_app_errors\(\)/i);
   assert.match(sql, /interval '30 days'/i);
   assert.match(sql, /offset 50000/i);

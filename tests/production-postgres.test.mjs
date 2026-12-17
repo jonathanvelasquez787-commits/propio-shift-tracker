@@ -37,8 +37,6 @@ test('fresh migrations, actual RLS, bounded histories and encrypted-backup resto
       assert.equal(counts.auth_users,2); assert.equal(counts.calls,10000);
       const settings=(await target.query('select settings from public.user_data where user_id=$1',[a])).rows[0].settings;
       assert.equal(settings.theme,'lavender');
-      const quota=(await target.query('select call_count from public.call_quotas where user_id=$1',[a])).rows[0].call_count;
-      assert.equal(quota,10000);
       await assert.rejects(restoreRecoveryBundle(target,saved),/RECOVERY_TARGET_NOT_EMPTY/);
     } finally { await target.close(); }
   } finally { await db.close(); }

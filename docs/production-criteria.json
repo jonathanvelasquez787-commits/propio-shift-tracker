@@ -831,6 +831,12 @@
           "namedCases": [
             "fresh migrations, actual RLS, bounded histories and encrypted-backup restore run in Postgres"
           ]
+        },
+        {
+          "file": "tests/sin-tope-llamadas.test.mjs",
+          "namedCases": [
+            "an account past 100,000 calls keeps syncing and its daily copy can be restored"
+          ]
         }
       ]
     },
@@ -2342,7 +2348,7 @@
             "phase 5 migration keeps private data behind RLS and persistent limits",
             "landing redirects only to a validated same-origin URL",
             "telemetry enforces both global and per-IP limits",
-            "security hardening migration enforces call quota and bounds telemetry storage",
+            "security hardening migration bounds telemetry storage",
             "git ignores environment files while allowing explicit examples",
             "PWA shell includes a manifest and service worker with API exclusions",
             "clean app route preserves legacy links and login navigation",
