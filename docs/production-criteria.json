@@ -3183,6 +3183,35 @@
       ]
     },
     {
+      "id": "almacen-eventos",
+      "area": "Turnos y pausas por mes en IndexedDB (sin el tope de 2 MiB de state)",
+      "acceptance": "Los turnos y pausas se reparten por mes UTC y se guardan en IndexedDB, un registro por mes; guardar escribe solo los meses que cambiaron; la migración se comprueba mes por mes antes de entregar el marcador; sin IndexedDB o con una copia que no coincide todo sigue en state; con marcador y base ilegible nunca devuelve cero eventos.",
+      "sources": [
+        "js/event-store.js"
+      ],
+      "tests": [
+        {
+          "file": "tests/almacen-eventos.test.mjs",
+          "namedCases": [
+            "el mes sale de la fecha UTC y lo que no tiene fecha válida va al mes 1970-01",
+            "repartir y juntar los meses devuelve los mismos eventos y pausas en el mismo orden",
+            "sin IndexedDB los turnos y pausas siguen en state como antes",
+            "al abrir la primera vez pasan a IndexedDB por mes, también más de 500 eventos",
+            "guardar un evento nuevo escribe solo su mes",
+            "si se borran todos los eventos de un mes ese mes se borra",
+            "el marcador sale después de confirmar la escritura y cambia en cada guardado",
+            "al reabrir con el marcador salen los mismos eventos y pausas",
+            "si el cierre llega entre lo escrito y el marcador se acepta lo escrito",
+            "con marcador y base vacía no arranca y nunca devuelve cero eventos",
+            "si el guardado falla avisa una vez y el siguiente guardado reescribe todo",
+            "bajar datos de la nube es atómico: si falla quedan los meses anteriores",
+            "si la copia no coincide la migración se cancela y state queda intacto",
+            "sin marcador ni eventos guardados lo que quedó en la base de una cuenta anterior se descarta"
+          ]
+        }
+      ]
+    },
+    {
       "id": "rapidez-apertura",
       "area": "Abrir la app con historiales grandes",
       "acceptance": "Mi orden, la barra lateral, exportar contabilidad, el Calendario y Reportes leen llamadas, eventos y pausas por día en una sola pasada y dan los mismos números que antes.",
