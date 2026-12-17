@@ -348,3 +348,112 @@ export async function initEventStore({ idb = globalThis.indexedDB, marker = null
     return finish({ mode: parsed ? 'broken' : 'legacy', error });
   }
 }
+
+// ---------- El state en localStorage ----------
+//
+// Con el almacén en uso, localStorage guarda el state SIN events ni pauseHistory y, al final, el marcador
+// de la última escritura confirmada: {"...","eventStore":{"idb":1,"rev":"…","n":12}}. Sin almacén (modo
+// 'legacy') el state sigue completo, como siempre.
+
+export const STATE_MARKER_FIELD = 'eventStore';
+const MARKER_TAIL = new RegExp(`,"${STATE_MARKER_FIELD}":\\{[^{}]*\\}\\}$`);
+
+function isPlainObject(value) { return !!value && typeof value === 'object' && !Array.isArray(value); }
+
+// El state que va a localStorage: sin turnos ni pausas, con el marcador al final (si hay uno).
+export function slimStateObject(state, marker) {
+  const copy = isPlainObject(state) ? { ...state } : {};
+  delete copy.events;
+  delete copy.pauseHistory;
+  delete copy[STATE_MARKER_FIELD];
+  const parsed = parseEventMarker(marker);
+  if (parsed) copy[STATE_MARKER_FIELD] = parsed;
+  return copy;
+}
+
+export function slimStateJson(state, marker) { return JSON.stringify(slimStateObject(state, marker)); }
+
+// Cambia solo el marcador de un state ya guardado, sin armarlo otra vez. null si el texto no sirve.
+export function patchStateMarker(raw, markerText) {
+  const marker = parseEventMarker(markerText);
+  if (!marker || typeof raw !== 'string') return null;
+  const match = MARKER_TAIL.exec(raw);
+  if (match) return `${raw.slice(0, match.index)},"${STATE_MARKER_FIELD}":${eventMarkerJson(marker.rev, marker.n)}}`;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!isPlainObject(parsed)) return null;
+    delete parsed[STATE_MARKER_FIELD];
+    parsed[STATE_MARKER_FIELD] = marker;
+    return JSON.stringify(parsed);
+  } catch { return null; }
+}
+
+// Marcador que trae un state leído de localStorage (null si no trae).
+export function markerOfStoredState(parsed) {
+  return isPlainObject(parsed) ? parseEventMarker(parsed[STATE_MARKER_FIELD]) : null;
+}
+
+// El state que lee la app: lo guardado en localStorage más los turnos y pausas del almacén.
+// Sin almacén se devuelve igual, solo sin el marcador.
+export function stateWithEvents(parsed, store) {
+  if (!isPlainObject(parsed)) return parsed;
+  const rest = { ...parsed };
+  delete rest[STATE_MARKER_FIELD];
+  return store ? { ...rest, ...store.snapshot() } : rest;
+}
+
+// Arranque: lee el state de localStorage, abre el almacén y deja localStorage en su forma final: state sin turnos
+// ni pausas y con el marcador al día. Pasa en tres casos: primera vez (migración), marcador atrasado, o arreglos
+// inline que trae un state con marcador (solo los escribe una pestaña vieja: esos son los más nuevos y se copian).
+// Solo reescribe si nadie cambió el state mientras tanto; si cambió, vuelve a copiar lo que dejó (3 intentos).
+// Devuelve lo mismo que initEventStore. Se llama antes de mirar cualquier dato local (como el almacén de llamadas).
+export async function openEventStoreForState({ key, idb = globalThis.indexedDB, storage = globalThis.localStorage } = {}) {
+  let raw;
+  try { raw = storage.getItem(key); } catch { return initEventStore({ idb: null }); }
+  const read = (text) => {
+    if (typeof text !== 'string') return null;
+    try { const parsed = JSON.parse(text); return isPlainObject(parsed) ? parsed : null; } catch { return null; }
+  };
+  const arraysOf = (obj) => ({ events: obj.events, pauseHistory: obj.pauseHistory });
+  const hasArrays = (obj) => Array.isArray(obj.events) || Array.isArray(obj.pauseHistory);
+  let obj = read(raw);
+  const result = await initEventStore({ idb, marker: markerOfStoredState(obj), legacy: obj ? arraysOf(obj) : null });
+  if (result.mode !== 'idb' || !obj || !result.store) return result;
+  const store = result.store;
+  const slot = shared();
+  const giveUp = (error) => {
+    // Sin poder dejar todo en IndexedDB: todo vuelve a quedar en state, sin marcador, como antes.
+    slot.store = null;
+    slot.broken = false;
+    try {
+      const latest = read(storage.getItem(key));
+      if (latest && latest[STATE_MARKER_FIELD] !== undefined) {
+        delete latest[STATE_MARKER_FIELD];
+        storage.setItem(key, JSON.stringify(latest));
+      }
+    } catch { /* nada */ }
+    return { mode: 'legacy', error };
+  };
+  let pending = result.migrated !== true && hasArrays(obj);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (!pending && !result.migrated && !result.markerStale && !hasArrays(obj)) return result;
+    if (pending) {
+      try { await store.replaceAll(arraysOf(obj), { writeMarker: () => {} }); } catch (error) { return giveUp(error); }
+      pending = false;
+    }
+    if (!store.rev()) return result;
+    let current;
+    try { current = storage.getItem(key); } catch { return result; }
+    if (current === raw) {
+      try { storage.setItem(key, slimStateJson(obj, { idb: 1, rev: store.rev(), n: store.monthCount() })); } catch { /* el marcador se corrige en el próximo guardado */ }
+      return result;
+    }
+    // Otra pestaña cambió el state mientras se copiaba: se copia otra vez lo que dejó.
+    raw = current;
+    obj = read(raw);
+    if (!obj) return result;
+    pending = hasArrays(obj);
+    if (!pending) return result;
+  }
+  return giveUp(new Error('EVENT_MIGRATION_RACE'));
+}
