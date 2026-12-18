@@ -83,6 +83,57 @@ export function joinMonths(months) {
   return { events, pauseHistory };
 }
 
+// Une los meses que baja la nube con los turnos y pausas que un equipo de versión vieja dejó DENTRO del state.
+// Lo que ya está en algún mes (mismo id) se queda tal cual; lo que falta se agrega al mes que le toca. Nunca borra.
+// En los meses que reciben algo se vuelve a ordenar por fecha (eventos del más nuevo al más viejo, pausas del más
+// viejo al más nuevo, con orden estable); los demás meses quedan exactamente como llegaron.
+export function mergeInlineIntoMonths(months, inline) {
+  const list = (Array.isArray(months) ? months : []).filter(item => item && typeof item === 'object').map(item => ({
+    month: item.month,
+    events: Array.isArray(item.events) ? [...item.events] : [],
+    pauseHistory: Array.isArray(item.pauseHistory) ? [...item.pauseHistory] : [],
+  }));
+  const inlineEvents = inline && Array.isArray(inline.events) ? inline.events : [];
+  const inlinePauses = inline && Array.isArray(inline.pauseHistory) ? inline.pauseHistory : [];
+  const byId = new Map(list.map(item => [item.month, item]));
+  const bucket = (month) => {
+    let found = byId.get(month);
+    if (!found) { found = { month, events: [], pauseHistory: [] }; byId.set(month, found); list.push(found); }
+    return found;
+  };
+  const keyOf = (value) => (value.id !== undefined && value.id !== null ? `id:${value.id}` : `json:${JSON.stringify(value)}`);
+  const seenEvents = new Set();
+  const seenPauses = new Set();
+  for (const item of list) {
+    for (const event of item.events) if (event && typeof event === 'object') seenEvents.add(keyOf(event));
+    for (const pause of item.pauseHistory) if (pause && typeof pause === 'object') seenPauses.add(keyOf(pause));
+  }
+  const touchedEvents = new Set();
+  const touchedPauses = new Set();
+  for (const event of inlineEvents) {
+    if (!event || typeof event !== 'object') continue;
+    const key = keyOf(event);
+    if (seenEvents.has(key)) continue;
+    seenEvents.add(key);
+    const target = bucket(monthOfEvent(event));
+    target.events.push(event);
+    touchedEvents.add(target.month);
+  }
+  for (const pause of inlinePauses) {
+    if (!pause || typeof pause !== 'object') continue;
+    const key = keyOf(pause);
+    if (seenPauses.has(key)) continue;
+    seenPauses.add(key);
+    const target = bucket(monthOfPause(pause));
+    target.pauseHistory.push(pause);
+    touchedPauses.add(target.month);
+  }
+  const time = (value) => { const parsed = Date.parse(value); return Number.isNaN(parsed) ? 0 : parsed; };
+  for (const month of touchedEvents) byId.get(month).events.sort((a, b) => time(b.ts) - time(a.ts));
+  for (const month of touchedPauses) byId.get(month).pauseHistory.sort((a, b) => time(a.startedAt) - time(b.startedAt));
+  return list.sort(byMonth);
+}
+
 // ---------- Marcador ----------
 
 let revCounter = 0;
@@ -308,6 +359,9 @@ function createStore(db, loaded) {
     },
     // Lo guardado, ya en la forma que lee la app: { events, pauseHistory }.
     snapshot() { return joinMonths([...index.values()].map(json => JSON.parse(json))); },
+    // Lo guardado tal cual, mes por mes y sin leer el JSON: [[mes, json], …] del más viejo al más nuevo.
+    // Es lo que usa la subida a la nube para mandar solo los meses que cambiaron.
+    monthEntries() { return [...index.entries()].sort((a, b) => (a[0] < b[0] ? -1 : (a[0] > b[0] ? 1 : 0))); },
     setHooks(next) { hooks = { writeMarker: next?.writeMarker || null, onFailure: next?.onFailure || null }; },
     // Compara con lo último anotado y encola solo los meses que cambiaron. Devuelve al instante.
     stage(data, options = {}) {
