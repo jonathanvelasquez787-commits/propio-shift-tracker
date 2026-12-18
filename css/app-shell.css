@@ -599,7 +599,9 @@ html.theme-dark .boot-choice-note { color: var(--muted-3, #6f7f9e); }
 .action-btn.is-active:disabled .action-ring { animation: none; opacity: 0; }
 
 @keyframes action-running-ring { 0% { transform: scale(.88); opacity: .45; } 70%,100% { transform: scale(1.38); opacity: 0; } }
-@keyframes action-running-sheen { 0%,65% { left: -35%; opacity: 0; } 70% { opacity: .07; } 90% { left: 120%; opacity: .07; } 100% { left: 120%; opacity: 0; } }
+/* El brillo se mueve con transform (no con left): left obliga a recalcular y dibujar la página 60 veces por segundo mientras el turno está activo.
+   Recorrido idéntico al de antes: de left -35% a 120% del botón = 155% del botón = 645.833% del ancho del propio brillo (24% del botón). */
+@keyframes action-running-sheen { 0%,65% { transform: translateX(0) skewX(-18deg); opacity: 0; } 70% { opacity: .07; } 90% { transform: translateX(645.833%) skewX(-18deg); opacity: .07; } 100% { transform: translateX(645.833%) skewX(-18deg); opacity: 0; } }
 @keyframes action-call-ring { 0%,12%,100% { transform: rotate(0); } 3%,9% { transform: rotate(-9deg); } 6% { transform: rotate(9deg); } }
 @keyframes action-shift-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
 @keyframes action-paste-lift { 0%,65%,100% { transform: translateY(0); } 35% { transform: translateY(-3px); } }
