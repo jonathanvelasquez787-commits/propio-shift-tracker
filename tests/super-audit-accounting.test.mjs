@@ -378,7 +378,7 @@ test('manual shift reopening does not change its closed session until a continua
   const x=harness(t);x.advance(at(1,'09:02'));let resume;
   Object.assign(x.h,{fmtTime:String,ACCIDENTAL_TOGGLE_GRACE_MIN:5,stopShiftAlarm(){},
     reviewShiftTransition:(_kind,continued,fresh)=>{resume={continued,fresh};}});
-  vm.runInContext(declarations.get('startShift'),x.h);
+  vm.runInContext(['liveChangeIsToday','shiftChangeIsTodayOnly','startShift'].map(name=>declarations.get(name)).join('\n'),x.h);
   state.shiftStartedAt=at(1,'08:00').toISOString();state.shiftEndedAt=at(1,'09:00').toISOString();state.propioBridgeSession={sessionId:'keep'};
   const before=JSON.stringify(state);x.h.startShift();assert.equal(JSON.stringify(state),before);
   x.rejectSave();assert.equal(resume.fresh(),false);assert.equal(JSON.stringify(state),before);
