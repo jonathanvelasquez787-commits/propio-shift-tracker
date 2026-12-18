@@ -1223,6 +1223,13 @@
       ],
       "tests": [
         {
+          "file": "tests/rapidez-animaciones.test.mjs",
+          "namedCases": [
+            "el brillo del botón activo se anima con transform y opacidad, no con left",
+            "ninguna animación infinita nueva mueve propiedades de diseño mientras el turno está activo"
+          ]
+        },
+        {
           "file": "tests/earnings-currency.test.mjs",
           "namedCases": [
             "one currency preference swaps both earnings cards and survives serialized account settings",
