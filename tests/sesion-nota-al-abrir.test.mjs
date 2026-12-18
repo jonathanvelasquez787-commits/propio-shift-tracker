@@ -25,6 +25,13 @@ function fakeCloud() {
   } });
   return { state, clientFor };
 }
+// Espera la CONDICION, no milisegundos: la pagina que toca "Abrir aqui" muestra la pantalla de espera apenas empieza el traspaso,
+// y desde ahi (dejar su nota, pedir el traspaso) corre solo con promesas, que terminan antes de que vuelva este turno del reloj real.
+// Una espera fija de 5 ms fallaba cuando el arranque en frio tardaba mas (CI cargado): la prueba seguia antes de que existiera la nota.
+async function untilWaiting(log, id) {
+  for (let i = 0; i < 2000 && !log.includes(id + ':espera'); i++) await new Promise(resolve => setTimeout(resolve, 1));
+  assert.ok(log.includes(id + ':espera'), 'la pagina ' + id + ' nunca llego a la pantalla de espera del traspaso');
+}
 const memory = () => { const m = new Map(); return { get: () => JSON.parse(m.get('k') ?? 'null'), set: v => { m.set('k', JSON.stringify(v)); return true; }, clear: () => m.delete('k') }; };
 
 function page({ cloud, id, kind, log, store = memory(), announce }) {
@@ -44,7 +51,7 @@ test('la web abierta, la extension toca "Abrir aqui": al recargarse en pausa la 
   const ext = page({ cloud, id: 'EXT', kind: 'extension', log });
   cloud.state.t = 5000;
   const extGate = ext.sw.gate('u1');            // la extension todavia no monto la app: su nota normal no existe
-  await new Promise(resolve => setTimeout(resolve, 5));
+  await untilWaiting(log, 'EXT');
   cloud.state.t = 6000;
   await web.sw.pause({ late: false, onBeforePause: () => {} });
   cloud.state.t = 6500;
@@ -60,7 +67,7 @@ test('lo mismo al reves: la extension abierta, la web toca "Abrir aqui"', async 
   const web = page({ cloud, id: 'WEB', kind: 'web', log });
   cloud.state.t = 5000;
   const webGate = web.sw.gate('u1');
-  await new Promise(resolve => setTimeout(resolve, 5));
+  await untilWaiting(log, 'WEB');
   cloud.state.t = 6000;
   await ext.sw.pause({ late: false, onBeforePause: () => {} });
   cloud.state.t = 6500;
