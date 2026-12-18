@@ -3661,10 +3661,20 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       return !state.shiftStartedAt || todayCallDateKey(new Date(state.shiftStartedAt)) === todayCallDateKey();
     }
 
+    // Iniciar o reanudar un turno solo mueve días pasados si el turno que queda abierto es de otro día (uno
+    // viejo sin cerrar, o una hora de otro día que trae Propio) o si la pantalla mira un día posterior a hoy
+    // (Mi orden cuenta hoy como día pasado). Fuera de eso Mi orden no necesita recalcular sus 90 días.
+    function shiftChangeIsTodayOnly() {
+      if (!liveChangeIsToday()) return false;
+      const viewed = callDateToDate(getActiveDayKey());
+      const today = callDateToDate(todayCallDateKey());
+      return !!(viewed && today && viewed.getTime() <= today.getTime());
+    }
+
     function startShift(options = {}) {
       if (!canPersistLocalChanges()) return false;
       const before = JSON.parse(JSON.stringify(state));
-      const persist = () => { if (saveAll() !== false) return true; setAppState(before); render(); return false; };
+      const persist = () => { if (saveAll(shiftChangeIsTodayOnly() ? { pastDays: false } : undefined) !== false) return true; setAppState(before); render(); return false; };
       const now = new Date(options.at || Date.now());
       const nowISO = now.toISOString();
 
