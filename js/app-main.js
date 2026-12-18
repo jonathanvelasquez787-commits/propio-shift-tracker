@@ -1840,15 +1840,16 @@ function checkBreakStartAlarm() {
 
   let candidate = null;
   for (const slot of planned) {
-    if (pauseForSlot(slot, dayKey)) continue; // Ya tomado, no avisar.
     const slotStart = dateAtTime(base, slot.start);
     slotStart.setDate(slotStart.getDate() + Math.floor((slot.startMin ?? 0) / 1440));
     if (now >= slotStart) continue; // Ya pasó, se cede a "no tomado"
     const alertTime = new Date(slotStart.getTime() - alertMin * 60000);
-    if (now >= alertTime) {
-      candidate = { key: `${dayKey}|${slot.name}|${slot.start}`, slot };
-      break; // Primer candidato cronológico dentro de ventana.
-    }
+    if (now < alertTime) continue;
+    // Esto corre cada segundo y pauseForSlot lee las llamadas, eventos y pausas del día: solo se
+    // pregunta cuando el bloque ya está en su ventana de aviso (antes, por cada bloque, siempre).
+    if (pauseForSlot(slot, dayKey)) continue; // Ya tomado, no avisar.
+    candidate = { key: `${dayKey}|${slot.name}|${slot.start}`, slot };
+    break; // Primer candidato cronológico dentro de ventana.
   }
 
   if (!candidate) {
@@ -3932,8 +3933,9 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       state.lastCallEndedAt = endedAt;
       state.pendingLiveCallBackup = { startedAtISO: startedAt, endedAtISO: endedAt, candidate: null, liveContext };
       if (saveStateOnly({ live: true }) === false) { setAppState(previousState); render(); return false; }
-      render();
-      return autoSaveLiveCall(startedAt, endedAt, liveContext);
+      // autoSaveLiveCall siempre termina dibujando la pantalla; dibujar antes era repetir lo mismo en
+      // el mismo clic. Solo si falla a medias se dibuja aquí para no dejar la llamada como abierta.
+      try { return autoSaveLiveCall(startedAt, endedAt, liveContext); } catch (error) { render(); throw error; }
     }
 
     function activityChangeSignature() {
