@@ -3237,6 +3237,33 @@
       ]
     },
     {
+      "id": "nube-meses",
+      "area": "Turnos y pausas por mes en la nube (tabla event_months, sin el tope de 2 MiB de state)",
+      "acceptance": "Con la nube preparada, la subida manda el state sin turnos ni pausas y solo los meses que cambiaron (en lotes de hasta 4 MiB, con el state nuevo solo en el último envío para que un corte deje la historia completa); la bajada lee los meses de a 12, los junta con lo que un equipo de versión vieja dejó dentro del state sin repetir ni borrar nada, y recuerda lo que ya estaba en la nube para no volver a subirlo. Solo se borra de la nube un mes que este equipo vio ahí. Al cerrar la pestaña el mismo pedido lleva los meses. Una nube sin la tabla sigue como siempre (state completo); sin la función con meses jamás se usa la función vieja con el state sin turnos, y un mes más grande que un pedido no se intenta subir ni se reintenta.",
+      "sources": [
+        "js/sync.js",
+        "js/event-store.js"
+      ],
+      "tests": [
+        {
+          "file": "tests/nube-meses.test.mjs",
+          "namedCases": [
+            "con meses la subida manda el state SIN turnos y solo el mes que cambió",
+            "un state viejo con los turnos adentro se une con los meses sin repetir nada y sin borrar",
+            "la primera subida de una cuenta sin migrar manda los meses en lotes y el state sin turnos solo en el último",
+            "si la subida se corta a la mitad la nube se sigue viendo completa y el reintento sigue donde quedó",
+            "una nube sin la tabla de meses sigue como siempre: state completo y sin pedidos de meses",
+            "sin la función con meses jamás se cae a la vieja con el state sin turnos",
+            "un equipo solo borra de la nube un mes que vio ahí, nunca uno que no conoce",
+            "al cerrar la pestaña el pedido lleva los meses que cambiaron junto con el state sin turnos",
+            "tras reiniciar el contexto y adoptar la nube se conserva lo que ya estaba en la nube: no se re-suben todos los meses",
+            "un mes más grande que el límite de un pedido no se intenta subir y no se reintenta",
+            "mergeInlineIntoMonths: agrega solo lo que falta, al mes que le toca, sin tocar los demás meses"
+          ]
+        }
+      ]
+    },
+    {
       "id": "rapidez-apertura",
       "area": "Abrir la app con historiales grandes",
       "acceptance": "Mi orden, la barra lateral, exportar contabilidad, el Calendario y Reportes leen llamadas, eventos y pausas por día en una sola pasada y dan los mismos números que antes.",

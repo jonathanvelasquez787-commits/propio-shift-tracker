@@ -15,7 +15,7 @@ import { applySavedColors } from './appearance-colors.js';
 import { DATA_SCHEMA_VERSION, SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { normalizeLanguage, saveLanguagePreference, readPendingLoginLanguage, clearPendingLoginLanguage } from './language-preference.js';
 import { activeCallStore, callStoreBroken } from './call-store.js';
-import { activeEventStore, eventStoreBroken, slimStateObject, stateWithEvents } from './event-store.js';
+import { activeEventStore, eventStoreBroken, slimStateObject, stateWithEvents, splitIntoMonths, joinMonths, mergeInlineIntoMonths } from './event-store.js';
 import { activeRecoveryStore, countsOf } from './recovery-store.js';
 
 export const APP_KEYS = {
@@ -55,6 +55,11 @@ let syncPaused = false;
 let cloudCallHashes = new Map();
 let cloudCallOwner = null;
 let cloudCallRevision = null;
+// Turnos y pausas por mes (tabla event_months): lo último que se vio en la nube (mes -> huella) y si la nube
+// los soporta. null = aún no se sabe y se sube como siempre (state completo); true/false lo dice la nube al bajar.
+let cloudMonthHashes = new Map();
+let cloudMonthsSupported = null;
+const monthStable = new Map(); // mes -> { json, stable }: no se vuelve a calcular la huella de un mes que no cambió
 let authenticatedUserId;
 let syncEpoch = 0;
 
@@ -172,6 +177,12 @@ function callStoreBrokenNow() { return typeof callStoreBroken === 'function' ? B
 // Turnos y pausas por mes en IndexedDB (event-store.js): igual que el de llamadas, con typeof.
 function eventStoreNow() { return typeof activeEventStore === 'function' ? activeEventStore() : null; }
 function eventStoreBrokenNow() { return typeof eventStoreBroken === 'function' ? Boolean(eventStoreBroken()) : false; }
+// Las herramientas de meses vienen de event-store.js; algunas pruebas cargan este archivo sin ellas (typeof, como arriba).
+function monthTools() {
+  return typeof splitIntoMonths === 'function' && typeof joinMonths === 'function'
+    && typeof mergeInlineIntoMonths === 'function' && typeof slimStateObject === 'function'
+    ? { splitIntoMonths, joinMonths, mergeInlineIntoMonths, slimStateObject } : null;
+}
 
 export function readLocalSnapshot() {
   // Con el almacén de llamadas dañado jamás se devuelve «cero llamadas»: se subiría como borrado a la nube.
@@ -189,6 +200,36 @@ export function readLocalSnapshot() {
     calls: store ? store.snapshotCalls() : parseKey(APP_KEYS.calls, []),
     settings: parseKey(APP_KEYS.settings, {}),
   };
+}
+
+// Lo que se sube a la nube. Si la nube soporta los meses: el state va SIN turnos ni pausas y los turnos van aparte, un
+// registro por mes, tal como están guardados (sin leer su JSON). Si no: lo de siempre, el state completo.
+function readSyncSnapshot() {
+  const tools = monthTools();
+  if (cloudMonthsSupported !== true || !tools) return { ...readLocalSnapshot(), months: null };
+  if (callStoreBrokenNow()) throw new Error('CALL_STORE_UNAVAILABLE');
+  if (eventStoreBrokenNow()) throw new Error('EVENT_STORE_UNAVAILABLE');
+  const store = callStoreNow();
+  const events = eventStoreNow();
+  const storedState = parseKey(APP_KEYS.state, {});
+  if (events && typeof events.isBehind === 'function' && events.isBehind(storedState?.eventStore)) throw new Error('EVENT_STORE_STALE');
+  const months = events && typeof events.monthEntries === 'function'
+    ? events.monthEntries()
+    : tools.splitIntoMonths(storedState?.events, storedState?.pauseHistory).map(item => [item.month, JSON.stringify(item)]);
+  return {
+    state: tools.slimStateObject(storedState, null),
+    calls: store ? store.snapshotCalls() : parseKey(APP_KEYS.calls, []),
+    settings: parseKey(APP_KEYS.settings, {}),
+    months,
+  };
+}
+
+function sameSyncSnapshot(a, b) {
+  if (!a.months !== !b.months) return false;
+  if (!sameSnapshot(a, b)) return false;
+  if (!a.months) return true;
+  if (a.months.length !== b.months.length) return false;
+  return a.months.every((entry, i) => entry[0] === b.months[i][0] && entry[1] === b.months[i][1]);
 }
 
 // Private local copies are shown only to their owner after sign-in. If there
@@ -647,6 +688,7 @@ export async function fetchCloud(userId) {
   if (error) throw error;
   if (!data) {
     cloudCallHashes = new Map();
+    cloudMonthHashes = new Map();
     cloudCallOwner = userId;
     cloudCallRevision = new Date(0).toISOString();
     return null;
@@ -665,6 +707,9 @@ export async function fetchCloud(userId) {
       // Solo una tabla ausente en la primera página permite el snapshot antiguo.
       if (callRows.length || !['42P01', 'PGRST205'].includes(callsError.code)) throw callsError;
       cloudCallHashes = hashesForCalls(data.calls || []);
+      // Una nube de antes de las llamadas por fila tampoco tiene la tabla de meses.
+      cloudMonthHashes = new Map();
+      cloudMonthsSupported = false;
       cloudCallOwner = userId;
       cloudCallRevision = data.updated_at;
       return data;
@@ -677,6 +722,13 @@ export async function fetchCloud(userId) {
     if (Number.isFinite(count) && callRows.length >= count) break;
   }
 
+  // Turnos y pausas por mes: se leen ANTES de confirmar que la fila no cambió, igual que las llamadas.
+  let monthRead = null;
+  if (monthTools()) {
+    const rows = await fetchMonthRows(userId);
+    monthRead = rows === null ? { supported: false, payloads: [], hashes: new Map() } : monthPayloadsFrom(rows);
+  }
+
   const { data: latest, error: latestError } = await getSupabase()
     .from('user_data').select('updated_at').eq('user_id', userId).maybeSingle();
   if (latestError) throw latestError;
@@ -686,7 +738,62 @@ export async function fetchCloud(userId) {
   cloudCallHashes = hashesForCalls(normalizedCalls);
   cloudCallOwner = userId;
   cloudCallRevision = data.updated_at;
-  return { ...data, calls: normalizedCalls };
+  const result = { ...data, calls: normalizedCalls };
+  if (monthRead) {
+    cloudMonthHashes = monthRead.hashes;
+    cloudMonthsSupported = monthRead.supported;
+    const joined = cloudStateWithMonths(data.state, monthRead);
+    if (joined !== data.state) result.state = joined;
+    // Lo que hay en la nube, por si entre medio se reinicia el contexto (otra cuenta): adoptCloud lo vuelve a poner.
+    Object.defineProperty(result, 'monthSync', { value: { supported: monthRead.supported, hashes: monthRead.hashes }, enumerable: false });
+  }
+  return result;
+}
+
+// Los meses de la nube, de a 12 por pedido (un mes pesa ~50 KB). null = la nube no tiene la tabla (se sigue como antes);
+// cualquier otro error se lanza: jamás se baja una historia a medias.
+async function fetchMonthRows(userId) {
+  const rows = [];
+  const pageSize = 12;
+  for (;;) {
+    const { data: page, error, count } = await getSupabase()
+      .from('event_months')
+      .select('month, payload', { count: 'exact' })
+      .eq('user_id', userId)
+      .order('month')
+      .range(rows.length, rows.length + pageSize - 1);
+    if (error) {
+      if (!rows.length && ['42P01', 'PGRST205'].includes(error.code)) return null;
+      throw error;
+    }
+    if (!page?.length) {
+      if (Number.isFinite(count) && rows.length < count) throw new Error('Incomplete cloud month history');
+      break;
+    }
+    rows.push(...page);
+    if (Number.isFinite(count) && rows.length >= count) break;
+  }
+  return rows;
+}
+
+function monthHash(value) { return hashText(stableJson(value)); }
+
+function monthPayloadsFrom(rows) {
+  const payloads = rows
+    .filter(row => row && typeof row.month === 'string' && row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload))
+    .map(row => ({ ...row.payload, month: row.month }));
+  return { supported: true, payloads, hashes: new Map(payloads.map(item => [item.month, monthHash(item)])) };
+}
+
+// El state como lo ve la app: sin turnos ni pausas en la nube, se arman con los meses. Si un equipo de versión vieja los
+// dejó dentro del state, se unen sin repetir nada (por id). Sin meses en la nube el state queda tal cual llegó.
+function cloudStateWithMonths(state, monthRead) {
+  const tools = monthTools();
+  if (!tools || !monthRead.supported || !monthRead.payloads.length) return state;
+  const base = state && typeof state === 'object' && !Array.isArray(state) ? state : {};
+  const merged = tools.mergeInlineIntoMonths(monthRead.payloads, { events: base.events, pauseHistory: base.pauseHistory });
+  const joined = tools.joinMonths(merged);
+  return { ...base, events: joined.events, pauseHistory: joined.pauseHistory };
 }
 
 function hashesForCalls(callList) {
@@ -711,6 +818,58 @@ function callDelta(callList) {
   return { current, upserts, deletes };
 }
 
+// Qué meses hay que subir (los que cambiaron frente a lo último visto en la nube) y cuáles de la nube ya no están aquí.
+// Solo se borra un mes que ESTE equipo vio en la nube: nunca por no conocerlo.
+function monthDelta(entries) {
+  const current = new Map();
+  const upserts = [];
+  for (const [month, json] of entries) {
+    let cached = monthStable.get(month);
+    if (!cached || cached.json !== json) {
+      cached = { json, stable: monthHash(JSON.parse(json)) };
+      monthStable.set(month, cached);
+    }
+    current.set(month, cached.stable);
+    if (cloudMonthHashes.get(month) !== cached.stable) upserts.push(JSON.parse(json));
+  }
+  for (const month of [...monthStable.keys()]) if (!current.has(month)) monthStable.delete(month);
+  const deletes = [...cloudMonthHashes.keys()].filter((month) => !current.has(month));
+  return { current, upserts, deletes };
+}
+
+// Lotes de meses por pedido (≤4 MiB para quedar bajo los 5 MiB del servidor). Un mes más grande que eso es un límite
+// de seguridad de un solo pedido, no de historia: el servidor tampoco lo recibiría.
+function monthBatches(upserts, deletes) {
+  const batches = [];
+  let batch = { upserts: [], deletes: [] }, bytes = 2;
+  const next = () => { batches.push(batch); batch = { upserts: [], deletes: [] }; bytes = 2; };
+  for (const item of upserts) {
+    const size = jsonbBytes(item) + 2;
+    if (size > 4 * 1024 * 1024) throw new Error('MONTH_TOO_LARGE');
+    if (batch.upserts.length && bytes + size > 4 * 1024 * 1024) next();
+    batch.upserts.push(item); bytes += size;
+  }
+  for (const month of deletes) {
+    const size = jsonbBytes(month) + 2;
+    if ((batch.upserts.length || batch.deletes.length) && bytes + size > 4 * 1024 * 1024) next();
+    batch.deletes.push(month); bytes += size;
+  }
+  if (batch.upserts.length || batch.deletes.length) batches.push(batch);
+  return batches;
+}
+
+// Todos los envíos de una subida: primero las llamadas y después los meses (cada envío es una sola transacción).
+function syncBatches(delta, monthDiff) {
+  const batches = callBatches(delta.upserts, delta.deletes).map((batch) => ({ ...batch, monthUpserts: [], monthDeletes: [] }));
+  if (!monthDiff) return batches;
+  const parts = monthBatches(monthDiff.upserts, monthDiff.deletes);
+  if (!parts.length) return batches;
+  const last = batches[batches.length - 1];
+  if (!last.upserts.length && !last.deletes.length) batches.pop();
+  for (const part of parts) batches.push({ upserts: [], deletes: [], monthUpserts: part.upserts, monthDeletes: part.deletes });
+  return batches;
+}
+
 export async function pushSnapshot({ force = false, final = false } = {}) {
   if (syncPaused && !final) return { skipped: true };
   if (pushing) return { skipped: true };
@@ -728,27 +887,36 @@ export async function pushSnapshot({ force = false, final = false } = {}) {
     // de calcular bajas, conservando la revisión local para detectar conflictos.
     if (!hasCallBaseline(meta) && meta.lastSyncedUpdatedAt) await fetchCloud(meta.userId);
     if (!sameSyncContext(meta.userId, epoch, meta.lastSyncedUpdatedAt)) return { skipped: true };
-    const snapshot = readLocalSnapshot();
+    const snapshot = readSyncSnapshot();
     if (!settingsWithinBudget(snapshot.settings)) throw new Error('SETTINGS_TOO_LARGE');
     if (jsonbBytes(snapshot.state) > 2097152) throw new Error('STATE_TOO_LARGE');
     const delta = callDelta(snapshot.calls);
-    const batches = callBatches(delta.upserts, delta.deletes);
+    const monthDiff = snapshot.months ? monthDelta(snapshot.months) : null;
+    const batches = syncBatches(delta, monthDiff);
     let expected = meta.lastSyncedUpdatedAt;
     let data, error, legacy = false;
     for (let index = 0; index < batches.length; index++) {
     const batch = batches[index];
     if (!sameSyncContext(meta.userId, epoch, expected)) return { skipped: true };
-    ({ data, error } = await getSupabase().rpc('push_user_data_v2', {
-      p_state: snapshot.state,
-      p_settings: snapshot.settings,
+    // Con meses, el state nuevo (sin turnos) viaja SOLO en el último envío: si se corta antes, la nube conserva el state
+    // anterior con sus turnos adentro y, junto con los meses que ya llegaron, la historia se ve completa.
+    const withState = !monthDiff || index === batches.length - 1;
+    const params = {
+      p_state: withState ? snapshot.state : null,
+      p_settings: withState ? snapshot.settings : null,
       p_call_upserts: batch.upserts,
       p_call_deletes: batch.deletes,
       p_expected_updated_at: force && index === 0 ? null : expected,
       p_device_id: deviceId(),
       p_device_label: deviceLabel(),
-    }));
+    };
+    if (monthDiff) { params.p_month_upserts = batch.monthUpserts; params.p_month_deletes = batch.monthDeletes; }
+    ({ data, error } = await getSupabase().rpc('push_user_data_v2', params));
     if (!sameSyncContext(meta.userId, epoch, expected)) return { skipped: true };
     if (error && ['42883', 'PGRST202'].includes(error.code)) {
+      // Sin la función con meses jamás se cae a la vieja con el state sin turnos (se perderían de la nube):
+      // se anota que la nube no los soporta y el reintento sube el state completo como siempre.
+      if (monthDiff) { cloudMonthsSupported = false; throw new Error('MONTHS_UNSUPPORTED'); }
       legacy = true;
       ({ data, error } = await getSupabase().rpc('push_user_data', {
         p_state: snapshot.state,
@@ -772,18 +940,23 @@ export async function pushSnapshot({ force = false, final = false } = {}) {
     writeMeta({ lastSyncedUpdatedAt: expected, dirty: true }, { required: true });
     batch.upserts.forEach(call => cloudCallHashes.set(String(call.id), stableJson(call)));
     batch.deletes.forEach(id => cloudCallHashes.delete(id));
+    if (monthDiff) {
+      batch.monthUpserts.forEach(item => cloudMonthHashes.set(item.month, monthDiff.current.get(item.month)));
+      batch.monthDeletes.forEach(month => cloudMonthHashes.delete(month));
+    }
     cloudCallOwner = meta.userId;
     cloudCallRevision = expected;
     if (legacy) break;
     }
 
-    const pending = !sameSnapshot(snapshot, readLocalSnapshot());
+    const pending = !sameSyncSnapshot(snapshot, readSyncSnapshot());
     writeMeta({
       lastSyncedUpdatedAt: data ? data.updated_at : null,
       dirty: pending,
       lastPushAt: new Date().toISOString(),
     }, { required: true });
     cloudCallHashes = delta.current;
+    if (monthDiff) cloudMonthHashes = monthDiff.current;
     cloudCallOwner = meta.userId;
     cloudCallRevision = data ? data.updated_at : null;
     emit('pushed', { updatedAt: data ? data.updated_at : null });
@@ -796,7 +969,7 @@ export async function pushSnapshot({ force = false, final = false } = {}) {
     // Retry transient failures without requiring another edit. Keep retries
     // bounded in frequency and never carry them into another account/context.
     if (readMeta().dirty && !getLocalPersistenceFailure() &&
-        !['SETTINGS_TOO_LARGE', 'STATE_TOO_LARGE'].includes(err?.message)) {
+        !['SETTINGS_TOO_LARGE', 'STATE_TOO_LARGE', 'MONTH_TOO_LARGE'].includes(err?.message)) {
       const delay = Math.min(30000, 5000 * 2 ** Math.min(retryAttempts++, 3));
       retryTimer = setTimeout(() => {
         retryTimer = null;
@@ -823,13 +996,20 @@ function flushOnExit() {
   if (!canSync(meta.userId) || (meta.lastSyncedUpdatedAt && !hasCallBaseline(meta))) return;
   const token = currentAccessToken();
   if (!token) return;
-  const snapshot = readLocalSnapshot();
+  const snapshot = readSyncSnapshot();
   const delta = callDelta(snapshot.calls);
-  const body = JSON.stringify({
+  const payload = {
     p_state: snapshot.state, p_settings: snapshot.settings,
     p_call_upserts: delta.upserts, p_call_deletes: delta.deletes,
     p_expected_updated_at: meta.lastSyncedUpdatedAt, p_device_id: deviceId(), p_device_label: deviceLabel(),
-  });
+  };
+  // Con meses el state va sin turnos: los meses que cambiaron viajan en el mismo pedido (todo o nada).
+  if (snapshot.months) {
+    const monthDiff = monthDelta(snapshot.months);
+    payload.p_month_upserts = monthDiff.upserts;
+    payload.p_month_deletes = monthDiff.deletes;
+  }
+  const body = JSON.stringify(payload);
   // Browsers reject keepalive bodies over their shared 64 KiB quota. Leave
   // larger work dirty for normal batched synchronization on the next visit.
   if (jsonbBytes(body) > 60000) return;
@@ -1129,6 +1309,12 @@ function adoptCloudNow(cloud, userId) {
   const finish = () => {
     syncEpoch++;
     cloudCallHashes = hashesForCalls(cloud.calls ?? []);
+    // Las huellas de los meses de la nube las trae lo que bajó fetchCloud (aquí no se leen otra vez).
+    const monthSync = cloud && cloud.monthSync;
+    if (monthSync && monthSync.hashes instanceof Map) {
+      cloudMonthHashes = monthSync.hashes;
+      cloudMonthsSupported = monthSync.supported;
+    }
     cloudCallOwner = userId;
     cloudCallRevision = cloud.updated_at;
   };
@@ -1173,6 +1359,9 @@ export function resetForUser(userId) {
 function resetForUserNow(userId) {
   syncEpoch++;
   cloudCallHashes = new Map();
+  cloudMonthHashes = new Map();
+  cloudMonthsSupported = null;
+  monthStable.clear();
   cloudCallOwner = null;
   cloudCallRevision = null;
   clearLocalAppData();
