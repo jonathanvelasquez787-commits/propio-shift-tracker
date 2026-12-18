@@ -15,6 +15,7 @@ import { applySavedColors } from './appearance-colors.js';
 import { DATA_SCHEMA_VERSION, SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { normalizeLanguage, saveLanguagePreference, readPendingLoginLanguage, clearPendingLoginLanguage } from './language-preference.js';
 import { activeCallStore, callStoreBroken } from './call-store.js';
+import { activeEventStore, eventStoreBroken, slimStateObject, stateWithEvents } from './event-store.js';
 import { activeRecoveryStore, countsOf } from './recovery-store.js';
 
 export const APP_KEYS = {
@@ -168,13 +169,23 @@ function parseKey(key, fallback) {
 // Protegidas con typeof: algunas pruebas cargan este archivo sin sus imports.
 function callStoreNow() { return typeof activeCallStore === 'function' ? activeCallStore() : null; }
 function callStoreBrokenNow() { return typeof callStoreBroken === 'function' ? Boolean(callStoreBroken()) : false; }
+// Turnos y pausas por mes en IndexedDB (event-store.js): igual que el de llamadas, con typeof.
+function eventStoreNow() { return typeof activeEventStore === 'function' ? activeEventStore() : null; }
+function eventStoreBrokenNow() { return typeof eventStoreBroken === 'function' ? Boolean(eventStoreBroken()) : false; }
 
 export function readLocalSnapshot() {
   // Con el almacén de llamadas dañado jamás se devuelve «cero llamadas»: se subiría como borrado a la nube.
   if (callStoreBrokenNow()) throw new Error('CALL_STORE_UNAVAILABLE');
+  // Lo mismo con los turnos y pausas: jamás «cero eventos».
+  if (eventStoreBrokenNow()) throw new Error('EVENT_STORE_UNAVAILABLE');
   const store = callStoreNow();
+  const events = eventStoreNow();
+  const storedState = parseKey(APP_KEYS.state, {});
+  // Otra pestaña guardó turnos más nuevos que los que esta tiene en memoria: no se sube una historia vieja encima.
+  if (events && typeof events.isBehind === 'function' && events.isBehind(storedState?.eventStore)) throw new Error('EVENT_STORE_STALE');
   return {
-    state: parseKey(APP_KEYS.state, {}),
+    // La nube sigue viendo el state completo: con el almacén, los turnos y pausas se le vuelven a poner.
+    state: events ? stateWithEvents(storedState, events) : storedState,
     calls: store ? store.snapshotCalls() : parseKey(APP_KEYS.calls, []),
     settings: parseKey(APP_KEYS.settings, {}),
   };
@@ -370,10 +381,10 @@ function callBatches(upserts, deletes) {
 
 export function localHasData() {
   if (callStoreBrokenNow()) throw new Error('CALL_STORE_UNAVAILABLE');
+  if (eventStoreBrokenNow()) throw new Error('EVENT_STORE_UNAVAILABLE');
   const store = callStoreNow();
-  const snap = store
-    ? { state: parseKey(APP_KEYS.state, {}), calls: [], settings: parseKey(APP_KEYS.settings, {}) }
-    : readLocalSnapshot();
+  // Solo importa si hay algo guardado: el state se lee tal cual está en localStorage (sin sus turnos).
+  const snap = { state: parseKey(APP_KEYS.state, {}), calls: store ? [] : parseKey(APP_KEYS.calls, []), settings: parseKey(APP_KEYS.settings, {}) };
   const hasCalls = store ? store.count() > 0 : Array.isArray(snap.calls) && snap.calls.length > 0;
   const hasState = snap.state && Object.keys(snap.state).length > 0;
   const hasSettings = snap.settings && Object.keys(snap.settings).length > 0;
@@ -439,9 +450,33 @@ function canonicalCalls(calls) {
 // Escribe sin marcar "sucio": lo usa la hidratación desde la nube, que por
 // definición ya está sincronizada.
 export function writeLocalSnapshot(snapshot) {
+  const events = eventStoreNow();
+  if (events) return writeLocalSnapshotWithEvents(snapshot, events);
   const store = callStoreNow();
   // Con el almacén grande devuelve una promesa (las llamadas se escriben en IndexedDB); si no, es síncrona como siempre.
   return store ? writeLocalSnapshotWithStore(snapshot, store) : writeLocalSnapshotLegacy(snapshot);
+}
+
+// Con los turnos y pausas en IndexedDB: primero ellos (un solo paso atómico), después el state SIN ellos y con el
+// marcador nuevo, y al final las llamadas como siempre. Si algo falla, lo anterior se restaura.
+async function writeLocalSnapshotWithEvents(snapshot, events) {
+  const state = snapshot.state && typeof snapshot.state === 'object' && !Array.isArray(snapshot.state) ? snapshot.state : {};
+  const before = events.snapshot();
+  try {
+    await events.replaceAll({ events: state.events, pauseHistory: state.pauseHistory }, { writeMarker: () => {} });
+  } catch (err) {
+    const error = new Error(translateText('No hay espacio local suficiente para descargar tus datos de la nube.'));
+    error.cause = err;
+    throw error;
+  }
+  const next = { ...snapshot, state: slimStateObject(state, { idb: 1, rev: events.rev(), n: events.monthCount() }) };
+  try {
+    const calls = callStoreNow();
+    await (calls ? writeLocalSnapshotWithStore(next, calls) : writeLocalSnapshotLegacy(next));
+  } catch (err) {
+    try { await events.replaceAll(before, { writeMarker: () => {} }); } catch { /* el marcador atrasado se acepta al abrir */ }
+    throw err;
+  }
 }
 
 async function writeLocalSnapshotWithStore(snapshot, store) {
@@ -596,6 +631,7 @@ export function clearLocalAppData() {
     hydrating = false;
   }
   callStoreNow()?.clear();
+  eventStoreNow()?.clear();
 }
 
 // ---------------------------------------------------------------------------

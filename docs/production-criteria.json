@@ -3183,6 +3183,60 @@
       ]
     },
     {
+      "id": "almacen-eventos",
+      "area": "Turnos y pausas por mes en IndexedDB (sin el tope de 2 MiB de state)",
+      "acceptance": "Los turnos y pausas se reparten por mes UTC y se guardan en IndexedDB, un registro por mes; guardar escribe solo los meses que cambiaron; la migración se comprueba mes por mes antes de entregar el marcador; sin IndexedDB o con una copia que no coincide todo sigue en state; con marcador y base ilegible nunca devuelve cero eventos. Conectado a la app: el state de localStorage sale sin turnos ni pausas y con el marcador al final, los meses que cambiaron se anotan después de guardar el state, la nube sigue viendo el state completo, bajar de la nube y cerrar sesión pasan por el almacén, y los turnos que deja una pestaña vieja o otra pestaña durante la migración no se pierden.",
+      "sources": [
+        "js/event-store.js"
+      ],
+      "tests": [
+        {
+          "file": "tests/almacen-eventos.test.mjs",
+          "namedCases": [
+            "el mes sale de la fecha UTC y lo que no tiene fecha válida va al mes 1970-01",
+            "repartir y juntar los meses devuelve los mismos eventos y pausas en el mismo orden",
+            "sin IndexedDB los turnos y pausas siguen en state como antes",
+            "al abrir la primera vez pasan a IndexedDB por mes, también más de 500 eventos",
+            "guardar un evento nuevo escribe solo su mes",
+            "si se borran todos los eventos de un mes ese mes se borra",
+            "el marcador sale después de confirmar la escritura y cambia en cada guardado",
+            "al reabrir con el marcador salen los mismos eventos y pausas",
+            "si el cierre llega entre lo escrito y el marcador se acepta lo escrito",
+            "con marcador y base vacía no arranca y nunca devuelve cero eventos",
+            "un mes guardado con otra forma (por ejemplo {}) no arranca: nunca se lee como «sin historia»",
+            "una pestaña con los meses atrasados se reconoce por el marcador, y con guardados en curso no",
+            "si el guardado falla avisa una vez y el siguiente guardado reescribe todo",
+            "bajar datos de la nube es atómico: si falla quedan los meses anteriores",
+            "si la copia no coincide la migración se cancela y state queda intacto",
+            "sin marcador ni eventos guardados lo que quedó en la base de una cuenta anterior se descarta"
+          ]
+        },
+        {
+          "file": "tests/eventos-conectados.test.mjs",
+          "namedCases": [
+            "el state en localStorage sale sin turnos ni pausas y con el marcador al final",
+            "el marcador se cambia en el texto guardado sin armar todo el state otra vez",
+            "la primera vez los turnos y pausas pasan a IndexedDB y el state de localStorage queda sin ellos",
+            "un marcador atrasado se corrige al abrir y no se pierde lo último que se guardó",
+            "si una pestaña vieja dejó turnos nuevos dentro de un state con marcador, esos turnos son los que valen",
+            "si otra pestaña cambia el state mientras se migra, se copia lo que dejó",
+            "sin IndexedDB todo queda dentro de state como antes, y con marcador sin IndexedDB jamás se devuelven cero turnos",
+            "una migración que falla deja todo dentro de state, sin tocar nada",
+            "la nube sigue viendo el state completo: readLocalSnapshot le vuelve a poner turnos y pausas y le quita el marcador",
+            "al bajar datos de la nube los turnos y pausas entran al almacén y el state local queda sin ellos",
+            "si falla escribir lo demás al bajar de la nube, los turnos y el state anteriores se restauran",
+            "cerrar sesión o cambiar de cuenta vacía también los turnos y pausas",
+            "con el almacén de turnos dañado la nube jamás recibe «cero turnos»",
+            "una pestaña con los turnos atrasados no sube su historia vieja: otra pestaña ya guardó más nuevo",
+            "guardar con el almacén de turnos escribe el state sin ellos y anota los meses",
+            "un cambio solo de turnos no reescribe el state local pero sí se anota en el almacén",
+            "si el state no se pudo guardar tampoco se anotan los turnos",
+            "sin almacén de turnos el state se guarda completo como siempre"
+          ]
+        }
+      ]
+    },
+    {
       "id": "rapidez-apertura",
       "area": "Abrir la app con historiales grandes",
       "acceptance": "Mi orden, la barra lateral, exportar contabilidad, el Calendario y Reportes leen llamadas, eventos y pausas por día en una sola pasada y dan los mismos números que antes.",
