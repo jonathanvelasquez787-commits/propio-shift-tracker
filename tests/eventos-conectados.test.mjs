@@ -336,6 +336,16 @@ test('con el almacén de turnos dañado la nube jamás recibe «cero turnos»', 
   assert.throws(() => run('localHasData()'), /EVENT_STORE_UNAVAILABLE/);
 });
 
+test('una pestaña con los turnos atrasados no sube su historia vieja: otra pestaña ya guardó más nuevo', async () => {
+  const { storage, store, run } = await openSynced();
+  assert.doesNotThrow(() => run('readLocalSnapshot()'));
+  const saved = JSON.parse(storage.getItem(SYNC_KEYS.state));
+  storage.setItem(SYNC_KEYS.state, JSON.stringify({ ...saved, eventStore: { idb: 1, rev: 'de-otra-pestana', n: store.monthCount() } }));
+  assert.throws(() => run('readLocalSnapshot()'), /EVENT_STORE_STALE/);
+  storage.setItem(SYNC_KEYS.state, JSON.stringify({ ...saved, eventStore: { idb: 1, rev: store.rev(), n: store.monthCount() } }));
+  assert.doesNotThrow(() => run('readLocalSnapshot()'));
+});
+
 // ---------- Guardado de la app (persistFullSnapshot y saveStateOnly de app-main.js) ----------
 
 function functions(file, names) {

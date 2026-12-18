@@ -223,6 +223,38 @@ test('con marcador y base vacía no arranca y nunca devuelve cero eventos', asyn
   assert.equal(eventStoreBroken(), true);
 });
 
+test('un mes guardado con otra forma (por ejemplo {}) no arranca: nunca se lee como «sin historia»', async () => {
+  const shapes = ['{}', '[]', 'null', '{\"month\":\"2026-08\",\"events\":[]}', '{\"month\":\"2026-09\",\"events\":[],\"pauseHistory\":[]}', '{\"month\":\"2026-08\",\"events\":{},\"pauseHistory\":[]}'];
+  for (const json of shapes) {
+    const fake = fakeIndexedDB();
+    const first = await initEventStore({ idb: fake.idb, legacy: makeData(MONTH_LIST, 3) });
+    const id = [...fake.committed.months.keys()][0];
+    fake.committed.months.set(id, { id, json });
+    const again = await initEventStore({ idb: fake.idb, marker: { idb: 1, rev: first.rev, n: first.n } });
+    assert.equal(again.mode, 'broken', `forma ${json}`);
+    assert.equal(again.store, undefined);
+    assert.equal(eventStoreBroken(), true);
+  }
+});
+
+test('una pestaña con los meses atrasados se reconoce por el marcador, y con guardados en curso no', async () => {
+  const fake = fakeIndexedDB();
+  const first = await initEventStore({ idb: fake.idb, legacy: makeData(MONTH_LIST, 4) });
+  const tabA = first.store;
+  const tabB = (await initEventStore({ idb: fake.idb, marker: { idb: 1, rev: first.rev, n: first.n } })).store;
+  const marker = (store) => ({ idb: 1, rev: store.rev(), n: store.monthCount() });
+  assert.equal(tabA.isBehind(marker(tabA)), false);
+  assert.equal(tabB.isBehind(marker(tabB)), false);
+  assert.equal(tabB.isBehind(null), false, 'sin marcador no hay con qué comparar');
+  const next = makeData(MONTH_LIST, 5);
+  tabA.stage(next);
+  assert.equal(tabA.isBehind({ idb: 1, rev: 'anterior', n: 5 }), false, 'con un guardado en curso el marcador va detrás y no cuenta');
+  await tabA.whenIdle();
+  assert.equal(tabA.isBehind(marker(tabA)), false);
+  assert.equal(tabB.isBehind(marker(tabA)), true, 'B sigue con los meses de antes: el marcador de A ya es otro');
+  assert.equal(tabB.isBehind(marker(tabB)), false);
+});
+
 test('si el guardado falla avisa una vez y el siguiente guardado reescribe todo', async () => {
   const fake = fakeIndexedDB();
   const data = makeData(MONTH_LIST, 6);

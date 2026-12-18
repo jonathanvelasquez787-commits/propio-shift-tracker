@@ -192,6 +192,15 @@ async function loadVerified(db, marker) {
   const { records, meta } = await readAll(db);
   if (!meta || records.length !== meta.n) throw new Error('EVENT_STORE_INCONSISTENT');
   if (records.some(record => typeof record.json !== 'string')) throw new Error('EVENT_STORE_INCONSISTENT');
+  // Cada mes debe ser un JSON con su mes y sus dos listas: un JSON válido de otra forma (por ejemplo {}) se
+  // leería como «sin historia» y se subiría a la nube como borrado.
+  for (const record of records) {
+    let item;
+    try { item = JSON.parse(record.json); } catch { throw new Error('EVENT_STORE_INCONSISTENT'); }
+    if (!isPlainObject(item) || item.month !== record.id || !Array.isArray(item.events) || !Array.isArray(item.pauseHistory)) {
+      throw new Error('EVENT_STORE_INCONSISTENT');
+    }
+  }
   if (marker.n > 0 && records.length === 0) throw new Error('EVENT_STORE_EMPTY');
   if (marker.rev === meta.rev && marker.n !== meta.n) throw new Error('EVENT_STORE_INCONSISTENT');
   // Cierre entre la escritura confirmada y el marcador: lo confirmado manda y quien llama corrige el marcador.
@@ -290,6 +299,13 @@ function createStore(db, loaded) {
     mode: 'idb',
     rev() { return currentRev; },
     monthCount() { return index.size; },
+    // true si otra pestaña confirmó un guardado más nuevo que el que esta conoce (su marcador en localStorage
+    // ya no coincide con el último que esta confirmó). Con guardados en curso no se compara: el marcador va detrás.
+    isBehind(marker) {
+      if (running || queue.length) return false;
+      const parsed = parseEventMarker(marker);
+      return !!parsed && parsed.rev !== currentRev;
+    },
     // Lo guardado, ya en la forma que lee la app: { events, pauseHistory }.
     snapshot() { return joinMonths([...index.values()].map(json => JSON.parse(json))); },
     setHooks(next) { hooks = { writeMarker: next?.writeMarker || null, onFailure: next?.onFailure || null }; },

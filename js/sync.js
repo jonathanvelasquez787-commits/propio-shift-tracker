@@ -180,9 +180,12 @@ export function readLocalSnapshot() {
   if (eventStoreBrokenNow()) throw new Error('EVENT_STORE_UNAVAILABLE');
   const store = callStoreNow();
   const events = eventStoreNow();
+  const storedState = parseKey(APP_KEYS.state, {});
+  // Otra pestaña guardó turnos más nuevos que los que esta tiene en memoria: no se sube una historia vieja encima.
+  if (events && typeof events.isBehind === 'function' && events.isBehind(storedState?.eventStore)) throw new Error('EVENT_STORE_STALE');
   return {
     // La nube sigue viendo el state completo: con el almacén, los turnos y pausas se le vuelven a poner.
-    state: events ? stateWithEvents(parseKey(APP_KEYS.state, {}), events) : parseKey(APP_KEYS.state, {}),
+    state: events ? stateWithEvents(storedState, events) : storedState,
     calls: store ? store.snapshotCalls() : parseKey(APP_KEYS.calls, []),
     settings: parseKey(APP_KEYS.settings, {}),
   };
