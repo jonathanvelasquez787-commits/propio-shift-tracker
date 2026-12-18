@@ -30,11 +30,17 @@ function harness() {
     callsForDay: () => [], callDateKeyFromValue: value => value,
     callDateToDate: key => new Date(Number(key.slice(6)), Number(key.slice(0, 2)) - 1, Number(key.slice(3, 5))),
     localStorage: { getItem: key => values.get(key) ?? null, setItem(key, value) { writes.push(key); values.set(key, value); }, removeItem: key => values.delete(key) },
+    getActiveDayKey: () => h.state.activeDayKey || dayKey(), setAppState() {}, fmtTime: () => '', stopShiftAlarm() {},
+    translateText: text => text, ui: (strings, ...values) => String.raw({ raw: strings }, ...values), formatMinutes: value => String(value),
+    sameCallDay: (iso, key) => dayKey(new Date(iso)) === key, ACCIDENTAL_TOGGLE_GRACE_MIN: 10, interruptions: [],
+    registerDayInterruption: (...args) => { h.interruptions.push(args); return { id: 'i' }; },
+    setEvent: (type, title) => { h.state.events.unshift({ type, title }); return h.state.events[0]; },
     orderDayInfo: key => { h.computed++; return { key, status: 'ok' }; } });
   vm.runInContext('let storageSnapshotPending = false;\nlet pastDaysRevision = 0;\nconst MI_ORDEN_HISTORY_DAYS = 90;\n'
     + 'let miOrdenHistoryCache = { signature: \'\', at: 0, days: [], refs: null };\n'
     + functions('../js/app-main.js', ['safeLocalStorageSet', 'canPersistLocalChanges', 'saveAll', 'persistFullSnapshot', 'saveStateOnly',
-      'saveSettingsOnly', 'liveChangeIsToday', 'orderDayKeyOffset', 'orderPastDays', 'withReportCallReadIndex']), h);
+      'saveSettingsOnly', 'liveChangeIsToday', 'shiftChangeIsTodayOnly', 'startShift', 'orderDayKeyOffset', 'orderPastDays',
+      'withReportCallReadIndex']), h);
   h.saveAll({ render: false });
   writes.length = 0;
   return { h, writes };
@@ -108,4 +114,53 @@ test('con un turno abierto desde ayer, Mi orden se refresca a los 30 s y no a lo
     h.orderPastDays(today);
     assert.equal(h.computed, 180);
   } finally { vm.runInContext('Date = globalThis.Date', h); }
+});
+
+const daysFromToday = offset => { const date = new Date(); date.setDate(date.getDate() + offset); return date; };
+
+test('iniciar un turno de hoy no recalcula los 90 días de Mi orden', () => {
+  const { h } = harness();
+  const today = dayKey();
+  h.state.shiftStartedAt = null;
+  h.orderPastDays(today);
+  assert.equal(h.computed, 90);
+  h.startShift({});
+  assert.ok(h.state.shiftStartedAt && !h.state.shiftEndedAt, 'el turno quedó abierto');
+  h.orderPastDays(today);
+  assert.equal(h.computed, 90, 'iniciar turno hoy no toca días pasados');
+});
+
+test('reanudar hoy un turno cerrado por accidente tampoco recalcula Mi orden', () => {
+  const { h } = harness();
+  const today = dayKey();
+  h.state.shiftStartedAt = new Date(Date.now() - 3600000).toISOString();
+  h.state.shiftEndedAt = new Date(Date.now() - 120000).toISOString();
+  h.orderPastDays(today);
+  h.startShift({ continueConfirmed: true });
+  assert.equal(h.state.shiftEndedAt, null);
+  assert.equal(h.interruptions.length, 1, 'se registró la interrupción');
+  h.orderPastDays(today);
+  assert.equal(h.computed, 90);
+});
+
+test('iniciar turno sí recalcula Mi orden cuando pudo cambiar un día pasado', () => {
+  const cases = {
+    'turno abierto desde ayer que se reutiliza': h => { h.state.shiftStartedAt = daysFromToday(-1).toISOString(); h.startShift({}); },
+    'Propio trae la hora de otro día': h => { h.state.shiftStartedAt = null; h.startShift({ at: daysFromToday(-1).toISOString(), propio: true }); },
+    'turno de ayer reanudado hoy': h => {
+      h.state.shiftStartedAt = daysFromToday(-1).toISOString();
+      h.state.shiftEndedAt = new Date(Date.now() - 120000).toISOString();
+      h.startShift({ continueConfirmed: true });
+    },
+    'la pantalla mira un día posterior a hoy': h => { h.state.shiftStartedAt = null; h.state.activeDayKey = dayKey(daysFromToday(1)); h.startShift({}); },
+  };
+  for (const [name, change] of Object.entries(cases)) {
+    const { h } = harness();
+    const viewed = name.startsWith('la pantalla') ? dayKey(daysFromToday(1)) : dayKey();
+    if (viewed !== dayKey()) h.state.activeDayKey = viewed;
+    h.orderPastDays(viewed);
+    change(h);
+    h.orderPastDays(viewed);
+    assert.equal(h.computed, 180, name);
+  }
 });
