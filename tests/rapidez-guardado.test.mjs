@@ -164,3 +164,87 @@ test('iniciar turno sí recalcula Mi orden cuando pudo cambiar un día pasado', 
     assert.equal(h.computed, 180, name);
   }
 });
+
+function breakAlarmHarness(slots, taken = () => null, nowHour = 9) {
+  const fixed = new Date(2026, 11, 18, nowHour, 0, 0).getTime();
+  class FixedDate extends Date {
+    constructor(...args) { if (args.length) super(...args); else super(fixed); }
+    static now() { return fixed; }
+  }
+  const asked = [], alarms = [], stops = [];
+  const key = dayKey(new Date(fixed));
+  const h = vm.createContext({ Date: FixedDate, settings: { alertBeforeBreakMin: 10 },
+    state: { shiftStartedAt: null, shiftEndedAt: null, activePause: null },
+    todayCallDateKey: () => key, currentShiftAccountingDayKey: () => key, dayShiftBounds: () => ({ live: true }),
+    getEffectiveScheduleForDay: () => slots, callDateToDate: () => new FixedDate(fixed),
+    dateAtTime: (base, hhmm) => { const date = new FixedDate(base.getTime()); const [hh, mm] = hhmm.split(':').map(Number); date.setHours(hh, mm, 0, 0); return date; },
+    pauseForSlot: slot => { asked.push(slot.name); return taken(slot); },
+    breakStartAlarmActiveKey: null, breakStartAlarmFiredKeys: new Set(), startBreakStartAlarm: alarmKey => alarms.push(alarmKey),
+    stopBreakStartAlarm: () => stops.push(1), toast() {}, translateText: text => text, renderAlertTemplate: () => '', timeLabel: String });
+  vm.runInContext(functions('../js/app-main.js', ['checkBreakStartAlarm']), h);
+  return { h, asked, alarms, stops, key };
+}
+
+test('el aviso de break no consulta llamadas, eventos ni pausas de bloques que ya pasaron o aún no llegan', () => {
+  const slots = [
+    { type: 'Break', name: 'Break 1', start: '08:00', startMin: 480 },
+    { type: 'Lunch', name: 'Lunch', start: '09:05', startMin: 545 },
+    { type: 'Break', name: 'Break 2', start: '12:00', startMin: 720 },
+  ];
+  const { h, asked, alarms, key } = breakAlarmHarness(slots);
+  h.checkBreakStartAlarm();
+  assert.deepEqual(asked, ['Lunch']);
+  assert.deepEqual(alarms, [`${key}|Lunch|09:05`]);
+});
+
+test('el aviso de break sigue sin avisar un bloque ya tomado y pasa al siguiente de la ventana', () => {
+  const slots = [
+    { type: 'Break', name: 'Break 1', start: '09:03', startMin: 543 },
+    { type: 'Break', name: 'Break 2', start: '09:08', startMin: 548 },
+  ];
+  const first = breakAlarmHarness(slots, slot => (slot.name === 'Break 1' ? { id: 'p' } : null));
+  first.h.checkBreakStartAlarm();
+  assert.deepEqual(first.asked, ['Break 1', 'Break 2']);
+  assert.deepEqual(first.alarms, [`${first.key}|Break 2|09:08`]);
+  const free = breakAlarmHarness(slots);
+  free.h.checkBreakStartAlarm();
+  assert.deepEqual(free.asked, ['Break 1']);
+  assert.deepEqual(free.alarms, [`${free.key}|Break 1|09:03`]);
+  const both = breakAlarmHarness(slots, () => ({ id: 'p' }));
+  both.h.checkBreakStartAlarm();
+  assert.deepEqual(both.alarms, []);
+  assert.equal(both.stops.length, 1);
+  const none = breakAlarmHarness([{ type: 'Break', name: 'Break 1', start: '12:00', startMin: 720 }]);
+  none.h.checkBreakStartAlarm();
+  assert.deepEqual([none.asked, none.alarms, none.stops.length], [[], [], 1]);
+});
+
+function endCallHarness({ saved = true, autoSave } = {}) {
+  let renders = 0;
+  const h = vm.createContext({ state: { activeCall: { startedAt: '2026-12-18T15:00:00.000Z' }, events: [] },
+    saveStateOnly: () => saved, setAppState() {}, render: () => { renders++; } });
+  h.autoSaveLiveCall = autoSave || (() => { h.render(); return true; });
+  vm.runInContext(functions('../js/app-main.js', ['endCall']), h);
+  return { h, renders: () => renders };
+}
+
+test('terminar una llamada dibuja la pantalla una sola vez, no antes y después de guardarla', () => {
+  const { h, renders } = endCallHarness();
+  assert.equal(h.endCall({ endedAt: '2026-12-18T15:10:00.000Z' }), true);
+  assert.equal(h.state.activeCall, null);
+  assert.equal(renders(), 1);
+});
+
+test('si guardar la llamada falla a medias, la pantalla igual se dibuja sin la llamada abierta y el error sigue', () => {
+  const boom = new Error('boom');
+  const { h, renders } = endCallHarness({ autoSave: () => { throw boom; } });
+  assert.throws(() => h.endCall({ endedAt: '2026-12-18T15:10:00.000Z' }), error => error === boom);
+  assert.equal(h.state.activeCall, null);
+  assert.equal(renders(), 1);
+});
+
+test('si el estado no se puede guardar al terminar la llamada, se restaura y se dibuja una vez', () => {
+  const { h, renders } = endCallHarness({ saved: false });
+  assert.equal(h.endCall({ endedAt: '2026-12-18T15:10:00.000Z' }), false);
+  assert.equal(renders(), 1);
+});
