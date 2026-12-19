@@ -22,7 +22,7 @@ function fakeStorage(initial = {}) {
 
 // IndexedDB mínima: cada transacción trabaja sobre una copia y solo se confirma si no falló (todo o nada).
 function fakeIndexedDB() {
-  const fake = { committed: { calls: new Map(), meta: new Map() }, log: [], failWrites: false, corrupt: false, afterFirstCommit: null, transactions: 0 };
+  const fake = { committed: { calls: new Map(), months: new Map(), meta: new Map() }, log: [], failWrites: false, corrupt: false, afterFirstCommit: null, transactions: 0, version: 0, opens: [] };
   const stores = new Set();
   const db = {
     objectStoreNames: { contains: name => stores.has(name) },
@@ -33,7 +33,7 @@ function fakeIndexedDB() {
       fake.transactions++;
       const writing = mode === 'readwrite';
       const failNow = writing && fake.failWrites;
-      const draft = { calls: new Map(fake.committed.calls), meta: new Map(fake.committed.meta) };
+      const draft = { calls: new Map(fake.committed.calls), months: new Map(fake.committed.months), meta: new Map(fake.committed.meta) };
       const ops = [];
       const tx = { oncomplete: null, onerror: null, onabort: null, error: null, aborted: false,
         abort() { tx.aborted = true; setTimeout(() => tx.onabort?.(), 0); },
@@ -66,8 +66,9 @@ function fakeIndexedDB() {
       setTimeout(() => {
         if (tx.aborted) return;
         if (writing) {
-          if (fake.corrupt) for (const [id, record] of draft.calls) { draft.calls.set(id, { ...record, json: `${record.json} ` }); break; }
+          if (fake.corrupt) for (const [id, record] of draft.months) { draft.months.set(id, { ...record, json: `${record.json} ` }); break; }
           fake.committed.calls = draft.calls;
+          fake.committed.months = draft.months;
           fake.committed.meta = draft.meta;
           fake.log.push(ops);
         }
@@ -78,10 +79,19 @@ function fakeIndexedDB() {
     },
   };
   fake.idb = {
-    open() {
+    open(_name, version = 1) {
       const request = { result: db, error: null, onsuccess: null, onerror: null, onupgradeneeded: null, onblocked: null };
+      fake.opens.push(version);
       setTimeout(() => {
-        if (!stores.size) { stores.add('calls'); stores.add('meta'); request.onupgradeneeded?.(); }
+        if (version < fake.version) { request.error = new DOMException('versión más vieja', 'VersionError'); request.onerror?.(); return; }
+        if (version > fake.version) {
+          // Una base creada por la versión 1 solo trae 'calls' y 'meta'; la 2 agrega 'months'.
+          if (fake.version === 0 && version === 1) { stores.add('calls'); stores.add('meta'); }
+          else if (fake.version === 0) { stores.add('calls'); stores.add('meta'); stores.add('months'); }
+          else stores.add('months');
+          fake.version = version;
+          request.onupgradeneeded?.();
+        }
         request.onsuccess?.();
       }, 0);
       return request;
@@ -110,31 +120,41 @@ test('al abrir la primera vez las llamadas pasan a IndexedDB y localStorage qued
   assert.equal(result.mode, 'idb');
   assert.equal(activeCallStore(), result.store);
   assert.deepEqual(result.store.snapshotCalls(), makeCalls(5));
-  assert.equal(env.fake.committed.calls.size, 5);
+  assert.equal(env.fake.committed.months.size, 1, 'cinco llamadas del mismo mes = un solo registro');
+  assert.equal(env.fake.committed.calls.size, 0, 'el formato viejo no se usa en una apertura nueva');
   const marker = markerOf(env.storage);
   assert.equal(marker.idb, 1);
   assert.equal(marker.n, 5);
   assert.ok(env.storage.getItem(KEY).length < 100, 'localStorage ya no carga las llamadas');
 });
 
-test('guardar una llamada nueva, editar una o borrar una escribe solo ese registro', async () => {
-  const env = newEnv(makeCalls(5));
+// Llamadas repartidas en meses distintos (a 10 años serían 121 tramos): dos por mes, de 2026-09 a 2026-11.
+const monthCalls = (months, per = 2) => months.flatMap((month, m) => Array.from({ length: per }, (_, i) => ({
+  id: `${month}-${i}`, pay: '1.44', startISO: `${month}-${String(10 + i).padStart(2, '0')}T10:00:00.000Z`, m,
+})));
+
+test('guardar una llamada nueva, editar una o borrar una escribe solo el mes que cambió', async () => {
+  const env = newEnv(monthCalls(['2026-09', '2026-10', '2026-11']));
   const { store } = await open(env);
   store.setHooks({ writeMarker: json => env.storage.setItem(KEY, json) });
   const last = () => env.fake.log.at(-1).filter(op => op !== 'put:state');
-  const calls = [...makeCalls(5), ...makeCalls(1, 5)];
+  assert.equal(env.fake.committed.months.size, 3);
+  const calls = [...monthCalls(['2026-09', '2026-10', '2026-11']), { id: 'nueva', startISO: '2026-11-20T10:00:00.000Z' }];
   store.stage(calls); await store.whenIdle();
-  assert.deepEqual(last(), ['put:c5']);
-  assert.equal(markerOf(env.storage).n, 6);
-  const edited = calls.map(call => (call.id === 'c2' ? { ...call, pay: '9.99' } : call));
+  assert.deepEqual(last(), ['put:2026-11']);
+  assert.equal(markerOf(env.storage).n, 7);
+  const edited = calls.map(call => (call.id === '2026-10-1' ? { ...call, pay: '9.99' } : call));
   store.stage(edited); await store.whenIdle();
-  assert.deepEqual(last(), ['put:c2']);
+  assert.deepEqual(last(), ['put:2026-10']);
   const before = env.fake.log.length;
   store.stage(edited); await store.whenIdle();
   assert.equal(env.fake.log.length, before, 'sin cambios no se escribe nada');
-  store.stage(edited.slice(0, 5)); await store.whenIdle();
-  assert.deepEqual(last(), ['delete:c5']);
-  assert.equal(markerOf(env.storage).n, 5);
+  store.stage(edited.slice(0, 6)); await store.whenIdle();
+  assert.deepEqual(last(), ['put:2026-11']);
+  assert.equal(markerOf(env.storage).n, 6);
+  store.stage(edited.slice(0, 4)); await store.whenIdle();
+  assert.deepEqual(last(), ['delete:2026-11']);
+  assert.equal(env.fake.committed.months.size, 2);
 });
 
 test('el orden de las llamadas se conserva al reabrir', async () => {
@@ -169,13 +189,14 @@ test('si el guardado falla avisa una vez y el siguiente guardado reescribe todo'
   store.stage([...calls, ...makeCalls(1, 4)]);
   await store.whenIdle();
   assert.equal(failures.length, 1, 'un solo aviso aunque haya varios guardados en cola');
-  assert.equal(env.fake.committed.calls.size, 3, 'la base sigue como estaba');
+  assert.equal(env.fake.committed.months.size, 1, 'la base sigue como estaba');
+  assert.equal(JSON.parse(env.fake.committed.months.get('2026-11').json).length, 3);
   assert.equal(env.storage.getItem(KEY), markerBefore);
   env.fake.failWrites = false;
   const final = [...calls, ...makeCalls(1, 4)];
   store.stage(final); await store.whenIdle();
   assert.equal(env.fake.log.at(-1)[0], 'clear', 'tras un fallo se reescribe todo');
-  assert.equal(env.fake.committed.calls.size, 5);
+  assert.equal(JSON.parse(env.fake.committed.months.get('2026-11').json).length, 5);
   assert.equal(markerOf(env.storage).n, 5);
   assert.deepEqual((await open(env)).store.snapshotCalls(), final);
   assert.equal(failures.length, 1);
@@ -188,7 +209,7 @@ test('bajar datos de la nube es atómico: si falla quedan las llamadas anteriore
   await assert.rejects(store.replaceAll(makeCalls(10)));
   env.fake.failWrites = false;
   assert.deepEqual(store.snapshotCalls(), makeCalls(3));
-  assert.equal(env.fake.committed.calls.size, 3);
+  assert.equal(JSON.parse(env.fake.committed.months.get('2026-11').json).length, 3);
   assert.equal(markerOf(env.storage).n, 3);
   assert.deepEqual((await open(env)).store.snapshotCalls(), makeCalls(3));
   const markers = [];
@@ -208,8 +229,8 @@ test('con marcador y base vacía no arranca y nunca devuelve cero llamadas', asy
   // Base con registro de estado pero sin llamadas, y el marcador diciendo que había 3.
   const env2 = newEnv(makeCalls(3));
   await open(env2);
-  env2.fake.committed.calls = new Map();
-  env2.fake.committed.meta.set('state', { id: 'state', rev: 'otro', n: 0 });
+  env2.fake.committed.months = new Map();
+  env2.fake.committed.meta.set('state', { id: 'state', rev: 'otro', n: 0, runs: [] });
   assert.equal((await open(env2)).mode, 'broken');
   // Sin IndexedDB pero con marcador: tampoco se lee como si no hubiera llamadas.
   const env3 = newEnv();
@@ -284,6 +305,7 @@ test('sin marcador ni llamadas guardadas lo que quedó en la base de una cuenta 
   assert.equal(result.mode, 'idb');
   assert.equal(result.store.count(), 0);
   await result.store.whenIdle();
+  assert.equal(env.fake.committed.months.size, 0);
   assert.equal(env.fake.committed.calls.size, 0);
 });
 
@@ -325,7 +347,7 @@ test('readLocalSnapshot, localHasData, adoptCloud y clearLocalAppData usan el al
   await store.whenIdle();
   assert.equal(env.storage.getItem(KEY), null);
   assert.equal(store.count(), 0);
-  assert.equal(env.fake.committed.calls.size, 0);
+  assert.equal(env.fake.committed.months.size, 0);
 
   const broken = newEnv();
   broken.storage.setItem(KEY, JSON.stringify({ idb: 1, rev: 'x', n: 3 }));
