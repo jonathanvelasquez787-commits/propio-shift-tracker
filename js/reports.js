@@ -9,6 +9,8 @@ let financeConvertedInline, financeConvertedNote, formatCallDayLabel, formatDura
 let getActiveDayKey, getCycleGoalOverride, iconHtml, importedCallStats, money, onReinforcementDayMetadataChanged, pad, previousCalendarDay;
 let productiveMinutesForDay, saveSettingsOnly, todayCallDateKey, todayRange, weekDaysForOffset, weekSummaryForOffset;
 let render, parseMoney, higherRateBonusForCalls;
+// Sin caché (pruebas o contextos viejos) calcula cada día como siempre.
+let reportsPastDayFacts = (dayKey, compute) => compute();
 
 export function configureReportsContext(context) {
   ({ CYCLE_LENGTH_DAYS, RATE, callDateToDate, callsForDay, connectedMinutesForDay, convertedAmountText,
@@ -17,7 +19,8 @@ export function configureReportsContext(context) {
     financeConvertedNote, formatCallDayLabel, formatDuration, formatMinutes, getActiveDayKey,
     getCycleGoalOverride, iconHtml, importedCallStats, money, onReinforcementDayMetadataChanged, pad, previousCalendarDay,
     productiveMinutesForDay, saveSettingsOnly, todayCallDateKey, todayRange, weekDaysForOffset,
-    weekSummaryForOffset, render, parseMoney, higherRateBonusForCalls } = context);
+    weekSummaryForOffset, render, parseMoney, higherRateBonusForCalls,
+    reportsPastDayFacts = reportsPastDayFacts } = context);
 }
 
 function reportsDailySeries(days = 14) {
@@ -97,14 +100,19 @@ function reportsMonthlySeries(offset = 0, monthsCount = REPORTS_MONTHLY_PAGE_SIZ
         if (d > today) break;
         if (historyStartRange && d < historyStartRange) continue;
         const dayKey = todayCallDateKey(d);
-        const dayCalls = callsForDay(dayKey);
-        const sorted = [...dayCalls].sort((a, b) => new Date(a.startISO) - new Date(b.startISO));
-        earnings += sorted.reduce((sum, call) => sum + parseMoney(call.pay), 0) + higherRateBonusForCalls(sorted);
-        const isOff = dayIsEffectivelyOff(dayKey);
-        if (!isOff) {
+        // Los días pasados se calculan una vez y se reutilizan (ver reportsPastDayFacts en app-main).
+        const facts = reportsPastDayFacts(dayKey, () => {
+          const dayCalls = callsForDay(dayKey);
+          const sorted = [...dayCalls].sort((a, b) => new Date(a.startISO) - new Date(b.startISO));
+          const dayEarnings = sorted.reduce((sum, call) => sum + parseMoney(call.pay), 0) + higherRateBonusForCalls(sorted);
+          const isOff = dayIsEffectivelyOff(dayKey);
+          const adherence = isOff ? null : dayAdherence(dayKey);
+          return { earnings: dayEarnings, isOff, hasAdherence: !!adherence, adherencePct: adherence ? adherence.scorePct : null };
+        });
+        earnings += facts.earnings;
+        if (!facts.isOff) {
           workedDays++;
-          const adherence = dayAdherence(dayKey);
-          if (adherence) adherencePcts.push(adherence.scorePct);
+          if (facts.hasAdherence) adherencePcts.push(facts.adherencePct);
         }
       }
     }

@@ -752,6 +752,17 @@
       ],
       "tests": [
         {
+          "file": "tests/reportes-meses-cache.test.mjs",
+          "namedCases": [
+            "la segunda visita reutiliza los días pasados y da el mismo resultado",
+            "hoy y los días futuros nunca se guardan: siguen el reloj",
+            "los días desde el que empezó un turno abierto no se guardan; los anteriores sí",
+            "llamada, break y lunch de hoy no vacían la caché",
+            "la caché se vacía cuando pudo cambiar un día pasado",
+            "el gráfico de meses da EXACTAMENTE lo mismo con y sin caché, y la segunda visita no relee los días pasados"
+          ]
+        },
+        {
           "file": "tests/super-audit-accounting.test.mjs",
           "namedCases": [
             "a rejected manual call save does not announce success or award its reward",
