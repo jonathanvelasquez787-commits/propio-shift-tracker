@@ -16,12 +16,21 @@ function functions(file, names) {
 }
 
 const pad = value => String(value).padStart(2, '0');
-const dayKey = (date = new Date()) => `${pad(date.getMonth() + 1)}/${pad(date.getDate())}/${date.getFullYear()}`;
+// Reloj fijo para las pruebas que usan «hace 1 hora» o «hace 2 minutos»: con el reloj real, entre las 00:00 y las 01:00
+// (hora del CI = UTC) ese «hace un rato» cae en el día anterior y la prueba falla sin que el código esté mal.
+let clockAt = null;
+const nowDate = () => new Date(clockAt ?? Date.now());
+const pinnedDate = () => class extends Date {
+  constructor(...args) { super(...(args.length ? args : [clockAt])); }
+  static now() { return clockAt; }
+};
+const pinClockAtNoon = () => { const at = new Date(); at.setHours(12, 0, 0, 0); clockAt = at.getTime(); };
+const dayKey = (date = nowDate()) => `${pad(date.getMonth() + 1)}/${pad(date.getDate())}/${date.getFullYear()}`;
 
 function harness() {
   const values = new Map(), writes = [];
   const h = vm.createContext({ Date, STORAGE_KEY: 'state', CALLS_KEY: 'calls', SETTINGS_KEY: 'settings',
-    state: { events: [], shiftStartedAt: new Date().toISOString(), shiftEndedAt: null },
+    state: { events: [], shiftStartedAt: nowDate().toISOString(), shiftEndedAt: null },
     calls: Array.from({ length: 50 }, (_, index) => ({ id: `c${index}`, callDate: dayKey(), pay: '1.00' })),
     settings: { adherenceGraceMin: 5 }, computed: 0,
     localStorageRevision: { isCurrent: () => true, record() {} }, settingsWithinBudget: () => true,
@@ -36,6 +45,7 @@ function harness() {
     registerDayInterruption: (...args) => { h.interruptions.push(args); return { id: 'i' }; },
     setEvent: (type, title) => { h.state.events.unshift({ type, title }); return h.state.events[0]; },
     orderDayInfo: key => { h.computed++; return { key, status: 'ok' }; } });
+  if (clockAt !== null) h.Date = pinnedDate();
   vm.runInContext('let storageSnapshotPending = false;\nlet pastDaysRevision = 0;\nconst MI_ORDEN_HISTORY_DAYS = 90;\n'
     + 'let miOrdenHistoryCache = { signature: \'\', at: 0, days: [], refs: null };\n'
     + functions('../js/app-main.js', ['safeLocalStorageSet', 'canPersistLocalChanges', 'saveAll', 'persistFullSnapshot', 'saveStateOnly',
@@ -116,7 +126,7 @@ test('con un turno abierto desde ayer, Mi orden se refresca a los 30 s y no a lo
   } finally { vm.runInContext('Date = globalThis.Date', h); }
 });
 
-const daysFromToday = offset => { const date = new Date(); date.setDate(date.getDate() + offset); return date; };
+const daysFromToday = offset => { const date = nowDate(); date.setDate(date.getDate() + offset); return date; };
 
 test('iniciar un turno de hoy no recalcula los 90 días de Mi orden', () => {
   const { h } = harness();
@@ -131,36 +141,42 @@ test('iniciar un turno de hoy no recalcula los 90 días de Mi orden', () => {
 });
 
 test('reanudar hoy un turno cerrado por accidente tampoco recalcula Mi orden', () => {
-  const { h } = harness();
-  const today = dayKey();
-  h.state.shiftStartedAt = new Date(Date.now() - 3600000).toISOString();
-  h.state.shiftEndedAt = new Date(Date.now() - 120000).toISOString();
-  h.orderPastDays(today);
-  h.startShift({ continueConfirmed: true });
-  assert.equal(h.state.shiftEndedAt, null);
-  assert.equal(h.interruptions.length, 1, 'se registró la interrupción');
-  h.orderPastDays(today);
-  assert.equal(h.computed, 90);
+  pinClockAtNoon();
+  try {
+    const { h } = harness();
+    const today = dayKey();
+    h.state.shiftStartedAt = new Date(clockAt - 3600000).toISOString();
+    h.state.shiftEndedAt = new Date(clockAt - 120000).toISOString();
+    h.orderPastDays(today);
+    h.startShift({ continueConfirmed: true });
+    assert.equal(h.state.shiftEndedAt, null);
+    assert.equal(h.interruptions.length, 1, 'se registró la interrupción');
+    h.orderPastDays(today);
+    assert.equal(h.computed, 90);
+  } finally { clockAt = null; }
 });
 
 test('iniciar turno sí recalcula Mi orden cuando pudo cambiar un día pasado', () => {
-  const cases = {
-    'turno abierto desde ayer que se reutiliza': h => { h.state.shiftStartedAt = daysFromToday(-1).toISOString(); h.startShift({}); },
-    'Propio trae la hora de otro día': h => { h.state.shiftStartedAt = null; h.startShift({ at: daysFromToday(-1).toISOString(), propio: true }); },
-    'turno de ayer reanudado hoy': h => {
-      h.state.shiftStartedAt = daysFromToday(-1).toISOString();
-      h.state.shiftEndedAt = new Date(Date.now() - 120000).toISOString();
-      h.startShift({ continueConfirmed: true });
-    },
-    'la pantalla mira un día posterior a hoy': h => { h.state.shiftStartedAt = null; h.state.activeDayKey = dayKey(daysFromToday(1)); h.startShift({}); },
-  };
-  for (const [name, change] of Object.entries(cases)) {
-    const { h } = harness();
-    const viewed = name.startsWith('la pantalla') ? dayKey(daysFromToday(1)) : dayKey();
-    if (viewed !== dayKey()) h.state.activeDayKey = viewed;
-    h.orderPastDays(viewed);
-    change(h);
-    h.orderPastDays(viewed);
-    assert.equal(h.computed, 180, name);
-  }
+  pinClockAtNoon();
+  try {
+    const cases = {
+      'turno abierto desde ayer que se reutiliza': h => { h.state.shiftStartedAt = daysFromToday(-1).toISOString(); h.startShift({}); },
+      'Propio trae la hora de otro día': h => { h.state.shiftStartedAt = null; h.startShift({ at: daysFromToday(-1).toISOString(), propio: true }); },
+      'turno de ayer reanudado hoy': h => {
+        h.state.shiftStartedAt = daysFromToday(-1).toISOString();
+        h.state.shiftEndedAt = new Date(clockAt - 120000).toISOString();
+        h.startShift({ continueConfirmed: true });
+      },
+      'la pantalla mira un día posterior a hoy': h => { h.state.shiftStartedAt = null; h.state.activeDayKey = dayKey(daysFromToday(1)); h.startShift({}); },
+    };
+    for (const [name, change] of Object.entries(cases)) {
+      const { h } = harness();
+      const viewed = name.startsWith('la pantalla') ? dayKey(daysFromToday(1)) : dayKey();
+      if (viewed !== dayKey()) h.state.activeDayKey = viewed;
+      h.orderPastDays(viewed);
+      change(h);
+      h.orderPastDays(viewed);
+      assert.equal(h.computed, 180, name);
+    }
+  } finally { clockAt = null; }
 });
