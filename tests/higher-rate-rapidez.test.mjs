@@ -101,35 +101,55 @@ test('editing a Higher Rate window in place recalculates its limits and keeps re
   assertSameBonuses(calls, windows);
 });
 
-test('changing the time zone recalculates Higher Rate window limits', t => {
+// La zona horaria de la computadora cambia entre una tarea y otra, nunca en medio de una suma: cada
+// cambio de zona de estas pruebas ocurre en una tarea nueva, como en la app.
+const nextTask = () => new Promise(resolve => setTimeout(resolve, 0));
+
+test('each new task rebuilds the limits once per Higher Rate window, never once per call', async t => {
+  const windows = WINDOWS(), calls = MANY_CALLS();
+  fixture(t, windows, calls);
+  higherRateBonusForCalls(calls);
+  assert.ok(counts.parse > 0 && counts.parse <= 2 * windows.length);
+  await nextTask();
+  counts.parse = 0;
+  higherRateBonusForCalls(calls);
+  assert.ok(counts.parse > 0, 'en otra tarea los límites se vuelven a calcular (la zona pudo cambiar)');
+  assert.ok(counts.parse <= 2 * windows.length, `se armaron ${counts.parse} fechas para ${calls.length} llamadas`);
+});
+
+test('changing the time zone recalculates Higher Rate window limits', async t => {
   const windows = [{ id: 'z', date: '2000-01-04', start: '08:00', end: '09:00', tier: 'gold' }];
   const calls = [call('utc-14-05', '2000-01-04T14:05:00Z'), call('utc-23-05', '2000-01-03T23:05:00Z')];
   fixture(t, windows, calls);
   process.env.TZ = 'America/Tegucigalpa';
   assert.ok(higherRateBonusForCall(calls[0]), 'a las 08:05 de Honduras la primera califica');
   assert.equal(higherRateBonusForCall(calls[1]), null);
+  await nextTask();
   process.env.TZ = 'Asia/Tokyo';
   assert.equal(higherRateBonusForCall(calls[0]), null, 'en Tokio esa llamada ya no está en la ventana');
   assert.ok(higherRateBonusForCall(calls[1]), 'a las 08:05 de Tokio la segunda califica');
   assertSameBonuses(calls, windows);
+  await nextTask();
   process.env.TZ = 'America/Tegucigalpa';
   assertSameBonuses(calls, windows);
 });
 
-test('a time zone change that only differs in daylight saving time recalculates Higher Rate window limits', t => {
+test('a time zone change that only differs in daylight saving time recalculates Higher Rate window limits', async t => {
   const windows = [{ id: 's', date: '2000-07-04', start: '08:00', end: '09:00', tier: 'silver' }];
   const calls = [call('summer', '2000-07-04T07:05:00Z')];
   fixture(t, windows, calls);
   process.env.TZ = 'Africa/Abidjan';
   assert.equal(higherRateBonusForCall(calls[0]), null, 'sin horario de verano son las 07:05');
+  await nextTask();
   process.env.TZ = 'Europe/London';
   assert.ok(higherRateBonusForCall(calls[0]), 'en Londres es verano y son las 08:05');
   assertSameBonuses(calls, windows);
+  await nextTask();
   process.env.TZ = 'Africa/Abidjan';
   assert.equal(higherRateBonusForCall(calls[0]), null);
 });
 
-test('a time zone change that matches January and July but differs on the window date recalculates Higher Rate window limits', t => {
+test('a time zone change that matches January and July but differs on the window date recalculates Higher Rate window limits', async t => {
   // Casablanca y Argel tienen el mismo desfase en enero y julio, pero en Ramadán Casablanca pasa a UTC+0.
   const windows = [{ id: 'r', date: '2026-02-25', start: '08:00', end: '09:00', tier: 'gold' }];
   const calls = [call('early', '2026-02-25T07:30:00Z'), call('late', '2026-02-25T08:30:00Z')];
@@ -137,35 +157,58 @@ test('a time zone change that matches January and July but differs on the window
   process.env.TZ = 'Africa/Algiers';
   assert.ok(higherRateBonusForCall(calls[0]), 'en Argel son las 08:30');
   assert.equal(higherRateBonusForCall(calls[1]), null);
+  await nextTask();
   process.env.TZ = 'Africa/Casablanca';
   assert.equal(higherRateBonusForCall(calls[0]), null, 'en Ramadán Casablanca está en UTC+0: son las 07:30');
   assert.ok(higherRateBonusForCall(calls[1]));
   assertSameBonuses(calls, windows);
+  await nextTask();
   process.env.TZ = 'Africa/Algiers';
   assertSameBonuses(calls, windows);
 });
 
-test('a time zone change that only moves the END of a window recalculates Higher Rate window limits', t => {
+test('a time zone change that only moves the END of a window recalculates Higher Rate window limits', async t => {
   // Chicago pasa a horario de verano a las 02:00 del 8-mar-2026; Regina no: el inicio (01:00) coincide y el fin (04:00) no.
   const windows = [{ id: 'e', date: '2026-03-08', start: '01:00', end: '04:00', tier: 'gold' }];
   const calls = [call('mid', '2026-03-08T09:30:00Z')];
   fixture(t, windows, calls);
   process.env.TZ = 'America/Chicago';
   assert.equal(higherRateBonusForCall(calls[0]), null, 'en Chicago la ventana termina a las 09:00Z');
+  await nextTask();
   process.env.TZ = 'America/Regina';
   assert.ok(higherRateBonusForCall(calls[0]), 'en Regina termina a las 10:00Z');
   assertSameBonuses(calls, windows);
 });
 
-test('a time zone change that only moves the START of a window recalculates Higher Rate window limits', t => {
+test('a time zone change that only moves the START of a window recalculates Higher Rate window limits', async t => {
   // Chicago vuelve al horario normal a las 02:00 del 1-nov-2026; Regina no: el fin (03:00) coincide y el inicio (00:00) no.
   const windows = [{ id: 's', date: '2026-11-01', start: '00:00', end: '03:00', tier: 'gold' }];
   const calls = [call('open', '2026-11-01T05:00:00Z')];
   fixture(t, windows, calls);
   process.env.TZ = 'America/Chicago';
   assert.ok(higherRateBonusForCall(calls[0]), 'en Chicago la ventana empieza a las 05:00Z');
+  await nextTask();
   process.env.TZ = 'America/Regina';
   assert.equal(higherRateBonusForCall(calls[0]), null, 'en Regina empieza a las 06:00Z');
+  assertSameBonuses(calls, windows);
+});
+
+test('a time zone change that lands on a repeated hour recalculates Higher Rate window limits', async t => {
+  // 25-oct-2026: en Londres el reloj vuelve de las 02:00 a las 01:00, así que «01:30» ocurre dos veces y se
+  // resuelve a 00:30Z. En UTC la misma ventana empieza a las 01:30Z. En los instantes que se guardaron
+  // (01:30Z y 02:30Z) el desfase de las dos zonas es 0: solo recalcular en la tarea nueva lo detecta.
+  const windows = [{ id: 'o', date: '2026-10-25', start: '01:30', end: '02:30', tier: 'gold' }];
+  const calls = [call('overlap', '2026-10-25T00:45:00Z')];
+  fixture(t, windows, calls);
+  process.env.TZ = 'UTC';
+  assert.equal(higherRateBonusForCall(calls[0]), null, 'en UTC la ventana empieza a las 01:30Z (margen: 01:25Z)');
+  await nextTask();
+  process.env.TZ = 'Europe/London';
+  assert.ok(higherRateBonusForCall(calls[0]), 'en Londres 01:30 se resuelve a 00:30Z: la llamada de 00:45Z cae dentro');
+  assertSameBonuses(calls, windows);
+  await nextTask();
+  process.env.TZ = 'UTC';
+  assert.equal(higherRateBonusForCall(calls[0]), null);
   assertSameBonuses(calls, windows);
 });
 

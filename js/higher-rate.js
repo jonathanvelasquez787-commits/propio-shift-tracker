@@ -117,25 +117,30 @@ export async function applyHigherRateCorrection(windowId, draft, stamp, mode = '
     // Inicio (con el margen anticipado) y fin de una ventana, en ms: se calculan UNA vez por ventana
     // y no una vez por llamada (higherRateWindowBounds arma fechas y traduce «AM/PM»; sumar 2,352
     // llamadas con 20 ventanas tardaba ~300 ms cada vez que se abría Finanzas). Se guardan en la
-    // propia ventana y se recalculan si cambian sus campos, el margen o las funciones de hora. La zona
-    // horaria se valida con el desfase REAL de la computadora en el inicio y en el fin de ESA ventana
-    // (no con una muestra de otras fechas: dos zonas pueden coincidir en enero y julio y diferir ese
-    // día, por ejemplo en Ramadán). Una ventana inválida da NaN y ninguna comparación se cumple.
+    // propia ventana y valen solo dentro de la TAREA actual: la zona horaria de la computadora puede
+    // cambiar entre una tarea y la siguiente, nunca en medio de una suma, así que en la tarea
+    // siguiente se recalculan y ninguna zona (ni una hora repetida por el cambio de horario) puede
+    // dejar límites viejos. También se recalculan si cambian sus campos, el margen o las funciones
+    // de hora. Una ventana inválida da NaN y ninguna comparación se cumple.
     const higherRateWindowSpans = new WeakMap();
+    let higherRateSpanTick = 0;
+    let higherRateSpanTickPending = false;
     function higherRateWindowSpan(window) {
+      if (!higherRateSpanTickPending) {
+        higherRateSpanTickPending = true;
+        Promise.resolve().then(() => { higherRateSpanTick++; higherRateSpanTickPending = false; });
+      }
       const cacheable = typeof window === 'object' && window !== null;
       const cached = cacheable ? higherRateWindowSpans.get(window) : undefined;
-      if (cached && cached.date === window.date && cached.start === window.start && cached.end === window.end
-        && cached.grace === HIGHER_RATE_EARLY_GRACE_MIN && cached.label === timeLabel && cached.parse === toDateFromInputs
-        && Object.is(cached.startOffset, new Date(cached.startMs).getTimezoneOffset())
-        && Object.is(cached.endOffset, new Date(cached.endMs).getTimezoneOffset())) return cached;
+      if (cached && cached.tick === higherRateSpanTick && cached.date === window.date && cached.start === window.start
+        && cached.end === window.end && cached.grace === HIGHER_RATE_EARLY_GRACE_MIN
+        && cached.label === timeLabel && cached.parse === toDateFromInputs) return cached;
       const bounds = higherRateWindowBounds(window);
       const startMs = bounds ? bounds.start.getTime() : NaN;
       const endMs = bounds ? bounds.end.getTime() : NaN;
       const span = {
-        date: window?.date, start: window?.start, end: window?.end,
+        tick: higherRateSpanTick, date: window?.date, start: window?.start, end: window?.end,
         grace: HIGHER_RATE_EARLY_GRACE_MIN, label: timeLabel, parse: toDateFromInputs,
-        startMs, endMs, startOffset: new Date(startMs).getTimezoneOffset(), endOffset: new Date(endMs).getTimezoneOffset(),
         from: startMs - HIGHER_RATE_EARLY_GRACE_MIN * 60000, to: endMs,
       };
       if (cacheable) higherRateWindowSpans.set(window, span);

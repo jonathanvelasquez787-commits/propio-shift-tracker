@@ -26,7 +26,7 @@ test('a rejected retroactive Higher Rate window cannot persist game receipts bef
   const before = new Map(values), effects = [];
   let accepted = false, reconciliations = 0;
   const h = vm.createContext({ Date, callPayMinutes, settings, state, calls, STORAGE_KEY: 'state', CALLS_KEY: 'calls', SETTINGS_KEY: 'settings',
-    HIGHER_RATE_EARLY_GRACE_MIN: 5, higherRateWindowSpans: new WeakMap(), HIGHER_RATE_TIERS: { bronze: { bonusPerMin: .01 }, gold: { bonusPerMin: .03 } },
+    HIGHER_RATE_EARLY_GRACE_MIN: 5, higherRateWindowSpans: new WeakMap(), higherRateSpanTick: 0, higherRateSpanTickPending: false, HIGHER_RATE_TIERS: { bronze: { bonusPerMin: .01 }, gold: { bonusPerMin: .03 } },
     timeLabel: value => value, formatHHMM: value => value,
     toMinutes: value => Number(value.slice(0, 2)) * 60 + Number(value.slice(3)),
     toDateFromInputs: (date, time) => new Date(`${date}T${time}:00`), callDateKeyFromValue: value => value,
@@ -88,7 +88,7 @@ for (const action of ['saveHigherRateWindowsFromEditor', 'removeHigherRateWindow
       const draft = [{ ...originalWindow, start: '08:10', tier: 'gold' }], effects = [];
       let accepted = false, persisted;
       const h = vm.createContext({ Date, callPayMinutes, settings, calls: [call],
-        HIGHER_RATE_EARLY_GRACE_MIN: 5, higherRateWindowSpans: new WeakMap(), HIGHER_RATE_TIERS: { bronze: { bonusPerMin: .01 }, gold: { bonusPerMin: .03 } },
+        HIGHER_RATE_EARLY_GRACE_MIN: 5, higherRateWindowSpans: new WeakMap(), higherRateSpanTick: 0, higherRateSpanTickPending: false, HIGHER_RATE_TIERS: { bronze: { bonusPerMin: .01 }, gold: { bonusPerMin: .03 } },
         timeLabel: value => value, formatHHMM: value => value,
         toMinutes: value => Number(value.slice(0, 2)) * 60 + Number(value.slice(3)),
         toDateFromInputs: (date, time) => new Date(`${date}T${time}:00`), callDateKeyFromValue: value => value,
