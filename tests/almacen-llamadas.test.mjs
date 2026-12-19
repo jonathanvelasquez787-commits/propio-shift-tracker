@@ -22,7 +22,7 @@ function fakeStorage(initial = {}) {
 
 // IndexedDB mínima: cada transacción trabaja sobre una copia y solo se confirma si no falló (todo o nada).
 function fakeIndexedDB() {
-  const fake = { committed: { calls: new Map(), months: new Map(), meta: new Map() }, log: [], failWrites: false, corrupt: false, afterFirstCommit: null, transactions: 0, version: 0, opens: [] };
+  const fake = { committed: { calls: new Map(), months: new Map(), meta: new Map() }, log: [], failWrites: false, corrupt: false, afterFirstCommit: null, beforeNextWrite: null, transactions: 0, version: 0, opens: [] };
   const stores = new Set();
   const db = {
     objectStoreNames: { contains: name => stores.has(name) },
@@ -33,6 +33,8 @@ function fakeIndexedDB() {
       fake.transactions++;
       const writing = mode === 'readwrite';
       const failNow = writing && fake.failWrites;
+      // Una sola vez, justo antes de que empiece la próxima escritura: aquí «otra pestaña» cambia la base entre lo que esta leyó y lo que va a escribir.
+      if (writing && fake.beforeNextWrite) { const hook = fake.beforeNextWrite; fake.beforeNextWrite = null; hook(); }
       const draft = { calls: new Map(fake.committed.calls), months: new Map(fake.committed.months), meta: new Map(fake.committed.meta) };
       const ops = [];
       const tx = { oncomplete: null, onerror: null, onabort: null, error: null, aborted: false,
@@ -576,4 +578,108 @@ test('readLocalSnapshot, localHasData, adoptCloud y clearLocalAppData usan el al
   const runBroken = syncHarness(broken);
   assert.throws(() => runBroken('readLocalSnapshot()'), /CALL_STORE_UNAVAILABLE/);
   assert.throws(() => runBroken('localHasData()'), /CALL_STORE_UNAVAILABLE/);
+});
+
+// ---------- Revisión de #619: migración con dos pestañas y aviso de pestaña atrasada ----------
+
+// Deja la base como si OTRA pestaña ya hubiera migrado a meses y luego editado una llamada (misma cantidad, mismos meses).
+const migratedByOtherTab = (env, list, edit, rev = 'otra-pestana') => {
+  const edited = list.map(call => (call.id === edit.id ? { ...call, ...edit } : call));
+  const byMonth = new Map();
+  for (const call of edited) { const month = monthOfCall(call); byMonth.set(month, [...(byMonth.get(month) || []), call]); }
+  env.fake.committed.months = new Map([...byMonth].map(([id, calls]) => [id, { id, json: JSON.stringify(calls) }]));
+  env.fake.committed.meta.set('state', { id: 'state', rev, n: edited.length, runs: [...byMonth].map(([id, calls]) => [id, calls.length]) });
+  env.fake.committed.meta.delete('months-pending');
+  env.storage.setItem(KEY, JSON.stringify({ idb: 1, rev, n: edited.length }));
+  return edited;
+};
+
+test('si otra pestaña ya migró y editó una llamada antes de la copia de esta, la copia atrasada no pisa los meses', async () => {
+  const list = monthCalls(SEP_NOV);
+  const env = newEnv(); recordFormat(env, list);
+  let edited = null;
+  env.fake.beforeNextWrite = () => { edited = migratedByOtherTab(env, list, { id: list[0].id, pay: '9.99' }); };
+  const result = await open(env);
+  assert.equal(result.mode, 'idb');
+  assert.ok(edited, 'la otra pestaña sí migró y editó antes de la copia');
+  assert.deepEqual(result.store.snapshotCalls(), edited, 'queda la edición de la otra pestaña');
+  assert.deepEqual((await open(env)).store.snapshotCalls(), edited, 'y también al reabrir');
+  assert.equal(env.fake.log.length, 0, 'la copia atrasada no escribió nada en la base');
+  assert.equal(env.fake.committed.meta.get('state').rev, 'otra-pestana');
+});
+
+test('si otra pestaña guarda en el almacén viejo justo antes de la copia, esa copia no se escribe y se empieza otra vez con lo nuevo', async () => {
+  const list = monthCalls(SEP_NOV);
+  const extra = { id: 'tarde', startISO: '2026-11-27T10:00:00.000Z' };
+  const env = newEnv(); recordFormat(env, list);
+  env.fake.beforeNextWrite = () => {
+    env.fake.committed.calls.set('tarde', { id: 'tarde', o: list.length, json: JSON.stringify(extra) });
+    env.fake.committed.meta.set('state', { id: 'state', rev: 'otra', n: list.length + 1 });
+    env.storage.setItem(KEY, JSON.stringify({ idb: 1, rev: 'otra', n: list.length + 1 }));
+  };
+  const result = await open(env);
+  assert.equal(result.mode, 'idb');
+  assert.deepEqual(result.store.snapshotCalls(), [...list, extra]);
+  assert.equal(env.fake.log.length, 2, 'la primera copia (atrasada) se abortó sin escribir: solo cuentan la copia nueva y el cambio de formato');
+  const meta = env.fake.committed.meta.get('state');
+  assert.equal(meta.rev, 'otra');
+  assert.equal(meta.n, 7);
+  assert.ok(Array.isArray(meta.runs));
+});
+
+test('si otra pestaña termina la migración entre la copia y la comprobación de esta, manda el formato por mes y no el viejo', async () => {
+  const list = monthCalls(SEP_NOV);
+  const env = newEnv(); recordFormat(env, list);
+  let edited = null;
+  env.fake.afterFirstCommit = () => { edited = migratedByOtherTab(env, list, { id: list[0].id, pay: '9.99' }); };
+  const result = await open(env);
+  assert.equal(result.mode, 'idb');
+  assert.ok(edited, 'la otra pestaña terminó la migración y editó después de la copia de esta');
+  assert.deepEqual(result.store.snapshotCalls(), edited, 'no se sigue con el almacén viejo, que ya está atrasado');
+  const extra = { id: 'despues', startISO: '2026-11-27T10:00:00.000Z' };
+  result.store.stage([...edited, extra]); await result.store.whenIdle();
+  assert.ok(Array.isArray(env.fake.committed.meta.get('state').runs), 'meta sigue en el formato por mes: esta pestaña no lo pisa con el de siempre');
+  assert.deepEqual((await open(env)).store.snapshotCalls(), [...edited, extra]);
+});
+
+// El hook de fallos de las llamadas vive dentro de app-main.js: se corre ese mismo texto con piezas falsas.
+function callStoreFailureHook() {
+  const source = fs.readFileSync(new URL('../js/app-main.js', import.meta.url), 'utf8');
+  const start = source.indexOf('callStoreInUse?.setHooks({');
+  assert.ok(start > 0, 'app-main.js instala el hook de fallos del almacén de llamadas');
+  const end = source.indexOf('\n    });', start) + '\n    });'.length;
+  let installed = null;
+  const seen = { reasons: [], toasts: [] };
+  const context = vm.createContext({
+    callStoreInUse: { setHooks: hooks => { installed = hooks; } },
+    localStorageRevision: { isCurrent: () => true }, safeLocalStorageSet() {}, CALLS_KEY: KEY,
+    reportLocalPersistenceFailure: reason => seen.reasons.push(reason),
+    toast: (message, options) => seen.toasts.push({ message, options }),
+    translateText, STORAGE_QUOTA_TOAST: 'almacenamiento lleno',
+  });
+  vm.runInContext(`let storageSnapshotPending = false;\n${source.slice(start, end)}`, context);
+  assert.equal(typeof installed?.onFailure, 'function');
+  return { fail: error => installed.onFailure(error), seen, pending: () => vm.runInContext('storageSnapshotPending', context) };
+}
+
+test('una pestaña atrasada avisa que hay que recargar y no dice que el almacenamiento está lleno', () => {
+  const { fail, seen, pending } = callStoreFailureHook();
+  fail(new Error('CALL_STORE_STALE'));
+  assert.deepEqual(seen.reasons, ['stale'], 'el aviso de guardado pide recargar esta pestaña');
+  assert.equal(seen.toasts.length, 1);
+  assert.equal(seen.toasts[0].message, translateText('Otra pestaña guardó cambios más recientes. Recarga antes de guardar; tus datos guardados se conservaron.'), 'el mismo aviso de pestaña atrasada que ya usa la app');
+  assert.notEqual(seen.toasts[0].message, 'almacenamiento lleno');
+  assert.equal(seen.toasts[0].options?.persistenceFailure, true, 'el aviso no se cambia por el de espacio lleno');
+  assert.equal(pending(), false, 'no queda marcado como falta de espacio');
+});
+
+test('un guardado de llamadas sin espacio sigue avisando que el almacenamiento está lleno', () => {
+  const { fail, seen, pending } = callStoreFailureHook();
+  fail(new DOMException('sin espacio', 'QuotaExceededError'));
+  assert.deepEqual(seen.reasons, ['quota']);
+  assert.equal(seen.toasts[0].message, 'almacenamiento lleno');
+  assert.equal(pending(), true);
+  const again = callStoreFailureHook();
+  again.fail(undefined);
+  assert.deepEqual(again.seen.reasons, ['quota'], 'sin error también se trata como de siempre');
 });

@@ -245,11 +245,15 @@ async function hasLeftovers(db) {
 // Una sola transacción: todo o nada. Un guardado normal (sin full) lleva expectRev: dentro de la misma transacción se lee
 // meta y, si otra pestaña ya guardó (rev distinta), se aborta sin escribir nada. Una escritura full (bajar de la nube,
 // cerrar sesión, migrar) vacía también el almacén viejo 'calls' salvo con keepLegacy (la migración no lo toca).
-async function writeMonths(db, { full, puts, deletes, rev, n, runs, expectRev, metaId = META_ID, keepLegacy = false }) {
+// expectLegacyRev (solo la fase 1 de la migración): dentro de la misma transacción 'meta' debe seguir siendo el del almacén
+// viejo, con esa rev y sin 'runs'. Si otra pestaña ya migró (o guardó en el viejo) se aborta ANTES de tocar 'months':
+// una copia atrasada jamás se escribe encima de los meses que otra pestaña ya migró y editó (MIGRATION_RACE).
+async function writeMonths(db, { full, puts, deletes, rev, n, runs, expectRev, expectLegacyRev, metaId = META_ID, keepLegacy = false }) {
   const tx = db.transaction([MONTHS, META, CALLS], 'readwrite');
   const done = finished(tx);
   done.catch(() => {});
   let stale = false;
+  let raced = false;
   const abort = () => { try { tx.abort(); } catch { /* ya terminó */ } };
   try {
     const months = tx.objectStore(MONTHS);
@@ -263,7 +267,14 @@ async function writeMonths(db, { full, puts, deletes, rev, n, runs, expectRev, m
       for (const id of deletes) months.delete(id);
       meta.put({ id: metaId, rev, n, runs });
     };
-    if (full || expectRev === undefined) {
+    if (expectLegacyRev !== undefined) {
+      const request = meta.get(META_ID);
+      request.onsuccess = () => {
+        const current = request.result;
+        if (!current || current.rev !== expectLegacyRev || Array.isArray(current.runs)) { raced = true; abort(); return; }
+        try { apply(); } catch { abort(); }
+      };
+    } else if (full || expectRev === undefined) {
       apply();
     } else {
       const request = meta.get(META_ID);
@@ -278,7 +289,7 @@ async function writeMonths(db, { full, puts, deletes, rev, n, runs, expectRev, m
     await done.catch(() => {});
     throw error;
   }
-  try { await done; } catch (error) { throw stale ? new Error('CALL_STORE_STALE') : error; }
+  try { await done; } catch (error) { throw raced ? new Error('MIGRATION_RACE') : stale ? new Error('CALL_STORE_STALE') : error; }
 }
 
 // Segunda fase de la migración: con lo copiado ya comprobado, 'meta' pasa al formato nuevo. Se aborta si otra pestaña
@@ -337,7 +348,10 @@ async function migrateFromRecordStore(db, storage, key, marker) {
     const calls = old.records.map(record => JSON.parse(record.json));
     const built = buildRuns(calls, (_call, i) => old.records[i].json);
     const expected = { runs: built.runs, texts: built.texts, rev: old.rev, n: calls.length };
-    await writeMonths(db, { full: true, keepLegacy: true, puts: putsOf(built.texts), deletes: [], rev: old.rev, n: calls.length, runs: built.runs, metaId: PENDING_ID });
+    // Fase 1 condicionada a que 'meta' siga siendo el viejo en esa rev (misma transacción): si otra pestaña ya migró, no se escribe nada y se vuelve a empezar.
+    try {
+      await writeMonths(db, { full: true, keepLegacy: true, expectLegacyRev: old.rev, puts: putsOf(built.texts), deletes: [], rev: old.rev, n: calls.length, runs: built.runs, metaId: PENDING_ID });
+    } catch (error) { if (error?.message === 'MIGRATION_RACE') continue; throw error; }
     const check = await readMonths(db, PENDING_ID);
     if (check.rev !== old.rev || !sameMonths(check, expected)) throw new Error('MIGRATION_MISMATCH');
     try { await commitMigration(db, expected, old.rev); } catch (error) { if (error?.message === 'MIGRATION_RACE') continue; throw error; }
@@ -619,6 +633,10 @@ async function storeForMarker(db, storage, key, marker) {
   try {
     return createMonthStore(db, await migrateFromRecordStore(db, storage, key, marker));
   } catch {
+    // Otra pestaña pudo terminar la migración mientras esta fallaba: su formato por mes manda y el almacén viejo ya está atrasado.
+    // Si no se puede leer bien, el error sube y el modo es 'broken' (nunca se sigue con el viejo encima de lo migrado).
+    const now = await readMeta(db);
+    if (now && Array.isArray(now.runs)) return createMonthStore(db, await loadMonths(db, storage, key, marker));
     // Lo viejo no se tocó: si se lee bien, sigue mandando; si no, el error sube y el modo es 'broken'.
     return createRecordStore(db, await loadVerified(db, storage, key, marker));
   }
