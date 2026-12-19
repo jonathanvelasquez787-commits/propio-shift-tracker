@@ -25,6 +25,7 @@ import {
   dayComplianceStatus,
   renderReportsDashboard as renderReportsDashboardView,
   renderReportsMonthlyChart as renderReportsMonthlyChartView,
+  warmReportsMonthlyChart,
   setReportsTab,
   wireReportsTabs,
   reportsCycleProjection,
@@ -2225,6 +2226,8 @@ function renderReportsMonthlyChart() {
 // días pasados, con la misma regla de orderPastDays: pastDaysRevision (sube en cada guardado salvo llamada,
 // break o lunch de hoy), mismos state, settings y llamadas, mismo margen de adherencia y el mismo día de hoy.
 // Hoy, los días futuros y los días que alcanza un turno abierto siguen el reloj: esos NUNCA se guardan.
+// Con `warm` (calentamiento en segundo plano, scheduleReportsWarmUp) solo se calculan días que se pueden guardar,
+// hasta agotar el tiempo del trozo; los demás devuelven null y nada se calcula de más.
 let reportsPastDayCache = { signature: '', refs: null, days: new Map() };
 
 function reportsPastDayIsStable(dayKey) {
@@ -2237,8 +2240,8 @@ function reportsPastDayIsStable(dayKey) {
   return true;
 }
 
-function reportsPastDayFacts(dayKey, compute) {
-  if (!reportsPastDayIsStable(dayKey)) return compute();
+function reportsPastDayFacts(dayKey, compute, warm) {
+  if (!reportsPastDayIsStable(dayKey)) return warm ? null : compute();
   const signature = `${pastDaysRevision}|${settings.adherenceGraceMin}|${todayCallDateKey()}`;
   let cache = reportsPastDayCache;
   if (cache.signature !== signature || !cache.refs || cache.refs.state !== state
@@ -2247,9 +2250,38 @@ function reportsPastDayFacts(dayKey, compute) {
   }
   const key = callDateKeyFromValue(dayKey);
   if (cache.days.has(key)) return cache.days.get(key);
+  if (warm) {
+    if (warm.deadline !== null && warm.now() >= warm.deadline) { warm.cut = true; return null; }
+  }
   const facts = compute();
   cache.days.set(key, facts);
+  // El primer día de un trozo no cuenta contra su tiempo: paga la preparación de la lectura (índice por día).
+  if (warm) { warm.computed++; if (warm.deadline === null) warm.deadline = warm.now() + warm.budgetMs; }
   return facts;
+}
+
+// Justo después de abrir la app calcula los días pasados del gráfico de meses de Reportes (misma caché y misma regla de
+// vaciado que una visita), en trozos chicos cuando el navegador está libre. Un trozo = UNA lectura síncrona completa
+// del índice por día (withReportCallReadIndex no se mezcla con trabajo asíncrono). Si algo falla, se detiene en silencio.
+const REPORTS_WARM_UP_CHUNK_MS = 25;
+let reportsWarmUpRunning = false;
+function scheduleReportsWarmUp() {
+  if (reportsWarmUpRunning) return;
+  reportsWarmUpRunning = true;
+  const later = () => {
+    const run = () => {
+      let finished = true;
+      try {
+        const warm = { computed: 0, cut: false, deadline: null, budgetMs: REPORTS_WARM_UP_CHUNK_MS, now: () => performance.now() };
+        finished = !!withReportCallReadIndex(() => warmReportsMonthlyChart(warm));
+      } catch (error) { finished = true; }
+      if (finished) { reportsWarmUpRunning = false; return; }
+      later();
+    };
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 2000 });
+    else setTimeout(run, 200);
+  };
+  later();
 }
 
 
@@ -8389,6 +8421,7 @@ export function render() {
     }, 1000);
     render();
     restorePendingLiveCallBackup();
+    scheduleReportsWarmUp();
 
 // boot.js (injectAccountPanel/injectDeleteAccount/injectCycleProjection) sigue leyendo estas
 // funciones desde window: como <script> clásico las heredaba gratis (top-level = global), como
