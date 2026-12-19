@@ -129,6 +129,56 @@ test('a time zone change that only differs in daylight saving time recalculates 
   assert.equal(higherRateBonusForCall(calls[0]), null);
 });
 
+test('a time zone change that matches January and July but differs on the window date recalculates Higher Rate window limits', t => {
+  // Casablanca y Argel tienen el mismo desfase en enero y julio, pero en Ramadán Casablanca pasa a UTC+0.
+  const windows = [{ id: 'r', date: '2026-02-25', start: '08:00', end: '09:00', tier: 'gold' }];
+  const calls = [call('early', '2026-02-25T07:30:00Z'), call('late', '2026-02-25T08:30:00Z')];
+  fixture(t, windows, calls);
+  process.env.TZ = 'Africa/Algiers';
+  assert.ok(higherRateBonusForCall(calls[0]), 'en Argel son las 08:30');
+  assert.equal(higherRateBonusForCall(calls[1]), null);
+  process.env.TZ = 'Africa/Casablanca';
+  assert.equal(higherRateBonusForCall(calls[0]), null, 'en Ramadán Casablanca está en UTC+0: son las 07:30');
+  assert.ok(higherRateBonusForCall(calls[1]));
+  assertSameBonuses(calls, windows);
+  process.env.TZ = 'Africa/Algiers';
+  assertSameBonuses(calls, windows);
+});
+
+test('a time zone change that only moves the END of a window recalculates Higher Rate window limits', t => {
+  // Chicago pasa a horario de verano a las 02:00 del 8-mar-2026; Regina no: el inicio (01:00) coincide y el fin (04:00) no.
+  const windows = [{ id: 'e', date: '2026-03-08', start: '01:00', end: '04:00', tier: 'gold' }];
+  const calls = [call('mid', '2026-03-08T09:30:00Z')];
+  fixture(t, windows, calls);
+  process.env.TZ = 'America/Chicago';
+  assert.equal(higherRateBonusForCall(calls[0]), null, 'en Chicago la ventana termina a las 09:00Z');
+  process.env.TZ = 'America/Regina';
+  assert.ok(higherRateBonusForCall(calls[0]), 'en Regina termina a las 10:00Z');
+  assertSameBonuses(calls, windows);
+});
+
+test('a time zone change that only moves the START of a window recalculates Higher Rate window limits', t => {
+  // Chicago vuelve al horario normal a las 02:00 del 1-nov-2026; Regina no: el fin (03:00) coincide y el inicio (00:00) no.
+  const windows = [{ id: 's', date: '2026-11-01', start: '00:00', end: '03:00', tier: 'gold' }];
+  const calls = [call('open', '2026-11-01T05:00:00Z')];
+  fixture(t, windows, calls);
+  process.env.TZ = 'America/Chicago';
+  assert.ok(higherRateBonusForCall(calls[0]), 'en Chicago la ventana empieza a las 05:00Z');
+  process.env.TZ = 'America/Regina';
+  assert.equal(higherRateBonusForCall(calls[0]), null, 'en Regina empieza a las 06:00Z');
+  assertSameBonuses(calls, windows);
+});
+
+test('an invalid Higher Rate window is also built once, not once per call', t => {
+  const windows = [{ id: 'bad', date: 'no-es-fecha', start: '08:00', end: '09:00', tier: 'gold' }];
+  const calls = Array.from({ length: 50 }, (_, i) => call('x' + i, `2000-01-04T08:${String(i).padStart(2, '0')}:00`));
+  fixture(t, windows, calls);
+  configure(5, shiftedParse);
+  counts.label = 0; counts.parse = 0;
+  for (const c of calls) assert.equal(higherRateBonusForCall(c), null, 'una ventana inválida nunca califica');
+  assert.equal(counts.parse, 2, 'el inicio y el fin de la ventana inválida se arman una sola vez');
+});
+
 test('changing the early margin or the time helpers in the context recalculates Higher Rate window limits', t => {
   const windows = [{ id: 'g', date: '2000-01-04', start: '08:00', end: '09:00', tier: 'silver' }];
   const calls = [call('early', '2000-01-04T07:58:00')];

@@ -53,7 +53,7 @@ test('a rejected retroactive Higher Rate window cannot persist game receipts bef
   });
   vm.runInContext('let storageSnapshotPending = false;\nlet pastDaysRevision = 0;\n' + functions('../js/app-main.js',
     ['safeLocalStorageSet', 'canPersistLocalChanges', 'saveAll', 'persistFullSnapshot', 'saveStateOnly'])
-    + '\n' + functions('../js/higher-rate.js', ['higherRateWindowBounds', 'higherRateZoneStamp', 'higherRateWindowSpan', 'callStartQualifiesAt', 'callQualifiesForHigherRateWindow',
+    + '\n' + functions('../js/higher-rate.js', ['higherRateWindowBounds', 'higherRateWindowSpan', 'callStartQualifiesAt', 'callQualifiesForHigherRateWindow',
       'higherRateBonusForCall', 'higherRateGameBonusSnapshot', 'reconcileHigherRateGameChanges',
       'freezeHigherRateBonusesForWindowIds', 'higherRateMutationSnapshot',
       'restoreHigherRateMutation', 'saveHigherRateWindowsFromEditor']), h);
@@ -99,7 +99,7 @@ for (const action of ['saveHigherRateWindowsFromEditor', 'removeHigherRateWindow
         notifyHigherRateRetroactiveMatches: () => effects.push('success'), notifyHigherRateMidnightCrossingWindows() {},
         onReinforcementCallsChanged: () => effects.push('game'),
       });
-      vm.runInContext(functions('../js/higher-rate.js', ['higherRateWindowBounds', 'higherRateZoneStamp', 'higherRateWindowSpan', 'callStartQualifiesAt', 'callQualifiesForHigherRateWindow',
+      vm.runInContext(functions('../js/higher-rate.js', ['higherRateWindowBounds', 'higherRateWindowSpan', 'callStartQualifiesAt', 'callQualifiesForHigherRateWindow',
         'higherRateBonusForCall', 'higherRateGameBonusSnapshot', 'reconcileHigherRateGameChanges',
         'freezeHigherRateBonusesForWindowIds', 'higherRateMutationSnapshot',
         'restoreHigherRateMutation', action]), h);
