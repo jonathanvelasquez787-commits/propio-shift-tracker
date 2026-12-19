@@ -114,12 +114,45 @@ export async function applyHigherRateCorrection(windowId, draft, stamp, mode = '
       return { start, end };
     }
 
-    export function callQualifiesForHigherRateWindow(callStartISO, window) {
-      const callStart = new Date(callStartISO);
+    // Inicio (con el margen anticipado) y fin de una ventana, en ms: se calculan UNA vez por ventana
+    // y no una vez por llamada (higherRateWindowBounds arma fechas y traduce «AM/PM»; sumar 2,352
+    // llamadas con 20 ventanas tardaba ~300 ms cada vez que se abría Finanzas). Se guardan en la
+    // propia ventana y valen solo dentro de la TAREA actual: la zona horaria de la computadora puede
+    // cambiar entre una tarea y la siguiente, nunca en medio de una suma, así que en la tarea
+    // siguiente se recalculan y ninguna zona (ni una hora repetida por el cambio de horario) puede
+    // dejar límites viejos. También se recalculan si cambian sus campos, el margen o las funciones
+    // de hora. Una ventana inválida da NaN y ninguna comparación se cumple.
+    const higherRateWindowSpans = new WeakMap();
+    let higherRateSpanTick = 0;
+    let higherRateSpanTickPending = false;
+    function higherRateWindowSpan(window) {
+      if (!higherRateSpanTickPending) {
+        higherRateSpanTickPending = true;
+        Promise.resolve().then(() => { higherRateSpanTick++; higherRateSpanTickPending = false; });
+      }
+      const cacheable = typeof window === 'object' && window !== null;
+      const cached = cacheable ? higherRateWindowSpans.get(window) : undefined;
+      if (cached && cached.tick === higherRateSpanTick && cached.date === window.date && cached.start === window.start
+        && cached.end === window.end && cached.grace === HIGHER_RATE_EARLY_GRACE_MIN
+        && cached.label === timeLabel && cached.parse === toDateFromInputs) return cached;
       const bounds = higherRateWindowBounds(window);
-      if (!bounds || Number.isNaN(callStart.getTime())) return false;
-      const graceStart = new Date(bounds.start.getTime() - HIGHER_RATE_EARLY_GRACE_MIN * 60000);
-      return callStart.getTime() >= graceStart.getTime() && callStart.getTime() < bounds.end.getTime();
+      const startMs = bounds ? bounds.start.getTime() : NaN;
+      const endMs = bounds ? bounds.end.getTime() : NaN;
+      const span = {
+        tick: higherRateSpanTick, date: window?.date, start: window?.start, end: window?.end,
+        grace: HIGHER_RATE_EARLY_GRACE_MIN, label: timeLabel, parse: toDateFromInputs,
+        from: startMs - HIGHER_RATE_EARLY_GRACE_MIN * 60000, to: endMs,
+      };
+      if (cacheable) higherRateWindowSpans.set(window, span);
+      return span;
+    }
+    function callStartQualifiesAt(callMs, window) {
+      const span = higherRateWindowSpan(window);
+      return callMs >= span.from && callMs < span.to;
+    }
+
+    export function callQualifiesForHigherRateWindow(callStartISO, window) {
+      return callStartQualifiesAt(new Date(callStartISO).getTime(), window);
     }
 
     // Bono de UNA llamada, null si no califica. Solo se comparan ventanas de la MISMA fecha; si
@@ -147,7 +180,8 @@ export async function applyHigherRateCorrection(windowId, draft, stamp, mode = '
       }
       const windows = Array.isArray(windowOverride) ? windowOverride : settings.higherRateWindows || [];
       if (!windows.length) return null;
-      const qualifying = windows.filter(w => callQualifiesForHigherRateWindow(call.startISO, w));
+      const callMs = new Date(call.startISO).getTime();
+      const qualifying = windows.filter(w => callStartQualifiesAt(callMs, w));
       if (!qualifying.length) return null;
       const best = qualifying.reduce((a, b) =>
         (HIGHER_RATE_TIERS[b.tier]?.bonusPerMin || 0) > (HIGHER_RATE_TIERS[a.tier]?.bonusPerMin || 0) ? b : a
