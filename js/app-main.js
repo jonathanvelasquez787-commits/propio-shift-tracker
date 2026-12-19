@@ -2219,6 +2219,38 @@ function renderReportsMonthlyChart() {
   return withReportCallReadIndex(renderReportsMonthlyChartView);
 }
 
+// Lo que el gráfico de meses de Reportes saca de cada DÍA PASADO (ganancia, si es libre y % de adherencia).
+// Antes se recalculaba en cada visita (~0.4 s con 168 días). Vale mientras no cambie nada que pueda tocar
+// días pasados, con la misma regla de orderPastDays: pastDaysRevision (sube en cada guardado salvo llamada,
+// break o lunch de hoy), mismos state, settings y llamadas, mismo margen de adherencia y el mismo día de hoy.
+// Hoy, los días futuros y los días que alcanza un turno abierto siguen el reloj: esos NUNCA se guardan.
+let reportsPastDayCache = { signature: '', refs: null, days: new Map() };
+
+function reportsPastDayIsStable(dayKey) {
+  const day = callDateToDate(dayKey);
+  if (!day || day.getTime() >= todayRange().getTime()) return false;
+  if (state.shiftStartedAt && !state.shiftEndedAt) {
+    const openDay = callDateToDate(todayCallDateKey(new Date(state.shiftStartedAt)));
+    if (!openDay || day.getTime() >= openDay.getTime()) return false;
+  }
+  return true;
+}
+
+function reportsPastDayFacts(dayKey, compute) {
+  if (!reportsPastDayIsStable(dayKey)) return compute();
+  const signature = `${pastDaysRevision}|${settings.adherenceGraceMin}|${todayCallDateKey()}`;
+  let cache = reportsPastDayCache;
+  if (cache.signature !== signature || !cache.refs || cache.refs.state !== state
+    || cache.refs.settings !== settings || cache.refs.calls !== calls) {
+    cache = reportsPastDayCache = { signature, refs: { state, settings, calls }, days: new Map() };
+  }
+  const key = callDateKeyFromValue(dayKey);
+  if (cache.days.has(key)) return cache.days.get(key);
+  const facts = compute();
+  cache.days.set(key, facts);
+  return facts;
+}
+
 
 
 
@@ -4849,6 +4881,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       getActiveDayKey, getCycleGoalOverride, iconHtml, importedCallStats, money, pad, previousCalendarDay,
       onReinforcementDayMetadataChanged, productiveMinutesForDay, saveSettingsOnly, todayCallDateKey, todayRange,
       weekDaysForOffset, weekSummaryForOffset, render, parseMoney, higherRateBonusForCalls,
+      reportsPastDayFacts,
     });
     configureCalendarContext({
       RATE, callsForDay, closeModal, convertedAmountText, dayIsEffectivelyOff, dayNoteCategoryMeta,

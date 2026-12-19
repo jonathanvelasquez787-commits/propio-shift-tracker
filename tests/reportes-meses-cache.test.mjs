@@ -1,0 +1,184 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import { parse } from 'acorn';
+import { configureReportsContext, renderReportsMonthlyChart } from '../js/reports.js';
+
+// Cuenta cuántas veces se CALCULA un día pasado del gráfico de meses de Reportes (no mide milisegundos,
+// no depende del reloj de la máquina): el segundo paso por Reportes debe reutilizar los días pasados.
+
+function functions(file, names) {
+  const source = fs.readFileSync(new URL(file, import.meta.url), 'utf8');
+  const declarations = parse(source, { ecmaVersion: 'latest', sourceType: 'module' }).body
+    .map(node => node.declaration || node).filter(node => node.type === 'FunctionDeclaration');
+  return names.map(name => {
+    const node = declarations.find(node => node.id.name === name);
+    assert.ok(node, name);
+    return source.slice(node.start, node.end);
+  }).join('\n');
+}
+
+const pad = value => String(value).padStart(2, '0');
+const dayKey = (date = new Date()) => `${pad(date.getMonth() + 1)}/${pad(date.getDate())}/${date.getFullYear()}`;
+const daysFromToday = offset => { const date = new Date(); date.setDate(date.getDate() + offset); return date; };
+
+function harness() {
+  const values = new Map(), writes = [];
+  const h = vm.createContext({ Date, STORAGE_KEY: 'state', CALLS_KEY: 'calls', SETTINGS_KEY: 'settings',
+    state: { events: [], shiftStartedAt: new Date().toISOString(), shiftEndedAt: null },
+    calls: Array.from({ length: 50 }, (_, index) => ({ id: `c${index}`, callDate: dayKey(), pay: '1.00' })),
+    settings: { adherenceGraceMin: 5 }, computed: 0, fakeNow: null,
+    localStorageRevision: { isCurrent: () => true, record() {} }, settingsWithinBudget: () => true,
+    reportLocalPersistenceFailure() {}, STORAGE_QUOTA_TOAST: 'write rejected', toast() {}, render() {},
+    todayCallDateKey: date => dayKey(date || h.fakeNow || new Date()),
+    todayRange: () => { const now = h.fakeNow || new Date(); return new Date(now.getFullYear(), now.getMonth(), now.getDate()); },
+    callDateKeyFromValue: value => value,
+    callDateToDate: key => new Date(Number(key.slice(6)), Number(key.slice(0, 2)) - 1, Number(key.slice(3, 5))),
+    localStorage: { getItem: key => values.get(key) ?? null, setItem(key, value) { writes.push(key); values.set(key, value); }, removeItem: key => values.delete(key) },
+    getActiveDayKey: () => h.state.activeDayKey || dayKey(), setAppState() {} });
+  vm.runInContext('let storageSnapshotPending = false;\nlet pastDaysRevision = 0;\n'
+    + 'let reportsPastDayCache = { signature: \'\', refs: null, days: new Map() };\n'
+    + functions('../js/app-main.js', ['safeLocalStorageSet', 'canPersistLocalChanges', 'saveAll', 'persistFullSnapshot', 'saveStateOnly',
+      'saveSettingsOnly', 'liveChangeIsToday', 'shiftChangeIsTodayOnly', 'reportsPastDayIsStable', 'reportsPastDayFacts']), h);
+  h.saveAll({ render: false });
+  writes.length = 0;
+  return h;
+}
+
+// Una pasada por Reportes: pide los datos de los últimos `days` días pasados.
+function visit(h, days = 40) {
+  const results = [];
+  for (let offset = 1; offset <= days; offset++) {
+    results.push(h.reportsPastDayFacts(dayKey(daysFromToday(-offset)), () => {
+      h.computed++;
+      return { earnings: offset, isOff: false, hasAdherence: true, adherencePct: 50 + offset };
+    }));
+  }
+  return results;
+}
+
+test('la segunda visita reutiliza los días pasados y da el mismo resultado', () => {
+  const h = harness();
+  const first = visit(h);
+  assert.equal(h.computed, 40);
+  const second = visit(h);
+  assert.equal(h.computed, 40, 'no se recalcula ningún día pasado');
+  assert.deepEqual(second, first);
+  visit(h); visit(h);
+  assert.equal(h.computed, 40);
+});
+
+test('hoy y los días futuros nunca se guardan: siguen el reloj', () => {
+  const h = harness();
+  h.state.shiftStartedAt = null; // sin turno abierto: solo la regla de «día de hoy en adelante» los protege
+  h.state.shiftEndedAt = null;
+  for (const offset of [0, 1, 5]) {
+    const key = dayKey(daysFromToday(offset));
+    let computes = 0;
+    for (let i = 0; i < 3; i++) h.reportsPastDayFacts(key, () => { computes++; return { earnings: 1 }; });
+    assert.equal(computes, 3, `offset ${offset}`);
+  }
+});
+
+test('los días desde el que empezó un turno abierto no se guardan; los anteriores sí', () => {
+  const h = harness();
+  h.state.shiftStartedAt = daysFromToday(-5).toISOString();
+  h.state.shiftEndedAt = null;
+  visit(h, 40);
+  assert.equal(h.computed, 40);
+  visit(h, 40);
+  assert.equal(h.computed, 45, 'solo los 5 días del turno abierto (ayer hasta hace 5 días) se recalculan');
+  h.state.shiftEndedAt = new Date().toISOString();
+  visit(h, 40);
+  assert.equal(h.computed, 50, 'con el turno cerrado se guardan esos 5 días y ya no se recalculan');
+  visit(h, 40);
+  assert.equal(h.computed, 50);
+});
+
+test('llamada, break y lunch de hoy no vacían la caché', () => {
+  const h = harness();
+  visit(h);
+  h.state.activePause = { type: 'break', startedAt: new Date().toISOString() };
+  h.saveAll({ live: true });
+  h.saveStateOnly({ live: true });
+  h.saveAll({ pastDays: false });
+  visit(h);
+  assert.equal(h.computed, 40, 'lo de hoy no toca días pasados');
+});
+
+test('la caché se vacía cuando pudo cambiar un día pasado', () => {
+  const cases = {
+    'guardado completo': h => h.saveAll({ render: false }),
+    'solo estado (notas del día, etc.)': h => h.saveStateOnly(),
+    'solo ajustes': h => h.saveSettingsOnly(),
+    'ajustes reemplazados': h => { h.settings = { adherenceGraceMin: 5 }; },
+    'estado reemplazado': h => { h.state = { events: [], shiftStartedAt: null, shiftEndedAt: null }; },
+    'llamadas reemplazadas': h => { h.calls = [...h.calls, { id: 'nueva', callDate: dayKey(daysFromToday(-3)), pay: '2.00' }]; },
+    'otra tolerancia de adherencia': h => { h.settings.adherenceGraceMin = 10; },
+    'cambió el día': h => { h.fakeNow = daysFromToday(1); },
+    'turno abierto desde ayer': h => { h.state.shiftStartedAt = daysFromToday(-1).toISOString(); h.saveAll({ live: true }); },
+  };
+  for (const [name, change] of Object.entries(cases)) {
+    const h = harness();
+    visit(h);
+    assert.equal(h.computed, 40, name);
+    change(h);
+    visit(h);
+    assert.ok(h.computed >= 80 - 1, `${name}: se recalculó (${h.computed})`);
+    // y vuelve a guardar con lo nuevo
+    const before = h.computed;
+    visit(h);
+    assert.ok(h.computed - before <= 5, `${name}: la tercera visita ya reutiliza (${h.computed - before} recalculados)`);
+  }
+});
+
+test('el gráfico de meses da EXACTAMENTE lo mismo con y sin caché, y la segunda visita no relee los días pasados', t => {
+  const previous = globalThis.document;
+  t.after(() => { if (previous === undefined) delete globalThis.document; else globalThis.document = previous; });
+  const disclosure = { open: true };
+  const svg = { innerHTML: '', attributes: {}, getBoundingClientRect() { return { width: 600 }; }, setAttribute(k, v) { this.attributes[k] = v; } };
+  const elements = { rptMonthlyDetails: disclosure, rptMonthlyChartSvg: svg, rptMonthlyRangeLabel: {}, rptMonthlyNextBtn: {}, rptMonthlyPrevBtn: {} };
+  globalThis.document = { getElementById: id => elements[id] || null };
+  const h = harness();
+  let reads = 0;
+  const startKey = dayKey(daysFromToday(-70));
+  const dayNumber = key => Number(key.slice(3, 5));
+  const context = {
+    todayRange: date => { const base = date || new Date(); return new Date(base.getFullYear(), base.getMonth(), base.getDate()); },
+    effectiveHistoryStartDate: () => h.callDateToDate(startKey),
+    todayCallDateKey: date => dayKey(date || new Date()),
+    callsForDay: key => { reads++; return [{ pay: String(dayNumber(key)), startISO: `2026-01-01T0${dayNumber(key) % 9}:00:00Z` }, { pay: '0.5', startISO: '2026-01-01T00:00:00Z' }]; },
+    parseMoney: Number, higherRateBonusForCalls: rows => rows.length * 0.2,
+    dayIsEffectivelyOff: key => dayNumber(key) % 7 === 0,
+    dayAdherence: key => (dayNumber(key) % 5 === 0 ? null : { scorePct: 40 + dayNumber(key) }),
+    importedCallStats: () => { throw Error('El gráfico de meses no debe clasificar huecos'); },
+    escapeHtml: String, money: n => '$' + n.toFixed(2), convertedAmountText: () => '',
+  };
+  // Sin caché (como llega a pruebas o contextos viejos).
+  configureReportsContext(context);
+  renderReportsMonthlyChart();
+  const without = svg.innerHTML;
+  const readsWithout = reads;
+  assert.ok(without.length > 200 && /\$/.test(without), 'el gráfico se dibujó');
+  assert.ok(readsWithout >= 60, `lee todos los días (${readsWithout})`);
+  // Con la caché real de app-main.
+  reads = 0;
+  configureReportsContext({ ...context, reportsPastDayFacts: h.reportsPastDayFacts });
+  svg.innerHTML = '';
+  renderReportsMonthlyChart();
+  assert.equal(svg.innerHTML, without, 'primera visita idéntica');
+  const readsFirst = reads;
+  assert.equal(readsFirst, readsWithout);
+  svg.innerHTML = '';
+  renderReportsMonthlyChart();
+  assert.equal(svg.innerHTML, without, 'segunda visita idéntica');
+  assert.equal(reads - readsFirst, 1, 'solo se relee HOY; los días pasados salen de la caché');
+  // Un guardado completo vacía la caché y vuelve a leer todo.
+  h.saveAll({ render: false });
+  const readsBeforeSave = reads;
+  renderReportsMonthlyChart();
+  assert.equal(reads - readsBeforeSave, readsFirst);
+  assert.equal(svg.innerHTML, without);
+  configureReportsContext({ ...context });
+});
