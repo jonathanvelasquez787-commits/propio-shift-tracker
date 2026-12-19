@@ -342,7 +342,12 @@
             "un guardado completo solo escribe las claves que cambiaron",
             "Mi orden no recalcula 90 días al guardar llamada, break o lunch de hoy",
             "Mi orden sí recalcula cuando pudo cambiar un día pasado",
-            "con un turno abierto desde ayer, Mi orden se refresca a los 30 s y no a los 10 min"
+            "con un turno abierto desde ayer, Mi orden se refresca a los 30 s y no a los 10 min",
+            "el aviso de break no consulta llamadas, eventos ni pausas de bloques que ya pasaron o aún no llegan",
+            "el aviso de break sigue sin avisar un bloque ya tomado y pasa al siguiente de la ventana",
+            "terminar una llamada dibuja la pantalla una sola vez, no antes y después de guardarla",
+            "si guardar la llamada falla a medias, la pantalla igual se dibuja sin la llamada abierta y el error sigue",
+            "si el estado no se puede guardar al terminar la llamada, se restaura y se dibuja una vez"
           ]
         },
         {
