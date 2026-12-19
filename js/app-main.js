@@ -2251,7 +2251,6 @@ function reportsPastDayFacts(dayKey, compute, warm) {
   const key = callDateKeyFromValue(dayKey);
   if (cache.days.has(key)) return cache.days.get(key);
   if (warm) {
-    if (warm.cut) return null;
     if (warm.deadline !== null && warm.now() >= warm.deadline) { warm.cut = true; return null; }
   }
   const facts = compute();

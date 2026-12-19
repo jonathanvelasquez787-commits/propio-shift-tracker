@@ -47,6 +47,10 @@ function harness() {
 }
 
 const sinCache = (dayKey, compute) => compute();
+// Un trozo que lanza un error es una falla de la prueba (con mensaje claro), no un TypeError suelto.
+function runChunk(warm) {
+  try { return warmReportsMonthlyChart(warm); } catch (error) { return assert.fail(`un trozo no debe romper: ${error.message}`); }
+}
 const cachedDays = h => vm.runInContext('[...reportsPastDayCache.days.keys()]', h);
 
 // Un reloj falso: avanza 1 ms cada vez que se CALCULA un día (callsForDay).
@@ -82,8 +86,7 @@ function chartEnvironment(t, h, { open = true } = {}) {
     const chunks = [];
     for (let guard = 0; guard < 500; guard++) {
       const warm = env.warm(budgetMs);
-      let finished;
-      assert.doesNotThrow(() => { finished = warmReportsMonthlyChart(warm); }, 'un trozo no debe romper');
+      const finished = runChunk(warm);
       chunks.push(warm.computed);
       if (finished) return chunks;
     }
@@ -113,7 +116,8 @@ test('un trozo calcula días hasta agotar su tiempo, siempre al menos uno, y no 
   assert.equal(w.cut, true);
   assert.equal(computed, 5);
   // Cada trozo sigue donde quedó el anterior hasta completar los 30 días, sin recalcular ninguno.
-  while (w.cut) w = pass(3);
+  for (let guard = 0; w.cut && guard < 100; guard++) w = pass(3);
+  assert.equal(w.cut, false, 'los 30 días terminan de calcularse');
   assert.equal(computed, 30);
   assert.equal(cachedDays(h).length, 30);
   w = pass(3);
@@ -181,7 +185,7 @@ test('si algo cambia entre dos trozos no quedan datos viejos: el resultado final
   configureReportsContext({ ...env.context, reportsPastDayFacts: h.reportsPastDayFacts });
   // Un trozo, luego un guardado que puede tocar días pasados y cambia lo que valen las llamadas.
   let warm = env.warm(3);
-  assert.doesNotThrow(() => warmReportsMonthlyChart(warm));
+  runChunk(warm);
   assert.equal(warm.cut, true);
   env.payBonus = 100;
   h.saveAll({ render: false });
@@ -207,6 +211,13 @@ test('el calentamiento no calcula nada si el desplegable de meses está cerrado 
   assert.equal(env.readKeys.length, 0);
   assert.equal(warm.computed, 0);
   env.disclosure.open = true;
+  // Sin una caché configurada (contexto viejo o pruebas) calentar sería calcular a lo tonto: no calcula nada.
+  configureReportsContext({ ...env.context });
+  const sinCacheWarm = env.warm(3);
+  assert.equal(warmReportsMonthlyChart(sinCacheWarm), true);
+  assert.equal(env.readKeys.length, 0);
+  assert.equal(sinCacheWarm.computed, 0);
+  configureReportsContext({ ...env.context, reportsPastDayFacts: h.reportsPastDayFacts });
   const sinGrafico = globalThis.document.getElementById;
   globalThis.document.getElementById = id => (id === 'rptMonthlyChartSvg' ? null : sinGrafico(id));
   assert.equal(warmReportsMonthlyChart(env.warm(3)), true);
