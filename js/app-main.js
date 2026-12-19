@@ -4882,7 +4882,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
     function handleImportJsonFile(e) {
       const input = e.target, file = input.files?.[0];
       input.value = '';
-      if (file) return useSnapshotTools('importBackupFile', file, MAX_IMPORT_JSON_BYTES);
+      if (file) return useSnapshotTools('importBackupFile', file);
     }
 
 
@@ -5437,7 +5437,6 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
     const MAX_CUSTOM_SOUND_BYTES = 300 * 1024;
 
     // BUG-011 (QA ) — Pedido del usuario: "Importar JSON" leía el archivo completo con FileReader y ejecutaba JSON.parse sin ningún límite de tamaño, a diferencia de la subida de sonidos (que sí tiene un to…
-    const MAX_IMPORT_JSON_BYTES = 8 * 1024 * 1024;
 
     function handleProductiveBreakSoundFile(e) {
       const input = e.target;

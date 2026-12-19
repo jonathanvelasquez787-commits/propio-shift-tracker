@@ -1,7 +1,6 @@
 import { ui, translateText, displayLocale } from './i18n.js';
 import { decodeCsvBytes } from './mochi-csv.js';
 
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 const moneyNumber = value => {
   const number = Number(String(value ?? '').replace(/[^0-9.-]/g, ''));
@@ -110,7 +109,6 @@ export function initMochiImport(doc, api) {
     if (!chosen || busy) return;
     busy = true;
     try {
-      if (chosen.size > MAX_FILE_BYTES) { api.toast(translateText('Ese archivo es demasiado grande para ser un CSV de llamadas.')); return; }
       const parsed = api.parse(decodeCsvBytes(await chosen.arrayBuffer()));
       if (parsed.missing.length) { api.toast(ui`No reconozco este CSV. Faltan las columnas: ${parsed.missing.join(', ')}.`); return; }
       if (!parsed.rows.length) { api.toast(translateText('No encontré llamadas válidas en este archivo.')); return; }

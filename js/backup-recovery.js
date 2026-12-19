@@ -194,9 +194,8 @@ export function confirmReplacement(context, kind, change, options = {}) {
   }
 }
 
-export function importBackupFile(context, file, maxBytes) {
+export function importBackupFile(context, file) {
   const { translateText } = context;
-  if (file.size > maxBytes) return context.toast(translateText('El respaldo excede el tamaño permitido. Elegí un respaldo JSON de Propio Shift Tracker.'));
   const owner = context.data(), account = context.account(), expected = replacementSignature(owner);
   const reader = new FileReader();
   reader.onload = () => {

@@ -65,7 +65,6 @@ export function normalizeGameState(raw, { now } = {}) {
       && LEDGER_PREFIXES.some((prefix) => key.startsWith(prefix))
       && !receiptIsStale(key, now)
       && (value === true || (value && typeof value === 'object' && !Array.isArray(value))))
-    .slice(-30000)
     .map(([key, value]) => {
       if (value === true) return [key, true];
       const safe = Object.fromEntries(Object.entries(value).slice(0, 16).flatMap(([field, fieldValue]) => {

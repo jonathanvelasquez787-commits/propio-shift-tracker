@@ -57,7 +57,7 @@ export function preserveCallRecords(incoming, previous, at) {
   const old = previous?.records?.changes || [];
   const changed = prior && ['startISO', 'endISO', 'durationMin', 'pay'].some(key => prior[key] !== propio[key]);
   return { ...incoming, records: { ...(tool ? { tool } : {}), propio,
-    ...(changed || old.length ? { changes: [...old, ...(changed ? [prior] : [])].slice(-12) } : {}) } };
+    ...(changed || old.length ? { changes: [...old, ...(changed ? [prior] : [])] } : {}) } };
 }
 
 export function compareCallRecords(call) {
