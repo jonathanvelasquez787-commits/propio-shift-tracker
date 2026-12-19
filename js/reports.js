@@ -10,7 +10,10 @@ let getActiveDayKey, getCycleGoalOverride, iconHtml, importedCallStats, money, o
 let productiveMinutesForDay, saveSettingsOnly, todayCallDateKey, todayRange, weekDaysForOffset, weekSummaryForOffset;
 let render, parseMoney, higherRateBonusForCalls;
 // Sin caché (pruebas o contextos viejos) calcula cada día como siempre.
-let reportsPastDayFacts = (dayKey, compute) => compute();
+const computeWithoutCache = (dayKey, compute) => compute();
+let reportsPastDayFacts = computeWithoutCache;
+// Mientras corre un trozo del calentamiento en segundo plano (warmReportsMonthlyChart) lleva el reloj del trozo.
+let reportsWarmUp = null;
 
 export function configureReportsContext(context) {
   ({ CYCLE_LENGTH_DAYS, RATE, callDateToDate, callsForDay, connectedMinutesForDay, convertedAmountText,
@@ -20,7 +23,7 @@ export function configureReportsContext(context) {
     getCycleGoalOverride, iconHtml, importedCallStats, money, onReinforcementDayMetadataChanged, pad, previousCalendarDay,
     productiveMinutesForDay, saveSettingsOnly, todayCallDateKey, todayRange, weekDaysForOffset,
     weekSummaryForOffset, render, parseMoney, higherRateBonusForCalls,
-    reportsPastDayFacts = reportsPastDayFacts } = context);
+    reportsPastDayFacts = computeWithoutCache } = context);
 }
 
 function reportsDailySeries(days = 14) {
@@ -108,7 +111,8 @@ function reportsMonthlySeries(offset = 0, monthsCount = REPORTS_MONTHLY_PAGE_SIZ
           const isOff = dayIsEffectivelyOff(dayKey);
           const adherence = isOff ? null : dayAdherence(dayKey);
           return { earnings: dayEarnings, isOff, hasAdherence: !!adherence, adherencePct: adherence ? adherence.scorePct : null };
-        });
+        }, reportsWarmUp);
+        if (!facts) continue; // solo en el calentamiento: este día aún no toca calcularlo
         earnings += facts.earnings;
         if (!facts.isOff) {
           workedDays++;
@@ -128,6 +132,19 @@ function reportsMonthlySeries(offset = 0, monthsCount = REPORTS_MONTHLY_PAGE_SIZ
       fullLabel: new Intl.DateTimeFormat(displayLocale(), { month: 'long', year: 'numeric' }).format(monthDate),
     };
   });
+}
+
+// Calcula en segundo plano los días pasados del gráfico de meses para que la primera visita a Reportes no los
+// calcule en el clic. No dibuja nada. Un trozo se detiene al agotar su tiempo (siempre avanza al menos un día)
+// y devuelve true cuando ya no falta ningún día (o no hay nada que calentar), false si aún faltan.
+export function warmReportsMonthlyChart(warm) {
+  if (reportsPastDayFacts === computeWithoutCache) return true;
+  const disclosure = document.getElementById('rptMonthlyDetails');
+  if (disclosure && !disclosure.open) return true;
+  if (!document.getElementById('rptMonthlyChartSvg')) return true;
+  reportsWarmUp = warm;
+  try { reportsMonthlySeries(reportsMonthlyOffset, REPORTS_MONTHLY_PAGE_SIZE); } finally { reportsWarmUp = null; }
+  return !warm.cut;
 }
 
 export function renderReportsMonthlyChart() {

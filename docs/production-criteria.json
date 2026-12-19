@@ -768,6 +768,19 @@
           ]
         },
         {
+          "file": "tests/reportes-segundo-plano.test.mjs",
+          "namedCases": [
+            "un trozo calcula días hasta agotar su tiempo, siempre al menos uno, y no guarda hoy ni los días que faltan",
+            "los días desde el que empezó un turno abierto no se calientan",
+            "después de calentar por trozos la visita a Reportes no calcula ningún día pasado y dibuja EXACTAMENTE lo mismo",
+            "si algo cambia entre dos trozos no quedan datos viejos: el resultado final es el de calcular todo de nuevo",
+            "el calentamiento no calcula nada si el desplegable de meses está cerrado o no hay gráfico",
+            "el programador corre un trozo por vez, cada uno dentro de UNA lectura síncrona, y se detiene al terminar",
+            "sin requestIdleCallback usa un temporizador y si algo falla se detiene sin romper la app",
+            "la app empieza el calentamiento al final del arranque, después de dibujar y restaurar la llamada pendiente"
+          ]
+        },
+        {
           "file": "tests/super-audit-accounting.test.mjs",
           "namedCases": [
             "a rejected manual call save does not announce success or award its reward",
