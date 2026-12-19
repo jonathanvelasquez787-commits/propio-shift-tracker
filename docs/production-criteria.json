@@ -3191,7 +3191,7 @@
     {
       "id": "almacen-llamadas",
       "area": "Llamadas en IndexedDB (sin el tope de 5 MB de localStorage)",
-      "acceptance": "Las llamadas viven en IndexedDB y localStorage guarda solo un marcador; cada guardado escribe solo lo que cambió; la migración desde localStorage se comprueba registro por registro antes de cambiar el marcador; si IndexedDB no existe todo sigue en localStorage; con marcador y base ilegible nunca se devuelve «cero llamadas» (se subiría como borrado a la nube); bajar de la nube es atómico y un fallo de guardado avisa una vez y el siguiente guardado reescribe todo.",
+      "acceptance": "Las llamadas viven en IndexedDB y localStorage guarda solo un marcador; las llamadas se guardan por mes (un registro por tramo de llamadas seguidas del mismo mes) y cada guardado escribe solo los meses que cambiaron; la migración desde localStorage y desde el formato de una llamada por registro se comprueba antes de cambiar el formato, no borra lo viejo y, si falla, se sigue con lo viejo; una pestaña atrasada no escribe encima de lo que guardó otra; si IndexedDB no existe todo sigue en localStorage; con marcador y base ilegible nunca se devuelve «cero llamadas» (se subiría como borrado a la nube); bajar de la nube es atómico y un fallo de guardado avisa una vez y el siguiente guardado reescribe todo.",
       "sources": [
         "js/call-store.js"
       ],
@@ -3201,7 +3201,7 @@
           "namedCases": [
             "sin IndexedDB las llamadas siguen en localStorage como antes",
             "al abrir la primera vez las llamadas pasan a IndexedDB y localStorage queda con un marcador",
-            "guardar una llamada nueva, editar una o borrar una escribe solo ese registro",
+            "guardar una llamada nueva, editar una o borrar una escribe solo el mes que cambió",
             "el orden de las llamadas se conserva al reabrir",
             "dos llamadas con el mismo id o sin id no se pierden",
             "si el guardado falla avisa una vez y el siguiente guardado reescribe todo",
@@ -3213,6 +3213,19 @@
             "varios guardados seguidos dejan un solo marcador con el último estado",
             "si el cierre llega entre lo escrito y el marcador se acepta lo escrito",
             "sin marcador ni llamadas guardadas lo que quedó en la base de una cuenta anterior se descarta",
+            "el mes de una llamada sale de su startISO y sin fecha válida cae en 1970-01",
+            "las llamadas del formato viejo (una por registro) se copian por mes sin borrar lo viejo y con el mismo marcador",
+            "si la copia por mes no coincide se sigue con el almacén de siempre y nunca hay cero llamadas",
+            "si la migración no puede escribir (sin espacio) se sigue con lo viejo",
+            "si otra pestaña guarda en el almacén viejo durante la copia, la migración vuelve a empezar y no pierde su llamada",
+            "una lista desordenada conserva su orden exacto y el mes que reaparece lleva ~2",
+            "insertar una llamada vieja reescribe solo su mes y no las siguientes",
+            "una pestaña atrasada no escribe: avisa una vez y no pisa lo que guardó la otra",
+            "si solo cambia el orden de los meses se guarda el nuevo orden",
+            "una pestaña atrasada puede volver a escribir si baja datos de la nube",
+            "bajar de la nube o cerrar sesión vacía también el almacén viejo de llamadas",
+            "el marcador de localStorage conserva la forma {idb:1, rev, n} que reconoce una ventana vieja",
+            "con datos por mes inconsistentes no arranca y nunca devuelve cero llamadas",
             "readLocalSnapshot, localHasData, adoptCloud y clearLocalAppData usan el almacén"
           ]
         }

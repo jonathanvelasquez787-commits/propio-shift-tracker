@@ -448,7 +448,13 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
     const callStoreInUse = typeof activeCallStore === 'function' ? activeCallStore() : null;
     callStoreInUse?.setHooks({
       writeMarker: json => { if (localStorageRevision.isCurrent()) safeLocalStorageSet(CALLS_KEY, json); },
-      onFailure: () => {
+      onFailure: error => {
+        // Otra pestaña guardó llamadas antes: no es falta de espacio. Se pide recargar (mismo aviso que canPersistLocalChanges).
+        if (error?.message === 'CALL_STORE_STALE') {
+          reportLocalPersistenceFailure('stale');
+          toast(translateText('Otra pestaña guardó cambios más recientes. Recarga antes de guardar; tus datos guardados se conservaron.'), { persistenceFailure: true });
+          return;
+        }
         storageSnapshotPending = true;
         reportLocalPersistenceFailure('quota');
         toast(STORAGE_QUOTA_TOAST);
