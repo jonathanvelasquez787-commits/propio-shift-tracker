@@ -11,7 +11,7 @@
 // - El marcador se escribe DESPUÉS de confirmar la escritura en IndexedDB. Si se corta entre una cosa y la otra, al abrir
 //   se acepta lo confirmado.
 // - Pestaña atrasada: cada guardado comprueba, dentro de su misma transacción, que 'meta' siga en la rev que esta pestaña
-//   confirmó; si otra pestaña guardó antes, aborta (CALL_STORE_STALE) y no escribe más hasta recargar.
+//   confirmó; si otra pestaña guardó antes, aborta (CALL_STORE_STALE) y sus guardados siguientes también abortan hasta que baje datos de la nube o recargue.
 // - Migración: la base 'propio-calls-v1' pasa a la versión 2 (almacén nuevo 'months'). Lo guardado una llamada por
 //   registro en 'calls' se copia a 'months' en dos fases (se comprueba lo escrito y solo entonces 'meta' cambia de
 //   formato) y NO se borra. Si la migración falla se sigue con el almacén de siempre (createRecordStore).
@@ -495,7 +495,6 @@ function createMonthStore(db, loaded) {
   let total = loaded.n;
   let confirmedRev = loaded.rev || null;
   let needsFull = false;
-  let frozen = false;
   let running = false;
   let failureReported = false;
   let hooks = { writeMarker: null, onFailure: null };
@@ -508,8 +507,6 @@ function createMonthStore(db, loaded) {
   }
 
   function stageJob(calls, options) {
-    // Otra pestaña guardó antes que esta: no se escribe nada más hasta recargar (solo bajar de la nube o cerrar sesión).
-    if (frozen && options.full !== true) return null;
     const list = Array.isArray(calls) ? calls : [];
     const full = needsFull || options.full === true;
     const built = buildRuns(list);
@@ -556,7 +553,8 @@ function createMonthStore(db, loaded) {
         } catch (error) {
           // Lo que seguía en la cola se calculó sobre un estado que no llegó a guardarse: se descarta.
           const dropped = queue.splice(0, queue.length);
-          if (error?.message === 'CALL_STORE_STALE') { frozen = true; needsFull = false; }
+          // Pestaña atrasada: NUNCA se reescribe todo encima de lo que guardó la otra; los guardados siguientes también abortan.
+          if (error?.message === 'CALL_STORE_STALE') needsFull = false;
           else needsFull = !job.restoreOnFailure;
           if (job.restoreOnFailure) { texts = job.previous.texts; runs = job.previous.runs; total = job.previous.total; }
           dropped.forEach(item => item.waiter?.reject(error));
@@ -569,7 +567,6 @@ function createMonthStore(db, loaded) {
         queue.shift();
         failureReported = false;
         confirmedRev = job.rev;
-        if (job.full) frozen = false;
         if (job.writeMarker && job.writeMarkerNow) writeMarker(job, job.rev, job.n);
         else if (job.writeMarkerNow) last = job;
         job.waiter?.resolve();
