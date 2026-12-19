@@ -922,6 +922,15 @@
       ],
       "tests": [
         {
+          "file": "tests/sin-topes-restantes.test.mjs",
+          "namedCases": [
+            "una llamada conserva todas las versiones oficiales anteriores, sin tope de 12",
+            "el historial de versiones se acorta solo si la llamada pasaría del límite de 64 KiB de la nube",
+            "Importar JSON no rechaza un archivo por su tamaño",
+            "el CSV de Mochi y el JSON ya no traen topes de tamaño de archivo"
+          ]
+        },
+        {
           "file": "tests/recibos-viejos.test.mjs",
           "namedCases": [
             "los recibos de hace más de 14 días se podan y los recientes se conservan",

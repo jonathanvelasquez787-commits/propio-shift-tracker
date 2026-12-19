@@ -50,14 +50,20 @@ export function reportedCallRecord(call) {
     pay: numericPay(call.pay), customerId: call.customerId, receivedAt: call.officialCorrection?.at || call.importedAt || null };
 }
 
+// El servidor rechaza una llamada de más de 65,536 bytes (calls_payload_size): solo si el historial
+// de versiones estorbara a ese límite de seguridad se sueltan las más viejas; con uso normal nunca ocurre.
+const CALL_PAYLOAD_SAFE_CHARS = 60000;
+
 export function preserveCallRecords(incoming, previous, at) {
   const tool = observedCallRecord(previous), prior = reportedCallRecord(previous);
   const propio = { startISO: incoming.startISO, endISO: incoming.endISO, durationMin: Number(incoming.durationMin),
     pay: numericPay(incoming.pay), customerId: incoming.customerId, receivedAt: at };
   const old = previous?.records?.changes || [];
   const changed = prior && ['startISO', 'endISO', 'durationMin', 'pay'].some(key => prior[key] !== propio[key]);
-  return { ...incoming, records: { ...(tool ? { tool } : {}), propio,
-    ...(changed || old.length ? { changes: [...old, ...(changed ? [prior] : [])].slice(-12) } : {}) } };
+  const changes = [...old, ...(changed ? [prior] : [])];
+  const result = { ...incoming, records: { ...(tool ? { tool } : {}), propio, ...(changed || old.length ? { changes } : {}) } };
+  while (changes.length && JSON.stringify(result).length > CALL_PAYLOAD_SAFE_CHARS) changes.shift();
+  return result;
 }
 
 export function compareCallRecords(call) {

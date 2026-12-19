@@ -125,12 +125,6 @@
       "js/reports.js"
     ]
   },
-  "s_02372adb": {
-    "source": "Ese archivo es demasiado grande para ser un CSV de llamadas.",
-    "files": [
-      "js/mochi-import.js"
-    ]
-  },
   "s_029c5a3e": {
     "source": "Iniciar o terminar tu turno",
     "files": [
@@ -2697,12 +2691,6 @@
     "source": "Meta (min)",
     "files": [
       "js/schedule.js"
-    ]
-  },
-  "s_2cc50cea": {
-    "source": "El respaldo excede el tamaño permitido. Elegí un respaldo JSON de Propio Shift Tracker.",
-    "files": [
-      "js/backup-recovery.js"
     ]
   },
   "s_2ce32aec": {
