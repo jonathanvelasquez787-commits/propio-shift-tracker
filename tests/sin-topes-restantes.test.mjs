@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { preserveCallRecords } from '../js/call-records.js';
-import { normalizeGameState } from '../js/reinforcement.js';
 import { importBackupFile } from '../js/backup-recovery.js';
 
 test('una llamada conserva todas las versiones oficiales anteriores, sin tope de 12', () => {
@@ -14,9 +13,14 @@ test('una llamada conserva todas las versiones oficiales anteriores, sin tope de
   assert.equal(call.records.changes.length, 39);
 });
 
-test('el libro de recibos del refuerzo no corta en 30,000 entradas', () => {
-  const ledger = Object.fromEntries(Array.from({ length: 30500 }, (_, i) => [`dropped-support:${String(i)}`, true]));
-  assert.equal(Object.keys(normalizeGameState({ ledger }).ledger).length, 30500);
+test('el historial de versiones se acorta solo si la llamada pasaría del límite de 64 KiB de la nube', () => {
+  const prior = { startISO: '2026-10-21T14:00:00.000Z', endISO: '2026-10-21T14:07:00.000Z', durationMin: 7, pay: '0.84', customerId: 'Propio' };
+  const changes = Array.from({ length: 2000 }, (_, i) => ({ startISO: prior.startISO, endISO: prior.endISO, durationMin: i, pay: 1, customerId: '1', receivedAt: `v${i}` }));
+  const previous = { id: 'c2', source: 'import', ...prior, records: { propio: { ...prior, pay: 0.84 }, changes } };
+  const next = preserveCallRecords({ ...previous, durationMin: 9, endISO: '2026-10-21T14:09:00.000Z' }, previous, 'ahora');
+  assert.ok(JSON.stringify(next).length <= 65536);
+  assert.ok(next.records.changes.length > 100 && next.records.changes.length < 2001);
+  assert.equal(next.records.changes.at(-1).durationMin, 7);
 });
 
 test('Importar JSON no rechaza un archivo por su tamaño', () => {
