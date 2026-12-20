@@ -7815,7 +7815,7 @@ export function render() {
     initCallsFetch(document, globalThis.chrome, globalThis.location);
     const mochiImport = initMochiImport(document, {
       parse: text => parseMochiCsvSteps(text, { toDateFromInputs, callDedupeKey, makeLocalId, maxDurationMin: MAX_CALL_DURATION_MIN }),
-      plan: (rows, onProgress) => runImportSteps({ prepared: rows, dryRun: true }, onProgress),
+      plan: (rows, onProgress) => runImportSteps({ prepared: rows, dryRun: true, sliceMs: 100 }, onProgress),
       commit: async (rows, onProgress) => {
         holdSync();
         try { return await runImportSteps({ prepared: rows }, onProgress); } finally { releaseSync(); }

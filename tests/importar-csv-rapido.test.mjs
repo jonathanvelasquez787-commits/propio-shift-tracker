@@ -325,6 +325,42 @@ test('runImportSteps: deja pintar un cuadro solo tras el aviso de guardar y no s
   }
 });
 
+test('vista previa del CSV: el simulacro cede el hilo cada 100 ms (no cada 30), solo hace el plan y da el mismo resultado', { timeout: 20000 }, async t => {
+  const x = harness(t);
+  x.h.setTimeout = setTimeout;
+  const planSource = source.match(/plan: (\(rows, onProgress\) => runImportSteps\([^\n]*\)),\n/);
+  assert.ok(planSource, 'la pantalla de Mochi llama a runImportSteps desde plan:');
+  assert.match(planSource[1], /dryRun: true, sliceMs: 100/);
+  const plan = vm.runInContext(`(${planSource[1]})`, x.h);
+  const all = Array.from({ length: 1500 }, (_, i) => mochiLine(1 + (i % 6), 400 + Math.floor(i / 6), 1));
+  const rows = rowsFrom(x, all);
+  assert.equal(rows.length, 1500);
+  const innerKey = x.h.callDedupeKey;
+  const run = async slice => {
+    resetTo(x, []);
+    let now = at(1, '19:00').getTime();
+    x.advance(new Date(now));
+    x.h.callDedupeKey = row => { now += 1; x.advance(new Date(now)); return innerKey(row); };
+    const phases = [];
+    const onProgress = step => { phases.push(step.phase); };
+    const result = slice ? await x.h.runImportSteps({ prepared: rows, dryRun: true, sliceMs: slice }, onProgress) : await plan(rows, onProgress);
+    x.h.callDedupeKey = innerKey;
+    return { phases, result, saves: x.saves() - x.base };
+  };
+  const old30 = await run(30), real = await run(0), same100 = await run(100);
+  const cuts = r => r.phases.length;
+  assert.ok(cuts(old30) >= 40, `a 30 ms cede ${cuts(old30)} veces`);
+  assert.ok(cuts(real) <= cuts(old30) / 2, `el simulacro real cede ${cuts(real)} veces contra ${cuts(old30)} a 30 ms`);
+  assert.equal(cuts(real), cuts(same100), 'el simulacro de la pantalla es el de sliceMs 100');
+  assert.deepEqual([...new Set(real.phases)], ['plan'], 'el simulacro solo hace el plan: ni guardar ni recalcular días');
+  assert.equal(real.saves, 0);
+  assert.equal(calls.length, 0);
+  assert.equal(JSON.stringify(real.result), JSON.stringify(old30.result), 'el mismo plan que a 30 ms');
+  assert.equal(real.result.accepted.length + real.result.skippedOverlaps.length, 1500);
+  const screenCommit = source.match(/commit: async \(rows, onProgress\) => \{[^]*?\n      \},\n/)[0];
+  assert.doesNotMatch(screenCommit, /sliceMs/, 'guardar no cambia: sigue con su ritmo de siempre');
+});
+
 test('barra al guardar: lectura hasta 40 %, aviso 45 %, días de 45 a 99 % y nunca baja', () => {
   assert.deepEqual(mochiSaveProgress({ phase: 'plan', done: 95400, total: 187200 }), { percent: 20, kind: 'rows' });
   assert.deepEqual(mochiSaveProgress({ phase: 'plan', done: 0, total: 187200 }), { percent: 0, kind: 'rows' });
