@@ -1,4 +1,4 @@
-import { ui, translateText, translateMarkup, displayLocale, setLanguage } from './i18n.js';
+import { ui, translateText, translateMarkup, setLanguage } from './i18n.js';
 window.addEventListener('propio-language-change', event => setLanguage(event.detail));
 // Movimiento de la landing. Nada de esto toca la autenticación: si este módulo
 // falla, la página se ve estática pero entra igual (ver la regla
@@ -26,12 +26,8 @@ if (!reduceMotion && 'IntersectionObserver' in window) {
   );
 
   document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
-
-  // El mock de la app anima sus barras cuando entra en pantalla.
-  const preview = document.querySelector('.preview-frame');
-  if (preview) observer.observe(preview);
 } else {
-  document.querySelectorAll('.reveal, .preview-frame').forEach((el) => el.classList.add('is-visible'));
+  document.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-visible'));
 }
 
 // ---------------------------------------------------------------------------
@@ -70,20 +66,3 @@ document.addEventListener('click', (e) => {
   }
 });
 
-// ---------------------------------------------------------------------------
-// Reloj del mock: que el minutero corra da la sensación de app viva
-// ---------------------------------------------------------------------------
-
-const clock = document.getElementById('previewClock');
-if (clock && !reduceMotion) {
-  const tick = () => {
-    const now = new Date();
-    clock.textContent = new Intl.DateTimeFormat(displayLocale(), {
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    }).format(now);
-  };
-  tick();
-  setInterval(tick, 1000);
-}
