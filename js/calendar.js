@@ -178,6 +178,15 @@ function calYearGoalKey(offset = calYearOffset) {
 // más antigua en `calls` — null si todavía no hay ninguna.
 function firstCallDate() {
   if (!calls.length) return null;
+  // Camino rápido (exacto): con todas las fechas en formato ISO de 24 caracteres el orden de texto es el del tiempo;
+  // se compara texto y se arma UNA sola fecha. Cualquier otro formato o fecha inválida: el recorrido de siempre.
+  let minIso = null;
+  for (let i = 0; i < calls.length; i++) {
+    const iso = calls[i].startISO;
+    if (typeof iso !== 'string' || iso.length !== 24 || iso.charCodeAt(10) !== 84 || iso.charCodeAt(23) !== 90) { minIso = null; break; }
+    if (minIso === null || iso < minIso) minIso = iso;
+  }
+  if (minIso !== null) { const first = new Date(minIso); if (!Number.isNaN(first.getTime())) return first; }
   let earliest = null;
   calls.forEach(c => {
     const d = new Date(c.startISO);
