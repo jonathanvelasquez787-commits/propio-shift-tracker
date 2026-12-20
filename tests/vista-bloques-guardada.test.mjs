@@ -13,7 +13,7 @@ test('vista bloques guardada: elegir Bloques o Llamadas se guarda en los ajustes
   const at = js.indexOf('function setBlocksViewMode(mode)');
   const body = js.slice(at, js.indexOf('\n}\n', at));
   assert.match(body, /settings\.blocksViewMode = next/);
-  assert.match(body, /saveSettingsOnly\(\)/);
+  assert.match(body, /saveSettingsOnly\(\{ pastDays: false \}\)/);
   assert.doesNotMatch(js, /let blocksViewMode = /);
 });
 

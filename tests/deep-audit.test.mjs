@@ -74,7 +74,7 @@ test('auditoría profunda: cambiar reglas de racha refresca juego además del re
 
 test('auditoría profunda: sonidos personalizados detectan fallo real de persistencia y revierten', () => {
   const app = read('js/app-main.js');
-  assert.match(app, /export function saveSettingsOnly\(\) \{[\s\S]*return ok;/);
+  assert.match(app, /export function saveSettingsOnly\(options\) \{[\s\S]*return ok;/);
   const productive = app.slice(app.indexOf('function handleProductiveBreakSoundFile'), app.indexOf('function testProductiveBreakSound'));
   assert.match(productive, /const previous = \{/);
   assert.match(productive, /if \(!saveSettingsOnly\(\)\)/);

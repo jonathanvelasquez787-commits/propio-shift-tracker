@@ -76,7 +76,7 @@ test('meta diaria una linea: la franja de bloques usa los bloques del dia y se e
   const ciclo = main.slice(main.indexOf('function cycleHomeBlocksBarStyle()'), main.indexOf('\n}\n', main.indexOf('function cycleHomeBlocksBarStyle()')));
   assert.match(ciclo, /is-nodata/);
   assert.match(ciclo, /settings\.homeBlocksBarStyle = next/);
-  assert.match(ciclo, /saveSettingsOnly\(\)/);
+  assert.match(ciclo, /saveSettingsOnly\(\{ pastDays: false \}\)/);
   assert.match(main, /getElementById\('homeDayBar'\)\?\.addEventListener\('click'/);
   const minis = css.slice(css.indexOf('/* bloques mini-tarjetas */'));
   for (const s of ['right', 'left', 'bottom', 'frame']) assert.match(minis, new RegExp('#homeBlocksFold\\[data-bar-style="' + s + '"\\]:not\\(\\.is-nodata\\) \\.sched-bar-seg\\{'));
