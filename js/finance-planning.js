@@ -284,7 +284,7 @@ export function addFinancePayment(catId, rowId, rawUsd, rawLocal, date) {
   const record = { id: ctx.makeLocalId(), rowId, name: String(row.name).slice(0, 200), categoryId: catId,
     expenseType: row.expenseType === 'variable' ? 'variable' : 'fixed', date, usd };
   settings.financePayments = [...(Array.isArray(previous) ? previous : []), record];
-  if (ctx.saveSettingsOnly() === false) {
+  if (ctx.saveSettingsOnly({ pastDays: false }) === false) {
     if (settings === owner) { if (previous === undefined) delete settings.financePayments; else settings.financePayments = previous; }
     ctx.toast(translateText('No se registró el pago porque no se pudo guardar.'), {persistenceFailure:true}); return false;
   }
@@ -301,7 +301,7 @@ export function deleteFinancePayment(id) {
     if (!Array.isArray(previous) || !previous.some(payment => payment?.id === id)) return;
     const owner = settings;
     settings.financePayments = previous.filter(payment => payment?.id !== id);
-    if (ctx.saveSettingsOnly() === false) {
+    if (ctx.saveSettingsOnly({ pastDays: false }) === false) {
       if (settings === owner) settings.financePayments = previous;
       ctx.toast(translateText('No se eliminó el pago porque no se pudo guardar.'), {persistenceFailure:true}); return false;
     }
@@ -316,7 +316,7 @@ export function saveFinanceSavingsMonths(catId, rowId, months) {
   }
   const previous = row.savingsMonths;
   if (clear) delete row.savingsMonths; else row.savingsMonths = value;
-  if (ctx.saveSettingsOnly() === false) {
+  if (ctx.saveSettingsOnly({ pastDays: false }) === false) {
     if (previous === undefined) delete row.savingsMonths; else row.savingsMonths = previous;
     ctx.toast(translateText('No se guardó la estimación. Tu plazo anterior se conservó.'), {persistenceFailure:true}); return false;
   }

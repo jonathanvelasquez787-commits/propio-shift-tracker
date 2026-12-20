@@ -95,7 +95,7 @@ function saveReceipt(ctx) {
   const next=[...(Array.isArray(previous)?previous:[]).filter(item=>payReceiptKey(item.cycleStart,item.cycleEnd)!==payReceiptKey(record.cycleStart,record.cycleEnd)),record];
   if(!validPayReceipts(next)){status.textContent=translateText('Los datos cambiaron. Cerrá y abrí este registro antes de guardar.');return false;}
   editor.owner.payReceipts=next;
-  if(ctx.saveSettingsOnly()===false){if(ctx.data().settings===editor.owner){if(previous===undefined)delete editor.owner.payReceipts;else editor.owner.payReceipts=previous;}status.textContent=translateText('No se guardó la recepción. Tu borrador sigue abierto.');return false;}
+  if(ctx.saveSettingsOnly({ pastDays: false })===false){if(ctx.data().settings===editor.owner){if(previous===undefined)delete editor.owner.payReceipts;else editor.owner.payReceipts=previous;}status.textContent=translateText('No se guardó la recepción. Tu borrador sigue abierto.');return false;}
   editor=null;ctx.closeModal('payReceiptModal');ctx.render();ctx.toast(translateText('Recepción registrada. Tus llamadas, ganancias y reservas se conservan.'));return true;
 }
 
@@ -106,7 +106,7 @@ function deleteReceipt(ctx) {
   ctx.appConfirm(translateText('¿Eliminar esta recepción manual? Las llamadas, ganancias y reservas no cambian.'),()=>{
     if(editor!==active||!currentEditor(ctx))return false;
     const previous=active.owner.payReceipts;active.owner.payReceipts=previous.filter(record=>record.id!==active.id);
-    if(ctx.saveSettingsOnly()===false){if(ctx.data().settings===active.owner)active.owner.payReceipts=previous;return false;}
+    if(ctx.saveSettingsOnly({ pastDays: false })===false){if(ctx.data().settings===active.owner)active.owner.payReceipts=previous;return false;}
     editor=null;ctx.closeModal('payReceiptModal');ctx.render();return true;
   });
 }

@@ -473,7 +473,7 @@ export function reportDayAssessment({isOff,hasShift,callCount,productiveMin,goal
 function updateStreakSkipOffSetting(checked) {
   const owner = settings, previous = settings.streakSkipOffDays, hadPrevious = Object.hasOwn(settings, 'streakSkipOffDays');
   settings.streakSkipOffDays = !!checked;
-  if (saveSettingsOnly() === false) {
+  if (saveSettingsOnly({ pastDays: false }) === false) {
     if (settings === owner) {
       if (hadPrevious) owner.streakSkipOffDays = previous;
       else delete owner.streakSkipOffDays;

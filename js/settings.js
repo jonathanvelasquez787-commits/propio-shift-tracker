@@ -243,7 +243,7 @@ let syncingGoals = false;
       }
       settings.exchangeRate = exchangeRate;
       settings.currencyLabel = String(labelInput?.value || '').trim().slice(0, 6);
-      if (saveSettingsOnly() === false) {
+      if (saveSettingsOnly({ pastDays: false }) === false) {
         if (settings === owner) { settings.exchangeRate = previousRate; settings.currencyLabel = previousLabel; }
         if (exchangeInput) exchangeInput.value = String(settings.exchangeRate);
         if (labelInput) labelInput.value = String(settings.currencyLabel || '');

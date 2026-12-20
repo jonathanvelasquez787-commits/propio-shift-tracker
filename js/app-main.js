@@ -3426,7 +3426,7 @@ function setCycleGoalOverride(offset, amount) {
   const num = Number(amount);
   if (Number.isFinite(num) && num > 0) settings.cycleGoalOverrides[key] = num;
   else delete settings.cycleGoalOverrides[key];
-  return saveSettingsOnly();
+  return saveSettingsOnly({ pastDays: false });
 }
 
 // Editor rápido de la meta del ciclo (✎ en la tarjeta de Reportes) — mismo patrón simple que
@@ -5544,7 +5544,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       const input = document.getElementById('adherenceGoalPctInput');
       const pct = Number(input?.value);
       if (Number.isFinite(pct) && pct > 0 && pct <= 100) settings.adherenceGoalPct = pct;
-      saveSettingsOnly();
+      saveSettingsOnly({ pastDays: false });
       onReinforcementDayMetadataChanged(todayCallDateKey());
       render();
       toast(ui`Meta de Adherencia: ${settings.adherenceGoalPct}%`);
@@ -5560,7 +5560,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       const awardMin = Number(awardInput?.value);
       if (Number.isFinite(earnMin) && earnMin > 0) settings.productiveBreakEarnMin = earnMin;
       if (Number.isFinite(awardMin) && awardMin >= 0) settings.productiveBreakAwardMin = awardMin;
-      if (saveSettingsOnly() === false) return false;
+      if (saveSettingsOnly({ pastDays: false }) === false) return false;
       toast(ui`Descanso por productividad: cada ${formatMinutes(settings.productiveBreakEarnMin)} min productivos = ${formatMinutes(settings.productiveBreakAwardMin)} min de descanso`);
     }
 
@@ -6260,7 +6260,7 @@ function saveAcwGoalEditor() {
     return;
   }
   settings.acwMaxGoalMin = mins;
-  if (saveSettingsOnly() === false) return false;
+  if (saveSettingsOnly({ pastDays: false }) === false) return false;
   closeModal('acwGoalModal');
   render();
   toast(ui`Meta máxima de ACW: ${formatMinutes(mins)} min`);
