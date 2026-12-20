@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { parse } from 'acorn';
 import { ui, translateText, setLanguage } from '../js/i18n.js';
+const realUi = ui, realTranslate = translateText;
 import { calls, settings, state, setAppCalls, setAppSettings, setAppState } from '../js/app-context.js';
 import { configureCallsContext, saveManualCall, updateManualCallPreview, openCallEditor, saveCallEditor, deleteCallRecord, clearActiveDayCalls, autoSaveLiveCall, restorePendingLiveCallBackup } from '../js/calls.js';
 import { configureFinanceContext, financeRunAutoFillCascade, financeApplySignedAmount, financeResetRow } from '../js/finance.js';
@@ -18,12 +19,12 @@ import { preserveCallRecords } from '../js/call-records.js';
 import { appMainSource } from './helpers/app-main-source.mjs';
 import { parseMochiCsv, decodeCsvBytes } from '../js/mochi-csv.js';
 import { accountingCsvContent } from '../js/accounting-export.js';
-import { initMochiImport, mochiProgressPercent } from '../js/mochi-import.js';
+import { initMochiImport, mochiProgressPercent, mochiSaveProgress } from '../js/mochi-import.js';
 import { toDateFromInputs as planToDate } from '../js/bridge-plan.js';
 
 const source = appMainSource();
 const declarations = new Map(parse(source, { ecmaVersion: 'latest', sourceType: 'module' }).body.map(node => node.declaration || node).filter(node => node.type === 'FunctionDeclaration').map(node => [node.id.name, source.slice(node.start, node.end)]));
-const functions = ['pad', 'dateKey', 'todayRange', 'todayCallDateKey', 'callDateKeyFromValue', 'callDateToDate', 'dayKeyFromIsoDate', 'isoDateFromDayKey', 'sameCallDay', 'toDateFromInputs', 'toMinutes', 'formatHHMM', 'timeLabel', 'timeLabelFromDate', 'parseMoney', 'callsOverlap', 'callDedupeKey', 'parseCalls', 'isReplaceableLiveCall', 'sameImportedCallIdentity', 'importCalls', 'importedCallStats', 'accountingExportDays', 'getDailyGoalOverride', 'effectiveDailyGoal', 'setDailyGoalOverride', 'dayEvents', 'readDayBuckets', 'readMemoStamp', 'copyRead', 'memoRead', 'computeDayShiftBounds', 'computeDayWorkSessions', 'dayShiftBounds', 'dayShiftSessions', 'previousCalendarDay', 'mergeIntervals', 'connectedMinutesForDay'];
+const functions = ['pad', 'dateKey', 'todayRange', 'todayCallDateKey', 'callDateKeyFromValue', 'callDateToDate', 'dayKeyFromIsoDate', 'isoDateFromDayKey', 'sameCallDay', 'toDateFromInputs', 'toMinutes', 'formatHHMM', 'timeLabel', 'timeLabelFromDate', 'parseMoney', 'callsOverlap', 'callDedupeKey', 'parseCalls', 'isReplaceableLiveCall', 'sameImportedCallIdentity', 'importCalls', 'runImportSteps', 'importedCallStats', 'accountingExportDays', 'getDailyGoalOverride', 'effectiveDailyGoal', 'setDailyGoalOverride', 'dayEvents', 'readDayBuckets', 'readMemoStamp', 'copyRead', 'memoRead', 'computeDayShiftBounds', 'computeDayWorkSessions', 'dayShiftBounds', 'dayShiftSessions', 'previousCalendarDay', 'mergeIntervals', 'connectedMinutesForDay'];
 const at = (day, clock = '12:00') => new Date(`2025-09-${String(day).padStart(2, '0')}T${clock}:00`);
 const tiers = { bronze: { bonusPerMin: .01 }, silver: { bonusPerMin: .02 }, gold: { bonusPerMin: .03 } };
 function harness(t) {
@@ -142,8 +143,13 @@ test('importar CSV rápido: por pasos cede el hilo, el avance sube y termina igu
   const steps = x.h.importCalls('', { prepared: rowsFrom(x, all), stepper: true, sliceMs: 0 });
   assert.equal(typeof steps.next, 'function');
   assert.equal(calls.length, existing.length, 'no arranca solo');
-  let last = -1, n = 0, step = steps.next();
-  while (!step.done) { assert.ok(step.value.done >= last, 'avance monótono'); last = step.value.done; n++; step = steps.next(); }
+  const order = ['plan', 'save', 'days'];
+  let last = -1, lastPhase = 'plan', n = 0, step = steps.next();
+  while (!step.done) {
+    assert.ok(order.indexOf(step.value.phase) >= order.indexOf(lastPhase), 'las fases van en orden: leer, guardar, días');
+    if (step.value.phase !== lastPhase) { lastPhase = step.value.phase; last = -1; }
+    assert.ok(step.value.done >= last, 'avance monótono dentro de cada fase'); last = step.value.done; n++; step = steps.next();
+  }
   assert.ok(n >= 20, `cedió ${n} veces`);
   assert.equal(snapshot(x, step.value), whole);
   void lines;
@@ -207,4 +213,161 @@ test('importar CSV rápido: la pantalla muestra avance al revisar y guardar, can
   assert.match(html, /id="mochiSavingBar" role="progressbar"[^>]*aria-valuenow="0"/);
   const css = fs.readFileSync(new URL('../css/app-shell.css', import.meta.url), 'utf8');
   assert.match(css, /prefers-reduced-motion[\s\S]*mochi-progress-fill/);
+});
+
+// ---- Aviso de avance al guardar (4.2.5): «Guardando… un momento» y «Guardando: N de M días» ----
+function daysScenario(x) {
+  const lines = Array.from({ length: 120 }, (_, i) => mochiLine(1 + (i % 6), 480 + (i * 3) % 300, 1 + (i % 5)));
+  return rowsFrom(x, lines);
+}
+function recordDays(x) { const seen = []; x.h.onReinforcementCallsChanged = day => seen.push(day); return seen; }
+
+test('guardar por pasos: el aviso de guardar va una vez, ya con lo guardado después vienen los días, uno por trozo con sliceMs 0', t => {
+  const x = harness(t);
+  resetTo(x, []);
+  const seen = recordDays(x);
+  const steps = x.h.importCalls('', { prepared: daysScenario(x), stepper: true, sliceMs: 0 });
+  const phases = [];
+  let savesAtFirstDay = null, step = steps.next();
+  while (!step.done) {
+    phases.push(step.value.phase);
+    if (step.value.phase === 'days' && savesAtFirstDay === null) savesAtFirstDay = x.saves();
+    if (step.value.phase === 'save') assert.equal(x.saves(), 0, 'antes del aviso de guardar no se ha guardado nada');
+    step = steps.next();
+  }
+  const saveAt = phases.indexOf('save');
+  assert.ok(saveAt > 0, 'hay un aviso de guardar');
+  assert.equal(phases.filter(phase => phase === 'save').length, 1);
+  assert.ok(phases.slice(saveAt + 1).every(phase => phase === 'days'), 'después del aviso solo hay días');
+  assert.equal(phases.filter(phase => phase === 'days').length, 6, 'un trozo por cada uno de los 6 días');
+  assert.ok(savesAtFirstDay >= 1, 'cuando empiezan los días las llamadas ya están guardadas');
+  assert.deepEqual(seen, ['08/01/2025', '08/02/2025', '08/03/2025', '08/04/2025', '08/05/2025', '08/06/2025'].filter(day => seen.includes(day)));
+  assert.equal(new Set(seen).size, seen.length, 'cada día se recalcula una sola vez');
+  assert.equal(seen.length, 6);
+});
+
+test('guardar por pasos: el avance de días sube sin repetirse y termina antes del total', t => {
+  const x = harness(t);
+  resetTo(x, []);
+  recordDays(x);
+  const steps = x.h.importCalls('', { prepared: daysScenario(x), stepper: true, sliceMs: 0 });
+  const days = [];
+  let step = steps.next();
+  while (!step.done) { if (step.value.phase === 'days') days.push(step.value); step = steps.next(); }
+  assert.deepEqual(days.map(item => item.done), [0, 1, 2, 3, 4, 5]);
+  assert.ok(days.every(item => item.total === 6));
+});
+
+test('guardar por pasos: el recálculo de días da lo mismo que de corrido (mismo orden, mismo estado guardado)', t => {
+  const x = harness(t);
+  resetTo(x, []);
+  const wholeSeen = recordDays(x);
+  const whole = snapshot(x, x.h.importCalls('', { prepared: daysScenario(x) }));
+  resetTo(x, []);
+  const steppedSeen = recordDays(x);
+  const { value } = drain(x.h.importCalls('', { prepared: daysScenario(x), stepper: true, sliceMs: 0 }));
+  assert.equal(snapshot(x, value), whole);
+  assert.deepEqual(steppedSeen, wholeSeen);
+  assert.ok(wholeSeen.length > 0);
+});
+
+test('guardar por pasos: el trozo de días dura sliceMs de reloj y con 500 por defecto junta varios días (reloj falso)', t => {
+  const x = harness(t);
+  resetTo(x, []);
+  const start = at(2, '12:00').getTime();
+  x.advance(new Date(start));
+  let now = start;
+  const seen = [];
+  x.h.onReinforcementCallsChanged = day => { seen.push(day); now += 300; x.advance(new Date(now)); };
+  const steps = x.h.importCalls('', { prepared: daysScenario(x), stepper: true });
+  const days = [];
+  let step = steps.next();
+  while (!step.done) { if (step.value.phase === 'days') days.push(step.value.done); step = steps.next(); }
+  assert.equal(seen.length, 6);
+  assert.deepEqual(days, [0, 2, 4], '300 ms por día: dos días por trozo de 500 ms');
+});
+
+test('guardar por pasos: si el guardado falla se restaura todo y no se recalcula ningún día', t => {
+  const x = harness(t);
+  const existing = [liveCall(x, 'L0', 2, 600, 5)];
+  resetTo(x, existing);
+  const seen = recordDays(x);
+  x.rejectSave(true);
+  const { value } = drain(x.h.importCalls('', { prepared: daysScenario(x), stepper: true, sliceMs: 0 }));
+  assert.equal(value, false);
+  assert.deepEqual(seen, []);
+  assert.deepEqual(calls.map(call => call.id), ['L0']);
+});
+
+test('guardar por pasos: sin stepper (otros llamadores) el recálculo sigue siendo de una pieza y sin cederle el hilo a nadie', t => {
+  const x = harness(t);
+  resetTo(x, []);
+  const seen = recordDays(x);
+  const result = x.h.importCalls('', { prepared: daysScenario(x) });
+  assert.notEqual(result, false);
+  assert.equal(typeof result?.next, 'undefined');
+  assert.equal(seen.length, 6);
+});
+
+test('runImportSteps: deja pintar un cuadro solo tras el aviso de guardar y no se queda parado si la pestaña no pinta', { timeout: 20000 }, async t => {
+  const x = harness(t);
+  x.h.setTimeout = setTimeout;
+  recordDays(x);
+  for (const frames of ['pinta', 'oculta']) {
+    resetTo(x, []);
+    const order = [];
+    x.h.requestAnimationFrame = fn => { order.push('cuadro'); if (frames === 'pinta') setTimeout(fn, 0); };
+    const result = await x.h.runImportSteps({ prepared: daysScenario(x), sliceMs: 0 }, step => { order.push(step.phase); });
+    assert.notEqual(result, false);
+    assert.equal(order.filter(item => item === 'cuadro').length, 1, `${frames}: un solo cuadro, el del aviso de guardar`);
+    assert.equal(order[order.indexOf('save') + 1], 'cuadro', `${frames}: el cuadro se pide justo tras el aviso`);
+    assert.equal(calls.length, 120);
+  }
+});
+
+test('barra al guardar: lectura hasta 40 %, aviso 45 %, días de 45 a 99 % y nunca baja', () => {
+  assert.deepEqual(mochiSaveProgress({ phase: 'plan', done: 95400, total: 187200 }), { percent: 20, kind: 'rows' });
+  assert.deepEqual(mochiSaveProgress({ phase: 'plan', done: 0, total: 187200 }), { percent: 0, kind: 'rows' });
+  assert.equal(mochiSaveProgress({ phase: 'plan', done: 187200, total: 187200 }).percent, 40);
+  assert.equal(mochiSaveProgress({ phase: 'plan', done: 5, total: 0 }).percent, 0);
+  assert.deepEqual(mochiSaveProgress({ phase: 'save', done: 187200, total: 187200 }), { percent: 45, kind: 'save' });
+  assert.deepEqual(mochiSaveProgress({ phase: 'days', done: 1900, total: 3120 }), { percent: 78, kind: 'days' });
+  assert.equal(mochiSaveProgress({ phase: 'days', done: 0, total: 3120 }).percent, 45);
+  assert.equal(mochiSaveProgress({ phase: 'days', done: 3119, total: 3120 }).percent, 99);
+  assert.equal(mochiSaveProgress({ phase: 'days', done: 9999, total: 3120 }).percent, 99);
+  assert.equal(mochiSaveProgress({ phase: 'days', done: 0, total: 0 }).percent, 45);
+  let last = -1;
+  const sequence = [...Array.from({ length: 41 }, (_, i) => ({ phase: 'plan', done: i * 100, total: 4000 })), { phase: 'save', done: 4000, total: 4000 },
+    ...Array.from({ length: 3120 }, (_, i) => ({ phase: 'days', done: i, total: 3120 }))];
+  for (const step of sequence) { const { percent } = mochiSaveProgress(step); assert.ok(percent >= last, `${step.phase} ${step.done}`); assert.ok(percent <= 99); last = percent; }
+});
+
+test('pantalla de guardar: muestra «Guardando… un momento» y «Guardando: N de M días» y la barra no retrocede aunque se repita el cálculo', async () => {
+  const mk = () => { const handlers = {}; return { handlers, hidden: false, disabled: false, textContent: '', value: '', files: null, style: {}, attrs: {}, classList: { toggle() {}, add() {}, remove() {}, contains: () => false },
+    setAttribute(name, value) { this.attrs[name] = value; }, addEventListener(type, fn) { handlers[type] = fn; }, click() { return handlers.click?.(); } }; };
+  const ids = ['mochiCsvFile', 'mochiPick', 'mochiPickBtn', 'mochiPreview', 'mochiActions', 'mochiImportBtn', 'mochiCancelBtn', 'mochiFileName', 'mochiCount', 'mochiRange', 'mochiTotals', 'mochiSkips', 'mochiReplaced', 'mochiBonus',
+    'mochiSaving', 'mochiSavingBar', 'mochiSavingPct', 'mochiSavingFill', 'mochiSavingCount'];
+  const els = Object.fromEntries(ids.map(id => [id, mk()]));
+  const doc = { getElementById: id => els[id] || null, querySelector: () => mk() };
+  const plan = { accepted: [{ call: { callDate: '12/01/2026', durationMin: 10, pay: '0.60' } }], skippedDuplicates: [], skippedOverlaps: [], futureRows: [], diagnostics: [] };
+  const seen = [];
+  initMochiImport(doc, { parse: () => ({ missing: [], rows: [{ id: 'r1' }] }), plan: () => plan, money: value => `$${value}`, toast() {},
+    commit: async (rows, onProgress) => {
+      for (const step of [{ phase: 'plan', done: 50, total: 100 }, { phase: 'save', done: 100, total: 100 }, { phase: 'days', done: 1900, total: 3120 },
+        { phase: 'plan', done: 10, total: 100 }, { phase: 'days', done: 3000, total: 3120 }]) {
+        onProgress(step);
+        seen.push([els.mochiSavingPct.textContent, els.mochiSavingFill.style.width, els.mochiSavingBar.attrs['aria-valuenow'], els.mochiSavingCount.textContent, els.mochiImportBtn.textContent]);
+      }
+      return true;
+    } });
+  els.mochiCsvFile.files = [{ name: 'mochi.csv', size: 20, arrayBuffer: async () => new TextEncoder().encode('x').buffer }];
+  await els.mochiCsvFile.handlers.change();
+  await els.mochiImportBtn.click();
+  assert.deepEqual(seen.map(item => item[0]), ['20 %', '45 %', '78 %', '78 %', '97 %']);
+  assert.deepEqual(seen.map(item => item[1]), ['20%', '45%', '78%', '78%', '97%']);
+  assert.deepEqual(seen.map(item => item[2]), ['20', '45', '78', '78', '97']);
+  assert.equal(seen[1][3], realTranslate('Guardando… un momento'));
+  assert.equal(seen[2][3], realUi`Guardando: ${'1,900'} de ${'3,120'} días`);
+  assert.equal(seen[4][4], realUi`Importando… ${97} %`);
+  assert.equal(seen[0][3], realUi`${'50'} de ${'100'} filas`, 'leyendo las filas sigue mostrando «N de M filas»');
 });

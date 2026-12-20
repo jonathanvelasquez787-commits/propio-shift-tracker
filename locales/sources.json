@@ -4830,6 +4830,12 @@
       "js/app-main.js"
     ]
   },
+  "s_4fde2a48": {
+    "source": "Guardando… un momento",
+    "files": [
+      "js/mochi-import.js"
+    ]
+  },
   "s_500bb902": {
     "source": "Propio debe confirmar Offline o Not Available y habilitar el botón antes del próximo intento.",
     "files": [
@@ -10009,6 +10015,12 @@
     "source": "No tienes suficiente disponible para asignar esa cantidad",
     "files": [
       "js/finance.js"
+    ]
+  },
+  "s_a3a18e77": {
+    "source": "Guardando: {{v0}} de {{v1}} días",
+    "files": [
+      "js/mochi-import.js"
     ]
   },
   "s_a3bb57ea": {
