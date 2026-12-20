@@ -909,6 +909,14 @@
             "la revisión de salud vigila la tabla nueva y borrar una cuenta o sus datos borra sus meses",
             "el archivo que se pega en Supabase se puede correr otra vez sin perder nada y termina en LISTO"
           ]
+        },
+        {
+          "file": "tests/copia-diaria-por-cuenta.test.mjs",
+          "namedCases": [
+            "copia diaria: una cuenta que falla no frena a las demás y queda anotada",
+            "copia diaria: sin fallas copia todas las cuentas, se puede correr dos veces y sigue borrando lo de más de 30 días",
+            "copia diaria: el archivo SQL termina en LISTO y se puede correr dos veces seguidas"
+          ]
         }
       ]
     },
