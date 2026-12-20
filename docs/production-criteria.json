@@ -3428,6 +3428,17 @@
             "un CSV chico no cede y parseMochiCsv sigue siendo síncrono y con las mismas diagnósticas",
             "la app pasa por la lectura por trozos y la pantalla la maneja con tiempo y Cancelar"
           ]
+        },
+        {
+          "file": "tests/subida-nube-por-tandas.test.mjs",
+          "namedCases": [
+            "con muchas llamadas la preparación de la subida suelta el hilo cada ≈50 ms y sube todo igual",
+            "las huellas, los lotes y su orden son idénticos al cálculo directo (cambios, altas, bajas y lotes casi llenos)",
+            "una llamada de más de 4 MiB se sigue rechazando antes de mandar nada",
+            "si las llamadas cambian mientras la subida suelta el hilo, queda pendiente y la siguiente subida las manda",
+            "una subida chica no cambia: no suelta el hilo antes de 1,024 elementos, ni en una pestaña oculta",
+            "usa scheduler.yield si el navegador lo tiene, y sin ningún mecanismo de respiro sigue de corrido como siempre"
+          ]
         }
       ]
     },
