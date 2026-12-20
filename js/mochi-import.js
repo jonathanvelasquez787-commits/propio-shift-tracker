@@ -162,11 +162,24 @@ export function initMochiImport(doc, api) {
       // Primero se pinta «Revisando…» y después se lee el archivo: leerlo y armar las filas también tarda con miles de líneas.
       showChecking(chosen.name, true);
       if (checking) await nextFrame();
-      const parsed = api.parse(decodeCsvBytes(await chosen.arrayBuffer()));
+      let parsed = api.parse(decodeCsvBytes(await chosen.arrayBuffer())), base = 0;
+      if (typeof parsed?.next === 'function') {
+        // Lectura por trozos (leer las líneas y armar las filas: 0-30 % de la barra); cada ~80 ms deja pintar y atender «Cancelar». El simulacro va de 30 a 98 %.
+        base = 30;
+        const steps = parsed;
+        parsed = null;
+        for (let until = Date.now() + 80; !cancelled;) {
+          const next = steps.next();
+          if (next.done) { parsed = next.value; break; }
+          const [part, done, total] = next.value;
+          paint(checkingParts, { done, total }, { percent: Math.floor(15 * (part + done / total)), kind: 'rows' });
+          if (Date.now() >= until) { await nextFrame(); until = Date.now() + 80; }
+        }
+      }
       if (cancelled) return;
       if (parsed.missing.length) { api.toast(ui`No reconozco este CSV. Faltan las columnas: ${parsed.missing.join(', ')}.`); return; }
       if (!parsed.rows.length) { api.toast(translateText('No encontré llamadas válidas en este archivo.')); return; }
-      const plan = await api.plan(parsed.rows, step => { paint(checkingParts, step); return !cancelled; });
+      const plan = await api.plan(parsed.rows, step => { paint(checkingParts, step, base ? { percent: base + Math.floor(mochiProgressPercent(step?.done, step?.total) * .69), kind: 'rows' } : undefined); return !cancelled; });
       if (!plan || cancelled) return;
       rows = parsed.rows;
       showChecking('', false);

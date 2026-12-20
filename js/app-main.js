@@ -164,7 +164,7 @@ import { disorderBreakdown, carryDebtMin, breakOverrunMinute, cleanOrderReason, 
 import { renderMiOrden, setMiOrdenEditing } from './orden-view.js';
 import { initExtensionBox } from './extension-box.js';
 import { fillCallsFetchToday, initCallsFetch } from './calls-fetch.js';
-import { parseMochiCsv } from './mochi-csv.js';
+import { parseMochiCsvSteps } from './mochi-csv.js';
 import { initMochiImport } from './mochi-import.js';
 
 import {
@@ -7814,7 +7814,7 @@ export function render() {
     document.getElementById('importBtn').addEventListener('click', importCalls);
     initCallsFetch(document, globalThis.chrome, globalThis.location);
     const mochiImport = initMochiImport(document, {
-      parse: text => parseMochiCsv(text, { toDateFromInputs, callDedupeKey, makeLocalId, maxDurationMin: MAX_CALL_DURATION_MIN }),
+      parse: text => parseMochiCsvSteps(text, { toDateFromInputs, callDedupeKey, makeLocalId, maxDurationMin: MAX_CALL_DURATION_MIN }),
       plan: (rows, onProgress) => runImportSteps({ prepared: rows, dryRun: true }, onProgress),
       commit: async (rows, onProgress) => {
         holdSync();
