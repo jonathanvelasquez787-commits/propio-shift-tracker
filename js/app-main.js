@@ -4450,7 +4450,8 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
 
     // options.prepared: filas ya leídas (CSV de Mochi). options.dryRun: devuelve lo que aceptaría sin guardar nada.
     // options.stepper: devuelve el generador SIN arrancarlo (lo recorre runImportSteps); cada options.sliceMs (30 por defecto)
-    // de trabajo cede con { phase, done, total }. Sin stepper corre completo y síncrono y devuelve lo mismo que siempre.
+    // de trabajo cede con { phase, done, total }; el recálculo por días ('days') cede cada 500 ms por defecto. Sin stepper corre
+    // completo y síncrono y devuelve lo mismo que siempre.
     function importCalls(rawText, options = {}) {
       // Índice de llamadas: importar miles de filas ya no compara cada una contra todas las demás. Cubetas de 1 hora por inicio
       // (con la duración máxima, para ver traslapes) y mapas por inicio exacto, por minuto y por id. Siempre devuelve en el
@@ -4709,7 +4710,8 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
         if (dryRun) return { accepted: accepted.map(item => ({ call: item.call, replacementKind: item.replacementKind })), skippedDuplicates, skippedOverlaps, futureRows, diagnostics: parseDiagnostics };
         if (background && (overlapSkipped > recordReviews.length || futureRows.length)) return false;
         if (stepper) {
-          // Último aviso antes de guardar: el guardado de abajo es una sola pieza (no se parte en trozos).
+          // Último aviso antes de guardar: marcar, guardar y dibujar (abajo) es una sola pieza que no se parte en trozos;
+          // runImportSteps deja pintar el aviso «Guardando… un momento» antes de entrar a ella.
           yield { phase: 'save', done: total, total };
           if (changed()) return { stale: true };
         }
@@ -4814,8 +4816,19 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
             try {
               importedRows.filter(item => !item.replacementKind).forEach(item => onReinforcementCallSaved(item.call, 'import', saveOnce ? { save: false } : undefined));
             } finally { if (saveOnce) saveOnce(); }
-            importedDates.forEach(dayKey => onReinforcementCallsChanged(dayKey));
+            if (!stepper) importedDates.forEach(dayKey => onReinforcementCallsChanged(dayKey));
           });
+          if (stepper) {
+            // Mismo recálculo, mismo orden, pero por trozos que ceden el hilo: la barra avanza «N de M días» y la pantalla no se congela.
+            // Cada trozo entra de nuevo al índice por día (lectura síncrona) y es largo (500 ms) para no armar el índice de más.
+            const days = [...importedDates];
+            const budgetMs = Number.isFinite(options?.sliceMs) ? options.sliceMs : 500;
+            for (let at = 0; at < days.length;) {
+              yield { phase: 'days', done: at, total: days.length };
+              const until = nowMs() + budgetMs;
+              withDayIndex(() => { do { onReinforcementCallsChanged(days[at++]); } while (at < days.length && nowMs() < until); });
+            }
+          }
           if (!background) playCallSavedSound('callPasted');
         }
         if (background) return overlapSkipped === recordReviews.length && !futureRows.length;
@@ -4850,12 +4863,20 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
     // onProgress(paso) recibe { phase, done, total }; si devuelve false se detiene y devuelve null (solo vale en el simulacro:
     // guardar no se cancela). Si algo cambió mientras se calculaba, importCalls no guarda nada ({ stale: true }) y se recalcula.
     async function runImportSteps(options, onProgress) {
+      // Tras el aviso de guardar se espera un cuadro de pantalla para que se vea antes del trozo que no se parte. Con tope de
+      // 100 ms: en una pestaña oculta el navegador no pinta y esperar el cuadro sin tope dejaría la importación detenida.
+      const waitForPaint = () => new Promise(resolve => {
+        let waiting = true;
+        const go = () => { if (waiting) { waiting = false; setTimeout(resolve, 0); } };
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(go);
+        setTimeout(go, 100);
+      });
       for (let attempt = 0; attempt < 3; attempt++) {
         const steps = importCalls('', { ...options, stepper: true });
         let step = steps.next();
         while (!step.done) {
           if (onProgress && onProgress(step.value) === false && options?.dryRun) { steps.return(); return null; }
-          await new Promise(resolve => setTimeout(resolve, 0));
+          await (step.value?.phase === 'save' ? waitForPaint() : new Promise(resolve => setTimeout(resolve, 0)));
           step = steps.next();
         }
         if (!step.value?.stale) return step.value;

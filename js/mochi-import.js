@@ -71,6 +71,15 @@ export function mochiProgressPercent(done, total) {
   return Math.max(0, Math.min(99, Math.floor(done / total * 100)));
 }
 
+// Barra al guardar (de 0 a 99, nunca retrocede): leer las filas llega hasta 40 %, el aviso del trozo que no se parte
+// («Guardando… un momento») es 45 % y el recálculo por días va de 45 a 99 %.
+export function mochiSaveProgress(step) {
+  const done = Number(step?.done) || 0, total = Number(step?.total) || 0;
+  if (step?.phase === 'save') return { percent: 45, kind: 'save' };
+  if (step?.phase === 'days') return { percent: total > 0 ? Math.min(99, 45 + Math.round(54 * Math.max(0, Math.min(done, total)) / total)) : 45, kind: 'days' };
+  return { percent: total > 0 ? Math.max(0, Math.min(40, Math.floor(40 * Math.max(0, done) / total))) : 0, kind: 'rows' };
+}
+
 // Deja que el navegador pinte antes de seguir con un trabajo largo.
 const nextFrame = () => new Promise(resolve => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => setTimeout(resolve, 0)) : setTimeout(resolve, 0)));
 
@@ -89,12 +98,15 @@ export function initMochiImport(doc, api) {
   const saving = el('mochiSaving'), savingBar = el('mochiSavingBar'), savingPct = el('mochiSavingPct'), savingFill = el('mochiSavingFill'), savingCount = el('mochiSavingCount');
   let rows = null, busy = false, cancelled = false;
   const number = value => { try { return Number(value).toLocaleString(displayLocale()); } catch { return String(value); } };
-  function paint(parts, step) {
-    const percent = mochiProgressPercent(step?.done, step?.total);
+  function paint(parts, step, view) {
+    const percent = view ? view.percent : mochiProgressPercent(step?.done, step?.total);
     if (parts.pct) parts.pct.textContent = `${percent} %`;
     if (parts.fill) parts.fill.style.width = `${percent}%`;
     if (parts.bar) parts.bar.setAttribute('aria-valuenow', String(percent));
-    if (parts.count) parts.count.textContent = ui`${number(Math.min(step?.done || 0, step?.total || 0))} de ${number(step?.total || 0)} filas`;
+    if (parts.count) {
+      const done = number(Math.min(step?.done || 0, step?.total || 0)), of = number(step?.total || 0);
+      parts.count.textContent = view?.kind === 'save' ? translateText('Guardando… un momento') : view?.kind === 'days' ? ui`Guardando: ${done} de ${of} días` : ui`${done} de ${of} filas`;
+    }
     return percent;
   }
   const checkingParts = { pct: checkingPct, fill: checkingFill, bar: checkingBar, count: checkingCount };
@@ -182,10 +194,12 @@ export function initMochiImport(doc, api) {
       busy = false; showSaving(false); importBtn.textContent = label; importBtn.disabled = false; cancelBtn.disabled = false;
       return;
     }
-    let result;
+    let result, shown = 0;
     try {
       result = await api.commit(rows, step => {
-        const percent = paint(savingParts, step);
+        const view = mochiSaveProgress(step);
+        shown = Math.max(shown, view.percent);
+        const percent = paint(savingParts, step, { ...view, percent: shown });
         importBtn.textContent = ui`Importando… ${percent} %`;
       });
     } catch { result = false; }
