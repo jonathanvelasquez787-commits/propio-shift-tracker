@@ -848,7 +848,7 @@ function earliestCallEvidenceFrom(connectionMs, sessionEndMs, plannedStartMs) {
   // muchas sesiones (Reportes, Mi orden, Calendario). El reloj de cada segundo pregunta por una o
   // dos y se queda con la pasada simple.
   index.evidenceQueries = (index.evidenceQueries || 0) + 1;
-  if (!index.evidence && index.evidenceQueries <= EVIDENCE_INDEX_AFTER_QUERIES) {
+  if (!index.evidence && !index.bulk && index.evidenceQueries <= EVIDENCE_INDEX_AFTER_QUERIES) {
     for (const call of calls) best = Math.min(best, callEvidenceFrom(call, connectionMs, sessionEndMs, plannedStartMs));
     return best;
   }
