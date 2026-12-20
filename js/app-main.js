@@ -1,5 +1,5 @@
 import { renderWeekSummary as renderWeekSummaryView } from './weekly-summary.js';
-import { ui, translateText, translateMarkup, displayLocale, translateDocument } from './i18n.js';
+import { ui, translateText, translateMarkup, displayLocale, translateDocument, currentLanguage } from './i18n.js';
 import { mountGreetingTips } from './saludo-tips-view.js';
 import { minutesToPlannedEnd } from './saludo-tips.js';
 import { applyAppearance, wireAppearance } from './appearance.js';
@@ -2250,14 +2250,21 @@ function reportsPastDayIsStable(dayKey) {
   return true;
 }
 
-function reportsPastDayFacts(dayKey, compute, warm) {
-  if (!reportsPastDayIsStable(dayKey)) return warm ? null : compute();
-  const signature = `${pastDaysRevision}|${settings.adherenceGraceMin}|${todayCallDateKey()}`;
+// Misma caché para el gráfico de meses y para dayAdherence de días pasados (clave 'adh|día'); el idioma entra porque la
+// adherencia trae notas traducidas.
+function reportsPastDayCacheNow() {
+  const signature = `${pastDaysRevision}|${settings.adherenceGraceMin}|${todayCallDateKey()}|${currentLanguage()}`;
   let cache = reportsPastDayCache;
   if (cache.signature !== signature || !cache.refs || cache.refs.state !== state
     || cache.refs.settings !== settings || cache.refs.calls !== calls) {
     cache = reportsPastDayCache = { signature, refs: { state, settings, calls }, days: new Map() };
   }
+  return cache;
+}
+
+function reportsPastDayFacts(dayKey, compute, warm) {
+  if (!reportsPastDayIsStable(dayKey)) return warm ? null : compute();
+  const cache = reportsPastDayCacheNow();
   const key = callDateKeyFromValue(dayKey);
   if (cache.days.has(key)) return cache.days.get(key);
   if (warm) {
@@ -2960,7 +2967,17 @@ function slotMinuteAdherence(dayKey, originalSlot, sessions) {
   return computeMinuteAdherence({ plannedSlots, actualIntervals, presenceIntervals, rangeStart, rangeEnd, graceMin });
 }
 
+// Reportes, racha y semana piden la adherencia de los mismos días recientes varias veces por dibujo: los días pasados
+// estables se calculan una vez (misma regla de vaciado que reportsPastDayFacts). Hoy y turno abierto siguen al reloj.
 export function dayAdherence(dayKey) {
+  const normalized = callDateKeyFromValue(dayKey);
+  if (!reportsPastDayIsStable(normalized)) return dayAdherenceCompute(normalized);
+  const days = reportsPastDayCacheNow().days, key = 'adh|' + normalized;
+  if (!days.has(key)) days.set(key, dayAdherenceCompute(normalized));
+  return days.get(key);
+}
+
+function dayAdherenceCompute(dayKey) {
   const normalized = callDateKeyFromValue(dayKey);
   if (settings.freelancer?.enabled === true && !(settings.freelancer.since && callDateToDate(settings.freelancer.since) > callDateToDate(normalized))) return null;
   const cfg = dayConfigFor(normalized);

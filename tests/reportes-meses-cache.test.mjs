@@ -26,7 +26,7 @@ const daysFromToday = offset => { const date = new Date(); date.setDate(date.get
 
 function harness() {
   const values = new Map(), writes = [];
-  const h = vm.createContext({ Date, STORAGE_KEY: 'state', CALLS_KEY: 'calls', SETTINGS_KEY: 'settings',
+  const h = vm.createContext({ Date, currentLanguage: () => 'es', STORAGE_KEY: 'state', CALLS_KEY: 'calls', SETTINGS_KEY: 'settings',
     state: { events: [], shiftStartedAt: new Date().toISOString(), shiftEndedAt: null },
     calls: Array.from({ length: 50 }, (_, index) => ({ id: `c${index}`, callDate: dayKey(), pay: '1.00' })),
     settings: { adherenceGraceMin: 5 }, computed: 0, fakeNow: null,
@@ -41,7 +41,7 @@ function harness() {
   vm.runInContext('let storageSnapshotPending = false;\nlet pastDaysRevision = 0;\n'
     + 'let reportsPastDayCache = { signature: \'\', refs: null, days: new Map() };\n'
     + functions('../js/app-main.js', ['safeLocalStorageSet', 'canPersistLocalChanges', 'saveAll', 'persistFullSnapshot', 'saveStateOnly',
-      'saveSettingsOnly', 'liveChangeIsToday', 'shiftChangeIsTodayOnly', 'reportsPastDayIsStable', 'reportsPastDayFacts']), h);
+      'saveSettingsOnly', 'liveChangeIsToday', 'shiftChangeIsTodayOnly', 'reportsPastDayIsStable', 'reportsPastDayCacheNow', 'reportsPastDayFacts', 'dayAdherence']), h);
   h.saveAll({ render: false });
   writes.length = 0;
   return h;
@@ -182,4 +182,24 @@ test('el gráfico de meses da EXACTAMENTE lo mismo con y sin caché, y la segund
   assert.equal(reads - readsBeforeSave, readsFirst);
   assert.equal(svg.innerHTML, without);
   configureReportsContext({ ...context });
+});
+
+test('la adherencia de un día pasado se calcula una vez por visita de Reportes; hoy, el turno abierto, el idioma y un guardado la recalculan', () => {
+  const h = harness();
+  h.dayAdherenceCompute = key => { h.computed++; return { dayKey: key, scorePct: 90 }; };
+  const yesterday = dayKey(daysFromToday(-1)), today = dayKey();
+  const first = h.dayAdherence(yesterday);
+  for (let i = 0; i < 5; i++) assert.equal(h.dayAdherence(yesterday), first, 'mismo resultado, sin recalcular');
+  assert.equal(h.computed, 1);
+  h.dayAdherence(today); h.dayAdherence(today);
+  assert.equal(h.computed, 3, 'hoy sigue el reloj: nunca se guarda');
+  h.currentLanguage = () => 'en';
+  h.dayAdherence(yesterday);
+  assert.equal(h.computed, 4, 'las notas van traducidas: cambiar de idioma la vuelve a calcular');
+  h.saveAll({ render: false });
+  h.dayAdherence(yesterday);
+  assert.equal(h.computed, 5, 'un guardado que puede tocar días pasados la vacía');
+  h.state.shiftStartedAt = daysFromToday(-3).toISOString(); h.state.shiftEndedAt = null;
+  h.dayAdherence(yesterday); h.dayAdherence(yesterday);
+  assert.equal(h.computed, 7, 'un día alcanzado por un turno abierto sigue el reloj');
 });

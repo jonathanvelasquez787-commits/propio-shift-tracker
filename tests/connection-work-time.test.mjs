@@ -114,9 +114,9 @@ test('the accounting day of an open overnight shift remains live without a fabri
   assert.equal(sessions[0].end.toISOString(),new Date('2026-10-16T00:30:00').toISOString());
   Object.assign(h,{settings:{},ui:(parts,...values)=>parts.reduce((out,p,i)=>out+p+(values[i]??''),''),
     dayIsEffectivelyOff:()=>false,getEffectiveScheduleForDay:()=>[{type:'Break',name:'Break 1',start:'01:00',end:'01:15',startMin:1500,endMin:1515}],
-    pauseForSlot:()=>null,minuteAdherenceForDay:()=>({pct:100,reasons:{}}),formatDeltaMinutes:String,formatMinutes:String,
+    reportsPastDayIsStable:()=>false,pauseForSlot:()=>null,minuteAdherenceForDay:()=>({pct:100,reasons:{}}),formatDeltaMinutes:String,formatMinutes:String,
     ADHERENCE_TOLERANCE_MIN:5,ADHERENCE_FALLOFF_SHIFT_MIN:60,ADHERENCE_FALLOFF_PAUSE_MIN:30});
-  vm.runInContext(['dayAdherence','adherenceProximityScore','now_isBefore'].map(name=>app.get(name)).join('\n'),h);
+  vm.runInContext(['dayAdherence','dayAdherenceCompute','adherenceProximityScore','now_isBefore'].map(name=>app.get(name)).join('\n'),h);
   const report=h.dayAdherence('10/15/2026');assert.equal(report.checkpoints.length,1);assert.equal(report.checkpoints[0].label,'Entrada');
   h.state.shiftStartedAt=null;assert.equal(h.dayWorkSessions('10/15/2026').length,0,'an orphan historical session must not become live');
 });
