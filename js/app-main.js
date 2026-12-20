@@ -2208,7 +2208,7 @@ function isViewingToday() {
   return getActiveDayKey() === todayCallDateKey();
 }
 
-function withReportCallReadIndex(work) {
+function withReportCallReadIndex(work, bulk) {
   // Sólo vive durante esta lectura síncrona; cada consulta devuelve su propio arreglo.
   if (callsForDay.reportReadIndex?.source === calls) return work();
   const previous = callsForDay.reportReadIndex, source = calls, days = new Map();
@@ -2217,7 +2217,7 @@ function withReportCallReadIndex(work) {
     if (!days.has(key)) days.set(key, []);
     days.get(key).push(call);
   }
-  callsForDay.reportReadIndex = {source, days};
+  callsForDay.reportReadIndex = {source, days, bulk};
   try { return work(); } finally { callsForDay.reportReadIndex = previous; }
 }
 
@@ -4817,7 +4817,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
               importedRows.filter(item => !item.replacementKind).forEach(item => onReinforcementCallSaved(item.call, 'import', saveOnce ? { save: false } : undefined));
             } finally { if (saveOnce) saveOnce(); }
             if (!stepper) importedDates.forEach(dayKey => onReinforcementCallsChanged(dayKey));
-          });
+          }, true);
           if (stepper) {
             // Mismo recálculo, mismo orden, pero por trozos que ceden el hilo: la barra avanza «N de M días» y la pantalla no se congela.
             // Cada trozo entra de nuevo al índice por día (lectura síncrona) y es largo (500 ms) para no armar el índice de más.
@@ -4826,7 +4826,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
             for (let at = 0; at < days.length;) {
               yield { phase: 'days', done: at, total: days.length };
               const until = nowMs() + budgetMs;
-              withDayIndex(() => { do { onReinforcementCallsChanged(days[at++]); } while (at < days.length && nowMs() < until); });
+              withDayIndex(() => { do { onReinforcementCallsChanged(days[at++]); } while (at < days.length && nowMs() < until); }, true);
             }
           }
           if (!background) playCallSavedSound('callPasted');
