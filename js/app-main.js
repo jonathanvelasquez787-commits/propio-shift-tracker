@@ -1361,8 +1361,10 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
       return ok;
     }
 
-    export function saveSettingsOnly() {
-      pastDaysRevision++;
+    // { pastDays: false }: solo para ajustes que NO entran en ningún cálculo de días pasados (pestaña elegida, vista de la
+    // pantalla de inicio): no sube la revisión y Mi orden y Reportes conservan su caché. Sin la marca sube siempre.
+    export function saveSettingsOnly(options) {
+      if (!(options && options.pastDays === false)) pastDaysRevision++;
       if (!canPersistLocalChanges()) return false;
       if (!settingsWithinBudget(settings)) {
         storageSnapshotPending = true;
@@ -3155,7 +3157,7 @@ function setBlocksViewMode(mode) {
   const next = mode === 'calls' ? 'calls' : 'blocks';
   if (settings.blocksViewMode !== next) {
     settings.blocksViewMode = next;
-    saveSettingsOnly();
+    saveSettingsOnly({ pastDays: false });
   }
   applyBlocksViewMode(true);
   if (next === 'calls') renderTable();
@@ -3171,7 +3173,7 @@ function cycleHomeBlocksBarStyle() {
   const next = styles[(styles.indexOf(settings.homeBlocksBarStyle) + 1) % styles.length];
   settings.homeBlocksBarStyle = next;
   fold.dataset.barStyle = next;
-  saveSettingsOnly();
+  saveSettingsOnly({ pastDays: false });
 }
 
 

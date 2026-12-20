@@ -264,3 +264,95 @@ test('si el estado no se puede guardar al terminar la llamada, se restaura y se 
   assert.equal(h.endCall({ endedAt: '2026-12-18T15:10:00.000Z' }), false);
   assert.equal(renders(), 1);
 });
+
+// Ajustes que solo cambian lo que se ve (pestaña de Reportes, pastilla Bloques/Llamadas, estilo de la franja de inicio):
+// guardan con { pastDays: false }, no suben pastDaysRevision y Mi orden y el gráfico de meses de Reportes conservan su caché.
+function visualSettingsHarness() {
+  const { h, writes } = harness();
+  h.todayRange = () => { const day = nowDate(); day.setHours(0, 0, 0, 0); return day; };
+  h.REPORTS_TABS = ['hoy', 'ciclo', 'semana', 'detalle'];
+  h.applyReportsTab = () => {};
+  h.applyBlocksViewMode = () => {};
+  h.renderTable = () => {};
+  const fold = { classList: { contains: () => false }, dataset: {} };
+  h.document = { getElementById: id => (id === 'homeBlocksFold' ? fold : null), querySelector: () => null };
+  h.reportFacts = { computed: 0 };
+  vm.runInContext('let reportsPastDayCache = { signature: \'\', refs: null, days: new Map() };\n'
+    + functions('../js/app-main.js', ['reportsPastDayIsStable', 'reportsPastDayFacts', 'setBlocksViewMode', 'homeBarStyles', 'cycleHomeBlocksBarStyle'])
+    + '\n' + functions('../js/reports.js', ['setReportsTab']), h);
+  h.settings.reportsTab = 'hoy'; h.settings.blocksViewMode = 'blocks'; h.settings.homeBlocksBarStyle = 'frame';
+  return { h, writes, fold };
+}
+const readPastDays = (h, today, keys) => {
+  h.orderPastDays(today);
+  keys.forEach(key => h.reportsPastDayFacts(key, () => { h.reportFacts.computed++; return { key }; }));
+};
+
+test('cambiar la pestaña de Reportes no recalcula Mi orden ni los días pasados del gráfico de meses', () => {
+  pinClockAtNoon();
+  try {
+    const { h, writes } = visualSettingsHarness();
+    const today = dayKey(), keys = [1, 2, 3, 4, 5].map(n => dayKey(daysFromToday(-n)));
+    readPastDays(h, today, keys);
+    assert.equal(h.computed, 90);
+    assert.equal(h.reportFacts.computed, 5);
+    writes.length = 0;
+    h.setReportsTab('semana');
+    assert.equal(h.settings.reportsTab, 'semana');
+    assert.deepEqual(writes, ['settings'], 'la pestaña elegida sí se guarda');
+    readPastDays(h, today, keys);
+    assert.equal(h.computed, 90, 'Mi orden no recalcula');
+    assert.equal(h.reportFacts.computed, 5, 'el gráfico de meses no recalcula');
+  } finally { clockAt = null; }
+});
+
+test('la pastilla Bloques/Llamadas y el estilo de la franja de inicio tampoco recalculan días pasados', () => {
+  pinClockAtNoon();
+  try {
+    const { h, writes, fold } = visualSettingsHarness();
+    const today = dayKey(), keys = [1, 2, 3].map(n => dayKey(daysFromToday(-n)));
+    readPastDays(h, today, keys);
+    writes.length = 0;
+    h.setBlocksViewMode('calls');
+    h.cycleHomeBlocksBarStyle();
+    assert.equal(h.settings.blocksViewMode, 'calls');
+    assert.equal(h.settings.homeBlocksBarStyle, 'top');
+    assert.equal(fold.dataset.barStyle, 'top');
+    assert.deepEqual(writes, ['settings', 'settings']);
+    readPastDays(h, today, keys);
+    assert.equal(h.computed, 90);
+    assert.equal(h.reportFacts.computed, 3);
+  } finally { clockAt = null; }
+});
+
+test('un ajuste que sí pudo cambiar un día pasado sigue recalculando, llegue con las opciones que llegue', () => {
+  pinClockAtNoon();
+  try {
+    const cases = { 'sin opciones': undefined, 'objeto vacío': {}, 'live': { live: true }, 'pastDays true': { pastDays: true }, 'sin dibujar': { render: false } };
+    for (const [name, options] of Object.entries(cases)) {
+      const { h } = visualSettingsHarness();
+      const today = dayKey(), keys = [1, 2].map(n => dayKey(daysFromToday(-n)));
+      readPastDays(h, today, keys);
+      h.saveSettingsOnly(options);
+      readPastDays(h, today, keys);
+      assert.equal(h.computed, 180, name);
+      assert.equal(h.reportFacts.computed, 4, name);
+    }
+  } finally { clockAt = null; }
+});
+
+test('si un guardado anterior falló, un ajuste visual pasa por el guardado completo y por prudencia sí recalcula', () => {
+  pinClockAtNoon();
+  try {
+    const { h, writes } = visualSettingsHarness();
+    const today = dayKey(), keys = [1, 2].map(n => dayKey(daysFromToday(-n)));
+    readPastDays(h, today, keys);
+    vm.runInContext('storageSnapshotPending = true', h);
+    writes.length = 0;
+    h.setReportsTab('ciclo');
+    assert.ok(writes.includes('settings'), 'los ajustes se guardan: ' + writes);
+    assert.equal(vm.runInContext('storageSnapshotPending', h), false, 'el guardado completo limpió el pendiente');
+    readPastDays(h, today, keys);
+    assert.equal(h.computed, 180);
+  } finally { clockAt = null; }
+});

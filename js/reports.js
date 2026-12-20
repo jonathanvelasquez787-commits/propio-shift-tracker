@@ -515,7 +515,7 @@ export function setReportsTab(tab, { focus = false } = {}) {
   if (!REPORTS_TABS.includes(tab)) return;
   if (settings.reportsTab !== tab) {
     settings.reportsTab = tab;
-    saveSettingsOnly();
+    saveSettingsOnly({ pastDays: false });
   }
   applyReportsTab();
   if (focus) document.querySelector(`#rptTabs [data-rpt-tab-btn="${tab}"]`)?.focus();
