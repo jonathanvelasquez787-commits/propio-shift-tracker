@@ -23,7 +23,7 @@ function harness({ indexed = true } = {}) {
     if (!elements.has(id)) elements.set(id, { id, style: { setProperty() {} }, textContent: '', innerHTML: '' });
     return elements.get(id);
   };
-  const h = vm.createContext({ ...ordenModel, Date: FixedDate, console, translateText: value => value,
+  const h = vm.createContext({ ...ordenModel, Date: FixedDate, console, translateText: value => value, currentLanguage: () => 'es',
     ui: (parts, ...values) => String.raw({ raw: parts }, ...values), document: { getElementById: element },
     createDefaultGameState: () => ({}), higherRateBonusForCalls: () => ({ amount: 0, minutes: 0 }),
     higherRateBonusBreakdownForCalls: () => ({ bronze: 0, silver: 0, gold: 0 }), higherRateBonusForCall: () => null, state: null, settings: null, calls: [] });

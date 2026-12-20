@@ -28,7 +28,7 @@ const daysFromToday = offset => { const date = new Date(); date.setDate(date.get
 
 function harness() {
   const values = new Map();
-  const h = vm.createContext({ Date, STORAGE_KEY: 'state', CALLS_KEY: 'calls', SETTINGS_KEY: 'settings',
+  const h = vm.createContext({ Date, currentLanguage: () => 'es', STORAGE_KEY: 'state', CALLS_KEY: 'calls', SETTINGS_KEY: 'settings',
     state: { events: [], shiftStartedAt: null, shiftEndedAt: null },
     calls: [], settings: { adherenceGraceMin: 5 }, fakeNow: null,
     localStorageRevision: { isCurrent: () => true, record() {} }, settingsWithinBudget: () => true,
@@ -42,7 +42,7 @@ function harness() {
   vm.runInContext('let storageSnapshotPending = false;\nlet pastDaysRevision = 0;\n'
     + 'let reportsPastDayCache = { signature: \'\', refs: null, days: new Map() };\n'
     + functions('../js/app-main.js', ['safeLocalStorageSet', 'canPersistLocalChanges', 'saveAll', 'persistFullSnapshot', 'saveStateOnly',
-      'saveSettingsOnly', 'liveChangeIsToday', 'shiftChangeIsTodayOnly', 'reportsPastDayIsStable', 'reportsPastDayFacts']), h);
+      'saveSettingsOnly', 'liveChangeIsToday', 'shiftChangeIsTodayOnly', 'reportsPastDayIsStable', 'reportsPastDayCacheNow', 'reportsPastDayFacts']), h);
   h.saveAll({ render: false });
   return h;
 }

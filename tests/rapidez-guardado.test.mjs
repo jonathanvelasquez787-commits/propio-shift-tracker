@@ -29,7 +29,7 @@ const dayKey = (date = nowDate()) => `${pad(date.getMonth() + 1)}/${pad(date.get
 
 function harness() {
   const values = new Map(), writes = [];
-  const h = vm.createContext({ Date, STORAGE_KEY: 'state', CALLS_KEY: 'calls', SETTINGS_KEY: 'settings',
+  const h = vm.createContext({ Date, currentLanguage: () => 'es', STORAGE_KEY: 'state', CALLS_KEY: 'calls', SETTINGS_KEY: 'settings',
     state: { events: [], shiftStartedAt: nowDate().toISOString(), shiftEndedAt: null },
     calls: Array.from({ length: 50 }, (_, index) => ({ id: `c${index}`, callDate: dayKey(), pay: '1.00' })),
     settings: { adherenceGraceMin: 5 }, computed: 0,
@@ -278,7 +278,7 @@ function visualSettingsHarness() {
   h.document = { getElementById: id => (id === 'homeBlocksFold' ? fold : null), querySelector: () => null };
   h.reportFacts = { computed: 0 };
   vm.runInContext('let reportsPastDayCache = { signature: \'\', refs: null, days: new Map() };\n'
-    + functions('../js/app-main.js', ['reportsPastDayIsStable', 'reportsPastDayFacts', 'setBlocksViewMode', 'homeBarStyles', 'cycleHomeBlocksBarStyle'])
+    + functions('../js/app-main.js', ['reportsPastDayIsStable', 'reportsPastDayCacheNow', 'reportsPastDayFacts', 'setBlocksViewMode', 'homeBarStyles', 'cycleHomeBlocksBarStyle'])
     + '\n' + functions('../js/reports.js', ['setReportsTab']), h);
   h.settings.reportsTab = 'hoy'; h.settings.blocksViewMode = 'blocks'; h.settings.homeBlocksBarStyle = 'frame';
   return { h, writes, fold };

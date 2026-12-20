@@ -796,7 +796,8 @@
             "los días desde el que empezó un turno abierto no se guardan; los anteriores sí",
             "llamada, break y lunch de hoy no vacían la caché",
             "la caché se vacía cuando pudo cambiar un día pasado",
-            "el gráfico de meses da EXACTAMENTE lo mismo con y sin caché, y la segunda visita no relee los días pasados"
+            "el gráfico de meses da EXACTAMENTE lo mismo con y sin caché, y la segunda visita no relee los días pasados",
+            "la adherencia de un día pasado se calcula una vez por visita de Reportes; hoy, el turno abierto, el idioma y un guardado la recalculan"
           ]
         },
         {
