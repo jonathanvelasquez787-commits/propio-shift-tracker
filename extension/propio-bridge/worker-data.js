@@ -1,5 +1,5 @@
 // Datos de la nube leidos POR EL WORKER (Parte 3 del permiso "con todo cerrado").
-// Usa la sesion propia del worker (worker-session.js). Solo LEE (user_data y calls) y guarda una copia chica en
+// Usa la sesion propia del worker (worker-session.js). Solo LEE (user_data, calls y las pausas recientes de event_months) y guarda una copia chica en
 // chrome.storage.local['worker-data-v1']. Todavia no decide nada con ellos: el plan se calcula en la Parte 4.
 // Los datos pueden ir atrasados si la app se cerro hace poco (autoguardado de sync.js).
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../../js/config.js';
@@ -19,6 +19,11 @@ export function userIdFromToken(token) {
   } catch { return null; }
 }
 // Solo lo que el plan mira de cada llamada (js/bridge-plan.js: callDate, startISO, endISO, records.propio.endISO, records.tool.endISO).
+// Las pausas ya tomadas NO viajan en user_data.state (la app sube el state sin events ni pauseHistory): viven por mes en event_months.
+// Solo lo que el plan mira de cada pausa (js/bridge-plan.js ~1187: type, startedAt, endedAt, y shiftDayKey/id para el reparto por dia).
+export const projectPause = pause => ({ id: pause?.id ?? null, type: pause?.type ?? null, startedAt: pause?.startedAt ?? null, endedAt: pause?.endedAt ?? null, shiftDayKey: pause?.shiftDayKey ?? null });
+// Igual que monthOfTimestamp de js/event-store.js: el mes de una pausa es el mes UTC de su inicio.
+export const monthKeyOf = ms => new Date(ms).toISOString().slice(0, 7);
 export const projectCall = call => ({ id: call?.id ?? null, startISO: call?.startISO ?? null, endISO: call?.endISO ?? null, propioEndISO: call?.records?.propio?.endISO ?? null,
   callDate: call?.callDate ?? null, toolEndISO: call?.records?.tool?.endISO ?? null });
 
@@ -61,10 +66,20 @@ export function createWorkerData(api, session, { fetchImpl = (...args) => fetch(
         if (rowsPage.length < PAGE) break;
       }
       total = calls.length;
+      // Pausas recientes: los meses de hoy y de hace CALLS_WINDOW_MS (si la ventana cruza de mes). Sin ellas el plan cree que falta el break o el almuerzo.
+      const pauseHistory = []; let monthsNote = null;
+      const months = [...new Set([now(), now() - CALLS_WINDOW_MS].map(monthKeyOf))].sort();
+      try {
+        const monthRows = await get(token, `event_months?select=month,payload&user_id=eq.${userId}&month=in.(${months.join(',')})&order=month`);
+        for (const monthRow of Array.isArray(monthRows) ? monthRows : []) {
+          const list = Array.isArray(monthRow?.payload?.pauseHistory) ? monthRow.payload.pauseHistory : [];
+          for (const pause of list) if (pause && Date.parse(pause.endedAt ?? pause.startedAt) >= Date.parse(since)) pauseHistory.push(projectPause(pause));
+        }
+      } catch (err) { if (err.http === 404 || err.http === 400) monthsNote = `pausas: ${err.message}`; else throw err; }
       const latest = await get(token, `user_data?select=updated_at&user_id=eq.${userId}`);
       if (latest?.[0]?.updated_at !== updatedAt) { await write({ ...base, userId, result: 'changed' }); return { ok: false, reason: 'changed' }; }
-      const saved = { ...base, userId, result: 'ok', detail: callsNote, updatedAt, fetchedAt: now(), schemaVersion: row.schema_version ?? null, state: row.state ?? null, settings: row.settings ?? null, calls, callsSince: since, callsCount: total };
-      if (JSON.stringify(saved).length > MAX_SAVED_BYTES) { const { state, settings, calls: dropped, ...rest } = saved; await write({ ...rest, result: 'too-big', detail: `${Math.round(JSON.stringify(saved).length / 1024)} KB` }); return { ok: false, reason: 'too-big' }; }
+      const saved = { ...base, userId, result: 'ok', detail: [callsNote, monthsNote].filter(Boolean).join('; ') || null, updatedAt, fetchedAt: now(), schemaVersion: row.schema_version ?? null, state: row.state ?? null, settings: row.settings ?? null, calls, pauseHistory, callsSince: since, callsCount: total };
+      if (JSON.stringify(saved).length > MAX_SAVED_BYTES) { const { state, settings, calls: dropped, pauseHistory: droppedPauses, ...rest } = saved; await write({ ...rest, result: 'too-big', detail: `${Math.round(JSON.stringify(saved).length / 1024)} KB` }); return { ok: false, reason: 'too-big' }; }
       await write(saved);
       return { ok: true, changed: true };
     } catch (err) {

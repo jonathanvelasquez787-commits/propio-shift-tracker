@@ -210,3 +210,19 @@ test('worker (4c): con todo cerrado y la nube sin revisar hace mas de 5 min no u
     assert.equal(w.workerPlanStatus().state, 'ok');
   } finally { test.mock.timers.reset(); }
 });
+
+test('plan del worker: con todo cerrado las pausas ya tomadas (event_months) se descuentan; sin ellas el plan sigue esperando el break', () => {
+  const now = at(9, 25);
+  withClock(now, () => {
+    const pause = { id: 'p1', type: 'break', startedAt: at(9, 10).toISOString(), endedAt: at(9, 20).toISOString(), shiftDayKey: null };
+    const without = build(now);
+    const withPause = build(now, { data: { ...data(), pauseHistory: [pause] } });
+    assert.equal(without.plan.lastPause, null);
+    assert.equal(withPause.plan.lastPause.type, 'break');
+    assert.equal(withPause.plan.lastPause.endedAt, pause.endedAt);
+    assert.ok(withPause.plan.scheduledPauses.length < without.plan.scheduledPauses.length, 'el break tomado ya no se lista como planeado');
+    // Una pausa que ya viene dentro del state (modo viejo) no se cuenta dos veces.
+    const both = build(now, { data: { ...data({ pauseHistory: [pause] }), pauseHistory: [pause] } });
+    assert.deepEqual(both.plan.scheduledPauses, withPause.plan.scheduledPauses);
+  });
+});
