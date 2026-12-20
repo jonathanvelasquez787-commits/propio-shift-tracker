@@ -356,3 +356,35 @@ test('si un guardado anterior falló, un ajuste visual pasa por el guardado comp
     assert.equal(h.computed, 180);
   } finally { clockAt = null; }
 });
+
+// Los ajustes de pura apariencia o aviso (volumen que guarda en cada movimiento del deslizador, acordeones, barra lateral, tema)
+// guardan con { pastDays: false }: el ajuste sí se guarda, pero Mi orden y el gráfico de meses conservan su caché.
+test('mover el volumen, abrir un acordeón, fijar la barra lateral y cambiar el tema no recalculan días pasados', () => {
+  pinClockAtNoon();
+  try {
+    const { h, writes } = visualSettingsHarness();
+    const classes = new Set();
+    h.document = {
+      getElementById: id => ({ masterVolumeInput: { value: '40' }, masterVolumeValue: { textContent: '' }, sidebarPinBtn: { setAttribute() {} } })[id] || null,
+      body: { classList: { toggle: name => (classes.has(name) ? (classes.delete(name), false) : (classes.add(name), true)) } },
+    };
+    h.REPORTS_OPEN_FOLDS = new Set(); h.applyTheme = () => {}; h.openSidebar = () => {};
+    vm.runInContext(functions('../js/app-main.js', ['updateMasterVolumeSettings', 'persistAccordion', 'toggleSidebarPin', 'setThemeFromSidebarSwitch']), h);
+    const today = dayKey(), keys = [1, 2, 3].map(n => dayKey(daysFromToday(-n)));
+    readPastDays(h, today, keys);
+    assert.equal(h.computed, 90);
+    writes.length = 0;
+    h.updateMasterVolumeSettings();
+    h.persistAccordion({ id: 'settingsFold', open: true });
+    h.toggleSidebarPin();
+    h.setThemeFromSidebarSwitch(true);
+    assert.equal(h.settings.masterVolume, 40);
+    assert.equal(JSON.stringify(h.settings.accordionState), '{"settingsFold":true}');
+    assert.equal(h.settings.sidebarPinned, true);
+    assert.equal(h.settings.theme, 'dark');
+    assert.deepEqual(writes, ['settings', 'settings', 'settings', 'settings'], 'los cuatro ajustes sí se guardan');
+    readPastDays(h, today, keys);
+    assert.equal(h.computed, 90, 'Mi orden no recalcula');
+    assert.equal(h.reportFacts.computed, 3, 'el gráfico de meses no recalcula');
+  } finally { clockAt = null; }
+});

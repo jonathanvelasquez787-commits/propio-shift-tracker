@@ -13,5 +13,5 @@ test('el menú lateral ya no sale fijo por defecto', () => {
 
 test('quien ya tenía el menú fijo lo pierde una sola vez y después puede volver a fijarlo', () => {
   assert.match(main, /if \(settings\.sidebarPinMigrated !== true\) \{ settings\.sidebarPinned = false; settings\.sidebarPinMigrated = true; \}/);
-  assert.match(main, /function toggleSidebarPin\(\)[\s\S]*?settings\.sidebarPinned = pinned;\s+saveSettingsOnly\(\);/);
+  assert.match(main, /function toggleSidebarPin\(\)[\s\S]*?settings\.sidebarPinned = pinned;\s+saveSettingsOnly\(\{ pastDays: false \}\);/);
 });

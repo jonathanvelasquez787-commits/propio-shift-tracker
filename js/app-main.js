@@ -469,8 +469,8 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
     ensureCurrencySettings();
     translateDocument();
     applyTheme();
-    wireAppearance({ getSettings: () => settings, save: saveSettingsOnly, applyTheme });
-    wireSettingsLanguage({ getSettings: () => settings, save: saveSettingsOnly });
+    wireAppearance({ getSettings: () => settings, save: () => saveSettingsOnly({ pastDays: false }), applyTheme });
+    wireSettingsLanguage({ getSettings: () => settings, save: () => saveSettingsOnly({ pastDays: false }) });
     // La hora es clickeable — al tocarla se oculta (muestra un placeholder enmascarado en vez del
     // valor real) y al volver a tocarla se muestra de nuevo. Visible por defecto. Vive en memoria,
     // no en localStorage.
@@ -1001,7 +1001,7 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
 
     function toggleTheme() {
       settings.theme = cycleTheme(settings.theme);
-      if (saveSettingsOnly() === false) return false;
+      if (saveSettingsOnly({ pastDays: false }) === false) return false;
       applyTheme();
       toast(ui`Tema: ${themeButtonLabel(settings.theme)}`);
     }
@@ -1010,7 +1010,7 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
     // `#themeToggleBtn`, pero como on/off simple en vez del ciclo de 3 estados (Auto/Claro/Oscuro).
     function setThemeFromSidebarSwitch(isDark) {
       settings.theme = isDark ? 'dark' : 'light';
-      saveSettingsOnly();
+      saveSettingsOnly({ pastDays: false });
       applyTheme();
     }
 
@@ -1044,7 +1044,7 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
         if (current === el.open) return;
       }
       saved[el.id] = el.open;
-      saveSettingsOnly();
+      saveSettingsOnly({ pastDays: false });
     }
 
     // Un solo listener por <details> (asignado una sola vez al cargar la página)
@@ -1119,7 +1119,7 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
       if (!label || !Number.isFinite(rate) || rate <= 0) return;
       const previous = settings.earningsPreferSecondary;
       settings.earningsPreferSecondary = previous !== true;
-      if (saveSettingsOnly() === false) settings.earningsPreferSecondary = previous;
+      if (saveSettingsOnly({ pastDays: false }) === false) settings.earningsPreferSecondary = previous;
       render();
     }
 
@@ -2541,7 +2541,7 @@ function wireMiOrdenCard() {
   body.addEventListener('change', event => {
     if (event.target?.id !== 'miOrdenTopeInput') return;
     settings.miOrdenTopeMin = sanitizeOrderTope(event.target.value, settings.miOrdenTopeMin);
-    saveSettingsOnly();
+    saveSettingsOnly({ pastDays: false });
     miOrdenHistoryCache.signature = '';
     render();
   });
@@ -2555,7 +2555,7 @@ function wireMiOrdenCard() {
       const days = Math.round(Number(document.getElementById('miOrdenRewardDays')?.value));
       if (!name || !Number.isFinite(days) || days < 1 || days > 365) { toast(translateText('Escribe qué te quieres regalar y cuántos días (de 1 a 365).')); return; }
       settings.miOrdenReward = { name, targetDays: days, since: todayCallDateKey() };
-      saveSettingsOnly();
+      saveSettingsOnly({ pastDays: false });
       setMiOrdenEditing(false);
     }
     miOrdenHistoryCache.signature = '';
@@ -3115,7 +3115,7 @@ function setEarningsViewMode(mode, { persist = false } = {}) {
   earningsViewMode = mode === 'cycle' ? 'cycle' : 'day';
   if (persist && settings.earningsViewMode !== earningsViewMode) {
     settings.earningsViewMode = earningsViewMode;
-    saveSettingsOnly();
+    saveSettingsOnly({ pastDays: false });
   }
   const dayView = document.getElementById('earningsDayView');
   const cycleView = document.getElementById('earningsCycleView');
@@ -5500,7 +5500,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       if (!Number.isFinite(vol) || vol < 0 || vol > 100) vol = settings.masterVolume ?? 100;
       settings.masterVolume = vol;
       if (label) label.textContent = `${Math.round(vol)}%`;
-      saveSettingsOnly();
+      saveSettingsOnly({ pastDays: false });
     }
 
     // Pedido del usuario: minutos de aviso antes del turno (ver checkShiftAlarm), ajustable desde Horario. Mismo patrón que updateCycleSettings: se guarda solo al cambiar, sin esperar a "Guardar día".
@@ -5508,7 +5508,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       const input = document.getElementById('shiftAlertMinInput');
       const mins = Number(input?.value);
       if (Number.isFinite(mins) && mins >= 0) settings.alertBeforeShiftMin = mins;
-      if (saveSettingsOnly() === false) return false;
+      if (saveSettingsOnly({ pastDays: false }) === false) return false;
       toast(settings.alertBeforeShiftMin > 0 ? ui`Aviso configurado: ${formatMinutes(settings.alertBeforeShiftMin)} min antes de tu turno` : translateText('Aviso de turno desactivado'));
     }
 
@@ -5522,7 +5522,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       const endMin = Number(endInput?.value);
       if (Number.isFinite(startMin) && startMin >= 0) settings.alertBeforeBreakMin = startMin;
       if (Number.isFinite(endMin) && endMin >= 0) settings.alertBeforeBreakEndMin = endMin;
-      if (saveSettingsOnly() === false) return false;
+      if (saveSettingsOnly({ pastDays: false }) === false) return false;
       toast(translateText('Aviso de Break/Lunch actualizado'));
     }
 
@@ -5585,7 +5585,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       const input = document.getElementById('productiveBreakSoundInput');
       const value = input ? input.value : 'classic';
       if (['classic', 'chime', 'custom'].includes(value)) settings.productiveBreakSound = value;
-      saveSettingsOnly();
+      saveSettingsOnly({ pastDays: false });
       syncProductiveBreakCustomSoundUI();
     }
 
@@ -5622,13 +5622,13 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
         settings.productiveBreakCustomSoundDataUrl = String(reader.result || '');
         settings.productiveBreakCustomSoundName = file.name;
         settings.productiveBreakSound = 'custom';
-        if (!saveSettingsOnly()) {
+        if (!saveSettingsOnly({ pastDays: false })) {
           // saveSettingsOnly reporta cuota llena sin lanzar excepción; se restaura el último estado
           // persistible para que la UI nunca anuncie éxito con un sonido que desaparecerá al recargar.
           settings.productiveBreakCustomSoundDataUrl = previous.dataUrl;
           settings.productiveBreakCustomSoundName = previous.name;
           settings.productiveBreakSound = previous.sound;
-          saveSettingsOnly();
+          saveSettingsOnly({ pastDays: false });
           toast(translateText('No se pudo guardar el sonido — el almacenamiento del navegador está lleno.'));
           syncProductiveBreakCustomSoundUI();
           return;
@@ -5777,7 +5777,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       const owner = settings, previous = settings[cfg.soundKey];
       alarmSoundReadVersions.set(kind, (alarmSoundReadVersions.get(kind) || 0) + 1);
       if (['classic', 'chime', 'custom'].includes(value)) settings[cfg.soundKey] = value;
-      if (saveSettingsOnly() === false) {
+      if (saveSettingsOnly({ pastDays: false }) === false) {
         if (settings === owner) settings[cfg.soundKey] = previous;
         if (input) input.value = settings[cfg.soundKey];
         toast(translateText('No se cambió el sonido porque no se pudo guardar.'), {persistenceFailure:true});
@@ -5790,7 +5790,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       if (!cfg?.enabledKey) return;
       const owner = settings, previous = settings[cfg.enabledKey], input = document.getElementById(cfg.toggleId);
       settings[cfg.enabledKey] = input.checked;
-      if (saveSettingsOnly() === false) {
+      if (saveSettingsOnly({ pastDays: false }) === false) {
         if (settings === owner) settings[cfg.enabledKey] = previous;
         input.checked = settings[cfg.enabledKey] === true;
         toast(translateText('No se cambió el aviso de llamada porque no se pudo guardar.'), {persistenceFailure:true});
@@ -5803,7 +5803,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       alarmSoundReadVersions.set(kind, (alarmSoundReadVersions.get(kind) || 0) + 1);
       const owner = settings, previous = {url:settings[cfg.urlKey], name:settings[cfg.nameKey], sound:settings[cfg.soundKey]};
       settings[cfg.urlKey] = ''; settings[cfg.nameKey] = ''; settings[cfg.soundKey] = 'classic';
-      if (saveSettingsOnly() === false) {
+      if (saveSettingsOnly({ pastDays: false }) === false) {
         if (settings === owner) { settings[cfg.urlKey] = previous.url; settings[cfg.nameKey] = previous.name; settings[cfg.soundKey] = previous.sound; }
         toast(translateText('No se quitó el sonido porque no se pudo guardar.'), {persistenceFailure:true});
       } else toast(translateText('Sonido personalizado eliminado. Se usará el beep clásico.'));
@@ -5845,7 +5845,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
         settings[cfg.urlKey] = String(reader.result || '');
         settings[cfg.nameKey] = file.name;
         settings[cfg.soundKey] = 'custom';
-        if (!saveSettingsOnly()) {
+        if (!saveSettingsOnly({ pastDays: false })) {
           if (settings === owner) {
             settings[cfg.urlKey] = previous.dataUrl;
             settings[cfg.nameKey] = previous.name;
@@ -5881,7 +5881,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       const value = String(input?.value || '').trim();
       settings[cfg.key] = value || defaultSettings()[cfg.key];
       if (input) input.value = settings[cfg.key];
-      if (saveSettingsOnly() === false) return false;
+      if (saveSettingsOnly({ pastDays: false }) === false) return false;
       toast(translateText('Mensaje del aviso actualizado'));
     }
 
@@ -7117,7 +7117,7 @@ export function render() {
       settings.heroActionsSwapped = !previous;
       const hero = document.querySelector('.hero-shift-actions');
       if (hero) applyHeroActionsSide(hero);
-      if (saveSettingsOnly() === false) {
+      if (saveSettingsOnly({ pastDays: false }) === false) {
         settings.heroActionsSwapped = previous;
         if (hero) applyHeroActionsSide(hero);
       }
@@ -7176,7 +7176,7 @@ export function render() {
         const pinBtn = document.getElementById('sidebarPinBtn');
         if (pinBtn) pinBtn.setAttribute('aria-pressed', 'false');
         settings.sidebarPinned = false;
-        saveSettingsOnly();
+        saveSettingsOnly({ pastDays: false });
       }
     }
 
@@ -7193,7 +7193,7 @@ export function render() {
       if (btn) btn.setAttribute('aria-pressed', pinned ? 'true' : 'false');
       if (pinned) openSidebar();
       settings.sidebarPinned = pinned;
-      saveSettingsOnly();
+      saveSettingsOnly({ pastDays: false });
     }
 
     function applySidebarPinnedState() {
@@ -7853,12 +7853,12 @@ export function render() {
     document.getElementById('clearDayGoalOverrideBtn').addEventListener('click', clearActiveDayGoalOverride);
     document.getElementById('userNameInput').addEventListener('change', (e) => {
       settings.userName = e.target.value.trim().slice(0, 40);
-      saveSettingsOnly();
+      saveSettingsOnly({ pastDays: false });
       render();
     });
     document.getElementById('userEmojiInput').addEventListener('change', (e) => {
       settings.userEmoji = e.target.value.trim().slice(0, 8);
-      saveSettingsOnly();
+      saveSettingsOnly({ pastDays: false });
       render();
     });
     // Escribir/pegar un emoji a mano en el cuadro de texto también debe reflejarse en el grid
@@ -7874,7 +7874,7 @@ export function render() {
     });
     wireEmojiPicker('emojiPickerMetas', 'userEmojiInput', (emoji) => {
       settings.userEmoji = emoji;
-      saveSettingsOnly();
+      saveSettingsOnly({ pastDays: false });
       render();
     });
     const toggleEmojiPickerMetasBtn = document.getElementById('toggleEmojiPickerMetasBtn');
@@ -8326,7 +8326,7 @@ export function render() {
     });
     document.getElementById('weekSummaryTipDismissBtn').addEventListener('click', () => {
       settings.weekSummaryTipDismissed = true;
-      saveSettingsOnly();
+      saveSettingsOnly({ pastDays: false });
       document.getElementById('weekSummaryTip').hidden = true;
     });
     // Mismo patrón que #gapModal: Ctrl/Cmd+Enter guarda sin necesitar tocar el botón.
@@ -8633,7 +8633,7 @@ export function applyPropioBridgeReinforcement(value) {
   const previous = { celebrateBridgeCalls: settings.reinforcement.celebrateBridgeCalls, askAfterBridgeCall: settings.reinforcement.askAfterBridgeCall };
   settings.reinforcement.celebrateBridgeCalls = value.celebrate === true;
   settings.reinforcement.askAfterBridgeCall = value.ask === true;
-  if (saveSettingsOnly() === false) {
+  if (saveSettingsOnly({ pastDays: false }) === false) {
     Object.assign(settings.reinforcement, previous);
     renderSettingsReinforcement();
     return { status: 'blocked', reason: 'storage' };

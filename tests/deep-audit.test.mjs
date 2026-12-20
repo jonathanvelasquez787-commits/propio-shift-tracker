@@ -77,11 +77,11 @@ test('auditoría profunda: sonidos personalizados detectan fallo real de persist
   assert.match(app, /export function saveSettingsOnly\(options\) \{[\s\S]*return ok;/);
   const productive = app.slice(app.indexOf('function handleProductiveBreakSoundFile'), app.indexOf('function testProductiveBreakSound'));
   assert.match(productive, /const previous = \{/);
-  assert.match(productive, /if \(!saveSettingsOnly\(\)\)/);
+  assert.match(productive, /if \(!saveSettingsOnly\(\{ pastDays: false \}\)\)/);
   assert.match(productive, /settings\.productiveBreakCustomSoundDataUrl = previous\.dataUrl/);
   const alarm = app.slice(app.indexOf('function handleAlarmSoundFile'), app.indexOf('function testAlarmSound'));
   assert.match(alarm, /const previous = \{/);
-  assert.match(alarm, /if \(!saveSettingsOnly\(\)\)/);
+  assert.match(alarm, /if \(!saveSettingsOnly\(\{ pastDays: false \}\)\)/);
   assert.match(alarm, /settings\[cfg\.urlKey\] = previous\.dataUrl/);
 });
 

@@ -36,7 +36,7 @@ test('aviso interruptor: vive dentro del summary, antes de la flecha, con nombre
 test('aviso interruptor: tocarlo no abre ni cierra el acordeon y se guarda al instante', () => {
   assert.match(pr, /getElementById\('positiveInactivityEnabledWrap'\);\s*if \(typeof inactivityWrap\?\.addEventListener === 'function'\) inactivityWrap\.addEventListener\('click', \(event\) => event\.stopPropagation\(\)\)/);
   assert.match(pr, /positiveInactivityEnabledInput'\)\?\.addEventListener\('change'/);
-  assert.match(pr, /if \(saveSettingsOnly\(\) === false\) \{\s*settings\.reinforcement\.inactivityEnabled = previous;/);
+  assert.match(pr, /if \(saveSettingsOnly\(\{ pastDays: false \}\) === false\) \{\s*settings\.reinforcement\.inactivityEnabled = previous;/);
   assert.match(pr, /classList\?\.toggle\?\.\('inactivity-off', !inactivityOn\)/);
 });
 
