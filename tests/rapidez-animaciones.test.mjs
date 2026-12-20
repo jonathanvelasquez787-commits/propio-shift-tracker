@@ -19,10 +19,10 @@ function keyframes() {
   return found;
 }
 
-// Animaciones que se repiten para siempre y que SÍ mueven propiedades de pintura.
-// Solo quedan las dos de la tarjeta de llamadas, que hoy es código muerto (la tarjeta está oculta con la llamada viva).
-// El aviso de adherencia y el rebote de la meta ya se animan solo con transform y opacity (4.1.9): no vuelven aquí.
-const PENDIENTES = new Set(['calls-status-pulse', 'calls-status-pulse-light']);
+// Ninguna animación que se repite para siempre puede mover propiedades de pintura: solo transform y opacity.
+// Antes había dos excepciones (calls-status-pulse y calls-status-pulse-light, de la tarjeta de llamadas): era código muerto
+// porque #callsStatusCard.live está en display:none !important. Se borraron en 4.2.2 y esta lista ya no tiene excepciones.
+// El aviso de adherencia y el rebote de la meta ya se animan solo con transform y opacity (4.1.9).
 const BARATAS_TEXTO = name => sources.find(item => item.name === name).text;
 function cuerpos(file, selector) {
   return [...BARATAS_TEXTO(file).matchAll(new RegExp(selector.source + '\\s*\\{([^}]*)\\}', 'g'))].map(match => match[1]);
@@ -46,7 +46,14 @@ test('ninguna animación infinita nueva mueve propiedades de diseño mientras el
       }
     }
   }
-  assert.deepEqual([...offenders].filter(name => !PENDIENTES.has(name)), []);
+  assert.deepEqual([...offenders], []);
+});
+
+test('el pulso muerto de la tarjeta de llamadas ya no existe en ningún CSS', () => {
+  const all = keyframes();
+  assert.equal(all.has('calls-status-pulse'), false);
+  assert.equal(all.has('calls-status-pulse-light'), false);
+  for (const { name, text } of sources) assert.ok(!/calls-status-pulse/.test(text), name + ' todavía menciona calls-status-pulse');
 });
 
 test('el anillo del aviso de adherencia es fijo en ::after y solo cambia de opacidad', () => {
