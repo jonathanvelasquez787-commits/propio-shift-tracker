@@ -3374,6 +3374,29 @@
       ]
     },
     {
+      "id": "nube-ajustes-sin-llamadas",
+      "area": "Guardar un ajuste visual no vuelve a leer ni comparar todas las llamadas para subir a la nube",
+      "acceptance": "El almacén de llamadas lleva un contador de cambios (al guardar y al devolver por fallo). Tras una subida buena la subida recuerda la lista y la revisión de la nube; si luego solo cambia un ajuste (pestaña de Reportes, tema, etc.) no se leen ni se comparan las llamadas y el ajuste sí llega a la nube. Si el contador se movió (una llamada nueva, editada o borrada, aunque sea durante la subida), si se bajó la nube, cambió la revisión o la cuenta, o la subida se cortó, se vuelve a comparar todo y nada deja de subirse. Un almacén sin contador sigue como siempre.",
+      "sources": [
+        "js/sync.js",
+        "js/call-store.js"
+      ],
+      "tests": [
+        {
+          "file": "tests/subida-sin-releer-llamadas.test.mjs",
+          "namedCases": [
+            "la primera subida sube todas las llamadas; guardar solo un ajuste NO las vuelve a leer ni a mandar",
+            "si una llamada cambió se manda esa sola, y si se borró se avisa la baja",
+            "si las llamadas cambian MIENTRAS se sube, queda pendiente y la siguiente subida las manda",
+            "tras bajar la nube, o cambiar la revisión, se vuelve a comparar todo una vez y de ahí se salta otra vez",
+            "la que falla a la mitad NO deja recordado un estado que la nube no tiene",
+            "un almacén sin contador sigue como siempre: lee y compara todo en cada subida",
+            "los dos almacenes de llamadas llevan el contador y lo mueven solo con cambios de verdad"
+          ]
+        }
+      ]
+    },
+    {
       "id": "rapidez-apertura",
       "area": "Abrir la app con historiales grandes",
       "acceptance": "Mi orden, la barra lateral, exportar contabilidad, el Calendario y Reportes leen llamadas, eventos y pausas por día en una sola pasada y dan los mismos números que antes.",

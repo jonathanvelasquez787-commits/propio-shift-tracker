@@ -384,6 +384,8 @@ async function loadVerified(db, storage, key, marker) {
 function createRecordStore(db, loaded) {
   let index = new Map();
   let order = [];
+  // Cuenta cada vez que la lista de llamadas en memoria cambia de verdad (guardado, bajada de la nube o regreso por fallo).
+  let changes = 0;
   loaded.records.forEach((record) => { index.set(record.id, { o: record.o, json: record.json }); order.push(record.id); });
   let needsFull = false;
   let running = false;
@@ -419,6 +421,7 @@ function createRecordStore(db, loaded) {
     puts.forEach(record => index.set(record.id, { o: record.o, json: record.json }));
     deletes.forEach(id => index.delete(id));
     order = nextOrder;
+    changes++;
     needsFull = false;
     const job = { full, puts, deletes, rev: newRev(), n: list.length, writeMarker: options.writeMarker || null,
       writeMarkerNow: options.marker !== false, waiter: options.waiter || null,
@@ -451,7 +454,7 @@ function createRecordStore(db, loaded) {
           // Lo que seguía en la cola se calculó sobre un estado que no llegó a guardarse: se descarta.
           const dropped = queue.splice(0, queue.length);
           needsFull = !job.restoreOnFailure;
-          if (job.restoreOnFailure) { index = job.previousIndex; order = job.previousOrder; }
+          if (job.restoreOnFailure) { index = job.previousIndex; order = job.previousOrder; changes++; }
           dropped.forEach(item => item.waiter?.reject(error));
           if (!job.waiter && !failureReported) {
             failureReported = true;
@@ -477,6 +480,7 @@ function createRecordStore(db, loaded) {
   const store = {
     mode: 'idb',
     count() { return order.length; },
+    changeCount() { return changes; },
     snapshotCalls() { return order.map(id => JSON.parse(index.get(id).json)); },
     setHooks(next) { hooks = { writeMarker: next?.writeMarker || null, onFailure: next?.onFailure || null }; },
     // Compara con lo último anotado y encola solo lo que cambió. Devuelve al instante.
@@ -507,6 +511,8 @@ function createMonthStore(db, loaded) {
   let texts = loaded.texts;
   let runs = loaded.runs;
   let total = loaded.n;
+  // Cuenta cada vez que la lista de llamadas en memoria cambia de verdad (guardado, bajada de la nube o regreso por fallo).
+  let changes = 0;
   let confirmedRev = loaded.rev || null;
   let needsFull = false;
   let running = false;
@@ -535,6 +541,7 @@ function createMonthStore(db, loaded) {
     texts = built.texts;
     runs = built.runs;
     total = list.length;
+    changes++;
     needsFull = false;
     const job = { full, puts, deletes, runs: built.runs, rev: newRev(), n: list.length, writeMarker: options.writeMarker || null,
       writeMarkerNow: options.marker !== false, waiter: options.waiter || null, previous, restoreOnFailure: options.restoreOnFailure === true,
@@ -570,7 +577,7 @@ function createMonthStore(db, loaded) {
           // Pestaña atrasada: NUNCA se reescribe todo encima de lo que guardó la otra; los guardados siguientes también abortan.
           if (error?.message === 'CALL_STORE_STALE') needsFull = false;
           else needsFull = !job.restoreOnFailure;
-          if (job.restoreOnFailure) { texts = job.previous.texts; runs = job.previous.runs; total = job.previous.total; }
+          if (job.restoreOnFailure) { texts = job.previous.texts; runs = job.previous.runs; total = job.previous.total; changes++; }
           dropped.forEach(item => item.waiter?.reject(error));
           if (!job.waiter && !failureReported) {
             failureReported = true;
@@ -597,6 +604,7 @@ function createMonthStore(db, loaded) {
   const store = {
     mode: 'idb',
     count() { return total; },
+    changeCount() { return changes; },
     snapshotCalls() {
       const out = [];
       for (const [key] of runs) for (const call of JSON.parse(texts.get(key))) out.push(call);
