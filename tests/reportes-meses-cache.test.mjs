@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { parse } from 'acorn';
 import { configureReportsContext, renderReportsMonthlyChart } from '../js/reports.js';
+import { effectiveHistoryStartDate } from '../js/calendar.js';
+import { setAppCalls } from '../js/app-context.js';
 import { chartSink } from './helpers/chart-sink.mjs';
 
 // Cuenta cuántas veces se CALCULA un día pasado del gráfico de meses de Reportes (no mide milisegundos,
@@ -202,4 +204,37 @@ test('la adherencia de un día pasado se calcula una vez por visita de Reportes;
   h.state.shiftStartedAt = daysFromToday(-3).toISOString(); h.state.shiftEndedAt = null;
   h.dayAdherence(yesterday); h.dayAdherence(yesterday);
   assert.equal(h.computed, 7, 'un día alcanzado por un turno abierto sigue el reloj');
+});
+
+test('la llamada más antigua y las llamadas por hora dan lo mismo con el camino rápido que con el recorrido de siempre', () => {
+  const iso = (offsetMin) => new Date(Date.now() + offsetMin * 60000).toISOString();
+  const earliestSlow = (list) => { let e = null; for (const c of list) { const d = new Date(c.startISO); if (!Number.isNaN(d.getTime()) && (!e || d < e)) e = d; } return e; };
+  const sets = [
+    [],
+    [{ startISO: iso(-500000) }, { startISO: iso(-20) }, { startISO: iso(-9000000) }, { startISO: iso(30) }],
+    [{ startISO: iso(-500000) }, { startISO: '2020-03-04T05:06:07Z' }, { startISO: iso(-20) }],
+    [{ startISO: iso(-500000) }, { startISO: 'no es una fecha' }, { startISO: '2019-13-45T00:00:00.000Z' }],
+    [{ startISO: '2019-13-45T00:00:00.000Z' }, { startISO: iso(-1000) }],
+    [{ startISO: undefined }, { startISO: iso(-1000) }],
+  ];
+  for (const list of sets) {
+    setAppCalls(list);
+    const fast = effectiveHistoryStartDate(), slow = earliestSlow(list);
+    assert.equal(fast ? fast.getTime() : null, slow ? slow.getTime() : null);
+  }
+  setAppCalls([]);
+  const byHour = vm.createContext({ Date, calls: [], todayRange: () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); } });
+  vm.runInContext(functions('../js/reports.js', ['reportsCallsByHour']), byHour);
+  const reference = (calls, days = 14) => {
+    const today = byHour.todayRange(), since = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (days - 1)), now = new Date();
+    const buckets = new Array(24).fill(0);
+    calls.forEach(c => { const d = new Date(c.startISO); if (d < since || d > now) return; buckets[d.getHours()]++; });
+    return [...buckets];
+  };
+  const today0 = byHour.todayRange();
+  const edges = [new Date(today0.getFullYear(), today0.getMonth(), today0.getDate() - 13), new Date(today0.getFullYear(), today0.getMonth(), today0.getDate() - 13, 0, 0, 0, -1)];
+  byHour.calls = [...edges.map(d => ({ startISO: d.toISOString() })), ...[-1, -60, -600, -5000, -19000, -19100, -30000, 60, 3000].map(m => ({ startISO: iso(m) })),
+    { startISO: '2026-01-05T10:00:00Z' }, { startISO: 'basura' }, { startISO: undefined }];
+  assert.deepEqual([...byHour.reportsCallsByHour(14)], reference(byHour.calls));
+  assert.deepEqual([...byHour.reportsCallsByHour(3)], reference(byHour.calls, 3));
 });

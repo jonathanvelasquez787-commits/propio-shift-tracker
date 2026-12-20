@@ -401,8 +401,12 @@ function reportsCallsByHour(days = 14) {
   const since = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (days - 1));
   const now = new Date();
   const buckets = new Array(24).fill(0);
+  // Descarta por texto (ISO UTC) lo que está claramente fuera de [since, now] (margen por la zona horaria) antes de crear fechas.
+  const lo = new Date(since.getTime() - 864e5).toISOString(), hi = new Date(now.getTime() + 2 * 864e5).toISOString();
   calls.forEach(c => {
-    const d = new Date(c.startISO);
+    const iso = c.startISO;
+    if (typeof iso === 'string' && iso.charCodeAt(4) === 45 && (iso < lo || iso > hi)) return;
+    const d = new Date(iso);
     if (d < since || d > now) return;
     buckets[d.getHours()]++;
   });
