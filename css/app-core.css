@@ -584,7 +584,6 @@
       :root:not(.theme-dark) .calls-status-card.live .calls-status-dot {
         background: var(--accent-blue-2);
         box-shadow: 0 0 0 4px rgba(var(--accent-blue-2-rgb), .18);
-        animation: calls-status-pulse-light 1.6s infinite;
       }
       :root:not(.theme-dark) .calls-status-card.live .calls-status-icon {
         background: rgba(var(--accent-blue-2-rgb), .14);
@@ -1034,7 +1033,6 @@
     html.theme-light .calls-status-card.live .calls-status-dot {
       background: var(--accent-blue-2);
       box-shadow: 0 0 0 4px rgba(var(--accent-blue-2-rgb), .18);
-      animation: calls-status-pulse-light 1.6s infinite;
     }
     html.theme-light .calls-status-card.live .calls-status-icon {
       background: rgba(var(--accent-blue-2-rgb), .14);
@@ -2661,15 +2659,6 @@
     .calls-status-card.live .calls-status-dot {
       background: var(--cyan);
       box-shadow: 0 0 0 4px rgba(var(--cyan-rgb), .18);
-      animation: calls-status-pulse 1.6s infinite;
-    }
-    @keyframes calls-status-pulse {
-      0%, 100% { box-shadow: 0 0 0 4px rgba(var(--cyan-rgb), .18); }
-      50% { box-shadow: 0 0 0 7px rgba(var(--cyan-rgb), .06); }
-    }
-    @keyframes calls-status-pulse-light {
-      0%, 100% { box-shadow: 0 0 0 4px rgba(var(--accent-blue-2-rgb), .18); }
-      50% { box-shadow: 0 0 0 7px rgba(var(--accent-blue-2-rgb), .06); }
     }
     .calls-status-icon {
       width: 30px;
