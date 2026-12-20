@@ -3800,12 +3800,24 @@
       background: rgba(var(--pink-rgb), .10);
     }
 
+    /* El anillo del aviso es fijo y solo cambia de opacidad (corre en la tarjeta gráfica, no en el hilo principal). */
     @keyframes adherence-live-pulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(var(--pink-rgb), .35); }
-      50% { box-shadow: 0 0 0 5px rgba(var(--pink-rgb), 0); }
+      0%, 50%, 100% { opacity: 0; }
+      25%, 75% { opacity: 1; }
     }
 
     .slot-status.live-exception {
+      position: relative;
+    }
+
+    .slot-status.live-exception::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: 0 0 0 2.5px rgba(var(--pink-rgb), .175);
+      opacity: 0;
       animation: adherence-live-pulse 1.8s ease-in-out infinite;
     }
 
