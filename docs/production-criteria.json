@@ -2196,7 +2196,11 @@
             "importar CSV rápido: 20,000 sobre 20,000 en segundos y con los traslapes omitidos",
             "importar CSV rápido: la pantalla muestra avance al revisar y guardar, cancela al revisar y funciona sin la barra",
             "vista previa del CSV: el simulacro cede el hilo cada 100 ms (no cada 30), solo hace el plan y da el mismo resultado",
-            "guardar el CSV: el plan cede el hilo cada 100 ms por defecto (no cada 30) y la fase de días sigue en 500 ms"
+            "guardar el CSV: el plan cede el hilo cada 100 ms por defecto (no cada 30) y la fase de días sigue en 500 ms",
+            "guardar el CSV: mientras se guarda no se dibuja y se pinta UNA vez al terminar, con la bandera ya suelta",
+            "guardar el CSV: el simulacro de la vista previa nunca detiene el dibujo ni pinta de más",
+            "guardar el CSV: si algo falla a mitad del guardado la bandera se suelta y se pinta igual una vez",
+            "render() no dibuja nada mientras la importación se guarda y dibuja todo en cuanto se suelta; el reloj de 1 s no repinta el horario"
           ]
         }
       ]

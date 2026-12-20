@@ -432,3 +432,75 @@ test('pantalla de guardar: muestra «Guardando… un momento» y «Guardando: N 
   assert.equal(seen[4][4], realUi`Importando… ${97} %`);
   assert.equal(seen[0][3], realUi`${'50'} de ${'100'} filas`, 'leyendo las filas sigue mostrando «N de M filas»');
 });
+
+// ---- Guardar sin dibujar (4.3.0): «Mi orden» no se recalcula en cada trozo del guardado ----
+// Cada guardado sube pastDaysRevision y render() / el reloj de 1 s volvían a recalcular los 90 días de «Mi orden»
+// (≈1.5-5 s por vez) con el modal de importar tapando la pantalla. Ahora no se dibuja mientras se guarda y se pinta una vez.
+test('guardar el CSV: mientras se guarda no se dibuja y se pinta UNA vez al terminar, con la bandera ya suelta', { timeout: 20000 }, async t => {
+  const x = harness(t);
+  x.h.setTimeout = setTimeout;
+  x.h.requestAnimationFrame = fn => setTimeout(fn, 0);
+  resetTo(x, []);
+  const log = [], innerSave = x.h.saveAll;
+  x.h.saveAll = (...args) => { log.push(['guardar', x.h.importPaintHeld]); return innerSave(...args); };
+  x.h.onReinforcementCallsChanged = () => log.push(['dia', x.h.importPaintHeld]);
+  x.h.render = () => log.push(['dibujar', x.h.importPaintHeld]);
+  const result = await x.h.runImportSteps({ prepared: daysScenario(x), sliceMs: 0 });
+  assert.notEqual(result, false);
+  assert.equal(calls.length, 120);
+  const kinds = log.map(item => item[0]);
+  assert.ok(kinds.includes('guardar') && kinds.filter(kind => kind === 'dia').length === 6, 'se guardó y se recalcularon los 6 días');
+  assert.ok(log.filter(item => item[0] !== 'dibujar').every(item => item[1] === true), 'guardar y recalcular días ocurren con el dibujo detenido');
+  assert.equal(kinds.filter(kind => kind === 'dibujar').length, 1, 'se pinta una sola vez');
+  assert.equal(kinds[kinds.length - 1], 'dibujar', 'y es lo último, cuando ya todo está guardado');
+  assert.equal(log[log.length - 1][1], false, 'al pintar la bandera ya está suelta (si no, render() no dibujaría nada)');
+  assert.equal(x.h.importPaintHeld, false);
+});
+
+test('guardar el CSV: el simulacro de la vista previa nunca detiene el dibujo ni pinta de más', { timeout: 20000 }, async t => {
+  const x = harness(t);
+  x.h.setTimeout = setTimeout;
+  resetTo(x, []);
+  const flags = [];
+  let paints = 0;
+  x.h.render = () => { paints++; };
+  const result = await x.h.runImportSteps({ prepared: daysScenario(x), dryRun: true, sliceMs: 0 }, () => { flags.push(!!x.h.importPaintHeld); });
+  assert.ok(result.accepted.length > 0);
+  assert.ok(flags.length > 0 && flags.every(flag => flag === false), 'durante el simulacro el dibujo sigue activo');
+  assert.equal(paints, 0);
+  assert.equal(calls.length, 0);
+});
+
+test('guardar el CSV: si algo falla a mitad del guardado la bandera se suelta y se pinta igual una vez', { timeout: 20000 }, async t => {
+  const x = harness(t);
+  x.h.setTimeout = setTimeout;
+  x.h.requestAnimationFrame = fn => setTimeout(fn, 0);
+  resetTo(x, []);
+  let paints = 0;
+  x.h.render = () => { paints++; assert.equal(x.h.importPaintHeld, false); };
+  x.h.onReinforcementCallsChanged = () => { throw new Error('falla a mitad'); };
+  await assert.rejects(x.h.runImportSteps({ prepared: daysScenario(x), sliceMs: 0 }), /falla a mitad/);
+  assert.equal(x.h.importPaintHeld, false, 'no se queda la pantalla sin dibujar para siempre');
+  assert.equal(paints, 1);
+});
+
+test('render() no dibuja nada mientras la importación se guarda y dibuja todo en cuanto se suelta; el reloj de 1 s no repinta el horario', () => {
+  const painted = [];
+  const names = ['applyBlocksViewMode', 'renderHeader', 'renderFreelancerSession', 'renderSchedule', 'renderWeekSummary', 'renderTable', 'renderDayStatsCards', 'renderFinancePreview',
+    'renderHigherRateLiveCard', 'updateLiveActivityBar', 'updateCallsStatusCard', 'updateSidebarProgressWidget', 'renderGame'];
+  const ctx = { currentPage: 'home', importPaintHeld: false, withReportCallReadIndex: work => work() };
+  for (const name of names) ctx[name] = () => painted.push(name);
+  vm.createContext(ctx);
+  vm.runInContext(declarations.get('render'), ctx);
+  ctx.importPaintHeld = true;
+  ctx.render();
+  assert.deepEqual(painted, [], 'con el guardado en curso render() sale sin dibujar');
+  ctx.importPaintHeld = false;
+  ctx.render();
+  assert.deepEqual(painted, names, 'suelta la bandera, dibuja lo mismo de siempre y en el mismo orden');
+  const tick = source.match(/setInterval\(\(\) => \{\s*refreshScheduleTodayMark\(\);[\s\S]*?\}, 1000\);/)?.[0];
+  assert.ok(tick, 'se encontró el reloj de 1 segundo');
+  assert.ok(tick.includes('if (!importPaintHeld) renderSchedule();'), 'el horario (y «Mi orden») no se repinta en el reloj mientras se guarda');
+  assert.ok(!tick.replace('if (!importPaintHeld) renderSchedule();', '').includes('renderSchedule('), 'ninguna otra llamada al horario sin la guarda');
+  assert.ok(tick.includes('renderHeader();') && tick.includes('checkShiftAlarm();') && tick.includes('renderGameLive();'), 'las alarmas, el encabezado y el juego siguen en el reloj');
+});

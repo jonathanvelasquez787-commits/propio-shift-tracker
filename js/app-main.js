@@ -1274,6 +1274,8 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
     // Sube con todo guardado que pudo cambiar días PASADOS; Mi orden la usa para no recalcular 90 días
     // en cada llamada. Solo lo de hoy (llamada, break, lunch) pide { pastDays: false }.
     let pastDaysRevision = 0;
+    // Mientras se guarda una importación grande el modal tapa la pantalla: no se dibuja y se pinta UNA vez al terminar.
+    let importPaintHeld = false;
 
     function canPersistLocalChanges() {
       const expectedOwner = typeof window === 'undefined' ? undefined : window[Symbol.for('propio.expectedAppOwner')];
@@ -4871,18 +4873,25 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
         if (typeof requestAnimationFrame === 'function') requestAnimationFrame(go);
         setTimeout(go, 100);
       });
-      for (let attempt = 0; attempt < 3; attempt++) {
-        const steps = importCalls('', { ...options, stepper: true });
-        let step = steps.next();
-        while (!step.done) {
-          if (onProgress && onProgress(step.value) === false && options?.dryRun) { steps.return(); return null; }
-          await (step.value?.phase === 'save' ? waitForPaint() : new Promise(resolve => setTimeout(resolve, 0)));
-          step = steps.next();
+      // held: solo esta función sabe si ella puso la bandera; las pruebas con vm no traen las variables del módulo.
+      let held = false;
+      try {
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const steps = importCalls('', { ...options, stepper: true });
+          let step = steps.next();
+          while (!step.done) {
+            if (onProgress && onProgress(step.value) === false && options?.dryRun) { steps.return(); return null; }
+            if (step.value?.phase === 'save') held = importPaintHeld = true;
+            await (step.value?.phase === 'save' ? waitForPaint() : new Promise(resolve => setTimeout(resolve, 0)));
+            step = steps.next();
+          }
+          if (!step.value?.stale) return step.value;
         }
-        if (!step.value?.stale) return step.value;
+        toast(translateText('Cambió algo mientras se importaba y no se guardó nada. Inténtalo otra vez.'));
+        return false;
+      } finally {
+        if (held) { importPaintHeld = false; render(); }
       }
-      toast(translateText('Cambió algo mientras se importaba y no se guardó nada. Inténtalo otra vez.'));
-      return false;
     }
 
     function exportJSON() {
@@ -6889,6 +6898,7 @@ ${example}`;
 }
 
 export function render() {
+      if (importPaintHeld) return;
       return withReportCallReadIndex(() => {
       applyBlocksViewMode();
       renderHeader();
@@ -8562,7 +8572,7 @@ export function render() {
         renderHeader();
         // renderSchedule también corre en cada tick: "Adherencia del bloque" y el indicador en vivo
         // se actualizan solos.
-        renderSchedule();
+        if (!importPaintHeld) renderSchedule();
         renderDayStatsCards();
         updateLiveActivityBar();
         updateCallsStatusCard();
