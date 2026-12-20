@@ -1461,9 +1461,18 @@
           ]
         },
         {
+          "file": "tests/reportes-meses-tabla.test.mjs",
+          "namedCases": [
+            "Meses: hay una pestaña Meses entre Semana y Detalle y al abrirla se redibuja con el ancho real",
+            "Meses: cifras de arriba, una fila por mes y barras finas sin montos encima",
+            "Meses: sin historial se vacían las cifras y las filas",
+            "Botón Extensión: en ventana angosta se muestra (solo icono) y solo se esconde en pantallas táctiles"
+          ]
+        },
+        {
           "file": "tests/reportes-pestanas.test.mjs",
           "namedCases": [
-            "reportes pestanas: hay 4 pestañas Hoy, Ciclo, Semana y Detalle con sus paneles",
+            "reportes pestanas: hay 5 pestañas Hoy, Ciclo, Semana, Meses y Detalle con sus paneles",
             "reportes pestanas: cada sección vive en su panel y no se perdió ningún id",
             "reportes pestanas: solo Hoy se ve al inicio y la pestaña elegida se recuerda",
             "reportes pestanas: estilo del botón-grupo con variables del tema y celular a todo el ancho",

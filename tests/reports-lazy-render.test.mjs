@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {configureReportsContext,renderReportsMonthlyChart} from '../js/reports.js';
 import { appMainSource } from './helpers/app-main-source.mjs';
+import { chartSink } from './helpers/chart-sink.mjs';
 
 test('report call index is scoped to one read, preserves alternate sources and resets after errors',()=>{
  const source=appMainSource();
@@ -42,12 +43,12 @@ test('closed monthly analysis skips history work; reopening uses current data an
  const previous=globalThis.document;
  t.after(()=>{if(previous===undefined)delete globalThis.document;else globalThis.document=previous;});
  const disclosure={open:false},svg={innerHTML:'',width:600,attributes:{},getBoundingClientRect(){return {width:this.width};},setAttribute(k,v){this.attributes[k]=v;}},range={},next={},prev={};
- const elements={rptMonthlyDetails:disclosure,rptMonthlyChartSvg:svg,rptMonthlyRangeLabel:range,rptMonthlyNextBtn:next,rptMonthlyPrevBtn:prev};
+ const elements={ ...chartSink(svg), rptMonthlyDetails:disclosure,rptMonthlyChartSvg:svg,rptMonthlyRangeLabel:range,rptMonthlyNextBtn:next,rptMonthlyPrevBtn:prev};
  globalThis.document={getElementById:id=>elements[id]||null};
  let reads=0,earning=1;
  configureReportsContext({todayRange:d=>d||new Date(2026,9,25),effectiveHistoryStartDate:()=>new Date(2026,9,1),todayCallDateKey:d=>`${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()}`,callsForDay:()=>{reads++;return [{pay:earning}];},parseMoney:Number,higherRateBonusForCalls:rows=>rows.length*.2,importedCallStats:()=>{throw Error('Monthly chart must not classify gaps');},dayIsEffectivelyOff:()=>true,escapeHtml:String,money:n=>'$'+n.toFixed(2),convertedAmountText:()=>''});
  renderReportsMonthlyChart();assert.equal(reads,0);assert.equal(svg.innerHTML,'');
- disclosure.open=true;renderReportsMonthlyChart();assert.equal(reads,25);assert.match(svg.innerHTML,/\$30\.00/);assert.equal(svg.attributes.viewBox,'0 0 600 170');
+ disclosure.open=true;renderReportsMonthlyChart();assert.equal(reads,25);assert.match(svg.innerHTML,/\$30\.00/);assert.equal(svg.attributes.viewBox,'0 0 600 112');
  disclosure.open=false;earning=2;svg.width=320;renderReportsMonthlyChart();assert.equal(reads,25);
- disclosure.open=true;renderReportsMonthlyChart();assert.equal(reads,50);assert.match(svg.innerHTML,/\$55\.00/);assert.equal(svg.attributes.viewBox,'0 0 320 170');assert.equal(next.disabled,true);assert.equal(prev.disabled,true);
+ disclosure.open=true;renderReportsMonthlyChart();assert.equal(reads,50);assert.match(svg.innerHTML,/\$55\.00/);assert.equal(svg.attributes.viewBox,'0 0 320 112');assert.equal(next.disabled,true);assert.equal(prev.disabled,true);
 });

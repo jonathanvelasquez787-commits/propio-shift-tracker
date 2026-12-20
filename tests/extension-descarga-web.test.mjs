@@ -51,9 +51,9 @@ test('La tarjeta de la extension muestra la version del zip, tomada del manifest
   assert.match(block, /\.ext-version\[data-version\^="__"\] \{ display: none;/);
 });
 
-test('El encabezado abre la descarga de la extension solo en la web de computadora', () => {
+test('El encabezado abre la descarga de la extension solo en la web de computadora (en ventana angosta queda el icono)', () => {
   assert.match(html, /id="extensionHeaderBtn"[^>]*title="Descargar extensión"/);
   assert.match(read('js/app-main.js'), /'chrome-extension:'\) extensionHeaderBtn\?\.remove\(\)/);
   assert.match(read('js/app-main.js'), /setSettingsTab\('datos'\);\s*document\.getElementById\('settingsExtensionSection'\)\.scrollIntoView/);
-  assert.match(read('css/app-shell.css'), /\(max-width: 505px\), \(hover: none\) and \(pointer: coarse\) \{ #extensionHeaderBtn \{ display: none; \} \}/);
+  assert.match(read('css/app-shell.css'), /\(hover: none\) and \(pointer: coarse\) \{ #extensionHeaderBtn \{ display: none; \} \}/);
 });

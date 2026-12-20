@@ -1015,10 +1015,10 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
     }
 
     // La franja "Bloques" de Inicio va siempre abierta: no se pliega ni usa lo que se haya guardado.
-    const ALWAYS_OPEN_FOLDS = new Set(['homeBlocksFold']);
+    const ALWAYS_OPEN_FOLDS = new Set(['homeBlocksFold', 'rptMonthlyDetails']);
 
     // Desplegables de Reportes: arrancan abiertos y recuerdan lo que se cambie.
-    const REPORTS_OPEN_FOLDS = new Set(['earningsDetailsSection', 'weekSummaryAccordion', 'rptMonthlyDetails', 'rptAdherenceHistory',
+    const REPORTS_OPEN_FOLDS = new Set(['earningsDetailsSection', 'weekSummaryAccordion', 'rptAdherenceHistory',
       'workDayReviewDetails', 'rptHoursDetails', 'rptQualityDetails', 'statsAccordion']);
 
     // Cada <details> con id propio recupera aquí su estado guardado (o el de arranque).

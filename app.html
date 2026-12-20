@@ -634,6 +634,7 @@
 <button type="button" class="rpt-tab" id="rptTabHoy" role="tab" data-rpt-tab-btn="hoy" aria-controls="rptPanelHoy" aria-selected="true">Hoy</button>
 <button type="button" class="rpt-tab" id="rptTabCiclo" role="tab" data-rpt-tab-btn="ciclo" aria-controls="rptPanelCiclo" aria-selected="false" tabindex="-1">Ciclo</button>
 <button type="button" class="rpt-tab" id="rptTabSemana" role="tab" data-rpt-tab-btn="semana" aria-controls="rptPanelSemana" aria-selected="false" tabindex="-1">Semana</button>
+<button type="button" class="rpt-tab" id="rptTabMeses" role="tab" data-rpt-tab-btn="meses" aria-controls="rptPanelMeses" aria-selected="false" tabindex="-1">Meses</button>
 <button type="button" class="rpt-tab" id="rptTabDetalle" role="tab" data-rpt-tab-btn="detalle" aria-controls="rptPanelDetalle" aria-selected="false" tabindex="-1">Detalle</button>
 </div>
 <div class="rpt-tab-panel" id="rptPanelHoy" data-rpt-tab="hoy" role="tabpanel" aria-labelledby="rptTabHoy">
@@ -712,23 +713,26 @@
   <div class="table-wrap" id="weekSummaryWrap"></div>
 </div>
 </details>
-<details class="polished-disclosure rpt-analysis-detail" id="rptMonthlyDetails"><summary>Ganancias y adherencia por mes</summary><div class="rpt-analysis-body">
-<div class="rpt-section-head">
+</div><!-- /rptPanelSemana -->
+<div class="rpt-tab-panel" id="rptPanelMeses" data-rpt-tab="meses" role="tabpanel" aria-labelledby="rptTabMeses" hidden>
+<details class="polished-disclosure rpt-analysis-detail" id="rptMonthlyDetails" open><summary>Ganancias y adherencia por mes</summary><div class="rpt-analysis-body">
 <div class="rpt-section-title" id="rptSecMonthly"></div>
+<div class="mm-sub">
+<p class="sched-hint" id="rptMonthlyRangeLabel">—</p>
 <div class="week-nav" style="margin:0;">
 <button id="rptMonthlyPrevBtn" type="button">‹ Anterior</button>
 <button id="rptMonthlyTodayBtn" type="button">Recientes</button>
 <button id="rptMonthlyNextBtn" type="button">Siguiente ›</button>
 </div>
 </div>
-<div class="rpt-chart-card">
-<div class="rpt-legend"><span><i class="solid" style="background:var(--rpt-blue);"></i>Ganancias</span><span><i class="dashed" style="background:repeating-linear-gradient(90deg, var(--rpt-purple) 0 4px, transparent 4px 8px);"></i>Adherencia promedio</span></div>
-<p class="sched-hint" id="rptMonthlyRangeLabel" style="margin:0 0 8px;">—</p>
-<svg id="rptMonthlyChartSvg" viewBox="0 0 600 170" width="100%" height="170"></svg>
+<div class="mm-stats">
+<div class="mm-stat"><b id="rptMonthlyTotal">—</b><small><i></i>Ganancias</small></div>
+<div class="mm-stat"><b id="rptMonthlyAvg">—</b><small><i class="d"></i>Adherencia promedio</small></div>
 </div>
-
+<svg id="rptMonthlyChartSvg" class="mm-chart" viewBox="0 0 600 112" width="100%" height="112"></svg>
+<div class="mm-rows" id="rptMonthlyRows"></div>
 </div></details>
-</div><!-- /rptPanelSemana -->
+</div><!-- /rptPanelMeses -->
 <div class="rpt-tab-panel" id="rptPanelDetalle" data-rpt-tab="detalle" role="tabpanel" aria-labelledby="rptTabDetalle" hidden>
 <div id="rptGoalsDetails"><details class="polished-disclosure" id="rptAdherenceHistory"><summary>Comparación de los últimos 7 días</summary><div class="polished-detail" id="rptAdherenceHistoryContent"></div></details>
 <div id="workDayReviewSection">
