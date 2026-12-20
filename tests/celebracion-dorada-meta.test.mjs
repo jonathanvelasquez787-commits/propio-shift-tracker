@@ -111,7 +111,7 @@ test('Brillos todo el día: con el interruptor encendido el efecto es dorado (mo
   assert.doesNotMatch(block, /--celeb|--glow|var\(--good\)/);
   assert.match(block, /\.goal-sparks i \{[^}]*background: var\(--earnings-gold-mid\);/);
   assert.match(block, /\.gh-ring \.goal-wave \{[^}]*border: 2px solid var\(--earnings-gold-mid\);/);
-  assert.match(block, /drop-shadow\(0 0 7px color-mix\(in srgb, var\(--earnings-gold-top\) 55%, transparent\)\)/);
+  assert.match(block, /drop-shadow\(0 0 7px color-mix\(in srgb, var\(--earnings-gold-top\) 30%, transparent\)\)/);
   assert.match(block, /html:root \.gh-ring\.is-goal-met \{ background: var\(--earnings-gold-mid\) !important; \}/);
   assert.doesNotMatch(block, /\.gh-ring\.is-goal-bump|\.gh-ring\.is-sparkles/);
   const gold = css.slice(css.indexOf('/* dinero dorado al llegar a la meta */'), css.indexOf('/* fin dinero dorado al llegar a la meta */'));
