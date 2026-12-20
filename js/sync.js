@@ -439,18 +439,42 @@ export function jsonbBytes(value) {
 
 export function settingsWithinBudget(settings) { return jsonbBytes(settings) <= 1048576; }
 
-function callBatches(upserts, deletes) {
+// Tras importar, preparar la subida de ~187,000 llamadas son dos recorridos seguidos (la huella de cada una con stableJson
+// y su tamaño con jsonbBytes) y congelaban la pantalla ≈3.5 s. Hacen EXACTAMENTE las mismas cuentas (mismas huellas, mismos
+// lotes, mismo orden), pero cada ≈50 ms sueltan el hilo. Nunca sueltan antes de 1,024 elementos: una subida chica termina
+// de una vez, SIN promesas, como siempre. callDelta (abajo) sigue síncrono para flushOnExit, que no puede esperar.
+const SLICE_MS = 50, SLICE_MIN_ITEMS = 1024;
+function makeSlicer() {
+  let n = 0, since = Date.now();
+  return {
+    due: () => ++n >= SLICE_MIN_ITEMS && n % 128 === 0 && !(typeof document !== 'undefined' && document.hidden) && Date.now() - since >= SLICE_MS,
+    // scheduler.yield, o un mensaje de MessageChannel (no se frena en pestañas en segundo plano como setTimeout); sin ninguno, sigue de corrido.
+    rest: () => (typeof scheduler !== 'undefined' && scheduler.yield ? scheduler.yield() : typeof MessageChannel === 'function'
+      ? new Promise(resolve => { const { port1, port2 } = new MessageChannel(); port1.onmessage = () => { port1.close(); resolve(); }; port2.postMessage(0); })
+      : Promise.resolve()).then(() => { n = 0; since = Date.now(); }),
+  };
+}
+
+// Corre una cuenta escrita como generador (cada `yield` es un respiro). Sin respiros devuelve el resultado directo; con ellos, una promesa.
+function runSlices(steps, slicer) {
+  const step = steps.next();
+  return step.done ? step.value : slicer.rest().then(() => runSlices(steps, slicer));
+}
+
+function* callBatchSteps(upserts, deletes, slicer) {
   const batches = []; let batch = { upserts: [], deletes: [] }, bytes = 2;
   for (const call of upserts) {
     const size = jsonbBytes(call) + 2;
     if (size > 4 * 1024 * 1024) throw new Error('CALL_TOO_LARGE');
     if (bytes + size > 4 * 1024 * 1024) { batches.push(batch); batch = { upserts: [], deletes: [] }; bytes = 2; }
     batch.upserts.push(call); bytes += size;
+    if (slicer.due()) yield;
   }
   for (const id of deletes) {
     const size = jsonbBytes(id) + 2;
     if (bytes + size > 4 * 1024 * 1024) { batches.push(batch); batch = { upserts: [], deletes: [] }; bytes = 2; }
     batch.deletes.push(id); bytes += size;
+    if (slicer.due()) yield;
   }
   if (batch.upserts.length || batch.deletes.length || !batches.length) batches.push(batch);
   return batches;
@@ -854,6 +878,19 @@ function callDelta(callList) {
   return { current, upserts, deletes };
 }
 
+// Igual que callDelta (mismas huellas, mismo orden) pero con respiros; compara siempre con la MISMA tabla de la nube.
+function* callDeltaSteps(callList, slicer) {
+  const cloud = cloudCallHashes, current = new Map(), upserts = [];
+  for (const call of Array.isArray(callList) ? callList : []) {
+    if (!call || call.id === undefined || call.id === null) continue;
+    const id = String(call.id), hash = stableJson(call);
+    current.set(id, hash);
+    if (cloud.get(id) !== hash) upserts.push(call);
+    if (slicer.due()) yield;
+  }
+  return { current, upserts, deletes: [...cloud.keys()].filter((id) => !current.has(id)) };
+}
+
 // Qué meses hay que subir (los que cambiaron frente a lo último visto en la nube) y cuáles de la nube ya no están aquí.
 // Solo se borra un mes que ESTE equipo vio en la nube: nunca por no conocerlo.
 function monthDelta(entries) {
@@ -895,15 +932,20 @@ function monthBatches(upserts, deletes) {
 }
 
 // Todos los envíos de una subida: primero las llamadas y después los meses (cada envío es una sola transacción).
-function syncBatches(delta, monthDiff) {
-  const batches = callBatches(delta.upserts, delta.deletes).map((batch) => ({ ...batch, monthUpserts: [], monthDeletes: [] }));
-  if (!monthDiff) return batches;
-  const parts = monthBatches(monthDiff.upserts, monthDiff.deletes);
-  if (!parts.length) return batches;
-  const last = batches[batches.length - 1];
-  if (!last.upserts.length && !last.deletes.length) batches.pop();
-  for (const part of parts) batches.push({ upserts: [], deletes: [], monthUpserts: part.upserts, monthDeletes: part.deletes });
-  return batches;
+// Devuelve la lista directo (subida chica) o una promesa de ella (con respiros).
+function syncBatches(delta, monthDiff, slicer) {
+  const join = (callParts) => {
+    const batches = callParts.map((batch) => ({ ...batch, monthUpserts: [], monthDeletes: [] }));
+    if (!monthDiff) return batches;
+    const parts = monthBatches(monthDiff.upserts, monthDiff.deletes);
+    if (!parts.length) return batches;
+    const last = batches[batches.length - 1];
+    if (!last.upserts.length && !last.deletes.length) batches.pop();
+    for (const part of parts) batches.push({ upserts: [], deletes: [], monthUpserts: part.upserts, monthDeletes: part.deletes });
+    return batches;
+  };
+  const callParts = runSlices(callBatchSteps(delta.upserts, delta.deletes, slicer), slicer);
+  return isPromise(callParts) ? callParts.then(join) : join(callParts);
 }
 
 export async function pushSnapshot({ force = false, final = false } = {}) {
@@ -930,9 +972,12 @@ export async function pushSnapshot({ force = false, final = false } = {}) {
     const snapshot = readSyncSnapshot({ reuseCallsAt: reusable ? callsAtCloud.seq : null });
     if (!settingsWithinBudget(snapshot.settings)) throw new Error('SETTINGS_TOO_LARGE');
     if (jsonbBytes(snapshot.state) > 2097152) throw new Error('STATE_TOO_LARGE');
-    const delta = snapshot.calls === null ? { current: cloudCallHashes, upserts: [], deletes: [] } : callDelta(snapshot.calls);
+    const slicer = makeSlicer();
+    let delta = snapshot.calls === null ? { current: cloudCallHashes, upserts: [], deletes: [] } : runSlices(callDeltaSteps(snapshot.calls, slicer), slicer);
+    if (isPromise(delta)) delta = await delta;
     const monthDiff = snapshot.months ? monthDelta(snapshot.months) : null;
-    const batches = syncBatches(delta, monthDiff);
+    let batches = syncBatches(delta, monthDiff, slicer);
+    if (isPromise(batches)) batches = await batches;
     let expected = meta.lastSyncedUpdatedAt;
     let data, error, legacy = false;
     for (let index = 0; index < batches.length; index++) {
