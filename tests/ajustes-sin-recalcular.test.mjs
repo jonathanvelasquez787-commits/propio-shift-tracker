@@ -8,7 +8,8 @@ import { parse } from 'acorn';
 // ese cálculo guardan con { pastDays: false }. Esta prueba lee el código (acorn), encuentra TODOS los llamadores de
 // saveSettingsOnly en js/ y obliga a que cada uno esté clasificado aquí: un llamador nuevo falla hasta que se decida.
 //  visual    = apariencia, avisos, sonidos, vistas: guarda con { pastDays: false }.
-//  rara      = no entra al cálculo, pero se usa tan poco que no vale la pena el cambio: guarda como siempre.
+//  sinCalculo = metas por ciclo/año, finanzas, recibos de pago, moneda, racha: no entran al cálculo de días pasados
+//              (se leen al dibujar, no en lo que guardan Mi orden y el gráfico de meses): guarda con { pastDays: false }.
 //  calculo   = entra al cálculo de días pasados (freelancer, ciclo de pago, margen de adherencia): guarda como siempre.
 //  prudencia = cambia qué días se muestran (inicio del historial): guarda como siempre por prudencia.
 // Los ajustes que SÍ entran al cálculo (lo que leen orderDayInfo y los datos de cada día de Reportes): ver PAST_DAY_KEYS.
@@ -55,7 +56,7 @@ const CLASSES = {
     "reinforcement.js::saveGamePreference:#1",
     "reports.js::setReportsTab:reportsTab#1",
   ],
-  rara: [
+  sinCalculo: [
     "app-main.js::setCycleGoalOverride:cycleGoalOverrides#1",
     "app-main.js::updateAdherenceGoalSettings:adherenceGoalPct#1",
     "app-main.js::updateProductiveBreakSettings:productiveBreakAwardMin,productiveBreakEarnMin#1",
@@ -153,10 +154,13 @@ test('cada llamador de saveSettingsOnly está clasificado y los de apariencia, a
   const bad = sites.filter(site => classOf.get(site.id) === 'visual' && !site.keepsPastDays).map(site => site.id);
   assert.deepEqual(bad, [], 'ajuste visual que sigue recalculando días pasados');
   assert.equal(sites.filter(site => classOf.get(site.id) === 'visual').length, 37);
+  const stillRecalculating = sites.filter(site => classOf.get(site.id) === 'sinCalculo' && !site.keepsPastDays).map(site => site.id);
+  assert.deepEqual(stillRecalculating, [], 'ajuste que no entra al cálculo y aún recalcula días pasados');
+  assert.equal(sites.filter(site => classOf.get(site.id) === 'sinCalculo').length, 16);
 });
 
 test('los llamadores que tocan horario, margen de adherencia, freelancer o ciclo de pago siguen recalculando', () => {
-  for (const site of sites.filter(site => ['rara', 'calculo', 'prudencia'].includes(classOf.get(site.id)))) {
+  for (const site of sites.filter(site => ['calculo', 'prudencia'].includes(classOf.get(site.id)))) {
     assert.equal(site.keepsPastDays, false, `${site.id} no debe llevar pastDays:false`);
   }
   for (const site of sites.filter(site => classOf.get(site.id) === 'calculo')) {

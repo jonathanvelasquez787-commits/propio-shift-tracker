@@ -45,7 +45,7 @@ test('reportes pestanas: solo Hoy se ve al inicio y la pestaña elegida se recue
   assert.doesNotMatch(panel('Hoy').slice(0, 200), /hidden/);
   for (const k of ['Ciclo', 'Semana', 'Meses', 'Detalle']) assert.match(panel(k).slice(0, 220), /role="tabpanel"[^>]*hidden/);
   assert.match(js, /settings\.reportsTab/);
-  assert.match(js, /saveSettingsOnly\(\)/);
+  assert.match(js, /saveSettingsOnly\(\{ pastDays: false \}\)/);
   assert.match(readFileSync(new URL('../js/app-main.js', import.meta.url), 'utf8'), /reportsTab: 'hoy'/);
   assert.match(js, /wireReportsTabs[\s\S]*applyReportsTab\(\);\n\}/);
 });

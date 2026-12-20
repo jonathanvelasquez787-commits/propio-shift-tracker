@@ -235,7 +235,7 @@ function setCalYearGoalOverride(offset, amount) {
   const num = Number(amount);
   if (Number.isFinite(num) && num > 0) settings.yearGoalOverrides[key] = num;
   else delete settings.yearGoalOverrides[key];
-  if (saveSettingsOnly() === false) {
+  if (saveSettingsOnly({ pastDays: false }) === false) {
     if (previous === undefined) delete settings.yearGoalOverrides;
     else settings.yearGoalOverrides = previous;
     return false;

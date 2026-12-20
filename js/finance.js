@@ -21,7 +21,7 @@ function financeMutationSnapshot() {
 }
 
 function saveFinanceMutation(snapshot) {
-  try { if (saveSettingsOnly() !== false) return true; } catch { /* Restaura también un guardado interrumpido. */ }
+  try { if (saveSettingsOnly({ pastDays: false }) !== false) return true; } catch { /* Restaura también un guardado interrumpido. */ }
   // No restaures un snapshot en una cuenta que el escritor haya reemplazado.
   if (settings !== snapshot.root) return false;
   for (const {ref, value} of snapshot.records) {
@@ -694,7 +694,7 @@ function financeSaveSpentOutside(next, failureText) {
   const previous = settings.financeSpentOutside;
   const owner = settings;
   settings.financeSpentOutside = next;
-  if (saveSettingsOnly() === false) {
+  if (saveSettingsOnly({ pastDays: false }) === false) {
     if (settings === owner) { if (previous === undefined) delete settings.financeSpentOutside; else settings.financeSpentOutside = previous; }
     toast(failureText, {persistenceFailure:true});
     return false;
@@ -762,7 +762,7 @@ export function financeResetRow(catId, rowId) {
   if (!row) return;
   const previous = row.assignedAmount;
   row.assignedAmount = 0;
-  if (saveSettingsOnly() === false) {
+  if (saveSettingsOnly({ pastDays: false }) === false) {
     row.assignedAmount = previous; render();
     toast(translateText('No se liberó la reserva porque no se pudo guardar.'), {persistenceFailure:true}); return false;
   }
@@ -795,7 +795,7 @@ export function financeToggleManualPaid(catId, rowId, checked) {
   if (!row) return;
   const previous = row.manualPaid;
   row.manualPaid = !!checked;
-  if (saveSettingsOnly() === false) {
+  if (saveSettingsOnly({ pastDays: false }) === false) {
     if (previous === undefined) delete row.manualPaid; else row.manualPaid = previous;
     render(); toast(translateText('No se cambió la exclusión automática porque no se pudo guardar.'), {persistenceFailure:true}); return false;
   }
