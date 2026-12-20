@@ -1889,6 +1889,14 @@ $0.72"></textarea>
 <button class="calls-fetch-btn" id="mochiPickBtn" type="button"><svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/></svg> Elegir archivo CSV</button>
 <span class="note">De Mochi o de esta app. No se borra nada.</span>
 </div>
+<div class="mochi-checking" id="mochiChecking" hidden>
+<div class="mochi-file" id="mochiCheckingName"></div>
+<div class="mochi-progress-head"><span>Revisando el archivo…</span><span id="mochiCheckingPct">0 %</span></div>
+<div class="mochi-progress" id="mochiCheckingBar" role="progressbar" aria-label="Revisando el archivo…" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="mochi-progress-fill" id="mochiCheckingFill"></div></div>
+<div class="mochi-small" id="mochiCheckingCount"></div>
+<div class="mochi-small">Puedes cancelar si no es el archivo correcto.</div>
+<div><button class="calls-fetch-btn" id="mochiCheckingCancel" type="button">Cancelar</button></div>
+</div>
 <div class="mochi-preview" id="mochiPreview" role="status" aria-live="polite" hidden>
 <div class="mochi-file" id="mochiFileName"></div>
 <div class="mochi-count" id="mochiCount"></div>
@@ -1898,6 +1906,12 @@ $0.72"></textarea>
 <div class="mochi-small">Fechas leídas como mes/día.</div>
 <div class="mochi-small" id="mochiSkips" hidden></div>
 <div class="mochi-small" id="mochiReplaced" hidden></div>
+<div class="mochi-saving" id="mochiSaving" aria-live="off" hidden>
+<div class="mochi-progress-head"><span>Guardando llamadas…</span><span id="mochiSavingPct">0 %</span></div>
+<div class="mochi-progress" id="mochiSavingBar" role="progressbar" aria-label="Guardando llamadas…" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="mochi-progress-fill" id="mochiSavingFill"></div></div>
+<div class="mochi-small" id="mochiSavingCount"></div>
+<div class="mochi-small">No cierres esta pestaña hasta que termine.</div>
+</div>
 </div>
 <div class="mochi-actions" id="mochiActions" hidden>
 <button class="mc-btn-primary cyan" id="mochiImportBtn" type="button"></button>
