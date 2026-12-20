@@ -3275,6 +3275,7 @@ html:root .gh-ring.is-goal-met::after {
 #earningsValue.is-goal-bump,
 #cycleEarningsValue.is-goal-bump {
   transform-origin: left center;
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--earnings-gold-top) 30%, transparent));
   animation: goalBump 1.1s ease-out infinite;
 }
 .goal-sparks { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
@@ -3298,9 +3299,9 @@ html:root .gh-ring.is-goal-met::after {
   animation: goalWave 1.2s ease-out var(--d) infinite both;
 }
 @keyframes goalBump {
-  0% { transform: scale(1); filter: none; }
-  30% { transform: scale(1.08); filter: drop-shadow(0 0 7px color-mix(in srgb, var(--earnings-gold-top) 55%, transparent)); }
-  100% { transform: scale(1); filter: none; }
+  0% { transform: scale(1); }
+  30% { transform: scale(1.08); }
+  100% { transform: scale(1); }
 }
 @keyframes goalSpark {
   0% { opacity: 0; transform: scale(0) rotate(0deg); }
@@ -3313,7 +3314,7 @@ html:root .gh-ring.is-goal-met::after {
   100% { opacity: 0; transform: scale(1.5); }
 }
 @media (prefers-reduced-motion: reduce) {
-  #earningsValue.is-goal-bump, #cycleEarningsValue.is-goal-bump { animation: none; }
+  #earningsValue.is-goal-bump, #cycleEarningsValue.is-goal-bump { animation: none; filter: none; }
   .goal-sparks, .gh-ring .goal-wave { display: none; }
 }
 /* fin celebracion dorada al llegar a la meta */

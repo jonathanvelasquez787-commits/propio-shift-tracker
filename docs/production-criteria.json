@@ -1281,7 +1281,9 @@
           "file": "tests/rapidez-animaciones.test.mjs",
           "namedCases": [
             "el brillo del botón activo se anima con transform y opacidad, no con left",
-            "ninguna animación infinita nueva mueve propiedades de diseño mientras el turno está activo"
+            "ninguna animación infinita nueva mueve propiedades de diseño mientras el turno está activo",
+            "el anillo del aviso de adherencia es fijo en ::after y solo cambia de opacidad",
+            "el rebote de la meta cumplida usa solo transform y el brillo es un filtro fijo que se quita con movimiento reducido"
           ]
         },
         {
