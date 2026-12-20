@@ -3411,6 +3411,14 @@
             "la pausa nunca se queda pegada: contador, tope de 10 minutos y subida final del traspaso",
             "la app pone la pausa antes de importar y la quita SIEMPRE (finally)"
           ]
+        },
+        {
+          "file": "tests/revisando-archivo-por-trozos.test.mjs",
+          "namedCases": [
+            "leer el CSV por trozos cede el control con avance que sube y da el mismo resultado que de una vez",
+            "un CSV chico no cede y parseMochiCsv sigue siendo síncrono y con las mismas diagnósticas",
+            "la app pasa por la lectura por trozos y la pantalla la maneja con tiempo y Cancelar"
+          ]
         }
       ]
     },

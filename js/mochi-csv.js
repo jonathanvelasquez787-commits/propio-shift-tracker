@@ -27,7 +27,9 @@ function detectDelimiter(line) {
 }
 
 // CSV con comillas: una celda entre comillas puede traer el separador, comillas dobles ("") o saltos de línea.
-function splitCsv(text, delimiter) {
+// Cada SLICE líneas cede el control con [parte, hecho, total]: quien la maneja puede pintar la barra y dejar respirar la pantalla.
+const SLICE = 4096;
+function* splitCsv(text, delimiter, lines) {
   const rows = [];
   let cells = [], cell = '', quoted = false, line = 1, rowLine = 1, touched = false;
   const endRow = () => {
@@ -46,7 +48,7 @@ function splitCsv(text, delimiter) {
     if (char === '"' && !cell.trim()) { quoted = true; touched = true; cell = ''; continue; }
     if (char === delimiter) { cells.push(cell); cell = ''; touched = true; continue; }
     if (char === '\r') continue;
-    if (char === '\n') { endRow(); line++; rowLine = line; continue; }
+    if (char === '\n') { endRow(); line++; rowLine = line; if (line % SLICE === 0) yield [0, line, lines]; continue; }
     cell += char;
   }
   if (cell || cells.length) endRow();
@@ -98,7 +100,7 @@ function ownBonus(amount, minutes) {
   return { tier: tier ? tier[0] : 'Higher Rate', amount, windowId: '' };
 }
 
-function parseOwnCsv(table, deps) {
+function* parseOwnCsv(table, deps) {
   const { toDateFromInputs, callDedupeKey, makeLocalId, maxDurationMin } = deps;
   let columns = null;
   const header = table.findIndex(({ cells }) => {
@@ -111,7 +113,9 @@ function parseOwnCsv(table, deps) {
   if (header < 0) return null;
   const rows = [], diagnostics = [], seen = new Set();
   rows.diagnostics = diagnostics;
+  let at = 0;
   for (const { cells, line } of table.slice(header + 1)) {
+    if (++at % SLICE === 0) yield [1, at, table.length];
     const cell = key => String(cells[columns[key]] ?? '').trim();
     const customerId = cell('customer');
     const callDate = normalizeDate(cell('date')), callStart = normalizeTime(cell('time'));
@@ -138,12 +142,14 @@ function parseOwnCsv(table, deps) {
   return { rows, diagnostics, missing: [] };
 }
 
-export function parseMochiCsv(text, deps) {
+// Lee el CSV por trozos: es un generador que cede [parte, hecho, total] y devuelve { rows, diagnostics, missing }.
+function* parseMochiCsvSteps(text, deps) {
   const { toDateFromInputs, callDedupeKey, makeLocalId, maxDurationMin } = deps;
   const raw = String(text ?? '').replace(/^\uFEFF/, '');
-  const firstLine = raw.split(/\r?\n/).find(line => line.trim()) || '';
-  const table = splitCsv(raw, detectDelimiter(firstLine));
-  const own = parseOwnCsv(table, deps);
+  const lines = raw.split(/\r?\n/);
+  const firstLine = lines.find(line => line.trim()) || '';
+  const table = yield* splitCsv(raw, detectDelimiter(firstLine), lines.length);
+  const own = yield* parseOwnCsv(table, deps);
   if (own) return own;
   const rows = [], diagnostics = [], seen = new Set();
   rows.diagnostics = diagnostics;
@@ -156,7 +162,9 @@ export function parseMochiCsv(text, deps) {
   const missing = REQUIRED.filter(([key]) => columns[key] === undefined).map(([, label]) => label);
   if (missing.length) return { rows, diagnostics, missing };
 
+  let at = 0;
   for (const { cells, line } of table.slice(1)) {
+    if (++at % SLICE === 0) yield [1, at, table.length];
     const cell = key => String(cells[columns[key]] ?? '').trim();
     const callDate = normalizeDate(cell('date')), callStart = normalizeTime(cell('time'));
     const billable = cell('billable'), dropped = cell('dropped');
@@ -179,4 +187,11 @@ export function parseMochiCsv(text, deps) {
     seen.add(key); rows.push(row);
   }
   return { rows, diagnostics, missing: [] };
+}
+
+export { parseMochiCsvSteps };
+
+// Igual que antes y de una sola vez (pruebas y quien no necesita barra).
+export function parseMochiCsv(text, deps) {
+  for (const step = parseMochiCsvSteps(text, deps);;) { const next = step.next(); if (next.done) return next.value; }
 }
