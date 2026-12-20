@@ -3415,6 +3415,27 @@
       ]
     },
     {
+      "id": "importar-csv-dias-caros",
+      "area": "Importar un CSV de años: el recálculo por días no recorre todas las llamadas en cada consulta",
+      "acceptance": "El importador pide el índice de lectura «bulk» en sus dos recálculos por día (el de una sola lectura y el de trozos de 500 ms): la hora de inicio del trabajo se busca con el índice ordenado de evidencia desde la primera consulta, en vez de recorrer todas las llamadas en las primeras 12. El reloj de 1 s, Reportes y Mi orden no piden bulk y siguen igual. El resultado es idéntico con y sin índice.",
+      "sources": [
+        "js/bridge-plan.js",
+        "js/app-main.js"
+      ],
+      "tests": [
+        {
+          "file": "tests/recalculo-dias-indice.test.mjs",
+          "namedCases": [
+            "bulk builds the evidence index from the first query without walking every call",
+            "bulk still reads open calls one by one and the active call",
+            "the work start is identical with no index, with the simple index and with the bulk index",
+            "withReportCallReadIndex keeps the bulk flag only while the read lasts",
+            "both day-by-day recalculation loops of the CSV importer ask for the bulk index"
+          ]
+        }
+      ]
+    },
+    {
       "id": "rapidez-apertura",
       "area": "Abrir la app con historiales grandes",
       "acceptance": "Mi orden, la barra lateral, exportar contabilidad, el Calendario y Reportes leen llamadas, eventos y pausas por día en una sola pasada y dan los mismos números que antes.",
