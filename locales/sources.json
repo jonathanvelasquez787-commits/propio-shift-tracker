@@ -2025,6 +2025,12 @@
       "js/session-switch.js"
     ]
   },
+  "s_22e17ccd": {
+    "source": "Importando… {{v0}} %",
+    "files": [
+      "js/mochi-import.js"
+    ]
+  },
   "s_22f071d7": {
     "source": "Pegar llamadas desde otra fuente",
     "files": [
@@ -4813,6 +4819,12 @@
       "js/app-main.js"
     ]
   },
+  "s_50325bcc": {
+    "source": "{{v0}} de {{v1}} filas",
+    "files": [
+      "js/mochi-import.js"
+    ]
+  },
   "s_504ebe73": {
     "source": "Ese día vuelve a usar tu meta general",
     "files": [
@@ -5468,6 +5480,12 @@
     "source": "Contrato roto",
     "files": [
       "js/schedule.js"
+    ]
+  },
+  "s_596f54d7": {
+    "source": "No cierres esta pestaña hasta que termine.",
+    "files": [
+      "app.html"
     ]
   },
   "s_598ad9c9": {
@@ -6283,6 +6301,12 @@
     "source": "Llamadas: día {{v0}} ({{v1}} en vivo) · ciclo {{v2}} ({{v3}} en vivo)",
     "files": [
       "js/detail-views.js"
+    ]
+  },
+  "s_699ea824": {
+    "source": "Cambió algo mientras se importaba y no se guardó nada. Inténtalo otra vez.",
+    "files": [
+      "js/app-main.js"
     ]
   },
   "s_69e3f5ab": {
@@ -11157,6 +11181,12 @@
       "js/app-main.js"
     ]
   },
+  "s_b866fc29": {
+    "source": "Puedes cancelar si no es el archivo correcto.",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_b8773d4d": {
     "source": "9. Gratuidad",
     "files": [
@@ -13754,6 +13784,12 @@
       "js/call-records-view.js"
     ]
   },
+  "s_e2fd4c45": {
+    "source": "Revisando el archivo…",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_e314063d": {
     "source": "Llamada #4821",
     "files": [
@@ -14417,6 +14453,12 @@
     "source": "Vos elegís si aceptarla. La extensión espera tu decisión.",
     "files": [
       "js/automation-ui.js"
+    ]
+  },
+  "s_edeecc27": {
+    "source": "Guardando llamadas…",
+    "files": [
+      "app.html"
     ]
   },
   "s_edf3f673": {

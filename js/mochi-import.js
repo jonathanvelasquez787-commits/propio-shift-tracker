@@ -65,6 +65,15 @@ export function mochiSkipsText(model) {
   return total === 1 ? ui`Se omite ${list(parts)}.` : ui`Se omiten ${list(parts)}.`;
 }
 
+// Porcentaje que se muestra mientras trabaja: de 0 a 99 (el 100 % no se enseña: al terminar la pantalla se cierra sola).
+export function mochiProgressPercent(done, total) {
+  if (!(total > 0) || !(done > 0)) return 0;
+  return Math.max(0, Math.min(99, Math.floor(done / total * 100)));
+}
+
+// Deja que el navegador pinte antes de seguir con un trabajo largo.
+const nextFrame = () => new Promise(resolve => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => setTimeout(resolve, 0)) : setTimeout(resolve, 0)));
+
 export function initMochiImport(doc, api) {
   const el = id => doc.getElementById(id);
   const card = doc.querySelector('#callsModal .modal-card');
@@ -74,7 +83,34 @@ export function initMochiImport(doc, api) {
   const skipsLine = el('mochiSkips'), replacedLine = el('mochiReplaced');
   const bonusLine = el('mochiBonus');
   if (!card || !file || !pickRow || !pickBtn || !preview || !actions || !importBtn || !cancelBtn || !fileName || !countLine || !rangeLine || !totalsLine || !skipsLine || !replacedLine || !bonusLine) return null;
-  let rows = null, busy = false;
+  // Aviso de progreso (opcional: si la pantalla no trae estos elementos todo funciona igual, sin barra).
+  const checking = el('mochiChecking'), checkingName = el('mochiCheckingName'), checkingBar = el('mochiCheckingBar'), checkingPct = el('mochiCheckingPct');
+  const checkingFill = el('mochiCheckingFill'), checkingCount = el('mochiCheckingCount'), checkingCancel = el('mochiCheckingCancel');
+  const saving = el('mochiSaving'), savingBar = el('mochiSavingBar'), savingPct = el('mochiSavingPct'), savingFill = el('mochiSavingFill'), savingCount = el('mochiSavingCount');
+  let rows = null, busy = false, cancelled = false;
+  const number = value => { try { return Number(value).toLocaleString(displayLocale()); } catch { return String(value); } };
+  function paint(parts, step) {
+    const percent = mochiProgressPercent(step?.done, step?.total);
+    if (parts.pct) parts.pct.textContent = `${percent} %`;
+    if (parts.fill) parts.fill.style.width = `${percent}%`;
+    if (parts.bar) parts.bar.setAttribute('aria-valuenow', String(percent));
+    if (parts.count) parts.count.textContent = ui`${number(Math.min(step?.done || 0, step?.total || 0))} de ${number(step?.total || 0)} filas`;
+    return percent;
+  }
+  const checkingParts = { pct: checkingPct, fill: checkingFill, bar: checkingBar, count: checkingCount };
+  const savingParts = { pct: savingPct, fill: savingFill, bar: savingBar, count: savingCount };
+  function showChecking(name, on) {
+    if (!checking) return;
+    checking.hidden = !on;
+    pickRow.hidden = on || card.classList.contains('mochi-previewing');
+    if (on) { if (checkingName) checkingName.textContent = name; paint(checkingParts, { done: 0, total: 0 }); }
+    if (checkingCancel) checkingCancel.disabled = !on;
+  }
+  function showSaving(on) {
+    if (!saving) return;
+    saving.hidden = !on;
+    if (on) paint(savingParts, { done: 0, total: 0 });
+  }
 
   const setLine = (node, text) => { node.textContent = text; node.hidden = !text; };
   function setPreviewing(on) {
@@ -82,7 +118,8 @@ export function initMochiImport(doc, api) {
     preview.hidden = !on; actions.hidden = !on; pickRow.hidden = on;
   }
   function reset() {
-    rows = null; busy = false; file.value = '';
+    rows = null; busy = false; cancelled = false; file.value = '';
+    showChecking('', false); showSaving(false);
     importBtn.disabled = false; cancelBtn.disabled = false;
     setPreviewing(false);
   }
@@ -104,22 +141,29 @@ export function initMochiImport(doc, api) {
 
   pickBtn.addEventListener('click', () => { if (!busy) file.click(); });
   cancelBtn.addEventListener('click', () => { if (!busy) reset(); });
+  if (checkingCancel) checkingCancel.addEventListener('click', () => { cancelled = true; checkingCancel.disabled = true; });
   file.addEventListener('change', async () => {
     const chosen = file.files?.[0];
     if (!chosen || busy) return;
-    busy = true;
+    busy = true; cancelled = false;
     try {
+      // Primero se pinta «Revisando…» y después se lee el archivo: leerlo y armar las filas también tarda con miles de líneas.
+      showChecking(chosen.name, true);
+      if (checking) await nextFrame();
       const parsed = api.parse(decodeCsvBytes(await chosen.arrayBuffer()));
+      if (cancelled) return;
       if (parsed.missing.length) { api.toast(ui`No reconozco este CSV. Faltan las columnas: ${parsed.missing.join(', ')}.`); return; }
       if (!parsed.rows.length) { api.toast(translateText('No encontré llamadas válidas en este archivo.')); return; }
-      const plan = api.plan(parsed.rows);
-      if (!plan) return;
+      const plan = await api.plan(parsed.rows, step => { paint(checkingParts, step); return !cancelled; });
+      if (!plan || cancelled) return;
       rows = parsed.rows;
+      showChecking('', false);
       show(chosen.name, plan);
     } catch {
       api.toast(translateText('No se pudo leer el archivo.'));
     } finally {
-      busy = false; file.value = '';
+      showChecking('', false);
+      busy = false; cancelled = false; file.value = '';
     }
   });
   importBtn.addEventListener('click', async () => {
@@ -127,21 +171,27 @@ export function initMochiImport(doc, api) {
     busy = true; importBtn.disabled = true; cancelBtn.disabled = true;
     const label = importBtn.textContent;
     importBtn.textContent = translateText('Importando…');
+    showSaving(true);
     // Con miles de filas importar tarda un momento: se deja pintar el aviso antes.
-    await new Promise(resolve => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => setTimeout(resolve, 0)) : setTimeout(resolve, 0)));
+    await nextFrame();
     // Si no hay espacio se avisa ANTES de empezar y no se cambia nada (el archivo sigue en la vista previa).
     let enough = true;
     try { if (api.room) enough = (await api.room(rows)) !== false; } catch { enough = true; }
     if (!enough) {
       api.toast(translateText('No hay espacio suficiente para importar. No se cambió nada.'));
-      busy = false; importBtn.textContent = label; importBtn.disabled = false; cancelBtn.disabled = false;
+      busy = false; showSaving(false); importBtn.textContent = label; importBtn.disabled = false; cancelBtn.disabled = false;
       return;
     }
     let result;
-    try { result = api.commit(rows); } catch { result = false; }
+    try {
+      result = await api.commit(rows, step => {
+        const percent = paint(savingParts, step);
+        importBtn.textContent = ui`Importando… ${percent} %`;
+      });
+    } catch { result = false; }
     busy = false;
     if (result === false) {
-      importBtn.textContent = label; importBtn.disabled = false; cancelBtn.disabled = false;
+      showSaving(false); importBtn.textContent = label; importBtn.disabled = false; cancelBtn.disabled = false;
       return;
     }
     reset();

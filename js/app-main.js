@@ -4447,276 +4447,391 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
     }
 
     // options.prepared: filas ya leídas (CSV de Mochi). options.dryRun: devuelve lo que aceptaría sin guardar nada.
+    // options.stepper: devuelve el generador SIN arrancarlo (lo recorre runImportSteps); cada options.sliceMs (30 por defecto)
+    // de trabajo cede con { phase, done, total }. Sin stepper corre completo y síncrono y devuelve lo mismo que siempre.
     function importCalls(rawText, options = {}) {
-      if (!canPersistLocalChanges()) return false;
-      const ta = document.getElementById('callInput');
-      const prepared = options?.prepared;
-      const background = typeof rawText === 'string' && !prepared;
-      let parsed = prepared || parseCalls(background ? rawText : ta.value);
-      const parseDiagnostics = parsed.diagnostics || [];
-      if (!parsed.length) {
-        if (!background && parseDiagnostics.length) renderImportSkippedSummary([], [], [], [], [], [], parseDiagnostics);
-        if (!background) toast(translateText('No se pudo leer la data'));
-        return false;
-      }
+      // Índice de llamadas: importar miles de filas ya no compara cada una contra todas las demás. Cubetas de 1 hora por inicio
+      // (con la duración máxima, para ver traslapes) y mapas por inicio exacto, por minuto y por id. Siempre devuelve en el
+      // orden de inserción, igual que el recorrido completo de antes.
+      const msOf = value => typeof value === 'string' ? Date.parse(value) : new Date(value).getTime();
+      const makeCallIndex = initial => {
+        const HOUR = 3600000, MAX_BUCKETS = 20000;
+        const all = [], buckets = new Map(), exact = new Map(), minutes = new Map(), ids = new Map();
+        let seq = 0, maxSpan = 0;
+        const put = (map, key, entry) => { const list = map.get(key); if (list) list.push(entry); else map.set(key, [entry]); };
+        const live = list => list ? list.filter(entry => !entry.gone) : [];
+        const add = item => {
+          const start = msOf(item.startISO), end = msOf(item.endISO);
+          const entry = { item, seq: seq++, gone: false };
+          all.push(entry);
+          if (Number.isFinite(start) && Number.isFinite(end)) {
+            put(buckets, Math.floor(start / HOUR), entry);
+            if (end - start > maxSpan) maxSpan = end - start;
+          }
+          const exactMs = new Date(item.startISO).getTime();
+          if (Number.isFinite(exactMs)) put(exact, exactMs, entry);
+          if (isReplaceableLiveCall(item)) {
+            const minute = Math.floor(Date.parse(item.startISO) / 60000);
+            if (Number.isFinite(minute)) put(minutes, minute, entry);
+          }
+          const queue = ids.get(item.id);
+          if (queue) queue.list.push(entry); else ids.set(item.id, { list: [entry], head: 0 });
+        };
+        initial.forEach(add);
+        return {
+          add,
+          overlapping(c) {
+            const start = msOf(c.startISO), end = msOf(c.endISO);
+            if (!Number.isFinite(start) || !Number.isFinite(end)) return [];
+            const low = Math.floor((start - maxSpan) / HOUR), high = Math.floor(end / HOUR), found = [];
+            if (high - low > MAX_BUCKETS) {
+              for (const entry of all) if (!entry.gone && callsOverlap(entry.item, c)) found.push(entry);
+            } else {
+              for (let key = low; key <= high; key++) {
+                const list = buckets.get(key);
+                if (list) for (const entry of list) if (!entry.gone && callsOverlap(entry.item, c)) found.push(entry);
+              }
+              if (found.length > 1) found.sort((a, b) => a.seq - b.seq);
+            }
+            return found.map(entry => entry.item);
+          },
+          exactStart(c) {
+            const key = new Date(c.startISO).getTime();
+            if (!Number.isFinite(key)) return [];
+            return live(exact.get(key)).filter(entry => sameImportedCallIdentity(entry.item, c)).map(entry => entry.item);
+          },
+          sameMinute(c) {
+            const minute = Math.floor(Date.parse(c.startISO) / 60000);
+            return Number.isFinite(minute) ? live(minutes.get(minute)).map(entry => entry.item) : [];
+          },
+          removeFirstById(id) {
+            const queue = ids.get(id);
+            if (!queue) return;
+            while (queue.head < queue.list.length) {
+              const entry = queue.list[queue.head++];
+              if (!entry.gone) { entry.gone = true; return; }
+            }
+          },
+        };
+      };
+      // Lista que conserva el orden y quita «el primero con ese id» sin recorrerla.
+      const orderedBag = keyOf => {
+        const slots = [], queues = new Map();
+        return {
+          push(item) {
+            const slot = { item, gone: false }, key = keyOf(item), queue = queues.get(key);
+            slots.push(slot);
+            if (queue) queue.list.push(slot); else queues.set(key, { list: [slot], head: 0 });
+          },
+          removeFirst(key) {
+            const queue = queues.get(key);
+            if (!queue || queue.head >= queue.list.length) return null;
+            const slot = queue.list[queue.head++];
+            slot.gone = true;
+            return slot.item;
+          },
+          toArray: () => slots.filter(slot => !slot.gone).map(slot => slot.item),
+        };
+      };
 
-      const importTs = new Date().toISOString();
-      const beforeImport = { calls, state: JSON.parse(JSON.stringify(state)), settings: JSON.parse(JSON.stringify(settings)) };
-      const importNow = new Date(importTs).getTime();
-      const activeShiftStart = state.shiftStartedAt ? new Date(state.shiftStartedAt) : null;
-      const activeShiftEnd = state.shiftEndedAt ? new Date(state.shiftEndedAt) : new Date(importTs);
-      const activeShiftDayKey = activeShiftStart && Number.isFinite(activeShiftStart.getTime())
-        ? todayCallDateKey(activeShiftStart)
-        : '';
-      if (activeShiftStart && Number.isFinite(activeShiftStart.getTime()) && Number.isFinite(activeShiftEnd.getTime())) {
-        parsed = parsed.map(call => {
-          const startMs = new Date(call.startISO).getTime();
-          if (!Number.isFinite(startMs) || startMs < activeShiftStart.getTime() || startMs > activeShiftEnd.getTime()) return call;
-          if (!activeShiftDayKey || callDateKeyFromValue(call.callDate) === activeShiftDayKey) return call;
-          return { ...call, calendarCallDate: call.callDate, callDate: activeShiftDayKey, shiftDayKey: activeShiftDayKey };
-        });
-      }
-      const exactOfficialCallsFor = (rows, incomingCall) => rows.filter(existingCall =>
-        sameImportedCallIdentity(existingCall, incomingCall)
-        && new Date(existingCall.startISO).getTime() === new Date(incomingCall.startISO).getTime());
-      const existing = new Set(calls.filter(c => !isReplaceableLiveCall(c)).map(callDedupeKey));
-      const skippedDuplicates = [];
-      const futureRows = [];
-      const deduped = parsed
-        .filter(c => {
+      function* run() {
+        if (!canPersistLocalChanges()) return false;
+        const ta = document.getElementById('callInput');
+        const prepared = options?.prepared;
+        const background = typeof rawText === 'string' && !prepared;
+        let parsed = prepared || parseCalls(background ? rawText : ta.value);
+        const parseDiagnostics = parsed.diagnostics || [];
+        if (!parsed.length) {
+          if (!background && parseDiagnostics.length) renderImportSkippedSummary([], [], [], [], [], [], parseDiagnostics);
+          if (!background) toast(translateText('No se pudo leer la data'));
+          return false;
+        }
+
+        // Con stepper se cede el hilo cada sliceMs; y si algo cambió entre pasos (y se va a guardar) no se guarda nada.
+        const stepper = !!options?.stepper, dryRun = !!options?.dryRun, sliceMs = Number.isFinite(options?.sliceMs) ? options.sliceMs : 30;
+        const nowMs = () => typeof performance !== 'undefined' ? performance.now() : Date.now();
+        const signature = () => JSON.stringify([state.activeCall?.startedAt, state.pendingLiveCallBackup?.startedAtISO, state.pendingLiveCallBackup?.endedAtISO, state.shiftStartedAt, state.shiftEndedAt]);
+        const watched = { calls, state, settings, signature: signature() };
+        const changed = () => calls !== watched.calls || state !== watched.state || settings !== watched.settings || signature() !== watched.signature;
+        let sliceStart = nowMs();
+        const total = parsed.length;
+        function* slice(fraction) {
+          yield { phase: 'plan', done: Math.min(total, Math.floor(fraction * total)), total };
+          sliceStart = nowMs();
+          return !dryRun && changed();
+        }
+
+        const importTs = new Date().toISOString();
+        const beforeImport = { calls, state: JSON.parse(JSON.stringify(state)), settings: JSON.parse(JSON.stringify(settings)) };
+        const importNow = new Date(importTs).getTime();
+        const activeShiftStart = state.shiftStartedAt ? new Date(state.shiftStartedAt) : null;
+        const activeShiftEnd = state.shiftEndedAt ? new Date(state.shiftEndedAt) : new Date(importTs);
+        const activeShiftDayKey = activeShiftStart && Number.isFinite(activeShiftStart.getTime())
+          ? todayCallDateKey(activeShiftStart)
+          : '';
+        if (activeShiftStart && Number.isFinite(activeShiftStart.getTime()) && Number.isFinite(activeShiftEnd.getTime())) {
+          parsed = parsed.map(call => {
+            const startMs = new Date(call.startISO).getTime();
+            if (!Number.isFinite(startMs) || startMs < activeShiftStart.getTime() || startMs > activeShiftEnd.getTime()) return call;
+            if (!activeShiftDayKey || callDateKeyFromValue(call.callDate) === activeShiftDayKey) return call;
+            return { ...call, calendarCallDate: call.callDate, callDate: activeShiftDayKey, shiftDayKey: activeShiftDayKey };
+          });
+        }
+        const callIndex = makeCallIndex(calls);
+        const existing = new Set(calls.filter(c => !isReplaceableLiveCall(c)).map(callDedupeKey));
+        const skippedDuplicates = [];
+        const futureRows = [];
+        const kept = [];
+        for (let i = 0; i < parsed.length; i++) {
+          if (stepper && nowMs() - sliceStart >= sliceMs && (yield* slice(.3 * i / parsed.length))) return { stale: true };
+          const c = parsed[i];
           const endsAt = new Date(c.endISO).getTime();
           if (Number.isFinite(endsAt) && endsAt > importNow) {
             futureRows.push(c);
-            return false;
+            continue;
           }
           if (existing.has(callDedupeKey(c))) {
-            const officialIdentity = exactOfficialCallsFor(calls, c);
+            const officialIdentity = callIndex.exactStart(c);
             if (!(officialIdentity.length > 1 && officialIdentity.some(call => Number(call.durationMin) === 0))) {
               skippedDuplicates.push(c);
-              return false;
+              continue;
             }
           }
-          return true;
-        })
-        .sort((a, b) => new Date(a.startISO) - new Date(b.startISO));
+          kept.push({ c, at: new Date(c.startISO).getTime() });
+        }
+        const deduped = kept.sort((a, b) => a.at - b.at).map(item => item.c);
 
-      const overlapCheckSet = [...calls];
-      const accepted = [];
-      const replacedLive = [];
-      const correctedOfficial = [];
-      const replacedIds = new Set();
-      const skippedOverlaps = [];
-      const recordReviews = [];
-      let overlapSkipped = 0;
-      const correctedDuplicateDays = new Set();
+        const acceptedBag = orderedBag(item => item.call.id);
+        const replacedLiveBag = orderedBag(item => item.call.id);
+        const correctedOfficialBag = orderedBag(item => item.call.id);
+        const replacedIds = new Set();
+        const skippedOverlaps = [];
+        const recordReviews = [];
+        let overlapSkipped = 0;
+        const correctedDuplicateDays = new Set();
 
-      const replaceAcceptedCall = (call, previous, kind) => {
-        const stagedIndex = accepted.findIndex(item => item.call.id === previous.id);
-        const staged = stagedIndex >= 0 ? accepted.splice(stagedIndex, 1)[0] : null;
-        const replaces = staged ? staged.replaces : previous;
-        const replacementKind = staged ? staged.replacementKind : kind;
-        replacedIds.add(previous.id);
-        const index = overlapCheckSet.findIndex(item => item.id === previous.id);
-        if (index >= 0) overlapCheckSet.splice(index, 1);
-        overlapCheckSet.push({ ...call, source: 'import' });
-        accepted.push({ call, replaces, replacementKind });
-        for (const list of [replacedLive, correctedOfficial]) {
-          const priorIndex = list.findIndex(item => item.call.id === previous.id);
-          if (priorIndex >= 0) list.splice(priorIndex, 1);
-        }
-        if (replacementKind === 'live') replacedLive.push({ call, provisional: replaces });
-        if (replacementKind === 'import') correctedOfficial.push({ call, previous: replaces });
-      };
+        const replaceAcceptedCall = (call, previous, kind) => {
+          const staged = acceptedBag.removeFirst(previous.id);
+          const replaces = staged ? staged.replaces : previous;
+          const replacementKind = staged ? staged.replacementKind : kind;
+          replacedIds.add(previous.id);
+          callIndex.removeFirstById(previous.id);
+          callIndex.add({ ...call, source: 'import' });
+          acceptedBag.push({ call, replaces, replacementKind });
+          replacedLiveBag.removeFirst(previous.id);
+          correctedOfficialBag.removeFirst(previous.id);
+          if (replacementKind === 'live') replacedLiveBag.push({ call, provisional: replaces });
+          if (replacementKind === 'import') correctedOfficialBag.push({ call, previous: replaces });
+        };
 
-      for (const c of deduped) {
-        const pending = state.pendingLiveCallBackup;
-        const ongoing = state.activeCall ? { startISO: state.activeCall.startedAt, endISO: importTs }
-          : pending ? { startISO: pending.startedAtISO, endISO: pending.endedAtISO } : null;
-        if (ongoing && callsOverlap(ongoing, c)) {
-          overlapSkipped++;
-          skippedOverlaps.push({ ...c, withCustomerId: pending?.candidate?.customerId || translateText('En llamada'),
-            withCallStart: timeLabelFromDate(new Date(ongoing.startISO)) });
-          continue;
-        }
-        const overlaps = overlapCheckSet.filter(existingCall => callsOverlap(existingCall, c));
-        const exactOfficialCalls = exactOfficialCallsFor(overlapCheckSet, c);
-        const unrelatedOverlap = exactOfficialCalls.length && overlaps.find(call => !exactOfficialCalls.includes(call));
-        if (unrelatedOverlap) {
-          overlapSkipped++;
-          skippedOverlaps.push({ ...c, withCustomerId: unrelatedOverlap.customerId, withCallStart: unrelatedOverlap.callStart });
-          continue;
-        }
-        // Earlier zero-minute corrections could leave a second official row beside the original.
-        // Collapse only this corrected identity, and only when no unrelated call blocks it.
-        if (exactOfficialCalls.length > 1 && exactOfficialCalls.some(call => Number(call.durationMin) === 0)
-          && overlaps.every(call => exactOfficialCalls.includes(call))) {
-          const primary = exactOfficialCalls.find(call => Number(call.durationMin) > 0) || exactOfficialCalls[0];
-          exactOfficialCalls.filter(call => call !== primary).forEach(call => {
-            replacedIds.add(call.id);
-            const index = overlapCheckSet.findIndex(item => item.id === call.id);
-            if (index >= 0) overlapCheckSet.splice(index, 1);
-            const dayKey = callDateKeyFromValue(call.callDate);
-            if (dayKey) correctedDuplicateDays.add(dayKey);
-          });
-          replaceAcceptedCall(c, primary, 'import');
-          continue;
-        }
-        // Zero-length calls do not overlap a call at their start, but an exact official identity
-        // still represents a correction of that record.
-        const zeroCorrection = !overlaps.length && overlapCheckSet.find(existingCall =>
-          sameImportedCallIdentity(existingCall, c)
-          && (Number(existingCall.durationMin) === 0 || Number(c.durationMin) === 0)
-          && new Date(existingCall.startISO).getTime() === new Date(c.startISO).getTime());
-        if (zeroCorrection) {
-          replaceAcceptedCall(c, zeroCorrection, 'import');
-          continue;
-        }
-        const zeroLiveMatches = !overlaps.length && Number(c.durationMin) === 0 ? overlapCheckSet.filter(existingCall =>
-          isReplaceableLiveCall(existingCall) && Math.floor(Date.parse(existingCall.startISO) / 60000) === Math.floor(Date.parse(c.startISO) / 60000)) : [];
-        if (zeroLiveMatches.length === 1) {
-          replaceAcceptedCall(c, zeroLiveMatches[0], 'live');
-          continue;
-        }
-        if (zeroLiveMatches.length > 1) {
-          recordReviews.push({ id: `${c.customerId}|${c.startISO}`, call: { ...c, source: 'import' }, candidateIds: zeroLiveMatches.map(call => call.id), receivedAt: importTs });
-          overlapSkipped++;
-          skippedOverlaps.push({ ...c, withCustomerId: zeroLiveMatches[0].customerId, withCallStart: zeroLiveMatches[0].callStart });
-          continue;
-        }
-        if (!overlaps.length) {
-          overlapCheckSet.push({ ...c, source: 'import' });
-          accepted.push({ call: c, replaces: null, replacementKind: null });
-          continue;
-        }
-
-        if (overlaps.length === 1 && isReplaceableLiveCall(overlaps[0])) {
-          const provisional = overlaps[0];
-          replaceAcceptedCall(c, provisional, 'live');
-          continue;
-        }
-
-        if (overlaps.length === 1 && sameImportedCallIdentity(overlaps[0], c)) {
-          const previous = overlaps[0];
-          replaceAcceptedCall(c, previous, 'import');
-          continue;
-        }
-
-        const overlapsWith = overlaps[0];
-        if (overlaps.length > 1 && overlaps.every(isReplaceableLiveCall)) {
-          recordReviews.push({ id: `${c.customerId}|${c.startISO}`, call: { ...c, source: 'import' }, candidateIds: overlaps.map(call => call.id), receivedAt: importTs });
-        }
-        overlapSkipped++;
-        skippedOverlaps.push({ ...c, withCustomerId: overlapsWith.customerId, withCallStart: overlapsWith.callStart });
-      }
-
-      if (options?.dryRun) return { accepted: accepted.map(item => ({ call: item.call, replacementKind: item.replacementKind })), skippedDuplicates, skippedOverlaps, futureRows, diagnostics: parseDiagnostics };
-      if (background && (overlapSkipped > recordReviews.length || futureRows.length)) return false;
-      const resolvedReviewIds = new Set([...accepted.map(item => `${item.call.customerId}|${item.call.startISO}`), ...skippedDuplicates.map(call => `${call.customerId}|${call.startISO}`)]);
-      const reviewsRemoved = (state.callRecordReviews || []).some(review => resolvedReviewIds.has(review.id));
-      if (recordReviews.length || reviewsRemoved) {
-        const previous = (state.callRecordReviews || []).filter(review => !resolvedReviewIds.has(review.id));
-        const incomingIds = new Set(recordReviews.map(review => review.id));
-        const next = [...previous.filter(review => !incomingIds.has(review.id)), ...recordReviews];
-        if (next.length > 100) return false;
-        state.callRecordReviews = next;
-      }
-      if (replacedIds.size) setAppCalls(calls.filter(c => !replacedIds.has(c.id)));
-
-      const importedRows = accepted.map(item => {
-        const preserveOfficialIdentity = item.replacementKind === 'import' && item.replaces;
-        const replacingLive = item.replacementKind === 'live' && item.replaces;
-        const replacingExisting = (preserveOfficialIdentity || replacingLive) ? item.replaces : null;
-        const call = preserveCallRecords({
-          ...item.call,
-          id: preserveOfficialIdentity ? item.replaces.id : item.call.id,
-          // Una corrección oficial conserva el día CONTABLE original igual que el reemplazo de una
-          // live provisional. startISO sigue siendo la identidad real; callDate puede ser el día
-          // anterior en un turno nocturno y no debe volver al día calendario al corregirla después.
-          callDate: replacingExisting ? replacingExisting.callDate : item.call.callDate,
-          calendarCallDate: replacingExisting
-            ? (replacingExisting.calendarCallDate || item.call.calendarCallDate || item.call.callDate)
-            : item.call.calendarCallDate,
-          shiftDayKey: replacingExisting
-            ? (replacingExisting.shiftDayKey || (replacingExisting.callDate !== item.call.callDate ? replacingExisting.callDate : undefined))
-            : item.call.shiftDayKey,
-          // Si la ventana Higher Rate que pagó esta llamada ya se movió/borró, el bono quedó
-          // congelado en la fila. Reimportar una corrección de Propio no puede borrar ese derecho.
-          ...(replacingExisting?.frozenHigherRateBonus
-            ? { frozenHigherRateBonus: { ...replacingExisting.frozenHigherRateBonus } }
-            : {}),
-          ...(replacingExisting?.propioBridge ? { propioBridge: { ...replacingExisting.propioBridge, payEstimated: false, timingEstimated: false } } : {}),
-          importedAt: preserveOfficialIdentity ? (item.replaces.importedAt || importTs) : importTs,
-          source: 'import',
-          ...(replacingExisting ? { officialCorrection: { kind: preserveOfficialIdentity ? 'corrected' : 'reconciled', at: importTs } } : {}),
-        }, replacingExisting, importTs);
-        return { ...item, call };
-      });
-
-      const importedDates = new Set(correctedDuplicateDays);
-      importedRows.forEach(item => {
-        if (item.replacementKind === 'live') {
-          migratePositiveCallIdReferences(item.replaces?.id, item.call.id, item.call.endISO);
-          migrateGameCallReferences(item.replaces?.id, item.call.id);
-        }
-        const dayKey = callDateKeyFromValue(item.call.callDate);
-        if (dayKey) importedDates.add(dayKey);
-
-        if (item.replaces && state.lastCallEndedAt && item.replaces?.endISO) {
-          const tracked = new Date(state.lastCallEndedAt).getTime();
-          const provisionalEnd = new Date(item.replaces.endISO).getTime();
-          if (Number.isFinite(tracked) && Number.isFinite(provisionalEnd) && Math.abs(tracked - provisionalEnd) <= 1000) {
-            state.lastCallEndedAt = item.call.endISO;
+        for (let i = 0; i < deduped.length; i++) {
+          if (stepper && nowMs() - sliceStart >= sliceMs && (yield* slice(.3 + .7 * i / deduped.length))) return { stale: true };
+          const c = deduped[i];
+          const pending = state.pendingLiveCallBackup;
+          const ongoing = state.activeCall ? { startISO: state.activeCall.startedAt, endISO: importTs }
+            : pending ? { startISO: pending.startedAtISO, endISO: pending.endedAtISO } : null;
+          if (ongoing && callsOverlap(ongoing, c)) {
+            overlapSkipped++;
+            skippedOverlaps.push({ ...c, withCustomerId: pending?.candidate?.customerId || translateText('En llamada'),
+              withCallStart: timeLabelFromDate(new Date(ongoing.startISO)) });
+            continue;
           }
+          const overlaps = callIndex.overlapping(c);
+          const exactOfficialCalls = callIndex.exactStart(c);
+          const unrelatedOverlap = exactOfficialCalls.length && overlaps.find(call => !exactOfficialCalls.includes(call));
+          if (unrelatedOverlap) {
+            overlapSkipped++;
+            skippedOverlaps.push({ ...c, withCustomerId: unrelatedOverlap.customerId, withCallStart: unrelatedOverlap.callStart });
+            continue;
+          }
+          // Earlier zero-minute corrections could leave a second official row beside the original.
+          // Collapse only this corrected identity, and only when no unrelated call blocks it.
+          if (exactOfficialCalls.length > 1 && exactOfficialCalls.some(call => Number(call.durationMin) === 0)
+            && overlaps.every(call => exactOfficialCalls.includes(call))) {
+            const primary = exactOfficialCalls.find(call => Number(call.durationMin) > 0) || exactOfficialCalls[0];
+            exactOfficialCalls.filter(call => call !== primary).forEach(call => {
+              replacedIds.add(call.id);
+              callIndex.removeFirstById(call.id);
+              const dayKey = callDateKeyFromValue(call.callDate);
+              if (dayKey) correctedDuplicateDays.add(dayKey);
+            });
+            replaceAcceptedCall(c, primary, 'import');
+            continue;
+          }
+          // Zero-length calls do not overlap a call at their start, but an exact official identity
+          // still represents a correction of that record.
+          const zeroCorrection = !overlaps.length && exactOfficialCalls.find(existingCall =>
+            Number(existingCall.durationMin) === 0 || Number(c.durationMin) === 0);
+          if (zeroCorrection) {
+            replaceAcceptedCall(c, zeroCorrection, 'import');
+            continue;
+          }
+          const zeroLiveMatches = !overlaps.length && Number(c.durationMin) === 0 ? callIndex.sameMinute(c) : [];
+          if (zeroLiveMatches.length === 1) {
+            replaceAcceptedCall(c, zeroLiveMatches[0], 'live');
+            continue;
+          }
+          if (zeroLiveMatches.length > 1) {
+            recordReviews.push({ id: `${c.customerId}|${c.startISO}`, call: { ...c, source: 'import' }, candidateIds: zeroLiveMatches.map(call => call.id), receivedAt: importTs });
+            overlapSkipped++;
+            skippedOverlaps.push({ ...c, withCustomerId: zeroLiveMatches[0].customerId, withCallStart: zeroLiveMatches[0].callStart });
+            continue;
+          }
+          if (!overlaps.length) {
+            callIndex.add({ ...c, source: 'import' });
+            acceptedBag.push({ call: c, replaces: null, replacementKind: null });
+            continue;
+          }
+
+          if (overlaps.length === 1 && isReplaceableLiveCall(overlaps[0])) {
+            const provisional = overlaps[0];
+            replaceAcceptedCall(c, provisional, 'live');
+            continue;
+          }
+
+          if (overlaps.length === 1 && sameImportedCallIdentity(overlaps[0], c)) {
+            const previous = overlaps[0];
+            replaceAcceptedCall(c, previous, 'import');
+            continue;
+          }
+
+          const overlapsWith = overlaps[0];
+          if (overlaps.length > 1 && overlaps.every(isReplaceableLiveCall)) {
+            recordReviews.push({ id: `${c.customerId}|${c.startISO}`, call: { ...c, source: 'import' }, candidateIds: overlaps.map(call => call.id), receivedAt: importTs });
+          }
+          overlapSkipped++;
+          skippedOverlaps.push({ ...c, withCustomerId: overlapsWith.customerId, withCallStart: overlapsWith.callStart });
         }
-      });
+        const accepted = acceptedBag.toArray(), replacedLive = replacedLiveBag.toArray(), correctedOfficial = correctedOfficialBag.toArray();
 
-      if (importedRows.length) setAppCalls([...calls, ...importedRows.map(item => item.call)].sort((a, b) => new Date(a.startISO) - new Date(b.startISO)));
-
-      const importedDateList = [...importedDates].sort((a, b) => callDateToDate(a) - callDateToDate(b));
-      const todayKey = todayCallDateKey();
-      const preferredDay = importedDateList.includes(todayKey)
-        ? todayKey
-        : importedDateList[importedDateList.length - 1] || defaultActiveDayKey();
-      if (importedRows.length && !background) state.activeDayKey = preferredDay;
-
-      const unique = importedRows.map(item => item.call);
-      const lateCount = unique.filter(c => callImportFlag(c)?.cls === 'imported-late').length;
-      const historicCount = unique.filter(c => callImportFlag(c)?.cls === 'imported-historic').length;
-      const importNote = lateCount || historicCount
-        ? [lateCount ? ui`${lateCount} tarde(s)` : '', historicCount ? ui`${historicCount} histórica(s)` : ''].filter(Boolean).join(' · ')
-        : translateText('a tiempo');
-      const overlapNote = overlapSkipped ? ui` · ${overlapSkipped} traslapada(s) omitida(s)` : '';
-      const duplicateNote = skippedDuplicates.length ? ui` · ${skippedDuplicates.length} duplicada(s) omitida(s)` : '';
-      const futureNote = futureRows.length ? ui` · ${futureRows.length} futura(s) omitida(s)` : '';
-      const replacedNote = replacedLive.length ? ui` · ${replacedLive.length} live actualizada(s)` : '';
-      const correctedNote = correctedOfficial.length ? ui` · ${correctedOfficial.length} oficial(es) corregida(s)` : '';
-
-      const importChangedData = unique.length || replacedLive.length || correctedOfficial.length || recordReviews.length || reviewsRemoved;
-      if (importChangedData) {
-        setEvent('import', translateText('Llamadas importadas'), ui`${unique.length} fila(s) · ${importNote}${overlapNote}${duplicateNote}${futureNote}${replacedNote}${correctedNote}`, 'Propio');
-        financeRunAutoFillCascade();
-        if (saveAll() === false) {
-          setAppCalls(beforeImport.calls); setAppState(beforeImport.state); setAppSettings(beforeImport.settings); render(); return false;
+        if (dryRun) return { accepted: accepted.map(item => ({ call: item.call, replacementKind: item.replacementKind })), skippedDuplicates, skippedOverlaps, futureRows, diagnostics: parseDiagnostics };
+        if (background && (overlapSkipped > recordReviews.length || futureRows.length)) return false;
+        if (stepper) {
+          // Último aviso antes de guardar: el guardado de abajo es una sola pieza (no se parte en trozos).
+          yield { phase: 'save', done: total, total };
+          if (changed()) return { stale: true };
         }
-        const todayImportedKey = todayCallDateKey();
-        if (importedDates.has(todayImportedKey) && !state.shiftStartedAt && !state.shiftEndedAt && callsForDay(todayImportedKey).length) autoStartShiftFromCalls(true);
-        // Con miles de filas, el estado se guarda una vez al final y no una vez por llamada.
-        const saveOnce = typeof saveStateOnly === 'function' ? saveStateOnly : null;
-        try {
-          importedRows.filter(item => !item.replacementKind).forEach(item => onReinforcementCallSaved(item.call, 'import', saveOnce ? { save: false } : undefined));
-        } finally { if (saveOnce) saveOnce(); }
-        importedDates.forEach(dayKey => onReinforcementCallsChanged(dayKey));
-        if (!background) playCallSavedSound('callPasted');
-      }
-      if (background) return overlapSkipped === recordReviews.length && !futureRows.length;
-      if (!prepared) ta.value = '';
-      renderImportSkippedSummary(skippedDuplicates, skippedOverlaps, futureRows, replacedLive, correctedOfficial, importedRows.filter(item => !item.replacementKind).map(item => item.call), parseDiagnostics);
+        const resolvedReviewIds = new Set([...accepted.map(item => `${item.call.customerId}|${item.call.startISO}`), ...skippedDuplicates.map(call => `${call.customerId}|${call.startISO}`)]);
+        const reviewsRemoved = (state.callRecordReviews || []).some(review => resolvedReviewIds.has(review.id));
+        if (recordReviews.length || reviewsRemoved) {
+          const previous = (state.callRecordReviews || []).filter(review => !resolvedReviewIds.has(review.id));
+          const incomingIds = new Set(recordReviews.map(review => review.id));
+          const next = [...previous.filter(review => !incomingIds.has(review.id)), ...recordReviews];
+          if (next.length > 100) return false;
+          state.callRecordReviews = next;
+        }
+        if (replacedIds.size) setAppCalls(calls.filter(c => !replacedIds.has(c.id)));
 
-      if (!unique.length && (overlapSkipped || skippedDuplicates.length || futureRows.length)) {
-        toast(ui`Ninguna fila nueva — ${overlapSkipped + skippedDuplicates.length + futureRows.length} omitida(s). Revisa el detalle debajo del cuadro de texto.`);
-      } else {
-        toast(ui`${unique.length} llamada(s) importada(s)${replacedNote}${correctedNote}${overlapNote}${duplicateNote}${futureNote}`);
+        const importedRows = accepted.map(item => {
+          const preserveOfficialIdentity = item.replacementKind === 'import' && item.replaces;
+          const replacingLive = item.replacementKind === 'live' && item.replaces;
+          const replacingExisting = (preserveOfficialIdentity || replacingLive) ? item.replaces : null;
+          const call = preserveCallRecords({
+            ...item.call,
+            id: preserveOfficialIdentity ? item.replaces.id : item.call.id,
+            // Una corrección oficial conserva el día CONTABLE original igual que el reemplazo de una
+            // live provisional. startISO sigue siendo la identidad real; callDate puede ser el día
+            // anterior en un turno nocturno y no debe volver al día calendario al corregirla después.
+            callDate: replacingExisting ? replacingExisting.callDate : item.call.callDate,
+            calendarCallDate: replacingExisting
+              ? (replacingExisting.calendarCallDate || item.call.calendarCallDate || item.call.callDate)
+              : item.call.calendarCallDate,
+            shiftDayKey: replacingExisting
+              ? (replacingExisting.shiftDayKey || (replacingExisting.callDate !== item.call.callDate ? replacingExisting.callDate : undefined))
+              : item.call.shiftDayKey,
+            // Si la ventana Higher Rate que pagó esta llamada ya se movió/borró, el bono quedó
+            // congelado en la fila. Reimportar una corrección de Propio no puede borrar ese derecho.
+            ...(replacingExisting?.frozenHigherRateBonus
+              ? { frozenHigherRateBonus: { ...replacingExisting.frozenHigherRateBonus } }
+              : {}),
+            ...(replacingExisting?.propioBridge ? { propioBridge: { ...replacingExisting.propioBridge, payEstimated: false, timingEstimated: false } } : {}),
+            importedAt: preserveOfficialIdentity ? (item.replaces.importedAt || importTs) : importTs,
+            source: 'import',
+            ...(replacingExisting ? { officialCorrection: { kind: preserveOfficialIdentity ? 'corrected' : 'reconciled', at: importTs } } : {}),
+          }, replacingExisting, importTs);
+          return { ...item, call };
+        });
+
+        const importedDates = new Set(correctedDuplicateDays);
+        importedRows.forEach(item => {
+          if (item.replacementKind === 'live') {
+            migratePositiveCallIdReferences(item.replaces?.id, item.call.id, item.call.endISO);
+            migrateGameCallReferences(item.replaces?.id, item.call.id);
+          }
+          const dayKey = callDateKeyFromValue(item.call.callDate);
+          if (dayKey) importedDates.add(dayKey);
+
+          if (item.replaces && state.lastCallEndedAt && item.replaces?.endISO) {
+            const tracked = new Date(state.lastCallEndedAt).getTime();
+            const provisionalEnd = new Date(item.replaces.endISO).getTime();
+            if (Number.isFinite(tracked) && Number.isFinite(provisionalEnd) && Math.abs(tracked - provisionalEnd) <= 1000) {
+              state.lastCallEndedAt = item.call.endISO;
+            }
+          }
+        });
+
+        if (importedRows.length) {
+          const merged = [...calls, ...importedRows.map(item => item.call)].map(call => ({ call, at: new Date(call.startISO).getTime() }));
+          setAppCalls(merged.sort((a, b) => a.at - b.at).map(item => item.call));
+        }
+
+        const importedDateList = [...importedDates].sort((a, b) => callDateToDate(a) - callDateToDate(b));
+        const todayKey = todayCallDateKey();
+        const preferredDay = importedDateList.includes(todayKey)
+          ? todayKey
+          : importedDateList[importedDateList.length - 1] || defaultActiveDayKey();
+        if (importedRows.length && !background) state.activeDayKey = preferredDay;
+
+        const unique = importedRows.map(item => item.call);
+        const lateCount = unique.filter(c => callImportFlag(c)?.cls === 'imported-late').length;
+        const historicCount = unique.filter(c => callImportFlag(c)?.cls === 'imported-historic').length;
+        const importNote = lateCount || historicCount
+          ? [lateCount ? ui`${lateCount} tarde(s)` : '', historicCount ? ui`${historicCount} histórica(s)` : ''].filter(Boolean).join(' · ')
+          : translateText('a tiempo');
+        const overlapNote = overlapSkipped ? ui` · ${overlapSkipped} traslapada(s) omitida(s)` : '';
+        const duplicateNote = skippedDuplicates.length ? ui` · ${skippedDuplicates.length} duplicada(s) omitida(s)` : '';
+        const futureNote = futureRows.length ? ui` · ${futureRows.length} futura(s) omitida(s)` : '';
+        const replacedNote = replacedLive.length ? ui` · ${replacedLive.length} live actualizada(s)` : '';
+        const correctedNote = correctedOfficial.length ? ui` · ${correctedOfficial.length} oficial(es) corregida(s)` : '';
+
+        const importChangedData = unique.length || replacedLive.length || correctedOfficial.length || recordReviews.length || reviewsRemoved;
+        if (importChangedData) {
+          setEvent('import', translateText('Llamadas importadas'), ui`${unique.length} fila(s) · ${importNote}${overlapNote}${duplicateNote}${futureNote}${replacedNote}${correctedNote}`, 'Propio');
+          financeRunAutoFillCascade();
+          if (saveAll() === false) {
+            setAppCalls(beforeImport.calls); setAppState(beforeImport.state); setAppSettings(beforeImport.settings); render(); return false;
+          }
+          const todayImportedKey = todayCallDateKey();
+          if (importedDates.has(todayImportedKey) && !state.shiftStartedAt && !state.shiftEndedAt && callsForDay(todayImportedKey).length) autoStartShiftFromCalls(true);
+          // Con miles de filas, el estado se guarda una vez al final y no una vez por llamada.
+          const saveOnce = typeof saveStateOnly === 'function' ? saveStateOnly : null;
+          // El recálculo por día lee las llamadas del día miles de veces: con el índice por día de Reportes (una sola lectura
+          // síncrona) cada día deja de recorrer todas las llamadas guardadas. Mismos resultados, solo cambia cómo se buscan.
+          const withDayIndex = typeof withReportCallReadIndex === 'function' ? withReportCallReadIndex : work => work();
+          withDayIndex(() => {
+            try {
+              importedRows.filter(item => !item.replacementKind).forEach(item => onReinforcementCallSaved(item.call, 'import', saveOnce ? { save: false } : undefined));
+            } finally { if (saveOnce) saveOnce(); }
+            importedDates.forEach(dayKey => onReinforcementCallsChanged(dayKey));
+          });
+          if (!background) playCallSavedSound('callPasted');
+        }
+        if (background) return overlapSkipped === recordReviews.length && !futureRows.length;
+        if (!prepared) ta.value = '';
+        renderImportSkippedSummary(skippedDuplicates, skippedOverlaps, futureRows, replacedLive, correctedOfficial, importedRows.filter(item => !item.replacementKind).map(item => item.call), parseDiagnostics);
+
+        if (!unique.length && (overlapSkipped || skippedDuplicates.length || futureRows.length)) {
+          toast(ui`Ninguna fila nueva — ${overlapSkipped + skippedDuplicates.length + futureRows.length} omitida(s). Revisa el detalle debajo del cuadro de texto.`);
+        } else {
+          toast(ui`${unique.length} llamada(s) importada(s)${replacedNote}${correctedNote}${overlapNote}${duplicateNote}${futureNote}`);
+        }
       }
+
+      const steps = run();
+      if (options?.stepper) return steps;
+      let step = steps.next();
+      while (!step.done) step = steps.next();
+      return step.value;
     }
 
 
@@ -4727,6 +4842,24 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       const ta = document.getElementById('callInput');
       if (ta) ta.value = '';
       toast(translateText('Cuadro de texto limpiado'));
+    }
+
+    // Recorre importCalls por pasos cediendo el hilo (setTimeout 0) para que la página no se congele y pueda pintar el avance.
+    // onProgress(paso) recibe { phase, done, total }; si devuelve false se detiene y devuelve null (solo vale en el simulacro:
+    // guardar no se cancela). Si algo cambió mientras se calculaba, importCalls no guarda nada ({ stale: true }) y se recalcula.
+    async function runImportSteps(options, onProgress) {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const steps = importCalls('', { ...options, stepper: true });
+        let step = steps.next();
+        while (!step.done) {
+          if (onProgress && onProgress(step.value) === false && options?.dryRun) { steps.return(); return null; }
+          await new Promise(resolve => setTimeout(resolve, 0));
+          step = steps.next();
+        }
+        if (!step.value?.stale) return step.value;
+      }
+      toast(translateText('Cambió algo mientras se importaba y no se guardó nada. Inténtalo otra vez.'));
+      return false;
     }
 
     function exportJSON() {
@@ -7659,8 +7792,8 @@ export function render() {
     initCallsFetch(document, globalThis.chrome, globalThis.location);
     const mochiImport = initMochiImport(document, {
       parse: text => parseMochiCsv(text, { toDateFromInputs, callDedupeKey, makeLocalId, maxDurationMin: MAX_CALL_DURATION_MIN }),
-      plan: rows => importCalls('', { prepared: rows, dryRun: true }),
-      commit: rows => importCalls('', { prepared: rows }),
+      plan: (rows, onProgress) => runImportSteps({ prepared: rows, dryRun: true }, onProgress),
+      commit: (rows, onProgress) => runImportSteps({ prepared: rows }, onProgress),
       room: rows => hasRoomForCalls(rows, { callsInLocalStorage: !callsInIndexedDb() }),
       money: amount => `${money(amount)}${convertedAmountText(amount) ? ` (${convertedAmountText(amount)})` : ''}`,
       toast,

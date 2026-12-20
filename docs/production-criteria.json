@@ -2150,6 +2150,18 @@
             "el filtro Estado separa las llamadas de Mochi de las oficiales de Propio y la lista sigue diciendo «Importado de Mochi»",
             "la nota de pie del detalle dice «Mochi no expone…» en las de Mochi y «Propio no expone…» en las de Propio"
           ]
+        },
+        {
+          "file": "tests/importar-csv-rapido.test.mjs",
+          "namedCases": [
+            "importar CSV rápido: da lo mismo que importCalls de 4.1.6 en 300 casos al azar (simulacro y guardado)",
+            "importar CSV rápido: casos de borde (duración 0, filas live reemplazables, repetidas) dan lo mismo que 4.1.6",
+            "importar CSV rápido: por pasos cede el hilo, el avance sube y termina igual que de corrido",
+            "importar CSV rápido: si cambia algo entre pasos no guarda nada y devuelve stale",
+            "importar CSV rápido: ya no es cuadrático (pocas comparaciones de traslape por fila)",
+            "importar CSV rápido: 20,000 sobre 20,000 en segundos y con los traslapes omitidos",
+            "importar CSV rápido: la pantalla muestra avance al revisar y guardar, cancela al revisar y funciona sin la barra"
+          ]
         }
       ]
     },

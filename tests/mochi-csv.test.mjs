@@ -189,7 +189,7 @@ test('el HTML trae todos los ids que usa la pantalla de Mochi y el cuadro de peg
   const ui = fs.readFileSync(new URL('../js/mochi-import.js', import.meta.url), 'utf8');
   const main = fs.readFileSync(new URL('../js/app-main.js', import.meta.url), 'utf8');
   const ids = [...ui.matchAll(/el\('([A-Za-z]+)'\)/g)].map(m => m[1]);
-  assert.equal(ids.length, 14);
+  assert.equal(ids.length, 26);
   for (const id of ids) assert.equal(html.split(`id="${id}"`).length - 1, 1, id);
   assert.equal(html.split('id="callsPasteNote"').length - 1, 1);
   const block = css.slice(css.indexOf('/* mochi csv */'), css.indexOf('/* fin mochi csv */'));
