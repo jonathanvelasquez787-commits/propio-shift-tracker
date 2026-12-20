@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { parse } from 'acorn';
 import { configureReportsContext, renderReportsMonthlyChart } from '../js/reports.js';
+import { chartSink } from './helpers/chart-sink.mjs';
 
 // Cuenta cuántas veces se CALCULA un día pasado del gráfico de meses de Reportes (no mide milisegundos,
 // no depende del reloj de la máquina): el segundo paso por Reportes debe reutilizar los días pasados.
@@ -138,7 +139,7 @@ test('el gráfico de meses da EXACTAMENTE lo mismo con y sin caché, y la segund
   t.after(() => { if (previous === undefined) delete globalThis.document; else globalThis.document = previous; });
   const disclosure = { open: true };
   const svg = { innerHTML: '', attributes: {}, getBoundingClientRect() { return { width: 600 }; }, setAttribute(k, v) { this.attributes[k] = v; } };
-  const elements = { rptMonthlyDetails: disclosure, rptMonthlyChartSvg: svg, rptMonthlyRangeLabel: {}, rptMonthlyNextBtn: {}, rptMonthlyPrevBtn: {} };
+  const elements = { ...chartSink(svg), rptMonthlyDetails: disclosure, rptMonthlyChartSvg: svg, rptMonthlyRangeLabel: {}, rptMonthlyNextBtn: {}, rptMonthlyPrevBtn: {} };
   globalThis.document = { getElementById: id => elements[id] || null };
   const h = harness();
   let reads = 0;

@@ -15,20 +15,21 @@ const panel = k => {
   return pagina.slice(a, b);
 };
 
-test('reportes pestanas: hay 4 pestañas Hoy, Ciclo, Semana y Detalle con sus paneles', () => {
-  for (const k of ['hoy', 'ciclo', 'semana', 'detalle']) {
+test('reportes pestanas: hay 5 pestañas Hoy, Ciclo, Semana, Meses y Detalle con sus paneles', () => {
+  for (const k of ['hoy', 'ciclo', 'semana', 'meses', 'detalle']) {
     assert.match(pagina, new RegExp(`data-rpt-tab-btn="${k}"`));
     assert.match(pagina, new RegExp(`data-rpt-tab="${k}"`));
   }
   assert.match(pagina, /id="rptTabs"[^>]*role="tablist"/);
-  assert.equal((pagina.match(/role="tab"/g) || []).length, 4);
+  assert.equal((pagina.match(/role="tab"/g) || []).length, 5);
 });
 
 test('reportes pestanas: cada sección vive en su panel y no se perdió ningún id', () => {
   const dentro = {
     Hoy: ['rptGoalsGrid', 'rptGoalsStatus', 'rptGoalsComparison', 'rptChartSvg', 'rptSecChart'],
     Ciclo: ['rptCycleGrid', 'earningsDetailsSection', 'earningsBreakdownTable'],
-    Semana: ['weekSummaryAccordion', 'weekSummaryWrap', 'weekPrevBtn', 'rptMonthlyDetails', 'rptMonthlyChartSvg'],
+    Semana: ['weekSummaryAccordion', 'weekSummaryWrap', 'weekPrevBtn'],
+    Meses: ['rptMonthlyDetails', 'rptMonthlyChartSvg', 'rptMonthlyTotal', 'rptMonthlyAvg', 'rptMonthlyRows', 'rptMonthlyPrevBtn', 'rptMonthlyTodayBtn', 'rptMonthlyNextBtn'],
     Detalle: ['rptAdherenceHistory', 'workDayReviewDetails', 'rptHoursDetails', 'rptHourBars', 'rptQualityDetails', 'rptTriGrid', 'rptTrendRow', 'dayStatsGrid', 'statsAccordion'],
   };
   for (const [k, ids] of Object.entries(dentro)) {
@@ -42,7 +43,7 @@ test('reportes pestanas: cada sección vive en su panel y no se perdió ningún 
 
 test('reportes pestanas: solo Hoy se ve al inicio y la pestaña elegida se recuerda', () => {
   assert.doesNotMatch(panel('Hoy').slice(0, 200), /hidden/);
-  for (const k of ['Ciclo', 'Semana', 'Detalle']) assert.match(panel(k).slice(0, 220), /role="tabpanel"[^>]*hidden/);
+  for (const k of ['Ciclo', 'Semana', 'Meses', 'Detalle']) assert.match(panel(k).slice(0, 220), /role="tabpanel"[^>]*hidden/);
   assert.match(js, /settings\.reportsTab/);
   assert.match(js, /saveSettingsOnly\(\)/);
   assert.match(readFileSync(new URL('../js/app-main.js', import.meta.url), 'utf8'), /reportsTab: 'hoy'/);

@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import { parse } from 'acorn';
 import { configureReportsContext, renderReportsMonthlyChart, warmReportsMonthlyChart } from '../js/reports.js';
 import { appMainSource } from './helpers/app-main-source.mjs';
+import { chartSink } from './helpers/chart-sink.mjs';
 
 // El calentamiento en segundo plano llena la caché de días pasados del gráfico de meses de Reportes justo después
 // de abrir la app, para que la primera visita no los calcule en el clic. Estas pruebas CUENTAN días y trozos con un
@@ -59,7 +60,7 @@ function chartEnvironment(t, h, { open = true } = {}) {
   t.after(() => { if (previous === undefined) delete globalThis.document; else globalThis.document = previous; });
   const disclosure = { open };
   const svg = { innerHTML: '', attributes: {}, getBoundingClientRect() { return { width: 600 }; }, setAttribute(k, v) { this.attributes[k] = v; } };
-  const elements = { rptMonthlyDetails: disclosure, rptMonthlyChartSvg: svg, rptMonthlyRangeLabel: {}, rptMonthlyNextBtn: {}, rptMonthlyPrevBtn: {} };
+  const elements = { ...chartSink(svg), rptMonthlyDetails: disclosure, rptMonthlyChartSvg: svg, rptMonthlyRangeLabel: {}, rptMonthlyNextBtn: {}, rptMonthlyPrevBtn: {} };
   globalThis.document = { getElementById: id => elements[id] || null };
   const env = { clock: 0, readKeys: [], disclosure, svg, payBonus: 0 };
   const startKey = dayKey(daysFromToday(-70));

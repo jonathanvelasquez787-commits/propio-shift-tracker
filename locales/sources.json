@@ -743,6 +743,12 @@
       "js/automation-ui.js"
     ]
   },
+  "s_0d33a1d8": {
+    "source": "Meses",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_0d4512ac": {
     "source": "Gastos",
     "files": [
@@ -6578,6 +6584,7 @@
     "source": "{{v3}}{{v4}}",
     "files": [
       "js/finance.js",
+      "js/reports.js",
       "js/shift-work-review.js"
     ]
   },
@@ -9663,12 +9670,6 @@
     "source": "Sesión de Propio reconocida",
     "files": [
       "js/automation-ui.js"
-    ]
-  },
-  "s_9eb9568a": {
-    "source": "{{v5}}\n      {{v6}}",
-    "files": [
-      "js/reports.js"
     ]
   },
   "s_9ed8166b": {

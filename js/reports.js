@@ -176,40 +176,41 @@ export function renderReportsMonthlyChart() {
       prevBtn.disabled = false;
     }
   }
+  const totalEl = document.getElementById('rptMonthlyTotal');
+  const avgEl = document.getElementById('rptMonthlyAvg');
+  const rowsEl = document.getElementById('rptMonthlyRows');
   if (!series.length) {
     svg.innerHTML = '';
+    if (totalEl) totalEl.textContent = '—';
+    if (avgEl) avgEl.textContent = '—';
+    if (rowsEl) rowsEl.innerHTML = '';
     return;
   }
 
   // ViewBox = ancho real en px (sin estirar) para que el texto no se deforme; 600 si el SVG está
   // oculto.
   const w = Math.max(280, Math.round(svg.getBoundingClientRect().width) || 600);
-  const h = 170;
+  const h = 112;
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
   svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
 
-  const padTop = 34, padBottom = 24, padSide = 8;
+  const padTop = 10, padBottom = 20, padSide = 4;
   const n = series.length;
   const slotW = (w - padSide * 2) / n;
-  const barWidth = Math.max(4, Math.min(72, slotW * 0.6));
+  const barWidth = Math.max(4, Math.min(8, slotW * 0.3));
   const maxEarnings = Math.max(1, ...series.map(m => m.earnings));
   const plotH = h - padTop - padBottom;
   const centerX = (i) => padSide + i * slotW + slotW / 2;
+  const baseY = h - padBottom;
 
+  // Barras finas, sin montos ni porcentajes encima (los montos van en las filas de abajo).
   const barsHtml = series.map((m, i) => {
     const cx = centerX(i);
-    const x = cx - barWidth / 2;
-    const barH = maxEarnings > 0 ? (m.earnings / maxEarnings) * plotH : 0;
-    const y = h - padBottom - barH;
+    const barH = (m.earnings / maxEarnings) * plotH;
     const opacity = m.isFutureMonth ? 0 : (m.isCurrentMonth ? 1 : .75);
-    const amountLabel = m.earnings > 0 ? money(m.earnings) : '';
-    const convertedLabel = m.earnings > 0 ? convertedAmountText(m.earnings) : '';
-    const amountY = convertedLabel ? y - 15 : y - 5;
     return ui`
-      <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barWidth.toFixed(1)}" height="${barH.toFixed(1)}" rx="4" fill="var(--rpt-blue)" opacity="${opacity}"/>
-      ${amountLabel ? ui`<text x="${cx.toFixed(1)}" y="${amountY.toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">${escapeHtml(amountLabel)}</text>` : ''}
-      ${convertedLabel ? ui`<text x="${cx.toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="600" fill="var(--muted)">${escapeHtml(convertedLabel)}</text>` : ''}
-      <text x="${cx.toFixed(1)}" y="${h - 7}" text-anchor="middle" font-size="10" fill="var(--muted)">${escapeHtml(m.shortLabel)}</text>
+      <rect x="${(cx - barWidth / 2).toFixed(1)}" y="${(baseY - barH).toFixed(1)}" width="${barWidth.toFixed(1)}" height="${barH.toFixed(1)}" rx="2" fill="var(--rpt-blue)" opacity="${opacity}"/>
+      <text x="${cx.toFixed(1)}" y="${h - 5}" text-anchor="middle" font-size="10" fill="var(--muted)">${escapeHtml(m.shortLabel)}</text>
     `;
   }).join('');
 
@@ -230,21 +231,28 @@ export function renderReportsMonthlyChart() {
 
   const lineHtml = segments
     .filter(seg => seg.length > 1)
-    .map(seg => ui`<polyline points="${seg.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" fill="none" stroke="var(--rpt-purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4"/>`)
+    .map(seg => ui`<polyline points="${seg.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" fill="none" stroke="var(--rpt-purple)" stroke-opacity=".7" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>`)
     .join('');
+  const dotsHtml = points.filter(Boolean).map(p => ui`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.5" fill="var(--rpt-purple)"/>`).join('');
+  const baseHtml = `<line x1="0" y1="${baseY}" x2="${w}" y2="${baseY}" stroke="var(--line)" stroke-width="1"/>`;
 
-  // La píldora oscura detrás del % mantiene legible el texto cuando cae sobre una barra.
-  const dotsHtml = points.filter(Boolean).map(p => {
-    const label = `${p.pct}%`;
-    const chipWidth = label.length * 6.2 + 8;
-    return ui`
-      <rect x="${(p.x - chipWidth / 2).toFixed(1)}" y="${(p.y - 19).toFixed(1)}" width="${chipWidth.toFixed(1)}" height="13" rx="6" fill="rgba(7, 16, 31, .55)"/>
-      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="var(--rpt-purple)"/>
-      <text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--rpt-purple)">${escapeHtml(label)}</text>
-    `;
-  }).join('');
+  svg.innerHTML = `${baseHtml}${barsHtml}${lineHtml}${dotsHtml}`;
 
-  svg.innerHTML = `${barsHtml}${lineHtml}${dotsHtml}`;
+  // Cifras de arriba: ganancias del rango y adherencia promedio de los meses con dato.
+  const shown = series.filter(m => !m.isFutureMonth);
+  const total = shown.reduce((sum, m) => sum + m.earnings, 0);
+  const pcts = shown.map(m => m.adherencePct).filter(v => v !== null);
+  if (totalEl) totalEl.textContent = money(total);
+  if (avgEl) avgEl.textContent = pcts.length ? `${Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length)}%` : '—';
+
+  // Una fila por mes: barra fina, monto, su equivalente en moneda local y adherencia.
+  if (rowsEl) {
+    rowsEl.innerHTML = shown.map(m => {
+      const share = Math.max(0, Math.min(100, (m.earnings / maxEarnings) * 100));
+      const conv = m.earnings > 0 ? convertedAmountText(m.earnings) : '';
+      return ui`<div class="mm-row${m.isCurrentMonth ? ' is-current' : ''}"><span>${escapeHtml(m.shortLabel)}</span><i class="mm-bar"><b style="width:${share.toFixed(1)}%"></b></i><span class="amt">${escapeHtml(money(m.earnings))}${conv ? ui`<em>${escapeHtml(conv)}</em>` : ''}</span><span class="pct">${m.adherencePct === null ? '—' : `${m.adherencePct}%`}</span></div>`;
+    }).join('');
+  }
 }
 
 function reportsKpiData(dayKey = getActiveDayKey()) {
@@ -490,9 +498,9 @@ function statChipHtml(label, valueText, tone = 'flat') {
   return ui`<div class="rpt-trend-chip"><span class="${tone}">●</span> ${escapeHtml(label)} ${escapeHtml(valueText)}</div>`;
 }
 
-// Pestañas de Reportes: Hoy | Ciclo | Semana | Detalle. Solo muestran u ocultan paneles que ya existen
+// Pestañas de Reportes: Hoy | Ciclo | Semana | Meses | Detalle. Solo muestran u ocultan paneles que ya existen
 // (los ids de adentro no cambian); la pestaña elegida se recuerda en settings.reportsTab.
-export const REPORTS_TABS = ['hoy', 'ciclo', 'semana', 'detalle'];
+export const REPORTS_TABS = ['hoy', 'ciclo', 'semana', 'meses', 'detalle'];
 
 export function reportsActiveTab() {
   return REPORTS_TABS.includes(settings.reportsTab) ? settings.reportsTab : 'hoy';
@@ -518,6 +526,7 @@ export function setReportsTab(tab, { focus = false } = {}) {
     saveSettingsOnly({ pastDays: false });
   }
   applyReportsTab();
+  if (tab === 'meses') renderReportsMonthlyChart();
   if (focus) document.querySelector(`#rptTabs [data-rpt-tab-btn="${tab}"]`)?.focus();
 }
 
