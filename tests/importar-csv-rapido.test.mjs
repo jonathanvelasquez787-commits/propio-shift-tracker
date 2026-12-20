@@ -358,7 +358,32 @@ test('vista previa del CSV: el simulacro cede el hilo cada 100 ms (no cada 30), 
   assert.equal(JSON.stringify(real.result), JSON.stringify(old30.result), 'el mismo plan que a 30 ms');
   assert.equal(real.result.accepted.length + real.result.skippedOverlaps.length, 1500);
   const screenCommit = source.match(/commit: async \(rows, onProgress\) => \{[^]*?\n      \},\n/)[0];
-  assert.doesNotMatch(screenCommit, /sliceMs/, 'guardar no cambia: sigue con su ritmo de siempre');
+  assert.doesNotMatch(screenCommit, /sliceMs/, 'guardar usa el ritmo por defecto, no uno propio');
+});
+
+test('guardar el CSV: el plan cede el hilo cada 100 ms por defecto (no cada 30) y la fase de días sigue en 500 ms', t => {
+  const x = harness(t);
+  const rows = rowsFrom(x, Array.from({ length: 1500 }, (_, i) => mochiLine(1 + (i % 6), 400 + Math.floor(i / 6), 1)));
+  const innerKey = x.h.callDedupeKey;
+  const run = options => {
+    resetTo(x, []);
+    let now = at(1, '19:00').getTime();
+    x.advance(new Date(now));
+    x.h.callDedupeKey = row => { now += 1; x.advance(new Date(now)); return innerKey(row); };
+    const phases = [];
+    const steps = x.h.importCalls('', { prepared: rows, stepper: true, ...options });
+    let step = steps.next();
+    while (!step.done) { phases.push(step.value.phase); step = steps.next(); }
+    x.h.callDedupeKey = innerKey;
+    return { plan: phases.filter(phase => phase === 'plan').length, result: JSON.stringify(step.value), calls: calls.length };
+  };
+  const at30 = run({ sliceMs: 30 }), byDefault = run({}), at100 = run({ sliceMs: 100 });
+  assert.ok(at30.plan >= 40, `a 30 ms cede ${at30.plan} veces`);
+  assert.ok(byDefault.plan <= at30.plan / 2, `por defecto cede ${byDefault.plan} veces contra ${at30.plan} a 30 ms`);
+  assert.equal(byDefault.plan, at100.plan, 'el ritmo por defecto es el de sliceMs 100');
+  assert.equal(byDefault.result, at30.result, 'guarda lo mismo que a 30 ms');
+  assert.equal(byDefault.calls, at30.calls);
+  assert.match(source, /const budgetMs = Number\.isFinite\(options\?\.sliceMs\) \? options\.sliceMs : 500;/, 'los días siguen con su trozo de 500 ms');
 });
 
 test('barra al guardar: lectura hasta 40 %, aviso 45 %, días de 45 a 99 % y nunca baja', () => {

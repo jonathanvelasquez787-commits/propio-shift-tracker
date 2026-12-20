@@ -4449,7 +4449,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
     }
 
     // options.prepared: filas ya leídas (CSV de Mochi). options.dryRun: devuelve lo que aceptaría sin guardar nada.
-    // options.stepper: devuelve el generador SIN arrancarlo (lo recorre runImportSteps); cada options.sliceMs (30 por defecto)
+    // options.stepper: devuelve el generador SIN arrancarlo (lo recorre runImportSteps); cada options.sliceMs (100 por defecto)
     // de trabajo cede con { phase, done, total }; el recálculo por días ('days') cede cada 500 ms por defecto. Sin stepper corre
     // completo y síncrono y devuelve lo mismo que siempre.
     function importCalls(rawText, options = {}) {
@@ -4551,7 +4551,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
         }
 
         // Con stepper se cede el hilo cada sliceMs; y si algo cambió entre pasos (y se va a guardar) no se guarda nada.
-        const stepper = !!options?.stepper, dryRun = !!options?.dryRun, sliceMs = Number.isFinite(options?.sliceMs) ? options.sliceMs : 30;
+        const stepper = !!options?.stepper, dryRun = !!options?.dryRun, sliceMs = Number.isFinite(options?.sliceMs) ? options.sliceMs : 100;
         const nowMs = () => typeof performance !== 'undefined' ? performance.now() : Date.now();
         const signature = () => JSON.stringify([state.activeCall?.startedAt, state.pendingLiveCallBackup?.startedAtISO, state.pendingLiveCallBackup?.endedAtISO, state.shiftStartedAt, state.shiftEndedAt]);
         const watched = { calls, state, settings, signature: signature() };

@@ -2193,7 +2193,8 @@
             "importar CSV rápido: ya no es cuadrático (pocas comparaciones de traslape por fila)",
             "importar CSV rápido: 20,000 sobre 20,000 en segundos y con los traslapes omitidos",
             "importar CSV rápido: la pantalla muestra avance al revisar y guardar, cancela al revisar y funciona sin la barra",
-            "vista previa del CSV: el simulacro cede el hilo cada 100 ms (no cada 30), solo hace el plan y da el mismo resultado"
+            "vista previa del CSV: el simulacro cede el hilo cada 100 ms (no cada 30), solo hace el plan y da el mismo resultado",
+            "guardar el CSV: el plan cede el hilo cada 100 ms por defecto (no cada 30) y la fase de días sigue en 500 ms"
           ]
         }
       ]
