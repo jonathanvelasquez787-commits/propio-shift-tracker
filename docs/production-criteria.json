@@ -110,6 +110,8 @@
           "namedCases": [
             "call review distinguishes estimates, official corrections, user corrections and unverified legacy sources",
             "the real parser explains bad dates, duration, payment, flags and unreadable rows",
+            "import outcome builds its row list only when it is opened and keeps adding rows as the list is scrolled, without dropping any",
+            "import outcome does not keep filling a list that a newer result replaced",
             "pending queue deadlines use the oldest signal and stop at the existing 24-hour limit",
             "opening the tracker reuses an existing tab rather than adding another writer"
           ]
