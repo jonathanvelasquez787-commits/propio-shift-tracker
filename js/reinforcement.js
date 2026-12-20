@@ -98,7 +98,7 @@ function ensureGameSettings() {
 function saveGamePreference(key, value) {
   const owner = settings, game = ensureGameSettings(), previous = game[key];
   game[key] = value;
-  if (saveSettingsOnly() !== false) return true;
+  if (saveSettingsOnly({ pastDays: false }) !== false) return true;
   if (settings === owner && settings.game === game) game[key] = previous;
   return false;
 }

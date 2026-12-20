@@ -19,7 +19,7 @@ test('barra de acciones: el lado elegido se guarda en los ajustes', () => {
   assert.match(main, /heroActionsSwapped: false,/, 'por defecto no está cambiada');
   assert.match(main, /if \(typeof settings\.heroActionsSwapped !== 'boolean'\) settings\.heroActionsSwapped = false;/, 'se normaliza al cargar');
   assert.match(main, /settings\.heroActionsSwapped = !previous;/, 'cada toque la cambia');
-  assert.match(main, /if \(saveSettingsOnly\(\) === false\) \{\s*settings\.heroActionsSwapped = previous;/, 'si no se puede guardar, vuelve atrás');
+  assert.match(main, /if \(saveSettingsOnly\(\{ pastDays: false \}\) === false\) \{\s*settings\.heroActionsSwapped = previous;/, 'si no se puede guardar, vuelve atrás');
 });
 
 test('barra de acciones: cambiada, las llamadas van a la izquierda y el turno a la derecha', () => {

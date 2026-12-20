@@ -351,7 +351,16 @@
             "el aviso de break sigue sin avisar un bloque ya tomado y pasa al siguiente de la ventana",
             "terminar una llamada dibuja la pantalla una sola vez, no antes y después de guardarla",
             "si guardar la llamada falla a medias, la pantalla igual se dibuja sin la llamada abierta y el error sigue",
-            "si el estado no se puede guardar al terminar la llamada, se restaura y se dibuja una vez"
+            "si el estado no se puede guardar al terminar la llamada, se restaura y se dibuja una vez",
+            "mover el volumen, abrir un acordeón, fijar la barra lateral y cambiar el tema no recalculan días pasados"
+          ]
+        },
+        {
+          "file": "tests/ajustes-sin-recalcular.test.mjs",
+          "namedCases": [
+            "cada llamador de saveSettingsOnly está clasificado y los de apariencia, avisos y sonidos guardan sin recalcular días pasados",
+            "los llamadores que tocan horario, margen de adherencia, freelancer o ciclo de pago siguen recalculando",
+            "ningún ajuste que guarda sin recalcular escribe una clave que entra al cálculo de días pasados"
           ]
         },
         {

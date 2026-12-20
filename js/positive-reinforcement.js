@@ -208,7 +208,7 @@ export function saveInactivityMessage() {
   const previous = { inactivityMessage: owner.reinforcement.inactivityMessage, inactivityMinutes: owner.reinforcement.inactivityMinutes, inactivityRepeat: owner.reinforcement.inactivityRepeat };
   const message = normalizeInactivityMessage(input.value);
   Object.assign(owner.reinforcement, { inactivityMessage: message, inactivityMinutes: minutes, inactivityRepeat: repeatInput ? repeatInput.checked === true : owner.reinforcement.inactivityRepeat });
-  const saved = saveSettingsOnly() !== false;
+  const saved = saveSettingsOnly({ pastDays: false }) !== false;
   if (settings !== owner) {
     inactivityMessageDraftOwner = null;
     renderPositiveReinforcement();
@@ -503,7 +503,7 @@ export function initPositiveReinforcement() {
   document.getElementById('positiveInactivityEnabledInput')?.addEventListener('change', (event) => {
     const previous = settings.reinforcement.inactivityEnabled !== false;
     settings.reinforcement.inactivityEnabled = !!event.target.checked;
-    if (saveSettingsOnly() === false) {
+    if (saveSettingsOnly({ pastDays: false }) === false) {
       settings.reinforcement.inactivityEnabled = previous;
       event.target.checked = previous;
     }
@@ -512,7 +512,7 @@ export function initPositiveReinforcement() {
   document.getElementById('positiveReinforcementEnabledInput')?.addEventListener('change', (event) => {
     const previous = settings.reinforcement.enabled;
     settings.reinforcement.enabled = !!event.target.checked;
-    if (saveSettingsOnly() === false) {
+    if (saveSettingsOnly({ pastDays: false }) === false) {
       settings.reinforcement.enabled = previous;
       event.target.checked = previous;
       return;
@@ -522,7 +522,7 @@ export function initPositiveReinforcement() {
   document.getElementById('positiveAskAfterCallInput')?.addEventListener('change', (event) => {
     const previous = settings.reinforcement.askAfterCall;
     settings.reinforcement.askAfterCall = !!event.target.checked;
-    if (saveSettingsOnly() === false) {
+    if (saveSettingsOnly({ pastDays: false }) === false) {
       settings.reinforcement.askAfterCall = previous;
       event.target.checked = previous;
     }
@@ -531,7 +531,7 @@ export function initPositiveReinforcement() {
   document.getElementById('positiveSparklesAllDayInput')?.addEventListener('change', (event) => {
     const previous = settings.reinforcement.sparklesAllDay === true;
     settings.reinforcement.sparklesAllDay = !!event.target.checked;
-    if (saveSettingsOnly() === false) {
+    if (saveSettingsOnly({ pastDays: false }) === false) {
       settings.reinforcement.sparklesAllDay = previous;
       event.target.checked = previous;
     }
