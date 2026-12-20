@@ -13,9 +13,9 @@ const b64 = obj => Buffer.from(JSON.stringify(obj)).toString('base64url');
 const TOKEN = `${b64({ alg: 'HS256' })}.${b64({ sub: USER })}.firma`;
 const scope = await scopeForUser(USER);
 
-function rig({ session = true, token = TOKEN, handler } = {}) {
-  let clock = T0;
-  const store = session ? { [SESSION_KEY]: { accessToken: token, refreshToken: 'R', expiresAt: T0 + 3600000, scope, email: 'yo@example.com' } } : {};
+function rig({ session = true, token = TOKEN, handler, start = T0 } = {}) {
+  let clock = start;
+  const store = session ? { [SESSION_KEY]: { accessToken: token, refreshToken: 'R', expiresAt: start + 3600000, scope, email: 'yo@example.com' } } : {};
   const api = { runtime: { id: 'ext', getURL: n => `chrome-extension://ext/${n}`, onMessage: { addListener() {} } },
     storage: { local: { get: async key => ({ [key]: structuredClone(store[key]) }), set: async patch => { Object.assign(store, structuredClone(patch)); }, remove: async key => { delete store[key]; } } },
     alarms: { create() {}, onAlarm: { addListener() {} } }, webNavigation: { onCommitted: { addListener() {} } },
@@ -30,10 +30,11 @@ function rig({ session = true, token = TOKEN, handler } = {}) {
 }
 const UPDATED = '2026-11-23T14:59:00+00:00';
 const callRow = (id, startISO, extra = {}) => ({ call_id: String(id), payload: { id, startISO, endISO: startISO, records: { propio: { endISO: startISO } }, secreto: 'x', ...extra } });
-const cloud = ({ updated = UPDATED, state = { shiftStartedAt: 'x' }, settings = { goal: 360 }, rows = [callRow(1, '2026-11-23T13:00:00.000Z')] } = {}) => (url) => {
+const cloud = ({ updated = UPDATED, state = { shiftStartedAt: 'x' }, settings = { goal: 360 }, rows = [callRow(1, '2026-11-23T13:00:00.000Z')], months = [] } = {}) => (url) => {
   if (url.includes('select=updated_at')) return { status: 200, json: [{ updated_at: typeof updated === 'function' ? updated() : updated }] };
   if (url.includes('/user_data?select=state')) return { status: 200, json: [{ state, settings, updated_at: typeof updated === 'function' ? updated() : updated, schema_version: 2 }] };
   if (url.includes('/calls?')) return { status: 200, json: rows };
+  if (url.includes('/event_months?')) return { status: 200, json: months };
   return { status: 404, json: {} };
 };
 
@@ -47,7 +48,7 @@ test('datos del worker: baja ajustes, estado y llamadas recientes con la sesion 
   const r = rig({ handler: cloud() });
   assert.deepEqual(await r.data.refresh({ scope }), { ok: true, changed: true });
   const urls = r.calls.map(c => c.url);
-  assert.equal(urls.length, 4);
+  assert.equal(urls.length, 5);
   assert.equal(urls[0], `${URL0}/rest/v1/user_data?select=updated_at&user_id=eq.${USER}`);
   assert.equal(urls[1], `${URL0}/rest/v1/user_data?select=state,settings,updated_at,schema_version&user_id=eq.${USER}`);
   const since = new Date(T0 - CALLS_WINDOW_MS).toISOString();
@@ -107,6 +108,37 @@ test('datos del worker: si falla solo la tabla de llamadas, igual guarda ajustes
   assert.deepEqual(r.store[DATA_KEY].calls, []);
 });
 
+test('datos del worker: baja las pausas recientes de event_months (mes de hoy y del inicio de la ventana) y guarda solo lo que mira el plan', async () => {
+  const pause = (id, type, startedAt, endedAt, extra = {}) => ({ id, type, startedAt, endedAt, shiftDayKey: '2026-11-23', ...extra });
+  const months = [
+    { month: '2026-11', payload: { month: '2026-11', events: [{ ts: 'x', secreto: 'e' }], pauseHistory: [
+      pause('viejo', 'break', '2026-11-10T15:10:00.000Z', '2026-11-10T15:20:00.000Z'),
+      pause('hoy', 'break', '2026-11-23T14:10:00.000Z', '2026-11-23T14:25:00.000Z', { nota: 'secreta' })] } }];
+  const r = rig({ handler: cloud({ months }) });
+  assert.equal((await r.data.refresh({ scope })).ok, true);
+  const url = r.calls.map(c => c.url).find(u => u.includes('/event_months?'));
+  assert.equal(url, `${URL0}/rest/v1/event_months?select=month,payload&user_id=eq.${USER}&month=in.(2026-11)&order=month`);
+  assert.equal(r.calls.find(c => c.url.includes('/event_months?')).init.headers.Authorization, `Bearer ${TOKEN}`);
+  assert.deepEqual(r.store[DATA_KEY].pauseHistory, [{ id: 'hoy', type: 'break', startedAt: '2026-11-23T14:10:00.000Z', endedAt: '2026-11-23T14:25:00.000Z', shiftDayKey: '2026-11-23' }]);
+  assert.equal(JSON.stringify(r.store[DATA_KEY]).includes('secret'), false);
+});
+
+test('datos del worker: si la ventana cruza de mes pide los dos meses', async () => {
+  const r = rig({ handler: cloud(), start: Date.parse('2026-12-01T01:00:00Z') });
+  await r.data.refresh({ scope });
+  assert.match(r.calls.map(c => c.url).find(u => u.includes('/event_months?')), /month=in\.\(2026-11,2026-12\)/);
+});
+
+test('datos del worker: si event_months no se puede leer, igual guarda lo demas y lo dice', async () => {
+  const base = cloud();
+  const r = rig({ handler: (url, ...rest) => url.includes('/event_months?') ? { status: 404, json: { message: 'relation missing' } } : base(url, ...rest) });
+  assert.equal((await r.data.refresh({ scope })).ok, true);
+  assert.equal(r.store[DATA_KEY].result, 'ok');
+  assert.match(r.store[DATA_KEY].detail, /pausas: 404 relation missing/);
+  assert.deepEqual(r.store[DATA_KEY].pauseHistory, []);
+  assert.equal(r.store[DATA_KEY].calls.length, 1);
+});
+
 test('datos del worker: una copia demasiado grande no se guarda y no rompe nada', async () => {
   const r = rig({ handler: cloud({ state: { enorme: 'x'.repeat(2.5 * 1024 * 1024) } }) });
   assert.deepEqual(await r.data.refresh({ scope }), { ok: false, reason: 'too-big' });
@@ -117,7 +149,7 @@ test('datos del worker: una copia demasiado grande no se guarda y no rompe nada'
 test('datos del worker: varias alarmas a la vez hacen UNA sola lectura', async () => {
   const r = rig({ handler: cloud() });
   await Promise.all([r.data.refresh({ scope }), r.data.refresh({ scope }), r.data.refresh({ scope })]);
-  assert.equal(r.calls.length, 4);
+  assert.equal(r.calls.length, 5);
 });
 
 test('datos del worker: el worker lee solo en modo automatico con cuenta; quitar la sesion borra la copia; sale en status', async () => {

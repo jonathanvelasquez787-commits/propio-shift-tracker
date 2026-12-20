@@ -21,8 +21,12 @@ export function buildWorkerPlan({ data, leaseExpiresAt, owner, lastEndedAt, now 
   if (!Number.isFinite(leaseExpiresAt) || leaseExpiresAt - now <= LEASE_MARGIN_MS) return { plan: null, why: 'no-lease' };
   const cloud = JSON.parse(JSON.stringify(data.state)), cloudSettings = JSON.parse(JSON.stringify(data.settings || {}));
   const cloudCalls = Array.isArray(data.calls) ? data.calls : [];
+  // Las pausas ya tomadas vienen de event_months (data.pauseHistory); el state de la nube NO las trae. Si el state ya trae alguna (modo viejo), se juntan sin repetir por id.
+  const statePauses = Array.isArray(cloud.pauseHistory) ? cloud.pauseHistory : [];
+  const knownIds = new Set(statePauses.map(pause => pause?.id).filter(Boolean));
+  const pauseHistory = [...statePauses, ...(Array.isArray(data.pauseHistory) ? data.pauseHistory : []).filter(pause => pause && !(pause.id && knownIds.has(pause.id)))];
   const load = () => {
-    setAppState({ shiftStartedAt: null, shiftEndedAt: null, activeCall: null, activePause: null, pauseHistory: [], lastCallEndedAt: null, events: [], ...cloud });
+    setAppState({ shiftStartedAt: null, shiftEndedAt: null, activeCall: null, activePause: null, lastCallEndedAt: null, events: [], ...cloud, pauseHistory });
     setAppSettings({ freelancer: { enabled: false }, lateArrivalMode: 'anchor', ...cloudSettings });
     // El worker guarda cada llamada reducida; el plan la lee igual que la app (fecha, fin de Propio y fin de la herramienta).
     setAppCalls(cloudCalls.map(call => ({ id: call.id, startISO: call.startISO, endISO: call.endISO, callDate: call.callDate || callDateOf(call.startISO),
