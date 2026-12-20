@@ -12,7 +12,7 @@ import { portalRecordsText } from './propio-history-records.js';
 import { callFeedbackSilenced, withBridgeCallFeedback, withSilentCallFeedback } from './call-feedback.js';
 import { preserveCallRecords, compareCallRecords, acwCallRecord, latestCompletedCall } from './call-records.js';
 import { markGoalMet, keepGoalCelebration } from './goal-celebration.js';
-import { settingsWithinBudget, reportLocalPersistenceFailure, readMeta, jsonbBytes, preserveRecoveryCopy, listRecoveryCopies, getRecoveryCopy } from './sync.js';
+import { holdSync, releaseSync, settingsWithinBudget, reportLocalPersistenceFailure, readMeta, jsonbBytes, preserveRecoveryCopy, listRecoveryCopies, getRecoveryCopy } from './sync.js';
 // Boot importa este módulo solo después de verificar la sesión e hidratar sus datos.
 
 import { FINANCE_CATEGORIES, FINANCE_CUSTOM_CATEGORY_PALETTE, financeRowIsMeta, renderFinanceSection, renderFinancePreview, financeGastosSummary, setFinanceTab, syncFinanceRowTargetFields, financeConvertedInline, financeConvertedNote, financeSwapPriority, financeFindRow, financeApplySignedAmount, reviewFinanceAction, financeToggleManualPaid, financeDeleteRow, openFinanceRowModal, saveFinanceRowModal, selectFinanceCategoryChip, openFinanceNewCatPanel, closeFinanceNewCatPanel, createFinanceCategory, financeDeleteCategory, updateFinanceTotalsScrollHint, financeRunAutoFillCascade, configureFinanceContext, openFinanceSpentModal, saveFinanceSpentModal, updateFinanceSpentPreview, financeUndoSpentOutside, financeClearSpentOutside, financePreviewRowView } from './finance.js';
@@ -7816,7 +7816,10 @@ export function render() {
     const mochiImport = initMochiImport(document, {
       parse: text => parseMochiCsv(text, { toDateFromInputs, callDedupeKey, makeLocalId, maxDurationMin: MAX_CALL_DURATION_MIN }),
       plan: (rows, onProgress) => runImportSteps({ prepared: rows, dryRun: true }, onProgress),
-      commit: (rows, onProgress) => runImportSteps({ prepared: rows }, onProgress),
+      commit: async (rows, onProgress) => {
+        holdSync();
+        try { return await runImportSteps({ prepared: rows }, onProgress); } finally { releaseSync(); }
+      },
       room: rows => hasRoomForCalls(rows, { callsInLocalStorage: !callsInIndexedDb() }),
       money: amount => `${money(amount)}${convertedAmountText(amount) ? ` (${convertedAmountText(amount)})` : ''}`,
       toast,

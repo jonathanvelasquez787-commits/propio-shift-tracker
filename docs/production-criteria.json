@@ -3393,6 +3393,15 @@
             "un almacén sin contador sigue como siempre: lee y compara todo en cada subida",
             "los dos almacenes de llamadas llevan el contador y lo mueven solo con cambios de verdad"
           ]
+        },
+        {
+          "file": "tests/subida-espera-importar-csv.test.mjs",
+          "namedCases": [
+            "con la importación en curso la subida espera; al terminar sube TODO en una sola subida",
+            "al soltar la pausa se programa la subida solo si había algo sin subir",
+            "la pausa nunca se queda pegada: contador, tope de 10 minutos y subida final del traspaso",
+            "la app pone la pausa antes de importar y la quita SIEMPRE (finally)"
+          ]
         }
       ]
     },

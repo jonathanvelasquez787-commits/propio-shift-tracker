@@ -52,6 +52,24 @@ export function reportLocalPersistenceFailure(reason) {
   emit('local-persistence', { reason });
 }
 let syncPaused = false;
+// Pausa temporal de la subida mientras corre una importación larga (CSV). Boot y app son bundles separados: el
+// contador vive en window. Al soltar, si quedó algo sin subir, se sube UNA sola vez. Pasados 10 min se ignora (red de seguridad).
+const HOLD_KEY = Symbol.for('propio.syncHold');
+const HOLD_MAX_MS = 600000;
+function syncHeld() {
+  const hold = typeof window === 'undefined' ? null : window[HOLD_KEY];
+  return Boolean(hold && hold.n > 0 && Date.now() - hold.since < HOLD_MAX_MS);
+}
+export function holdSync() {
+  const hold = window[HOLD_KEY] || (window[HOLD_KEY] = { n: 0, since: 0 });
+  if (!hold.n) hold.since = Date.now();
+  hold.n++;
+}
+export function releaseSync() {
+  const hold = window[HOLD_KEY];
+  if (!hold || !hold.n) return;
+  if (--hold.n === 0) window.dispatchEvent(new CustomEvent('propio-sync-release'));
+}
 let cloudCallHashes = new Map();
 let cloudCallOwner = null;
 let cloudCallRevision = null;
@@ -890,6 +908,7 @@ function syncBatches(delta, monthDiff) {
 
 export async function pushSnapshot({ force = false, final = false } = {}) {
   if (syncPaused && !final) return { skipped: true };
+  if (!final && syncHeld()) return { skipped: true };
   if (pushing) return { skipped: true };
   const meta = readMeta();
   if (!canSync(meta.userId)) return { skipped: true };
@@ -1112,6 +1131,7 @@ let patched = false;
 function patchLocalStorage() {
   if (patched) return;
   patched = true;
+  window.addEventListener?.('propio-sync-release', () => { if (!syncPaused && readMeta().dirty) markDirty(); });
   const original = Storage.prototype.setItem;
   // Interceptar setItem evita tener que tocar una sola línea de las ~400
   // llamadas a saveAll/saveStateOnly/saveSettingsOnly que ya existen.
