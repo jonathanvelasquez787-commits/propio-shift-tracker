@@ -55,6 +55,10 @@ let syncPaused = false;
 let cloudCallHashes = new Map();
 let cloudCallOwner = null;
 let cloudCallRevision = null;
+// Qué lista de llamadas (almacén + cuántos cambios llevaba) quedó reflejada, completa, en cloudCallHashes tras la última
+// subida buena. Sirve para no releer ni comparar las ~78,000 llamadas cuando solo cambió un ajuste. Cualquier bajada de la
+// nube, cambio de cuenta o subida a medias deja de coincidir (otro Map, otra revisión) y se vuelve a comparar todo.
+let callsAtCloud = null;
 // Turnos y pausas por mes (tabla event_months): lo último que se vio en la nube (mes -> huella) y si la nube
 // los soporta. null = aún no se sabe y se sube como siempre (state completo); true/false lo dice la nube al bajar.
 let cloudMonthHashes = new Map();
@@ -184,7 +188,7 @@ function monthTools() {
     ? { splitIntoMonths, joinMonths, mergeInlineIntoMonths, slimStateObject } : null;
 }
 
-export function readLocalSnapshot() {
+export function readLocalSnapshot({ skipCalls = false } = {}) {
   // Con el almacén de llamadas dañado jamás se devuelve «cero llamadas»: se subiría como borrado a la nube.
   if (callStoreBrokenNow()) throw new Error('CALL_STORE_UNAVAILABLE');
   // Lo mismo con los turnos y pausas: jamás «cero eventos».
@@ -197,16 +201,22 @@ export function readLocalSnapshot() {
   return {
     // La nube sigue viendo el state completo: con el almacén, los turnos y pausas se le vuelven a poner.
     state: events ? stateWithEvents(storedState, events) : storedState,
-    calls: store ? store.snapshotCalls() : parseKey(APP_KEYS.calls, []),
+    calls: skipCalls ? null : (store ? store.snapshotCalls() : parseKey(APP_KEYS.calls, [])),
     settings: parseKey(APP_KEYS.settings, {}),
   };
 }
 
 // Lo que se sube a la nube. Si la nube soporta los meses: el state va SIN turnos ni pausas y los turnos van aparte, un
 // registro por mes, tal como están guardados (sin leer su JSON). Si no: lo de siempre, el state completo.
-function readSyncSnapshot() {
+// reuseCallsAt: si el almacén sigue en ese número de cambios, las llamadas NO se leen (calls: null): ya están reflejadas en
+// cloudCallHashes. callsSeq/callsStore dicen de qué lista son las llamadas (null si no hay almacén con contador).
+function readSyncSnapshot({ reuseCallsAt = null } = {}) {
   const tools = monthTools();
-  if (cloudMonthsSupported !== true || !tools) return { ...readLocalSnapshot(), months: null };
+  const callStore = callStoreNow();
+  const callsSeq = callStore && typeof callStore.changeCount === 'function' ? callStore.changeCount() : null;
+  const skipCalls = reuseCallsAt !== null && callsSeq !== null && reuseCallsAt === callsSeq;
+  const tail = { callsSeq, callsStore: callsSeq === null ? null : callStore };
+  if (cloudMonthsSupported !== true || !tools) return { ...readLocalSnapshot({ skipCalls }), months: null, ...tail };
   if (callStoreBrokenNow()) throw new Error('CALL_STORE_UNAVAILABLE');
   if (eventStoreBrokenNow()) throw new Error('EVENT_STORE_UNAVAILABLE');
   const store = callStoreNow();
@@ -218,18 +228,26 @@ function readSyncSnapshot() {
     : tools.splitIntoMonths(storedState?.events, storedState?.pauseHistory).map(item => [item.month, JSON.stringify(item)]);
   return {
     state: tools.slimStateObject(storedState, null),
-    calls: store ? store.snapshotCalls() : parseKey(APP_KEYS.calls, []),
+    calls: skipCalls ? null : (store ? store.snapshotCalls() : parseKey(APP_KEYS.calls, [])),
     settings: parseKey(APP_KEYS.settings, {}),
     months,
+    ...tail,
   };
 }
 
-function sameSyncSnapshot(a, b) {
+// Todo menos las llamadas: state, ajustes y meses.
+function sameSyncParts(a, b) {
   if (!a.months !== !b.months) return false;
-  if (!sameSnapshot(a, b)) return false;
+  if (!sameSnapshot({ state: a.state, settings: a.settings }, { state: b.state, settings: b.settings })) return false;
   if (!a.months) return true;
   if (a.months.length !== b.months.length) return false;
   return a.months.every((entry, i) => entry[0] === b.months[i][0] && entry[1] === b.months[i][1]);
+}
+
+function sameSyncSnapshot(a, b) {
+  if (!sameSyncParts(a, b)) return false;
+  // Misma lista en memoria (o ninguna leída): no hay nada que comparar.
+  return a.calls === b.calls || sameSnapshot({ calls: a.calls }, { calls: b.calls });
 }
 
 // Private local copies are shown only to their owner after sign-in. If there
@@ -887,10 +905,13 @@ export async function pushSnapshot({ force = false, final = false } = {}) {
     // de calcular bajas, conservando la revisión local para detectar conflictos.
     if (!hasCallBaseline(meta) && meta.lastSyncedUpdatedAt) await fetchCloud(meta.userId);
     if (!sameSyncContext(meta.userId, epoch, meta.lastSyncedUpdatedAt)) return { skipped: true };
-    const snapshot = readSyncSnapshot();
+    // Si las llamadas no cambiaron desde la última subida buena (solo cambió un ajuste), no se vuelven a leer ni a comparar.
+    const reusable = callsAtCloud && callsAtCloud.hashes === cloudCallHashes && callsAtCloud.owner === meta.userId &&
+      callsAtCloud.revision === cloudCallRevision && hasCallBaseline(meta) && callsAtCloud.store === callStoreNow();
+    const snapshot = readSyncSnapshot({ reuseCallsAt: reusable ? callsAtCloud.seq : null });
     if (!settingsWithinBudget(snapshot.settings)) throw new Error('SETTINGS_TOO_LARGE');
     if (jsonbBytes(snapshot.state) > 2097152) throw new Error('STATE_TOO_LARGE');
-    const delta = callDelta(snapshot.calls);
+    const delta = snapshot.calls === null ? { current: cloudCallHashes, upserts: [], deletes: [] } : callDelta(snapshot.calls);
     const monthDiff = snapshot.months ? monthDelta(snapshot.months) : null;
     const batches = syncBatches(delta, monthDiff);
     let expected = meta.lastSyncedUpdatedAt;
@@ -920,7 +941,7 @@ export async function pushSnapshot({ force = false, final = false } = {}) {
       legacy = true;
       ({ data, error } = await getSupabase().rpc('push_user_data', {
         p_state: snapshot.state,
-        p_calls: snapshot.calls,
+        p_calls: snapshot.calls ?? (callStoreNow() ? callStoreNow().snapshotCalls() : parseKey(APP_KEYS.calls, [])),
         p_settings: snapshot.settings,
         p_expected_updated_at: force ? null : meta.lastSyncedUpdatedAt,
         p_device_id: deviceId(),
@@ -949,7 +970,11 @@ export async function pushSnapshot({ force = false, final = false } = {}) {
     if (legacy) break;
     }
 
-    const pending = !sameSyncSnapshot(snapshot, readSyncSnapshot());
+    const after = readSyncSnapshot({ reuseCallsAt: snapshot.callsSeq });
+    // Con contador, "las llamadas cambiaron" es que el contador se movió; sin él se comparan como siempre.
+    const pending = snapshot.callsSeq !== null
+      ? after.callsStore !== snapshot.callsStore || after.callsSeq !== snapshot.callsSeq || !sameSyncParts(snapshot, after)
+      : !sameSyncSnapshot(snapshot, after);
     writeMeta({
       lastSyncedUpdatedAt: data ? data.updated_at : null,
       dirty: pending,
@@ -959,6 +984,9 @@ export async function pushSnapshot({ force = false, final = false } = {}) {
     if (monthDiff) cloudMonthHashes = monthDiff.current;
     cloudCallOwner = meta.userId;
     cloudCallRevision = data ? data.updated_at : null;
+    callsAtCloud = !legacy && snapshot.callsSeq !== null
+      ? { store: snapshot.callsStore, seq: snapshot.callsSeq, hashes: cloudCallHashes, owner: meta.userId, revision: cloudCallRevision }
+      : null;
     emit('pushed', { updatedAt: data ? data.updated_at : null });
     retryAttempts = 0;
     if (pending) markDirty();
