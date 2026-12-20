@@ -50,14 +50,65 @@ test('the real parser explains bad dates, duration, payment, flags and unreadabl
   for(const [parts,reason] of samples){const result=parser()(parts.join('\t'));assert.equal(result.length,0);assert.equal(result.diagnostics[0].reason,reason);}
 });
 
+// DOM mínimo: la lista de filas se arma al abrir el <details> (evento toggle) y al bajar con el scroll; reemplazar innerHTML suelta la lista vieja.
+const OUTCOME_ROW_PX = 70;
+function outcomeDom() {
+  const dom = { list: null, details: null, html: '', style: {}, handlers: {} };
+  const fresh = () => {
+    const list = { chunks: [], rendered: 0, isConnected: true, scrollTop: 0, clientHeight: 340, get scrollHeight() { return this.rendered * OUTCOME_ROW_PX; },
+      addEventListener: (type, fn) => { dom.handlers[type] = fn; },
+      insertAdjacentHTML(_where, html) { this.chunks.push(html); this.rendered += html.split('import-outcome-row').length - 1; } };
+    dom.handlers = {}; dom.list = list;
+    dom.details = { open: false, addEventListener: (type, fn) => { dom.handlers[type] = fn; } };
+  };
+  fresh();
+  return Object.defineProperties(dom, {
+    chunks: { get: () => dom.list.chunks }, rendered: { get: () => dom.list.rendered },
+    innerHTML: { get: () => dom.html, set: value => { dom.list.isConnected = false; dom.html = value; fresh(); } },
+    querySelector: { value: selector => selector === 'details' ? dom.details : selector === '.import-outcome-list' ? dom.list : null },
+    insertAdjacentHTML: { value: (_where, html) => { dom.html += html; } },
+    open: { value: () => { dom.details.open = true; dom.handlers.toggle(); } },
+    scrollToEnd: { value: () => { dom.list.scrollTop = Math.max(0, dom.list.scrollHeight - dom.list.clientHeight); dom.handlers.scroll(); } },
+  });
+}
+const outcomeEscapeHtml = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
 test('import outcome lists successful, updated and omitted rows with escaped identifiers',()=>{
-  const node={style:{},innerHTML:''};globalThis.document={getElementById:()=>node};
-  const escapeHtml=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-  const context={ui,translateText:x=>x,escapeHtml};
+  const node=outcomeDom();globalThis.document={getElementById:()=>node};
+  const context={ui,translateText:x=>x,escapeHtml:outcomeEscapeHtml};
   try{renderImportOutcome(context,[{customerId:'duplicate'}],[],[],[],[],[{customerId:'<img onerror=bad>'}],[{customerId:'bad',line:8,reason:'pay'}]);}
   finally{delete globalThis.document;}
-  assert.match(node.innerHTML,/Agregada/);assert.match(node.innerHTML,/Sin cambios/);assert.match(node.innerHTML,/Pago inválido/);
-  assert.match(node.innerHTML,/Línea 8/);assert.doesNotMatch(node.innerHTML,/<img onerror/);assert.match(node.innerHTML,/&lt;img/);
+  assert.match(node.innerHTML,/Resultado de la última importación/);assert.match(node.innerHTML,/1 guardada\(s\) · 2 sin importar o sin cambios/);
+  node.open();const html=node.chunks.join('');
+  assert.match(html,/Agregada/);assert.match(html,/Sin cambios/);assert.match(html,/Pago inválido/);
+  assert.match(html,/Línea 8/);assert.doesNotMatch(html,/<img onerror/);assert.match(html,/&lt;img/);assert.equal(node.rendered,3);
+});
+
+test('import outcome builds its row list only when it is opened and keeps adding rows as the list is scrolled, without dropping any',()=>{
+  const total=3500,added=Array.from({length:total},(_, index)=>({customerId:String(index),callDate:'2026-01-01',callStart:'10:00'}));
+  const node=outcomeDom();globalThis.document={getElementById:()=>node};
+  let translations=0;const context={ui,translateText:x=>{translations++;return x;},escapeHtml:outcomeEscapeHtml};
+  try{renderImportOutcome(context,[],[],[],[],[],added,[]);}finally{delete globalThis.document;}
+  assert.match(node.innerHTML,new RegExp(total+' guardada'));
+  assert.equal(node.rendered,0,'al terminar la importación no se arma ninguna fila');
+  assert.ok(translations<40,'los textos fijos se traducen una vez, no una vez por fila: '+translations);
+  node.open();assert.ok(node.rendered>0&&node.rendered<total/4,'al abrir solo se arma el primer trozo: '+node.rendered);
+  const first=node.rendered;node.open();assert.equal(node.rendered,first,'abrir de nuevo no repite filas');
+  for(let guard=0;node.rendered<total&&guard<100;guard++)node.scrollToEnd();
+  const html=node.chunks.join('');assert.equal(node.rendered,total);assert.equal(html.split('import-outcome-row').length-1,total);
+  assert.ok(html.includes('#0 · Agregada')&&html.includes('#3499 · Agregada'));assert.equal(html.split('#1234 · Agregada').length-1,1);
+  node.scrollToEnd();assert.equal(node.rendered,total,'al llegar al final no se agrega nada más');
+});
+
+test('import outcome does not keep filling a list that a newer result replaced',()=>{
+  const added=Array.from({length:5000},(_, index)=>({customerId:String(index)}));
+  const node=outcomeDom();globalThis.document={getElementById:()=>node};
+  const context={ui,translateText:x=>x,escapeHtml:outcomeEscapeHtml};
+  try{renderImportOutcome(context,[],[],[],[],[],added,[]);}finally{delete globalThis.document;}
+  const oldList=node.list,oldScroll=node.handlers.scroll;node.open();const before=node.rendered;
+  node.innerHTML='<p>resultado nuevo</p>';
+  oldList.scrollTop=oldList.scrollHeight;oldScroll();
+  assert.equal(oldList.isConnected,false);assert.equal(oldList.scrollHeight,before*OUTCOME_ROW_PX,'tras reemplazar el resultado, la lista vieja no sigue llenándose');
 });
 
 test('pending queue deadlines use the oldest signal and stop at the existing 24-hour limit',()=>{
