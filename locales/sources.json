@@ -234,12 +234,6 @@
       "js/higher-rate-review.js"
     ]
   },
-  "s_041d6801": {
-    "source": "Ganado hoy",
-    "files": [
-      "index.html"
-    ]
-  },
   "s_041de4dc": {
     "source": "Buscar Customer ID",
     "files": [
@@ -482,12 +476,6 @@
     "source": "apagado",
     "files": [
       "js/automation-ui.js"
-    ]
-  },
-  "s_08c31578": {
-    "source": "Ganancias del día y del ciclo, con tu moneda local al lado",
-    "files": [
-      "index.html"
     ]
   },
   "s_08c5d07d": {
@@ -777,6 +765,12 @@
     "source": "{{v19}}{{v20}}",
     "files": [
       "js/finance.js"
+    ]
+  },
+  "s_0da5a2fb": {
+    "source": "Datos clave",
+    "files": [
+      "index.html"
     ]
   },
   "s_0db995c6": {
@@ -1217,6 +1211,12 @@
       "js/app-main.js"
     ]
   },
+  "s_15691f50": {
+    "source": "Sí. La app y esta página están en español y en inglés. Puedes agregar tu moneda local con su tasa de cambio para ver los montos también en ella, y elegir modo claro u oscuro y tu paleta de colores.",
+    "files": [
+      "index.html"
+    ]
+  },
   "s_1588ed0a": {
     "source": "Tipo de bloque",
     "files": [
@@ -1305,6 +1305,12 @@
     "source": "No reconozco este CSV. Faltan las columnas: {{v0}}.",
     "files": [
       "js/mochi-import.js"
+    ]
+  },
+  "s_173ec069": {
+    "source": "Cronómetro en vivo, llamada manual, o pega tu exportación de Propio o un CSV sin duplicar las que ya tienes. Edita, busca por Customer ID y recupera cambios anteriores.",
+    "files": [
+      "index.html"
     ]
   },
   "s_174c8eb2": {
@@ -1605,12 +1611,6 @@
     "source": "La próxima llamada queda a tu elección. La extensión no acepta llamadas por vos.",
     "files": [
       "js/automation-ui.js"
-    ]
-  },
-  "s_1afb30bc": {
-    "source": "Anota la ventana con bono y el extra se suma solo a cada llamada que califique — incluso a las que ya habías registrado.",
-    "files": [
-      "index.html"
     ]
   },
   "s_1b0709d2": {
@@ -2261,6 +2261,12 @@
       "app.html"
     ]
   },
+  "s_266e9a24": {
+    "source": "Doce cosas que antes vivían en tu cabeza, en un cuaderno o en una hoja aparte.",
+    "files": [
+      "index.html"
+    ]
+  },
   "s_2677a9e0": {
     "source": "Pasa el día a Libre",
     "files": [
@@ -2296,6 +2302,12 @@
     "source": "Ese valor es demasiado grande para calcular la meta.",
     "files": [
       "js/settings.js"
+    ]
+  },
+  "s_26f0a30c": {
+    "source": "Antes de tu turno, antes del break y cuando ganaste un descanso por tus minutos productivos. Con tu propio sonido y tu propio mensaje si quieres.",
+    "files": [
+      "index.html"
     ]
   },
   "s_272b4caf": {
@@ -2485,12 +2497,6 @@
     "source": "En orden",
     "files": [
       "js/orden-view.js"
-    ]
-  },
-  "s_29f9fc78": {
-    "source": "Marca inicio, break, lunch y llamadas con un toque. Una barra fija arriba te dice qué está corriendo y cuánto llevas.",
-    "files": [
-      "index.html"
     ]
   },
   "s_29ff93f1": {
@@ -3135,12 +3141,6 @@
       "js/boot.js"
     ]
   },
-  "s_335e4905": {
-    "source": "Meta 95%",
-    "files": [
-      "index.html"
-    ]
-  },
   "s_336f3a12": {
     "source": "Esperando confirmar la conexión de la extensión",
     "files": [
@@ -3238,6 +3238,12 @@
       "app.html",
       "js/call-records-view.js",
       "js/positive-reinforcement.js"
+    ]
+  },
+  "s_34bb3f0b": {
+    "source": "Sí. Puedes pegar tu exportación de llamadas de Propio, importar un CSV, agregar llamadas manualmente o registrarlas en vivo. Propio Shift Tracker es una herramienta independiente y no sustituye los registros oficiales.",
+    "files": [
+      "index.html"
     ]
   },
   "s_34c3a09c": {
@@ -3383,6 +3389,12 @@
     "source": "Moneda:",
     "files": [
       "app.html"
+    ]
+  },
+  "s_377d43d8": {
+    "source": "formatos para exportar: JSON, CSV y PDF",
+    "files": [
+      "index.html"
     ]
   },
   "s_37825345": {
@@ -4148,7 +4160,6 @@
     "source": "Adherencia",
     "files": [
       "app.html",
-      "index.html",
       "js/accounting-export.js",
       "js/reports.js",
       "js/shift-work-review.js",
@@ -4758,6 +4769,12 @@
       "js/app-main.js"
     ]
   },
+  "s_4ed3c0ce": {
+    "source": "Reportes de hoy, del ciclo y de la semana, con llamadas por hora. Y un año entero de un vistazo: qué días cumpliste, cuáles quedaste cerca y cuánto ganaste cada mes. Toca un día para marcarlo libre o trabajado.",
+    "files": [
+      "index.html"
+    ]
+  },
   "s_4ee67b74": {
     "source": "Editar día",
     "files": [
@@ -5113,8 +5130,7 @@
   "s_54846d1b": {
     "source": "Reportes",
     "files": [
-      "app.html",
-      "index.html"
+      "app.html"
     ]
   },
   "s_54883e14": {
@@ -5360,6 +5376,12 @@
     "source": "Vaciado del día",
     "files": [
       "js/call-recovery.js"
+    ]
+  },
+  "s_57fac563": {
+    "source": "Puedes editar o borrar cualquier llamada, descartar la que está en curso y recuperar versiones anteriores desde el historial de cambios.",
+    "files": [
+      "index.html"
     ]
   },
   "s_58583ba7": {
@@ -5615,6 +5637,12 @@
       "app.html"
     ]
   },
+  "s_5c4458ec": {
+    "source": "¿Qué es Higher Rate y cómo lo registro?",
+    "files": [
+      "index.html"
+    ]
+  },
   "s_5c456993": {
     "source": "Ver en Color Hunt",
     "files": [
@@ -5845,6 +5873,12 @@
       "js/app-main.js"
     ]
   },
+  "s_60ebefdb": {
+    "source": "Todas tus llamadas",
+    "files": [
+      "index.html"
+    ]
+  },
   "s_6122ffc6": {
     "source": "Azul Medianoche",
     "files": [
@@ -5885,7 +5919,6 @@
     "source": "Bloques del día",
     "files": [
       "app.html",
-      "index.html",
       "js/schedule.js"
     ]
   },
@@ -6019,12 +6052,6 @@
       "js/automation-ui.js"
     ]
   },
-  "s_63ba1e3c": {
-    "source": "Compara minuto a minuto lo que hiciste contra lo que estaba planeado, con ventana de gracia y el motivo exacto de cada desvío.",
-    "files": [
-      "index.html"
-    ]
-  },
   "s_63d91128": {
     "source": ", llenando pago, minutos, si es facturable y si se cayó.",
     "files": [
@@ -6128,6 +6155,12 @@
       "js/app-main.js"
     ]
   },
+  "s_65aa20c8": {
+    "source": "Celebra cada llamada con sonido y un cierre breve, y mira cómo vas: tu productividad de la semana, lo que te cuesta el desorden y tu recorrido. Las celebraciones y los sonidos son opcionales.",
+    "files": [
+      "index.html"
+    ]
+  },
   "s_65d5b35f": {
     "source": "Aquí escribes tu meta en minutos",
     "files": [
@@ -6176,12 +6209,6 @@
       "app.html"
     ]
   },
-  "s_66bec934": {
-    "source": "Sí. Puedes pegar tu exportación de llamadas de Propio, agregar llamadas manualmente o registrarlas en vivo. Propio Shift Tracker es una herramienta independiente y no sustituye los registros oficiales.",
-    "files": [
-      "index.html"
-    ]
-  },
   "s_66d09661": {
     "source": "días en orden",
     "files": [
@@ -6218,6 +6245,12 @@
       "js/weekly-summary.js"
     ]
   },
+  "s_681ba6b9": {
+    "source": "Horario a tu manera",
+    "files": [
+      "index.html"
+    ]
+  },
   "s_68591c47": {
     "source": "Gastos fijos",
     "files": [
@@ -6245,7 +6278,6 @@
   "s_688eab14": {
     "source": "Completo",
     "files": [
-      "index.html",
       "js/app-main.js"
     ]
   },
@@ -6253,12 +6285,6 @@
     "source": "5. Con quién se comparten",
     "files": [
       "privacidad.html"
-    ]
-  },
-  "s_68b3bf52": {
-    "source": "Ocho cosas que antes vivían en tu cabeza, en un cuaderno o en una hoja aparte.",
-    "files": [
-      "index.html"
     ]
   },
   "s_68d15065": {
@@ -6372,7 +6398,6 @@
   "s_6ab9d54c": {
     "source": "Productivo",
     "files": [
-      "index.html",
       "js/shift-work-review.js",
       "js/weekly-summary.js"
     ]
@@ -6565,7 +6590,12 @@
   "s_6dc20677": {
     "source": "Calendario",
     "files": [
-      "app.html",
+      "app.html"
+    ]
+  },
+  "s_6dd3f042": {
+    "source": "Anota la ventana con bono (Bronce, Silver o Gold) y el extra se suma solo a cada llamada que califique, incluso a las que ya habías registrado. Revisas cuáles califican, y el bono ganado no se pierde si editas la ventana.",
+    "files": [
       "index.html"
     ]
   },
@@ -7118,12 +7148,6 @@
       "js/app-main.js"
     ]
   },
-  "s_764b27aa": {
-    "source": "Propio Shift Tracker reúne tus turnos de interpretación remota,\n        llamadas y minutos facturables. Calcula tus ganancias según tu tarifa\n        y compara tus pausas con tu horario, sin hojas de cálculo.",
-    "files": [
-      "index.html"
-    ]
-  },
   "s_7673f16e": {
     "source": "Fecha pasada",
     "files": [
@@ -7240,12 +7264,6 @@
       "js/call-records-view.js"
     ]
   },
-  "s_78aa65ee": {
-    "source": "Break 2",
-    "files": [
-      "index.html"
-    ]
-  },
   "s_78af0ee0": {
     "source": "Guarda la evidencia",
     "files": [
@@ -7298,7 +7316,6 @@
     "source": "Inicio",
     "files": [
       "app.html",
-      "index.html",
       "privacidad.html",
       "terminos.html",
       "js/accounting-export.js"
@@ -7593,6 +7610,12 @@
       "app.html"
     ]
   },
+  "s_7e4dfa00": {
+    "source": "Se guardan en tu dispositivo y en la nube. Exporta a JSON, CSV o PDF cuando quieras. Y si te vas, un botón borra tu cuenta y todo lo que tiene dentro.",
+    "files": [
+      "index.html"
+    ]
+  },
   "s_7e57c267": {
     "source": "Tus datos se sincronizan solos cada pocos segundos mientras tengas internet.",
     "files": [
@@ -7609,6 +7632,12 @@
     "source": "Toca para ver el detalle.",
     "files": [
       "js/app-main.js"
+    ]
+  },
+  "s_7e82c089": {
+    "source": "Marca inicio, break, lunch y llamadas con un toque. Una barra fija arriba te dice qué está corriendo y cuánto llevas. ¿Te equivocaste? Descarta la llamada o la pausa en curso.",
+    "files": [
+      "index.html"
     ]
   },
   "s_7eec164b": {
@@ -8137,6 +8166,12 @@
       "js/reports.js"
     ]
   },
+  "s_8750da24": {
+    "source": "Lo ganado hoy y en el ciclo, con su desglose y tu moneda local al lado. Ves hacia dónde vas al ritmo actual y cuándo cae el próximo pago de tus ciclos de 14 días.",
+    "files": [
+      "index.html"
+    ]
+  },
   "s_875390d7": {
     "source": "Aporte mensual orientativo",
     "files": [
@@ -8234,12 +8269,6 @@
       "js/orden-view.js"
     ]
   },
-  "s_885e114b": {
-    "source": "11:40 – 12:00 · tomado a tiempo",
-    "files": [
-      "index.html"
-    ]
-  },
   "s_88800ed7": {
     "source": "Sugerido: {{v0}} · {{v1}} {{v2}} min",
     "files": [
@@ -8289,6 +8318,12 @@
       "app.html"
     ]
   },
+  "s_895206a4": {
+    "source": "Ganancias y fecha de pago",
+    "files": [
+      "index.html"
+    ]
+  },
   "s_895560a3": {
     "source": "Horario copiado a Sábado y Domingo {{v0}}",
     "files": [
@@ -8325,16 +8360,16 @@
       "privacidad.html"
     ]
   },
-  "s_8a24f625": {
-    "source": "Configura tu tarifa por minuto y registra tus llamadas. La app reúne los minutos facturables y sus importes para mostrar tus ganancias del día y del ciclo. Los pagos definitivos dependen de tu plataforma o empleador.",
-    "files": [
-      "index.html"
-    ]
-  },
   "s_8a29c051": {
     "source": "Editar datos de esta llamada",
     "files": [
       "app.html"
+    ]
+  },
+  "s_8a30aeef": {
+    "source": "En minutos, en dólares o en tu moneda: cambias una y las otras se recalculan. Pon una meta distinta solo para hoy, y fija también la del ciclo y la del año.",
+    "files": [
+      "index.html"
     ]
   },
   "s_8a37b37f": {
@@ -8654,12 +8689,6 @@
       "app.html"
     ]
   },
-  "s_8e1f1480": {
-    "source": "En minutos, en dólares o en tu moneda: cambias una y las otras se recalculan. Y puedes poner una meta distinta solo para hoy.",
-    "files": [
-      "index.html"
-    ]
-  },
   "s_8e2b98e6": {
     "source": "Crear la cuenta toma menos de un minuto y no cuesta nada. Lo que registres hoy ya te sirve mañana.",
     "files": [
@@ -8878,6 +8907,12 @@
       "js/schedule.js"
     ]
   },
+  "s_917fd4aa": {
+    "source": "Plantilla semanal y semanas específicas sin perder tu base. Si llegas tarde, eliges si se corre el turno o se mantiene la hora de fin. Sin horario, el modo freelancer te avisa cuándo descansar. Y puedes firmar un contrato que bloquea los cambios de ese día.",
+    "files": [
+      "index.html"
+    ]
+  },
   "s_9191de26": {
     "source": "Dejá una sola pestaña del portal para evitar actuar sobre la sesión equivocada.",
     "files": [
@@ -8948,6 +8983,12 @@
     "source": "{{v0}} min · meta diaria",
     "files": [
       "js/finance-planning.js"
+    ]
+  },
+  "s_929fb3ab": {
+    "source": "anuncios ni rastreadores",
+    "files": [
+      "index.html"
     ]
   },
   "s_92eb302d": {
@@ -9023,12 +9064,6 @@
       "js/reinforcement-feedback.js"
     ]
   },
-  "s_943437ec": {
-    "source": "Antes de tu turno, antes del break y cuando ganaste un descanso. Con tu propio sonido y tu propio mensaje si quieres.",
-    "files": [
-      "index.html"
-    ]
-  },
   "s_944074ee": {
     "source": "· {{v0}} futura(s) omitida(s)",
     "files": [
@@ -9063,12 +9098,6 @@
     "source": "Las llamadas manuales no confirman el historial de Propio.",
     "files": [
       "app.html"
-    ]
-  },
-  "s_94cca14d": {
-    "source": "Meta 7 h",
-    "files": [
-      "index.html"
     ]
   },
   "s_950854fb": {
@@ -10029,12 +10058,6 @@
       "js/calls.js"
     ]
   },
-  "s_a4d68262": {
-    "source": "Marca tu turno y tus pausas con un toque, o pega tu exportación de Propio y se acomoda todo solo.",
-    "files": [
-      "index.html"
-    ]
-  },
   "s_a4da4897": {
     "source": "Al colgar, el ACW arranca en 0:00. Cuando llega el registro de Propio, salta a 0:58 (más lo que ya pasó) y sigue contando desde ahí. El salto cambia en cada llamada: de unos segundos hasta 1:38. No cambia tu pago: el ACW es solo un contador, y es el mismo en la app y en la píldora dentro de Propio.",
     "files": [
@@ -10310,6 +10333,12 @@
     "source": "Rango",
     "files": [
       "app.html"
+    ]
+  },
+  "s_a93311de": {
+    "source": "Reportes y calendario",
+    "files": [
+      "index.html"
     ]
   },
   "s_a9437638": {
@@ -11230,12 +11259,6 @@
       "js/app-main.js"
     ]
   },
-  "s_b962bc93": {
-    "source": "Gastos y metas de ahorro que se llenan solas con lo que vas ganando, en el orden de prioridad que tú decidas.",
-    "files": [
-      "index.html"
-    ]
-  },
   "s_b9b75854": {
     "source": "Llamadas del día enviadas al historial recuperable",
     "files": [
@@ -11534,6 +11557,12 @@
       "js/shift-work-review.js"
     ]
   },
+  "s_bee29de1": {
+    "source": "Es el bono extra por minuto de las ventanas horarias que anuncia Propio (Bronce, Silver o Gold). Tú anotas la fecha, la hora y el nivel, y la app suma el bono a cada llamada que califique.",
+    "files": [
+      "index.html"
+    ]
+  },
   "s_bee55c0f": {
     "source": "No, cancelar",
     "files": [
@@ -11620,12 +11649,6 @@
       "js/settings.js"
     ]
   },
-  "s_c07cf564": {
-    "source": "12:04 · 14 min · Billable",
-    "files": [
-      "index.html"
-    ]
-  },
   "s_c089a153": {
     "source": "Ver bloques",
     "files": [
@@ -11708,6 +11731,12 @@
       "js/boot.js"
     ]
   },
+  "s_c1e18f06": {
+    "source": "¿Qué pasa si me equivoco con una llamada?",
+    "files": [
+      "index.html"
+    ]
+  },
   "s_c1e967e9": {
     "source": "En turno: {{v1}}",
     "files": [
@@ -11760,6 +11789,12 @@
     "source": "Sin datos · Libre",
     "files": [
       "js/app-main.js"
+    ]
+  },
+  "s_c34c3016": {
+    "source": "Marca tu turno, tus pausas y tus llamadas con un toque, o pega tu exportación de Propio (o un CSV) y se acomoda todo solo.",
+    "files": [
+      "index.html"
     ]
   },
   "s_c37a0766": {
@@ -12267,12 +12302,6 @@
       "js/automation-ui.js"
     ]
   },
-  "s_cd222191": {
-    "source": "Bloque de Trabajo 2",
-    "files": [
-      "index.html"
-    ]
-  },
   "s_cd40624f": {
     "source": "Omitir reserva automática",
     "files": [
@@ -12382,6 +12411,12 @@
       "js/reports.js"
     ]
   },
+  "s_ceb03303": {
+    "source": "Compara minuto a minuto lo que hiciste contra lo que estaba planeado, con ventana de gracia y el motivo exacto de cada desvío. Los huecos entre llamadas puedes anotarlos.",
+    "files": [
+      "index.html"
+    ]
+  },
   "s_ceb52df3": {
     "source": "Pausada por vos",
     "files": [
@@ -12434,6 +12469,12 @@
     "source": "Día guardado",
     "files": [
       "js/app-main.js"
+    ]
+  },
+  "s_cf7c4c7b": {
+    "source": "Configura tu tarifa por minuto y registra tus llamadas. La app reúne los minutos facturables, sus importes y tus ventanas de Higher Rate para mostrar tus ganancias del día y del ciclo. Los pagos definitivos dependen de tu plataforma o empleador.",
+    "files": [
+      "index.html"
     ]
   },
   "s_cf85de9f": {
@@ -12805,6 +12846,12 @@
       "js/boot.js"
     ]
   },
+  "s_d4f9f141": {
+    "source": "¿Puedo usarlo en inglés y con mi moneda local?",
+    "files": [
+      "index.html"
+    ]
+  },
   "s_d5012e16": {
     "source": "La tarifa calcula nuevas estimaciones y tu meta general. Conserva pagos guardados, bonos y metas especiales.",
     "files": [
@@ -12831,12 +12878,6 @@
   },
   "s_d557261c": {
     "source": "No hay que instalar nada ni configurar medio día antes de que sirva.",
-    "files": [
-      "index.html"
-    ]
-  },
-  "s_d5674789": {
-    "source": "propio-shift-tracker.app",
     "files": [
       "index.html"
     ]
@@ -12967,7 +13008,6 @@
     "source": "Horario",
     "files": [
       "app.html",
-      "index.html",
       "js/backup-recovery.js"
     ]
   },
@@ -13108,6 +13148,12 @@
     "files": [
       "app.html",
       "js/app-main.js"
+    ]
+  },
+  "s_da4ad873": {
+    "source": "idiomas: español e inglés",
+    "files": [
+      "index.html"
     ]
   },
   "s_da55e9a4": {
@@ -13331,12 +13377,6 @@
     "source": "Editar meta anual",
     "files": [
       "app.html"
-    ]
-  },
-  "s_dcf78c42": {
-    "source": "09:30 – 11:40 · 118 min en llamada",
-    "files": [
-      "index.html"
     ]
   },
   "s_dd011868": {
@@ -13571,7 +13611,6 @@
   "s_e00e8350": {
     "source": "A tiempo",
     "files": [
-      "index.html",
       "js/app-main.js"
     ]
   },
@@ -13597,6 +13636,7 @@
     "source": "Mi avance",
     "files": [
       "app.html",
+      "index.html",
       "js/positive-reinforcement.js"
     ]
   },
@@ -13790,12 +13830,6 @@
       "app.html"
     ]
   },
-  "s_e314063d": {
-    "source": "Llamada #4821",
-    "files": [
-      "index.html"
-    ]
-  },
   "s_e32278ee": {
     "source": "¿Vaciar {{v0}} llamadas de {{v1}}? Se conservarán en el historial recuperable hasta 30 días. Turno, pausas y horario permanecen.",
     "files": [
@@ -13878,12 +13912,6 @@
     "source": "{{v24}} por día",
     "files": [
       "js/reports.js"
-    ]
-  },
-  "s_e4baf720": {
-    "source": "Exporta a JSON, CSV o PDF cuando quieras. Y si te vas, un botón borra tu cuenta y todo lo que tiene dentro.",
-    "files": [
-      "index.html"
     ]
   },
   "s_e4fff43c": {
@@ -14443,6 +14471,12 @@
       "js/mochi-import.js"
     ]
   },
+  "s_edb593ca": {
+    "source": "Propio Shift Tracker reúne tus turnos de interpretación remota,\n        llamadas, pausas y minutos facturables en un solo lugar. Calcula tus\n        ganancias según tu tarifa y tu Higher Rate, y compara tus pausas con\n        tu horario, sin hojas de cálculo.",
+    "files": [
+      "index.html"
+    ]
+  },
   "s_edcfda5c": {
     "source": "Tu horario semanal, por defecto y por excepción",
     "files": [
@@ -14569,7 +14603,6 @@
   "s_f0926646": {
     "source": "En curso",
     "files": [
-      "index.html",
       "js/app-main.js"
     ]
   },
@@ -14700,12 +14733,6 @@
       "js/weekly-summary.js"
     ]
   },
-  "s_f277843f": {
-    "source": "≈ L 1,988",
-    "files": [
-      "index.html"
-    ]
-  },
   "s_f27c85cc": {
     "source": "Términos de uso",
     "files": [
@@ -14737,10 +14764,22 @@
       "app.html"
     ]
   },
+  "s_f2b7e1d0": {
+    "source": "Ganancias del día y del ciclo, con Higher Rate y tu moneda local al lado",
+    "files": [
+      "index.html"
+    ]
+  },
   "s_f2f5ebc0": {
     "source": "Corregir y recalcular bonos afectados",
     "files": [
       "js/higher-rate-review.js"
+    ]
+  },
+  "s_f2fe1db3": {
+    "source": "Gastos y metas de ahorro que se llenan solas con lo que vas ganando, en el orden de prioridad que tú decidas. Anota lo que ya gastaste y el pago que recibiste para compararlo con tus llamadas.",
+    "files": [
+      "index.html"
     ]
   },
   "s_f3054b61": {
@@ -15517,12 +15556,6 @@
     "source": "Ganado hasta ahora",
     "files": [
       "js/reports.js"
-    ]
-  },
-  "s_ff194c81": {
-    "source": "Un año entero de un vistazo: qué días cumpliste, cuáles quedaste cerca y cuánto ganaste cada mes.",
-    "files": [
-      "index.html"
     ]
   },
   "s_ff347040": {

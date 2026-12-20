@@ -59,7 +59,6 @@
 
 <!-- ================= HERO ================= -->
 <section class="hero" id="entrar">
-  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
 
   <div class="wrap hero-grid">
     <div class="reveal is-visible">
@@ -72,8 +71,9 @@
 
       <p class="hero-sub">
         Propio Shift Tracker reúne tus turnos de interpretación remota,
-        llamadas y minutos facturables. Calcula tus ganancias según tu tarifa
-        y compara tus pausas con tu horario, sin hojas de cálculo.
+        llamadas, pausas y minutos facturables en un solo lugar. Calcula tus
+        ganancias según tu tarifa y tu Higher Rate, y compara tus pausas con
+        tu horario, sin hojas de cálculo.
       </p>
 
       <ul class="hero-points">
@@ -83,7 +83,7 @@
         </li>
         <li>
           <span class="tick" aria-hidden="true"><svg class="ic-svg" viewBox="0 0 24 24"><polyline points="5 12 10 17 19 6"/></svg></span>
-          <span>Ganancias del día y del ciclo, con tu moneda local al lado</span>
+          <span>Ganancias del día y del ciclo, con Higher Rate y tu moneda local al lado</span>
         </li>
         <li>
           <span class="tick" aria-hidden="true"><svg class="ic-svg" viewBox="0 0 24 24"><polyline points="5 12 10 17 19 6"/></svg></span>
@@ -161,90 +161,12 @@
   </div>
 </section>
 
-<!-- ================= VISTA PREVIA ================= -->
-<section class="preview">
-  <div class="wrap">
-    <div class="preview-frame reveal">
-      <div class="preview-bar" aria-hidden="true">
-        <span class="preview-dot"></span><span class="preview-dot"></span><span class="preview-dot"></span>
-        <span class="preview-url">propio-shift-tracker.app</span>
-      </div>
-
-      <div class="preview-body" aria-hidden="true">
-        <aside class="preview-side">
-          <div class="preview-nav on">
-            <i><svg class="ic-svg" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></i>
-            Inicio
-          </div>
-          <div class="preview-nav">
-            <i><svg class="ic-svg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></i>
-            Horario
-          </div>
-          <div class="preview-nav">
-            <i><svg class="ic-svg" viewBox="0 0 24 24"><line x1="4" y1="20" x2="4" y2="10"/><line x1="10" y1="20" x2="10" y2="4"/><line x1="16" y1="20" x2="16" y2="14"/></svg></i>
-            Reportes
-          </div>
-          <div class="preview-nav">
-            <i><svg class="ic-svg" viewBox="0 0 24 24"><path d="M20 12V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-4"/><path d="M20 12a2 2 0 0 1 0 4h-3a2 2 0 0 1 0-4Z"/></svg></i>
-            Finanzas
-          </div>
-        </aside>
-
-        <div class="preview-main">
-          <div class="preview-cards">
-            <div class="pcard" style="--tone: var(--good-rgb)">
-              <div class="pcard-label">Ganado hoy</div>
-              <div class="pcard-value" style="color:var(--good)">$74.16</div>
-              <div class="pcard-sub">≈ L 1,988</div>
-              <div class="ptrack" style="--fill:82%"><i></i></div>
-            </div>
-            <div class="pcard" style="--tone: var(--accent-rgb)">
-              <div class="pcard-label">Productivo</div>
-              <div class="pcard-value" id="previewClock">06:18:44</div>
-              <div class="pcard-sub">Meta 7 h</div>
-              <div class="ptrack" style="--fill:89%"><i></i></div>
-            </div>
-            <div class="pcard" style="--tone: var(--blue-rgb)">
-              <div class="pcard-label">Adherencia</div>
-              <div class="pcard-value" style="color:var(--blue)">96%</div>
-              <div class="pcard-sub">Meta 95%</div>
-              <div class="ptrack" style="--fill:96%"><i></i></div>
-            </div>
-          </div>
-
-          <div class="preview-block">
-            <div class="preview-block-head">
-              <span class="preview-block-title">Bloques del día</span>
-              <span class="pill live">En curso</span>
-            </div>
-            <div class="prow" style="--tone: var(--accent-rgb)">
-              <span class="prow-icon"><svg class="ic-svg" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></span>
-              <div class="prow-main">
-                <div class="prow-title">Bloque de Trabajo 2</div>
-                <div class="prow-sub">09:30 – 11:40 · 118 min en llamada</div>
-              </div>
-              <span class="pill">Completo</span>
-            </div>
-            <div class="prow" style="--tone: var(--purple-rgb)">
-              <span class="prow-icon"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg></span>
-              <div class="prow-main">
-                <div class="prow-title">Break 2</div>
-                <div class="prow-sub">11:40 – 12:00 · tomado a tiempo</div>
-              </div>
-              <span class="pill">A tiempo</span>
-            </div>
-            <div class="prow" style="--tone: var(--good-rgb)">
-              <span class="prow-icon"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M15.05 5A5 5 0 0 1 19 8.95M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.68 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.32 1.85.55 2.81.68A2 2 0 0 1 22 16.92Z"/></svg></span>
-              <div class="prow-main">
-                <div class="prow-title">Llamada #4821</div>
-                <div class="prow-sub">12:04 · 14 min · Billable</div>
-              </div>
-              <span class="prow-amt">$1.68</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+<!-- ================= CIFRAS ================= -->
+<section class="stats" aria-label="Datos clave">
+  <div class="wrap stats-grid">
+    <div class="stat"><b>2</b><span>idiomas: español e inglés</span></div>
+    <div class="stat"><b>3</b><span>formatos para exportar: JSON, CSV y PDF</span></div>
+    <div class="stat"><b>0</b><span>anuncios ni rastreadores</span></div>
   </div>
 </section>
 
@@ -254,56 +176,80 @@
     <div class="section-head reveal">
       <span class="eyebrow">Lo que hace</span>
       <h2>Control de turnos, llamadas y ganancias para intérpretes</h2>
-      <p>Ocho cosas que antes vivían en tu cabeza, en un cuaderno o en una hoja aparte.</p>
+      <p>Doce cosas que antes vivían en tu cabeza, en un cuaderno o en una hoja aparte.</p>
     </div>
 
     <div class="feature-grid">
       <article class="feature reveal" style="--tone: var(--accent-rgb)">
         <div class="feature-icon"><svg class="ic-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></div>
         <h3>Turno en vivo</h3>
-        <p>Marca inicio, break, lunch y llamadas con un toque. Una barra fija arriba te dice qué está corriendo y cuánto llevas.</p>
+        <p>Marca inicio, break, lunch y llamadas con un toque. Una barra fija arriba te dice qué está corriendo y cuánto llevas. ¿Te equivocaste? Descarta la llamada o la pausa en curso.</p>
       </article>
 
-      <article class="feature reveal" style="--tone: var(--blue-rgb); --delay:60ms">
+      <article class="feature reveal" style="--tone: var(--good-rgb)">
+        <div class="feature-icon"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M15.05 5A5 5 0 0 1 19 8.95M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.68 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.32 1.85.55 2.81.68A2 2 0 0 1 22 16.92Z"/></svg></div>
+        <h3>Todas tus llamadas</h3>
+        <p>Cronómetro en vivo, llamada manual, o pega tu exportación de Propio o un CSV sin duplicar las que ya tienes. Edita, busca por Customer ID y recupera cambios anteriores.</p>
+      </article>
+
+      <article class="feature reveal" style="--tone: var(--blue-rgb)">
         <div class="feature-icon"><svg class="ic-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div>
         <h3>Adherencia real</h3>
-        <p>Compara minuto a minuto lo que hiciste contra lo que estaba planeado, con ventana de gracia y el motivo exacto de cada desvío.</p>
+        <p>Compara minuto a minuto lo que hiciste contra lo que estaba planeado, con ventana de gracia y el motivo exacto de cada desvío. Los huecos entre llamadas puedes anotarlos.</p>
       </article>
 
-      <article class="feature reveal" style="--tone: var(--good-rgb); --delay:120ms">
+      <article class="feature reveal" style="--tone: var(--purple-rgb)">
+        <div class="feature-icon"><svg class="ic-svg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01"/></svg></div>
+        <h3>Horario a tu manera</h3>
+        <p>Plantilla semanal y semanas específicas sin perder tu base. Si llegas tarde, eliges si se corre el turno o se mantiene la hora de fin. Sin horario, el modo freelancer te avisa cuándo descansar. Y puedes firmar un contrato que bloquea los cambios de ese día.</p>
+      </article>
+
+      <article class="feature reveal" style="--tone: var(--good-rgb)">
         <div class="feature-icon"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M5 3v18"/><path d="M5 4h9l-1 3 1 3H5"/></svg></div>
         <h3>Metas que se ajustan</h3>
-        <p>En minutos, en dólares o en tu moneda: cambias una y las otras se recalculan. Y puedes poner una meta distinta solo para hoy.</p>
+        <p>En minutos, en dólares o en tu moneda: cambias una y las otras se recalculan. Pon una meta distinta solo para hoy, y fija también la del ciclo y la del año.</p>
       </article>
 
       <article class="feature reveal" style="--tone: var(--warn-rgb)">
         <div class="feature-icon"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M12 2c2 3-1 4-1 7a3 3 0 1 0 6 0c0-1-.5-2-.5-2 2 1 3 3.5 3 6a7 7 0 1 1-14 0c0-4 2-6 3.5-8 .5 2 1 2.5 3-3Z"/></svg></div>
         <h3>Higher Rate</h3>
-        <p>Anota la ventana con bono y el extra se suma solo a cada llamada que califique — incluso a las que ya habías registrado.</p>
+        <p>Anota la ventana con bono (Bronce, Silver o Gold) y el extra se suma solo a cada llamada que califique, incluso a las que ya habías registrado. Revisas cuáles califican, y el bono ganado no se pierde si editas la ventana.</p>
       </article>
 
-      <article class="feature reveal" style="--tone: var(--purple-rgb); --delay:60ms">
+      <article class="feature reveal" style="--tone: var(--accent-rgb)">
+        <div class="feature-icon"><svg class="ic-svg" viewBox="0 0 24 24"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg></div>
+        <h3>Ganancias y fecha de pago</h3>
+        <p>Lo ganado hoy y en el ciclo, con su desglose y tu moneda local al lado. Ves hacia dónde vas al ritmo actual y cuándo cae el próximo pago de tus ciclos de 14 días.</p>
+      </article>
+
+      <article class="feature reveal" style="--tone: var(--purple-rgb)">
         <div class="feature-icon"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M20 12V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-4"/><path d="M20 12a2 2 0 0 1 0 4h-3a2 2 0 0 1 0-4Z"/></svg></div>
         <h3>Finanzas</h3>
-        <p>Gastos y metas de ahorro que se llenan solas con lo que vas ganando, en el orden de prioridad que tú decidas.</p>
+        <p>Gastos y metas de ahorro que se llenan solas con lo que vas ganando, en el orden de prioridad que tú decidas. Anota lo que ya gastaste y el pago que recibiste para compararlo con tus llamadas.</p>
       </article>
 
-      <article class="feature reveal" style="--tone: var(--good-rgb); --delay:120ms">
-        <div class="feature-icon"><svg class="ic-svg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01"/></svg></div>
-        <h3>Calendario</h3>
-        <p>Un año entero de un vistazo: qué días cumpliste, cuáles quedaste cerca y cuánto ganaste cada mes.</p>
+      <article class="feature reveal" style="--tone: var(--blue-rgb)">
+        <div class="feature-icon"><svg class="ic-svg" viewBox="0 0 24 24"><line x1="4" y1="20" x2="4" y2="10"/><line x1="10" y1="20" x2="10" y2="4"/><line x1="16" y1="20" x2="16" y2="14"/></svg></div>
+        <h3>Reportes y calendario</h3>
+        <p>Reportes de hoy, del ciclo y de la semana, con llamadas por hora. Y un año entero de un vistazo: qué días cumpliste, cuáles quedaste cerca y cuánto ganaste cada mes. Toca un día para marcarlo libre o trabajado.</p>
       </article>
 
       <article class="feature reveal" style="--tone: var(--accent-rgb)">
         <div class="feature-icon"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></div>
         <h3>Avisos con sonido</h3>
-        <p>Antes de tu turno, antes del break y cuando ganaste un descanso. Con tu propio sonido y tu propio mensaje si quieres.</p>
+        <p>Antes de tu turno, antes del break y cuando ganaste un descanso por tus minutos productivos. Con tu propio sonido y tu propio mensaje si quieres.</p>
       </article>
 
-      <article class="feature reveal" style="--tone: var(--blue-rgb); --delay:60ms">
+      <article class="feature reveal" style="--tone: var(--good-rgb)">
+        <div class="feature-icon"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></svg></div>
+        <h3>Mi avance</h3>
+        <p>Celebra cada llamada con sonido y un cierre breve, y mira cómo vas: tu productividad de la semana, lo que te cuesta el desorden y tu recorrido. Las celebraciones y los sonidos son opcionales.</p>
+      </article>
+
+      <article class="feature reveal" style="--tone: var(--blue-rgb)">
         <div class="feature-icon"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M4 19h16"/></svg></div>
         <h3>Tus datos, tuyos</h3>
-        <p>Exporta a JSON, CSV o PDF cuando quieras. Y si te vas, un botón borra tu cuenta y todo lo que tiene dentro.</p>
+        <p>Se guardan en tu dispositivo y en la nube. Exporta a JSON, CSV o PDF cuando quieras. Y si te vas, un botón borra tu cuenta y todo lo que tiene dentro.</p>
       </article>
     </div>
   </div>
@@ -327,7 +273,7 @@
       <article class="step reveal" style="--delay:80ms">
         <div class="step-num" aria-hidden="true"></div>
         <h3>Trabaja normal</h3>
-        <p>Marca tu turno y tus pausas con un toque, o pega tu exportación de Propio y se acomoda todo solo.</p>
+        <p>Marca tu turno, tus pausas y tus llamadas con un toque, o pega tu exportación de Propio (o un CSV) y se acomoda todo solo.</p>
       </article>
       <article class="step reveal" style="--delay:160ms">
         <div class="step-num" aria-hidden="true"></div>
@@ -388,15 +334,27 @@
     <div class="feature-grid">
       <article class="feature reveal">
         <h3>¿Cómo calculo mis ganancias por minuto?</h3>
-        <p>Configura tu tarifa por minuto y registra tus llamadas. La app reúne los minutos facturables y sus importes para mostrar tus ganancias del día y del ciclo. Los pagos definitivos dependen de tu plataforma o empleador.</p>
+        <p>Configura tu tarifa por minuto y registra tus llamadas. La app reúne los minutos facturables, sus importes y tus ventanas de Higher Rate para mostrar tus ganancias del día y del ciclo. Los pagos definitivos dependen de tu plataforma o empleador.</p>
       </article>
       <article class="feature reveal">
         <h3>¿Puedo importar mis llamadas de Propio?</h3>
-        <p>Sí. Puedes pegar tu exportación de llamadas de Propio, agregar llamadas manualmente o registrarlas en vivo. Propio Shift Tracker es una herramienta independiente y no sustituye los registros oficiales.</p>
+        <p>Sí. Puedes pegar tu exportación de llamadas de Propio, importar un CSV, agregar llamadas manualmente o registrarlas en vivo. Propio Shift Tracker es una herramienta independiente y no sustituye los registros oficiales.</p>
       </article>
       <article class="feature reveal">
         <h3>¿Es gratis y funciona en el teléfono?</h3>
         <p>Sí. La herramienta es gratuita y funciona desde el navegador de tu computadora o teléfono. Crea tu cuenta para sincronizar tus registros; también puedes exportarlos a JSON, CSV o PDF.</p>
+      </article>
+      <article class="feature reveal">
+        <h3>¿Qué es Higher Rate y cómo lo registro?</h3>
+        <p>Es el bono extra por minuto de las ventanas horarias que anuncia Propio (Bronce, Silver o Gold). Tú anotas la fecha, la hora y el nivel, y la app suma el bono a cada llamada que califique.</p>
+      </article>
+      <article class="feature reveal">
+        <h3>¿Puedo usarlo en inglés y con mi moneda local?</h3>
+        <p>Sí. La app y esta página están en español y en inglés. Puedes agregar tu moneda local con su tasa de cambio para ver los montos también en ella, y elegir modo claro u oscuro y tu paleta de colores.</p>
+      </article>
+      <article class="feature reveal">
+        <h3>¿Qué pasa si me equivoco con una llamada?</h3>
+        <p>Puedes editar o borrar cualquier llamada, descartar la que está en curso y recuperar versiones anteriores desde el historial de cambios.</p>
       </article>
     </div>
   </div>
