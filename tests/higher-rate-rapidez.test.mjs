@@ -286,3 +286,32 @@ test('frozen bonuses never consult the windows and a window that is not an objec
   assert.doesNotThrow(() => higherRateBonusForCall(open));
   assert.equal(higherRateBonusForCall(open).windowId, 'w');
 });
+
+// Cada acción de Finanzas suma el bono de todo el historial: con muchas ventanas, cada llamada solo debe
+// mirar las que tocan su hora, y el total tiene que ser el mismo que sumando llamada por llamada.
+test('a long history sum only consults the windows near each call and keeps the same total', t => {
+  let reads = 0;
+  const watched = window => new Proxy(window, { get(target, key) { if (key === 'date') reads++; return target[key]; } });
+  const windows = [];
+  for (let day = 1; day <= 28; day++) {
+    const date = `2000-02-${String(day).padStart(2, '0')}`;
+    windows.push(watched({ id: `a${day}`, date, start: '09:00', end: '12:00', tier: 'bronze' }));
+    windows.push(watched({ id: `b${day}`, date, start: '10:30', end: '11:00', tier: 'gold' }));
+  }
+  windows.push(watched({ id: 'night', date: '2000-02-10', start: '23:00', end: '02:00', tier: 'silver' }));
+  windows.push(watched({ id: 'empty', date: '2000-02-11', start: '15:00', end: '15:00', tier: 'gold' }));
+  const calls = [];
+  for (let day = 1; day <= 28; day++) for (let k = 0; k < 40; k++) {
+    const minutes = k * 36 + (day % 5);
+    calls.push(call(`x${day}_${k}`, `2000-02-${String(day).padStart(2, '0')}T${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}:00`, 3 + (k % 9)));
+  }
+  calls.push(call('grace', '2000-02-03T08:55:00', 4), call('early', '2000-02-03T08:54:59', 4), call('atEnd', '2000-02-03T12:00:00', 4),
+    call('afterMidnight', '2000-02-11T01:59:00', 4), call('invalid', 'sin fecha', 4));
+  fixture(t, windows, calls);
+  const oneByOne = calls.reduce((sum, c) => sum + (higherRateBonusForCall(c)?.amount || 0), 0);
+  reads = 0;
+  const total = higherRateBonusForCalls(calls);
+  assert.ok(total > 0);
+  assert.equal(total, oneByOne);
+  assert.ok(reads < calls.length * 8, `ventanas consultadas: ${reads} para ${calls.length} llamadas y ${windows.length} ventanas`);
+});

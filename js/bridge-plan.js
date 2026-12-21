@@ -880,13 +880,6 @@ export function dayWorkBounds(dayKey = getActiveDayKey()) {
   return { ...bounds, start, live: bounds.live && new Date() >= start };
 }
 
-export function manualGapPauseIntervals(dayKey, type) {
-  const normalized = callDateKeyFromValue(dayKey);
-  return dayGapRows(normalized)
-    .filter(row => row.manual && row.label === type && row.raw > 0)
-    .map(row => ({ type, startedAt: row.prev.endISO, endedAt: row.cur.startISO, source: 'gap', gapKey: row.gapKey }));
-}
-
 // Las pausas reales conservan su tipo; una clasificación manual sólo agrega los minutos
 // restantes. Fusionar por tipo evita duplicar una pausa confirmada sobre el mismo hueco.
 export function dayPausesForSlotStats(dayKey) {
@@ -898,8 +891,11 @@ export function dayPausesForSlotStats(dayKey) {
   };
   const real = dayPauseIntervals(normalized);
   real.forEach(p => push(p.type, p.start.toISOString(), p.end.toISOString()));
-  ['break', 'lunch'].forEach(t => manualGapPauseIntervals(normalized, t).forEach(p => {
-    let segments = [{start: new Date(p.startedAt), end: new Date(p.endedAt)}];
+  // Sólo un hueco clasificado a mano suma pausas: un día sin ninguno no arma sus huecos (era lo más
+  // lento al ver otro mes en Reportes).
+  const rows = state.gapAnnotations?.[normalized] ? dayGapRows(normalized) : [];
+  ['break', 'lunch'].forEach(t => rows.filter(row => row.manual && row.label === t && row.raw > 0).forEach(row => {
+    let segments = [{start: new Date(row.prev.endISO), end: new Date(row.cur.startISO)}];
     real.filter(pause => pause.type !== t).forEach(pause => {
       segments = segments.flatMap(segment => {
         if (pause.end <= segment.start || pause.start >= segment.end) return [segment];

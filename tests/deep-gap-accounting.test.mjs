@@ -17,9 +17,10 @@ function harness(pauses = [], annotation = null) {
   const h = vm.createContext({ Date, GAP_AUTO_OTHER_THRESHOLD_MIN: 90,
     getActiveDayKey: () => '10/12/2026', callDateKeyFromValue: v => v, callsForDay: () => calls,
     dayShiftSessions: () => [], dayPauseIntervals: () => pauses,
+    state: { gapAnnotations: annotation ? { '10/12/2026': {} } : {} },
     getGapAnnotation: () => annotation });
   vm.runInContext(['mergeIntervals', 'overlapMinutesWithIntervals', 'gapKeyFor', 'suggestGapLabel',
-    'gapClassification', 'dayGapRows', 'dayGapTotals', 'manualGapPauseIntervals',
+    'gapClassification', 'dayGapRows', 'dayGapTotals',
     'mergeOverlappingPauseEntries', 'dayPausesForSlotStats', 'subtractCallsFromPauseInterval',
     'actualPauseIntervalsForDay', 'pauseDurationExcludingCalls', 'pauseAssignmentCache'].map(name => declarations.get(name)).join('\n'), h);
   h.dayWorkSessions = () => h.dayShiftSessions();
@@ -69,7 +70,7 @@ test('a manually classified Lunch gap does not duplicate a real Break in totals 
 
 test('pause slot assignment uses the same nonduplicated minutes as day totals', () => {
   const h = harness([{type:'break',start:at(20),end:at(30)}],{label:'lunch'});
-  Object.assign(h,{state:{pauseHistory:[{type:'break',startedAt:at(20),endedAt:at(30)}]},
+  Object.assign(h,{state:{gapAnnotations:{'10/12/2026':{}},pauseHistory:[{type:'break',startedAt:at(20),endedAt:at(30)}]},
     callDateToDate:()=>at(0), sameCallDay:()=>true, todayCallDateKey:()=>'',
     getEffectiveScheduleForDay:()=>[{type:'Lunch',start:'12:00'},{type:'Lunch',start:'12:30'}],
     dateAtTime:(_,time)=>at(time==='12:00'?0:30), PAUSE_SLOT_MAX_DISTANCE_MIN:240});
@@ -83,4 +84,17 @@ test('a manual or imported call overlapping a real pause is not counted as both 
   assert.equal(totals.breakTotal,5);
   assert.equal(totals.lunchTotal,5);
   assert.equal(totals.acwTotal,55);
+});
+
+test('a day without manual gap classifications does not build its gap rows for pause stats', () => {
+  const h = harness([{ type: 'break', start: at(20), end: at(30) }]);
+  const build = h.dayGapRows; let built = 0;
+  h.dayGapRows = (...args) => { built++; return build(...args); };
+  const pauses = h.dayPausesForSlotStats('10/12/2026');
+  assert.equal(built, 0);
+  assert.deepEqual(Array.from(pauses, p => [p.type, (p.end - p.start) / 60000]), [['break', 10]]);
+  h.state.gapAnnotations['10/12/2026'] = {};
+  h.getGapAnnotation = () => ({ label: 'lunch' });
+  assert.ok(h.dayPausesForSlotStats('10/12/2026').some(p => p.type === 'lunch'));
+  assert.equal(built, 1, 'con clasificación a mano los huecos se arman una sola vez');
 });

@@ -605,7 +605,8 @@
             "a gap entirely outside explicit work sessions creates no automatic ACW row",
             "a manually classified Lunch gap does not duplicate a real Break in totals or adherence",
             "pause slot assignment uses the same nonduplicated minutes as day totals",
-            "a manual or imported call overlapping a real pause is not counted as both productive and paused time"
+            "a manual or imported call overlapping a real pause is not counted as both productive and paused time",
+            "a day without manual gap classifications does not build its gap rows for pause stats"
           ]
         }
       ]
@@ -680,7 +681,8 @@
             "changing the early margin or the time helpers in the context recalculates Higher Rate window limits",
             "Higher Rate margins, exclusive end, overnight windows and invalid windows keep their exact rules",
             "overlapping Higher Rate windows keep choosing the best tier and, on a tie, the first window",
-            "frozen bonuses never consult the windows and a window that is not an object does not break the sum"
+            "frozen bonuses never consult the windows and a window that is not an object does not break the sum",
+            "a long history sum only consults the windows near each call and keeps the same total"
           ]
         },
         {
