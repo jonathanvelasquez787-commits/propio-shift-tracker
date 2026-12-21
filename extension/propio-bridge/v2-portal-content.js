@@ -1,0 +1,34 @@
+import { createV2Observer } from './v2-portal-observer.js';
+if (location.origin === 'https://interpreters-v2.propio-ls.com' && window.top === window) {
+  const observer = createV2Observer({ document, location, documentId: crypto.randomUUID(), send: packet => chrome.runtime.sendMessage(packet) });
+  let inFlight = null;
+  function stop() {
+    observer.stop(); clearInterval(timer);
+    window.removeEventListener('pageshow', tick);
+    document.removeEventListener('visibilitychange', tick);
+    document.removeEventListener('resume', tick);
+    try { chrome.runtime.onMessage.removeListener(onMessage); } catch { /* The extension may already be reloaded. */ }
+  }
+  const tick = () => {
+    if (!inFlight) inFlight = sample().finally(() => { inFlight = null; });
+    return inFlight;
+  };
+  async function sample() {
+    try {
+      if (observer.isStopped() || !chrome.runtime.id) { stop(); return; }
+      await observer.sample();
+    } catch { stop(); }
+  }
+  function onMessage(message, sender, respond) {
+    if (sender.id !== chrome.runtime.id || message?.kind !== 'sample-portal') return;
+    tick().then(() => respond({ ok: !observer.isStopped() }), () => respond({ ok: false }));
+    return true;
+  }
+  const timer = setInterval(tick, 1000);
+  window.addEventListener('pagehide', event => { if (!event.persisted) stop(); });
+  window.addEventListener('pageshow', tick);
+  document.addEventListener('visibilitychange', tick);
+  document.addEventListener('resume', tick);
+  chrome.runtime.onMessage.addListener(onMessage);
+  void tick();
+}

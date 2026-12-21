@@ -9,6 +9,12 @@ import { createWorkerData } from './worker-data.js';
 import { buildWorkerPlan } from './worker-plan.js';
 
 const KEY = 'bridge-v1';
+// Portal nuevo: solo cuenta para el turno. Los pedidos, las llamadas y los clics siguen siendo del V1.
+const PORTAL_V2_ORIGIN = 'https://interpreters-v2.propio-ls.com';
+// Cada portal admite una sola sesión: al entrar en uno el otro cae al login, a veces antes de que se reconozca la entrada.
+export const PORTAL_SWITCH_MS = 60000;
+// Una vista sin reconocer no cierra la sesión de la pestaña: vale lo último confirmado.
+const holdsSession = tab => tab.session === 'authenticated' || (tab.session === 'unknown' && tab.signedIn === true);
 const URLS = [`${PORTAL_ORIGIN}/*`, ...TWILIO_EVENT_ORIGINS.map(origin => `${origin}/v4/EndpointEvents*`)];
 const SIGN_OUT_DESTINATIONS = new Set(['https://propio.com', 'https://www.propio.com']);
 const fresh = () => ({ mode: 'observe', accountScope: null, tabs: {}, session: null, queue: [], completed: 0, last: [], attention: null,
@@ -153,7 +159,7 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
   // Se cerro la pestaña de Propio. Si habia una llamada activa NO se pierde: se cierra con la hora del cierre
   // y se marca como final aproximado, para que la app la guarde y diga que paso.
   async function tabRemoved(tabId) {
-    await transact(state => {
+    await transact(async state => {
       const tab = state.tabs[tabId];
       if (tab?.active) {
         const at = new Date(Math.max(now(), Date.parse(tab.active.startedAt) + 1)).toISOString();
@@ -161,6 +167,7 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
         if (!closed?.queued) state.attention = 'portal-closed';
       }
       delete state.tabs[tabId];
+      await settleExit(state);
     });
     await flush();
   }
@@ -248,7 +255,10 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
     return c ? { state: c.plan ? 'ok' : c.why, at: c.at, inferredStart: c.inferredStart === true } : { state: 'none' };
   }
   async function heartbeat() {
-    const active = await transact(state => Object.entries(state.tabs).filter(([, tab]) => tab?.active).map(([id]) => id));
+    const active = await transact(async state => {
+      await settleExit(state);
+      return Object.entries(state.tabs).filter(([, tab]) => tab?.active).map(([id]) => id);
+    });
     if (!active.length) return false;
     const lost = new Set();
     for (const id of active) if (!(await tabIsPortal(Number(id)))) lost.add(id);
@@ -362,7 +372,7 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
     record(state, 'pause-end', at, { version: 1, id, type: 'pause-end', at, startedAt: pause.startedAt, pauseType: pause.type });
     if (state.queue.some(item => item.event.id === id)) pause.requestId = id;
   }
-  function prepareFirst(state, tabId, packet) {
+  function prepareFirst(state, tabId, packet, v2Online) {
     const prep = state.preparation, plan = validateBridgePlan(prep.plan, now());
     prep.spacing.waitUntil = null;
     const lost = prep.controlLost || { since: 0, seenAt: 0 };
@@ -391,7 +401,7 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
     if (prep.availabilityPaused) return hold('manual-paused');
     const coordination = coordinationReason(state);
     if (coordination) return hold(coordination);
-    const portals = Object.entries(state.tabs).filter(([, tab]) => tab.session === 'authenticated' && tab.blockedDocument !== tab.documentId && now() - Date.parse(tab.seenAt) < 15000);
+    const portals = Object.entries(state.tabs).filter(([, tab]) => tab.portal !== 'v2' && tab.session === 'authenticated' && tab.blockedDocument !== tab.documentId && now() - Date.parse(tab.seenAt) < 15000);
     if (portals.length !== 1 || portals[0][0] !== String(tabId)) return hold('multiple-portals');
     const spacing = prep.spacing;
     const lastEnded = Math.max(Date.parse(spacing.lastEndedAt) || 0, Date.parse(plan.lastCallEndedAt) || 0);
@@ -418,6 +428,8 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
       else prep.controlLost = { since: lost.since && now() - lost.seenAt < 60000 ? lost.since : now(), seenAt: now() };
       return hold(packet.available === true ? 'available' : 'offline-control');
     }
+    // En línea (o en llamada) por el V2: no se pulsa Start en el V1. Stop sí sigue funcionando.
+    if (v2Online) return hold('multiple-portals');
     if ((prep.startTries?.count || 0) >= START_ATTEMPTS_MAX) {
       if (now() - prep.startTries.lastAt < START_BACKOFF_MS) return hold('start-failing');
       prep.startTries = { count: 0, lastAt: 0 };
@@ -428,11 +440,44 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
     record(state, 'start-calls', new Date(now()).toISOString(), null);
     return command('start');
   }
+  // ¿Alguna de estas pestañas sigue abierta en SU portal? El registro puede quedar atrás (se fue a otra web).
+  async function stillOpen(entries) {
+    if (!entries.length) return false;
+    try {
+      const [v1, v2] = await Promise.all([PORTAL_ORIGIN, PORTAL_V2_ORIGIN]
+        .map(async origin => (await api.tabs.query({ url: `${origin}/*` })).map(tab => String(tab.id))));
+      return entries.some(([id, tab]) => (tab.portal === 'v2' ? v2 : v1).includes(id));
+    } catch { return true; } // Sin poder confirmar no se cierra el turno ni se pulsa Start.
+  }
+  const sessionElsewhere = (state, tabId) => stillOpen(Object.entries(state.tabs)
+    .filter(([id, tab]) => id !== String(tabId) && holdsSession(tab) && !(tab.blockedDocument && tab.blockedDocument === tab.documentId)));
+  const v2Busy = state => stillOpen(Object.entries(state.tabs)
+    .filter(([, tab]) => tab.portal === 'v2' && holdsSession(tab) && tab.offline !== true));
+  const onPortal = (state, portal) => Object.entries(state.tabs).filter(([, tab]) => (tab.portal || 'v1') === portal);
+  // Portal en el que se espera la entrada: esta misma pestaña si cambió de portal, o el otro si sigue abierto.
+  async function awaitedPortal(state, previous, portal) {
+    if (previous.portal && previous.portal !== portal) return portal;
+    const other = portal === 'v2' ? 'v1' : 'v2';
+    return await stillOpen(onPortal(state, other)) ? other : null;
+  }
+  // Salida en espera: si nadie entró a tiempo, o se cerró la pestaña esperada, se cierra con la hora de la salida.
+  async function settleExit(state) {
+    const exit = state.pendingExit;
+    if (!exit) return;
+    if (state.session?.sessionId === exit.sessionId) {
+      const age = now() - Date.parse(exit.at);
+      if (age < PORTAL_SWITCH_MS && await stillOpen(onPortal(state, exit.wait))) return;
+      if (age < BRIDGE_MAX_AGE - 60000) closeSession(state, exit.at);
+      else state.session = null; // Demasiado vieja para entregarla: no debe frenar la grabación.
+    }
+    delete state.pendingExit;
+  }
   function closeSession(state, at) {
     if (!state.session) return;
     for (const [id, tab] of Object.entries(state.tabs)) {
       if (tab.active) callSignal(state, id, 'disconnected', at);
-      state.tabs[id].blockedDocument = tab.documentId;
+      // El V2 es una sola carga: solo se bloquea el documento que todavía muestra la sesión que se cierra.
+      if (tab.portal !== 'v2' || holdsSession(tab)) state.tabs[id].blockedDocument = tab.documentId;
       delete state.tabs[id].signOutPending;
     }
     const session = state.session; state.session = null;
@@ -447,13 +492,16 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
     if (!['link', 'form_submit'].includes(details.transitionType) &&
         !details.transitionQualifiers?.some(value => ['client_redirect', 'server_redirect'].includes(value))) return;
     if (details.transitionQualifiers?.some(value => ['from_address_bar', 'forward_back'].includes(value))) return;
-    await transact(state => {
+    await transact(async state => {
       const tab = state.tabs[details.tabId], intent = tab?.signOutPending;
       if (!intent || !state.session || intent.sessionId !== state.session.sessionId ||
           now() - intent.at > 60000 || now() < intent.at) return;
       const at = new Date(now()).toISOString();
-      closeSession(state, at);
-      state.tabs[details.tabId] = { ...state.tabs[details.tabId], session: 'logged-out', call: 'unknown', seenAt: at };
+      if (await sessionElsewhere(state, details.tabId)) {
+        if (tab.active) callSignal(state, details.tabId, 'disconnected', at);
+        delete state.tabs[details.tabId].signOutPending;
+      } else closeSession(state, at);
+      state.tabs[details.tabId] = { ...state.tabs[details.tabId], session: 'logged-out', signedIn: false, call: 'unknown', seenAt: at };
     });
     await flush();
   }
@@ -542,7 +590,9 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
   }
   async function refreshBackground() {
     await flush();
-    const portals = await api.tabs.query({ url: `${PORTAL_ORIGIN}/*` });
+    // El V2 también: en segundo plano Chrome frena sus temporizadores y su estado quedaría viejo.
+    const found = await Promise.all([PORTAL_ORIGIN, PORTAL_V2_ORIGIN].map(origin => api.tabs.query({ url: `${origin}/*` })));
+    const portals = [...new Map(found.flat().map(tab => [tab.id, tab])).values()];
     await Promise.allSettled(portals.filter(tab => !tab.discarded && !tab.frozen)
       .map(tab => sendToTab(tab.id, { kind: 'sample-portal' })));
   }
@@ -567,7 +617,7 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
     if (packet?.kind === 'confirm-automation-action') {
       if (sender.frameId !== 0 || !Number.isInteger(sender.tab?.id)) return null;
       try { if (new URL(sender.url).origin !== PORTAL_ORIGIN) return null; } catch { return null; }
-      return transact(state => {
+      return transact(async state => {
         const prep = state.preparation, command = prep.command, tab = state.tabs[sender.tab.id];
         const elapsed = now() - command?.at;
         if (!command || command.id !== packet.commandId || command.tabId !== sender.tab.id || command.documentId !== packet.documentId ||
@@ -575,6 +625,7 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
             !Number.isFinite(elapsed) || elapsed < 0 || elapsed > 3000 || JSON.stringify(validateBridgePlan(prep.plan, now())) !== command.plan ||
             !tab || tab.documentId !== packet.documentId || tab.session !== 'authenticated' || tab.call !== 'idle' ||
             Object.values(state.tabs).some(item => item.active || ['incoming','connected'].includes(item.call))) return { ok: false };
+        if (command.action === 'start' && await v2Busy(state)) { prep.command = null; prep.waitReason = 'multiple-portals'; return { ok: false }; }
         prep.command = null;
         if (command.action === 'start') prep.startTries = { count: (prep.startTries?.count || 0) + 1, lastAt: now() };
         return { ok: true, authorizationUntil: acceptedLease.expiresAt };
@@ -626,15 +677,19 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
     }
     if (packet?.kind === 'portal-observation') {
       if (sender.frameId !== 0 || !sender.tab || !Number.isInteger(sender.tab.id) || sender.tab.id < 0) return null;
-      try { if (new URL(sender.url).origin !== PORTAL_ORIGIN) return null; } catch { return null; }
+      let origin;
+      try { origin = new URL(sender.url).origin; } catch { return null; }
+      if (origin !== PORTAL_ORIGIN && origin !== PORTAL_V2_ORIGIN) return null;
+      const portal = origin === PORTAL_V2_ORIGIN ? 'v2' : 'v1';
       if (!/^[\w-]{12,100}$/.test(packet.documentId || '') || !['authenticated', 'logged-out', 'unknown'].includes(packet.session) ||
           !['connected', 'idle', 'incoming', 'unknown'].includes(packet.call) ||
           (packet.signal && !['incoming', 'accepted', 'rejected', 'disconnected'].includes(packet.signal))) return null;
       const at = new Date(now()).toISOString();
       const observed = typeof packet.observedAt === 'string' ? Date.parse(packet.observedAt) : NaN;
       const recentObservation = () => Number.isFinite(observed) && now() >= observed && now() - observed <= 3000;
-      await transact(state => {
+      await transact(async state => {
         const tabId = sender.tab.id;
+        await settleExit(state);
         // F5 a mitad de llamada: la pagina nueva trae otro documentId y la llamada de la anterior se corto sin avisar.
         // No se pierde: se cierra con la hora de la recarga y se marca como final aproximado.
         const before = state.tabs[tabId];
@@ -645,18 +700,27 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
         }
         const previous = state.tabs[tabId] || {};
         const blocked = previous.blockedDocument === packet.documentId;
-        state.tabs[tabId] = { ...previous, documentId: packet.documentId, session: packet.session, call: packet.call, offline: packet.offline === true,
+        const signedIn = packet.session === 'authenticated' || (packet.session === 'unknown' && (previous.portal || 'v1') === portal && previous.signedIn === true);
+        state.tabs[tabId] = { ...previous, portal, signedIn, documentId: packet.documentId, session: packet.session, call: packet.call, offline: packet.offline === true,
           seenAt: Number.isFinite(observed) ? new Date(observed).toISOString() : at, observationFresh: recentObservation() };
         // A logout page can briefly load inside the portal before the public
         // redirect. Unknown UI keeps the intent; a new authenticated document cancels it.
         if (previous.documentId !== packet.documentId && packet.session === 'authenticated') delete state.tabs[tabId].signOutPending;
+        if (packet.session === 'authenticated' && !blocked) delete state.pendingExit;
         if (packet.session === 'authenticated' && !blocked && !state.session) {
           state.session = { sessionId: randomId(), startedAt: at };
           state.sessionStartSent = state.shiftOnEntryPreference !== false;
           record(state, 'session-start', at, state.shiftOnEntryPreference === false ? null : { version: 1, id: randomId(), type: 'session-start', ...state.session, at });
         } else if (packet.session === 'logged-out' && state.session) {
           // Login remains a fallback when the session expires without a click.
-          closeSession(state, at);
+          // Con otra pestaña de cualquiera de los dos portales todavía dentro, el turno sigue.
+          const elsewhere = await sessionElsewhere(state, tabId);
+          const wait = elsewhere || state.pendingExit ? null : await awaitedPortal(state, previous, portal);
+          if (elsewhere || wait || state.pendingExit) {
+            if (state.tabs[tabId].active) callSignal(state, tabId, 'disconnected', at);
+            if (elsewhere) delete state.tabs[tabId].signOutPending;
+            else if (wait) state.pendingExit = { sessionId: state.session.sessionId, wait, at };
+          } else closeSession(state, at);
         }
         // Seguimiento para detectar a Propio caido: ultima vez "conectada" y desde cuando dice "sin llamada".
         if (state.tabs[tabId].active && packet.session === 'authenticated') {
@@ -665,11 +729,12 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
         }
         if (packet.session === 'logged-out') delete state.tabs[tabId].blockedDocument;
         if (packet.session === 'authenticated' && !blocked && packet.signal) callSignal(state, tabId, packet.signal, at);
-        if (!blocked && recentObservation()) schedulePauseEnd(state, packet);
+        if (portal === 'v1' && !blocked && recentObservation()) schedulePauseEnd(state, packet);
       });
       await ensureWorkerPlan();
       await flush();
-      return transact(state => ({ ok: true, ...(recentObservation() ? prepareFirst(state, sender.tab.id, packet) : { prepare: false, stopCalls: false }), historyEnabled: state.mode === 'auto' && !!state.accountScope && packet.session === 'authenticated' && packet.call !== 'connected' && !Object.values(state.tabs).some(tab => tab.active) }));
+      if (portal === 'v2') return { ok: true };
+      return transact(async state => ({ ok: true, ...(recentObservation() ? prepareFirst(state, sender.tab.id, packet, await v2Busy(state)) : { prepare: false, stopCalls: false }), historyEnabled: state.mode === 'auto' && !!state.accountScope && packet.session === 'authenticated' && packet.call !== 'connected' && !Object.values(state.tabs).some(tab => tab.active) }));
     }
     if (packet?.kind === 'portal-history') {
       if (sender.frameId !== 0 || !sender.tab || !Number.isInteger(sender.tab.id) || sender.tab.id < 0) return null;
@@ -806,7 +871,8 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
       const portals = Object.values(state.tabs).filter(tab => now() - Date.parse(tab.seenAt) < 15000);
       const authenticated = portals.filter(tab => tab.session === 'authenticated' && tab.blockedDocument !== tab.documentId);
       const call = ['connected', 'incoming', 'idle'].find(kind => authenticated.some(tab => tab.call === kind)) || 'unknown';
-      const layout = portals.length === 1 && portals[0].layout && now() >= Date.parse(portals[0].layout.reportedAt) && now() - Date.parse(portals[0].layout.reportedAt) < 15000 ? portals[0].layout : null;
+      const classic = portals.filter(tab => tab.portal !== 'v2');
+      const layout = classic.length === 1 && classic[0].layout && now() >= Date.parse(classic[0].layout.reportedAt) && now() - Date.parse(classic[0].layout.reportedAt) < 15000 ? classic[0].layout : null;
       const workerSessionState = await workerSession.status(state.accountScope);
       return { workerSession: workerSessionState, workerLease: await workerLease.status(), workerData: await workerData.status(), workerPlan: workerPlanStatus(), mode: state.mode, shiftOnEntry: state.shiftOnEntryPreference !== false, shiftOnExit: state.shiftOnExitPreference !== false, paired: !!state.accountScope, active: Object.values(state.tabs).some(tab => tab.active), completed: state.completed, history: state.history || null, layout, preparation: state.preparation, automationStatus: automationStatus(state), queued: state.queue.length, queueSummary: pendingQueueSummary(state.queue, now()), queueItems: state.queue.slice(0, 50).map(item => ({ type: item.event.type, at: item.event.at })), last: state.last, attention: state.attention, call, portal: authenticated.length ? 'authenticated' : portals.some(tab => tab.session === 'logged-out') ? 'logged-out' : 'unknown', diagnostic: state.diagnostic || { requests: 0, recognized: 0, last: [] } };
     }

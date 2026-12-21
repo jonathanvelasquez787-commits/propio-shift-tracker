@@ -1,0 +1,387 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createBridgeWorker } from '../extension/propio-bridge/bridge-worker.js';
+import { PORTAL_ORIGIN, TRACKER_ORIGIN } from '../js/propio-bridge-rules.js';
+
+const V2 = 'https://interpreters-v2.propio-ls.com';
+const root = new URL('../', import.meta.url);
+// Import dinámico: sin el archivo nuevo fallan solo las pruebas que lo usan.
+const observerModule = () => import('../extension/propio-bridge/v2-portal-observer.js');
+
+// DOM mínimo: etiqueta y [atributo="valor"] con descendientes. Anota cualquier clic.
+function node(tag, attrs = {}, ...children) {
+  const element = { tag, attrs, parentElement: null, children: [], clicks: 0,
+    getAttribute: name => attrs[name] ?? null, click() { element.clicks++; },
+    get textContent() { return [attrs.text || '', ...element.children.map(child => child.textContent)].join(''); },
+    all() { return element.children.flatMap(child => [child, ...child.all()]); },
+    querySelectorAll(selector) {
+      const parts = selector.match(/(?:\[[^\]]*\]|[^\s\[])+/g);
+      const matches = (item, part) => {
+        const name = part.match(/^[a-z]+/)?.[0];
+        return (!name || item.tag === name) && [...part.matchAll(/\[([\w-]+)="([^"]*)"\]/g)].every(([, key, value]) => item.attrs[key] === value);
+      };
+      return element.all().filter(item => {
+        let current = item.parentElement, index = parts.length - 2;
+        if (!matches(item, parts.at(-1))) return false;
+        for (; current && index >= 0; current = current.parentElement) if (matches(current, parts[index])) index--;
+        return index < 0;
+      });
+    } };
+  for (const child of children) { child.parentElement = element; element.children.push(child); }
+  return element;
+}
+function page({ greeting = true, status = 'Offline' } = {}) {
+  const span = text => node('span', { text });
+  return node('body', {},
+    node('header', {}, node('div', {}, ...(greeting ? [span('Welcome back,'), span('Nombre Apellido'), span('(12345)')] : [])),
+      node('div', { role: 'status' }, node('div', { role: 'grid', 'aria-label': 'Interpreter status' }, node('div', { role: 'row', 'aria-label': status }))),
+      node('button', { text: 'Go online' })));
+}
+
+test('V2: la sesión se reconoce por la ruta y el saludo en tres partes', async () => {
+  const { readV2Observation } = await observerModule();
+  const session = (path, options) => readV2Observation(page(options), path).session;
+  assert.equal(session('/login'), 'logged-out');
+  assert.equal(session('/portal'), 'authenticated');
+  assert.equal(session('/settings'), 'authenticated');
+  assert.equal(session('/job/abc-123/audio', { greeting: false }), 'authenticated');
+  assert.equal(session('/portal', { greeting: false }), 'unknown');
+  assert.equal(session('/'), 'unknown');
+  assert.equal(session('/otra'), 'unknown');
+});
+
+test('V2: offline es verdadero solo con el estado Offline', async () => {
+  const { readV2Observation } = await observerModule();
+  assert.equal(readV2Observation(page(), '/portal').offline, true);
+  for (const status of ['Online', 'On a call', 'Wrap up']) assert.equal(readV2Observation(page({ status }), '/portal').offline, false, status);
+  assert.equal(readV2Observation(node('body'), '/portal').offline, false, 'sin estado a la vista no se asume Offline');
+  assert.equal(readV2Observation(page(), '/job/abc/audio').offline, false);
+});
+
+test('V2: el observador espera estabilidad, manda solo clasificaciones fijas y no hace clic', async () => {
+  const { createV2Observer } = await observerModule();
+  let clock = 1000, document = page({ status: 'Online' });
+  const sent = [], location = { pathname: '/portal' };
+  const observer = createV2Observer({ document: { querySelectorAll: selector => document.querySelectorAll(selector) }, location,
+    documentId: 'v2-document-abcdef', send: async packet => { sent.push(packet); return { ok: true }; }, now: () => clock });
+  const at = async ms => { clock = 1000 + ms; await observer.sample(); };
+  await at(0); await at(500); assert.equal(sent.length, 0);
+  await at(750); assert.equal(sent.length, 1);
+  assert.deepEqual(Object.keys(sent[0]).sort(), ['call', 'documentId', 'kind', 'observedAt', 'offline', 'session']);
+  assert.equal(sent[0].kind, 'portal-observation'); assert.equal(sent[0].call, 'unknown'); assert.equal(sent[0].offline, false);
+  document = page(); await at(1000); assert.equal(sent.at(-1).offline, false, 'Offline recién aparecido todavía no libera');
+  await at(1750); assert.equal(sent.at(-1).offline, true);
+  document = page({ status: 'Online' }); await at(1800); assert.equal(sent.at(-1).offline, false, 'en línea avisa enseguida');
+  location.pathname = '/login'; const before = sent.length;
+  await at(2000); assert.equal(sent.length, before);
+  await at(2750); assert.equal(sent.at(-1).session, 'logged-out');
+  assert.doesNotMatch(JSON.stringify(sent), /Nombre|Apellido|12345|Go online/);
+  assert.equal(document.all().reduce((sum, item) => sum + item.clicks, 0), 0);
+});
+
+test('V2: manifest y armado agregan solo su content script aislado, sin CSS', () => {
+  const output = mkdtempSync(join(tmpdir(), 'pst-v2-'));
+  try {
+    const result = spawnSync(process.execPath, ['scripts/build-extension.mjs', output], { cwd: root, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    const manifest = JSON.parse(readFileSync(join(output, 'manifest.json'), 'utf8'));
+    assert.ok(manifest.host_permissions.includes(`${V2}/*`));
+    const scripts = manifest.content_scripts.filter(item => item.matches.some(match => match.startsWith(V2)));
+    assert.deepEqual(scripts, [{ matches: [`${V2}/*`], js: ['v2-portal-content.js'], run_at: 'document_idle' }]);
+    assert.equal(existsSync(join(output, 'v2-portal-content.js')), true);
+    // El archivo armado corre en el V2 y en ningún otro origen.
+    const run = origin => {
+      const seen = { intervals: 0, listeners: 0 };
+      const window = { addEventListener() {}, removeEventListener() {} }; window.top = window;
+      vm.runInNewContext(readFileSync(join(output, 'v2-portal-content.js'), 'utf8'), { window, location: { origin, pathname: '/login' },
+        document: { querySelectorAll: () => [], addEventListener() {}, removeEventListener() {} }, crypto: { randomUUID: () => 'v2-document-abcdef' },
+        chrome: { runtime: { id: 'x', sendMessage: async () => ({}), onMessage: { addListener: () => seen.listeners++, removeListener() {} } } },
+        setInterval: () => { seen.intervals++; return 1; }, clearInterval() {} });
+      return seen;
+    };
+    assert.deepEqual(run(V2), { intervals: 1, listeners: 1 });
+    assert.deepEqual(run(PORTAL_ORIGIN), { intervals: 0, listeners: 0 });
+  } finally { rmSync(output, { recursive: true, force: true }); }
+});
+
+const scope = 'b'.repeat(64), start = Date.parse('2026-12-21T14:00:00Z');
+function fixture() {
+  let clock = start + 600000, serial = 0, plan = {}, broken = false;
+  const coordinationOwner = '22222222-2222-4222-8222-222222222222';
+  const storage = { 'bridge-v1': { schema: 1, coordinationOwner } }, delivered = [], sampled = [], urls = new Map();
+  const iso = value => new Date(value).toISOString();
+  const api = { runtime: { id: 'v2-extension', getURL: path => 'chrome-extension://v2-extension/' + path },
+    storage: { local: { get: async key => ({ [key]: structuredClone(storage[key]) }), set: async value => Object.assign(storage, structuredClone(value)) } },
+    tabs: { query: async ({ url }) => {
+      if (url.startsWith(TRACKER_ORIGIN)) return [{ id: 100 }];
+      if (url.startsWith('chrome-extension:')) return [];
+      if (broken) throw new Error('tabs unavailable');
+      return [...urls].filter(([, open]) => open.startsWith(url.slice(0, -1))).map(([id, open]) => ({ id, url: open }));
+    }, sendMessage: async (id, packet) => {
+      if (packet.kind === 'identify-tracker') return { accountScope: scope, plan: { startAt: iso(start), endAt: iso(start + 8 * 3600000), scheduledPauses: [], hasCall: false,
+        automationLease: { version: 1, owner: coordinationOwner, grantedAt: iso(clock), expiresAt: iso(clock + 25000) }, ...plan } };
+      if (packet.kind === 'sample-portal') { sampled.push(id); return { ok: true }; }
+      delivered.push(packet.event); return { status: 'ok' };
+    } } };
+  const worker = createBridgeWorker(api, { now: () => clock, randomId: () => 'v2-event-' + String(++serial).padStart(12, '0') });
+  const popup = { id: 'v2-extension', url: api.runtime.getURL('panel.html') };
+  const documentId = (portal, id) => `document-${portal}-${id}-abcdef`;
+  const sender = id => ({ id: 'v2-extension', frameId: 0, tab: { id }, url: urls.get(id) });
+  const observe = (portal, id, session = 'authenticated', { path, ...extra } = {}) => {
+    urls.set(id, (portal === 'v2' ? V2 : PORTAL_ORIGIN) + (path || (session === 'logged-out' ? '/login' : '/portal')));
+    return worker.message({ kind: 'portal-observation', documentId: documentId(portal, id), observedAt: iso(clock), session,
+      call: portal === 'v2' || session !== 'authenticated' ? 'unknown' : 'idle', offline: true, ...extra }, sender(id));
+  };
+  const send = packet => worker.message(packet, popup);
+  const state = () => storage['bridge-v1'];
+  return { worker, send, observe, state, delivered, sampled, urls, iso, documentId, sender, storage,
+    plan: value => { plan = value; }, advance: ms => { clock += ms; }, breakTabs: () => { broken = true; }, now: () => clock,
+    shift: () => delivered.map(event => event.type).filter(type => type.startsWith('session-')),
+    // Salida del V1 con el botón: aviso del clic y llegada a la página pública.
+    async signOut(id) {
+      assert.equal((await worker.message({ kind: 'portal-sign-out', documentId: documentId('v1', id) }, sender(id))).ok, true);
+      urls.set(id, 'https://propio.com/');
+      await worker.navigationCommitted({ tabId: id, frameId: 0, url: 'https://propio.com/', transitionType: 'link' });
+    },
+    async enable() {
+      assert.equal((await send({ kind: 'pair' })).ok, true); assert.equal((await send({ kind: 'mode', mode: 'auto' })).ok, true);
+      assert.equal((await send({ kind: 'prepare-first', enabled: true })).ok, true);
+    } };
+}
+
+test('turno: entrar por el V2 lo inicia una sola vez y salir lo cierra', async () => {
+  const f = fixture(); await f.enable();
+  await f.observe('v2', 2); await f.observe('v2', 2);
+  assert.deepEqual(f.shift(), ['session-start']);
+  assert.equal(f.state().tabs[2].portal, 'v2');
+  await f.observe('v2', 2, 'logged-out');
+  assert.deepEqual(f.shift(), ['session-start', 'session-end']);
+});
+
+test('turno: el login del V2 con el V1 adentro no cierra, y salir del V1 con el V2 adentro tampoco', async () => {
+  const f = fixture(); await f.enable();
+  await f.observe('v1', 1);
+  await f.observe('v2', 2, 'logged-out');
+  assert.deepEqual(f.shift(), ['session-start']);
+  await f.observe('v2', 2);
+  await f.observe('v1', 1, 'logged-out', { path: '/Login' });
+  assert.deepEqual(f.shift(), ['session-start']);
+  await f.observe('v2', 2, 'logged-out');
+  f.advance(61000); await f.observe('v2', 2, 'logged-out');
+  assert.deepEqual(f.shift(), ['session-start', 'session-end'], 'al salir del último se cierra una sola vez');
+});
+
+test('turno: la salida del V1 con el botón respeta al V2 y después el V2 cierra', async () => {
+  const f = fixture(); await f.enable();
+  await f.observe('v1', 1); await f.observe('v2', 2);
+  await f.signOut(1);
+  assert.deepEqual(f.shift(), ['session-start']);
+  assert.equal(f.state().tabs[1].session, 'logged-out');
+  assert.equal(f.state().tabs[1].signOutPending, undefined);
+  await f.observe('v2', 2, 'logged-out');
+  assert.deepEqual(f.shift(), ['session-start', 'session-end']);
+});
+
+test('turno: una vista sin reconocer (recarga) sigue sosteniendo la sesión', async () => {
+  const f = fixture(); await f.enable();
+  await f.observe('v1', 1); await f.observe('v1', 1, 'unknown');
+  await f.observe('v2', 2, 'logged-out');
+  assert.equal(f.state().tabs[2].portal, 'v2');
+  assert.deepEqual(f.shift(), ['session-start']);
+});
+
+test('turno: una pestaña que ya se fue a otra web no sostiene la sesión', async () => {
+  const f = fixture(); await f.enable();
+  await f.observe('v1', 1); await f.observe('v2', 2);
+  assert.equal(f.state().tabs[2].portal, 'v2');
+  f.urls.set(2, 'https://propio.com/');
+  await f.observe('v1', 1, 'logged-out');
+  assert.deepEqual(f.shift(), ['session-start', 'session-end']);
+});
+
+test('turno: si no se pueden consultar las pestañas no se cierra a ciegas', async () => {
+  const f = fixture(); await f.enable();
+  await f.observe('v1', 1); await f.observe('v2', 2);
+  f.breakTabs();
+  await f.observe('v1', 1, 'logged-out');
+  assert.deepEqual(f.shift(), ['session-start']);
+});
+
+test('turno: tras cerrar, entrar en el /login del V2 que ya estaba abierto empieza otro', async () => {
+  const f = fixture(); await f.enable();
+  await f.observe('v2', 2, 'logged-out'); await f.observe('v1', 1);
+  await f.observe('v1', 1, 'logged-out');
+  f.advance(61000); await f.observe('v2', 2);
+  assert.deepEqual(f.shift(), ['session-start', 'session-end', 'session-start']);
+});
+
+test('turno: dos pestañas del V1, salir de una deja el turno abierto', async () => {
+  const f = fixture(); await f.enable();
+  await f.observe('v1', 1); await f.observe('v1', 3);
+  await f.signOut(1);
+  assert.deepEqual(f.shift(), ['session-start']);
+  await f.signOut(3);
+  assert.deepEqual(f.shift(), ['session-start', 'session-end']);
+});
+
+test('turno: con una sola pestaña del V1 salir cierra como antes', async () => {
+  const f = fixture(); await f.enable();
+  await f.observe('v1', 1); await f.signOut(1);
+  assert.deepEqual(f.shift(), ['session-start', 'session-end']);
+});
+
+test('disponibilidad: V2 en línea o en llamada no deja pulsar Start en el V1', async () => {
+  for (const path of ['/portal', '/job/abc/audio']) {
+    const f = fixture(); await f.enable();
+    await f.observe('v2', 2, 'authenticated', { offline: false, path });
+    const reply = await f.observe('v1', 1);
+    assert.equal(reply.prepare, false, path);
+    assert.equal(f.state().preparation.waitReason, 'multiple-portals');
+  }
+});
+
+test('disponibilidad: V2 Offline junto al V1 no lo bloquea', async () => {
+  const f = fixture(); await f.enable();
+  await f.observe('v2', 2);
+  assert.equal(f.state().tabs[2].offline, true);
+  const reply = await f.observe('v1', 1);
+  assert.equal(reply.prepare, true);
+  assert.equal((await f.worker.message({ kind: 'confirm-automation-action', commandId: reply.commandId, documentId: f.documentId('v1', 1) }, f.sender(1))).ok, true);
+});
+
+test('disponibilidad: si el V2 pasa a Online antes de confirmar, no se confirma el clic', async () => {
+  const f = fixture(); await f.enable();
+  await f.observe('v2', 2);
+  const reply = await f.observe('v1', 1);
+  assert.equal(reply.prepare, true);
+  await f.observe('v2', 2, 'authenticated', { offline: false });
+  assert.equal((await f.worker.message({ kind: 'confirm-automation-action', commandId: reply.commandId, documentId: f.documentId('v1', 1) }, f.sender(1))).ok, false);
+  assert.equal(f.state().preparation.waitReason, 'multiple-portals');
+});
+
+test('disponibilidad: un V2 que ya se fue del portal no bloquea', async () => {
+  const f = fixture(); await f.enable();
+  await f.observe('v2', 2, 'authenticated', { offline: false });
+  assert.equal(f.state().tabs[2].portal, 'v2');
+  f.urls.set(2, 'https://propio.com/');
+  assert.equal((await f.observe('v1', 1)).prepare, true);
+});
+
+test('disponibilidad: el Stop del V1 sigue funcionando con el V2 en línea', async () => {
+  const f = fixture(); await f.enable();
+  await f.send({ kind: 'spacing', enabled: true, minutes: 3 });
+  f.plan({ hasCall: true, lastCallEndedAt: f.iso(start), acw: { startedAt: f.iso(f.now()), observedAt: f.iso(f.now()) } });
+  await f.observe('v2', 2, 'authenticated', { offline: false });
+  const reply = await f.observe('v1', 1, 'authenticated', { offline: false, available: true });
+  assert.equal(reply.stopCalls, true);
+  assert.equal((await f.worker.message({ kind: 'confirm-automation-action', commandId: reply.commandId, documentId: f.documentId('v1', 1) }, f.sender(1))).ok, true);
+});
+
+test('V2: su observación no pide ninguna acción', async () => {
+  const f = fixture(); await f.enable();
+  assert.deepEqual(await f.observe('v2', 2), { ok: true });
+  assert.equal(f.state().preparation.command, undefined);
+});
+
+test('V2: el worker también le pide una lectura en segundo plano', async () => {
+  const f = fixture(); await f.enable();
+  await f.observe('v1', 1); await f.observe('v2', 2);
+  await f.worker.refreshBackground();
+  assert.deepEqual(f.sampled.sort(), [1, 2]);
+});
+
+test('los pedidos que salen del V2 se siguen ignorando', async () => {
+  const f = fixture(); await f.enable();
+  const request = async (requestId, initiator, url) => {
+    f.worker.beforeRequest({ requestId, tabId: 2, method: 'POST', type: 'xmlhttprequest', initiator, timeStamp: f.now(), url,
+      requestBody: { raw: [{ bytes: new TextEncoder().encode(JSON.stringify({ status: 'AV', name: 'accepted-by-local' })).buffer }] } });
+    await f.worker.completed({ requestId, statusCode: 200 });
+  };
+  await request('1', V2, `${PORTAL_ORIGIN}/api/Interpreter/UpdateInterpreterStatus`);
+  await request('2', V2, 'https://eventgw.us1.twilio.com/v4/EndpointEvents');
+  assert.equal(f.state().diagnostic, undefined);
+  await request('3', PORTAL_ORIGIN, 'https://eventgw.us1.twilio.com/v4/EndpointEvents');
+  assert.equal(f.state().diagnostic.requests, 1, 'control: el V1 sí se cuenta');
+});
+
+// Cada portal admite una sola sesión: al entrar en uno, el otro cae solo al login.
+// Pasado el minuto la alarma no encuentra nada pendiente.
+async function stillRunning(f, label) {
+  f.advance(61000); await f.worker.heartbeat(); await f.worker.flush();
+  assert.deepEqual(f.shift(), ['session-start'], label);
+}
+const kicked = (f, portal, id) => f.observe(portal, id, 'logged-out', portal === 'v1' ? { path: '/Login' } : {});
+
+test('cambio de portal: el viejo cae al login antes de reconocer el nuevo y el turno no se parte', async () => {
+  for (const loading of [false, true]) {
+    const f = fixture(); await f.enable();
+    await f.observe('v1', 1); await f.observe('v2', 2, 'logged-out');
+    if (loading) await f.observe('v2', 2, 'unknown');
+    await kicked(f, 'v1', 1);
+    f.advance(3000); await f.observe('v2', 2);
+    await stillRunning(f, String(loading));
+  }
+});
+
+test('cambio de portal: del nuevo al viejo tampoco se parte', async () => {
+  const f = fixture(); await f.enable();
+  await f.observe('v2', 2); await kicked(f, 'v1', 1);
+  await kicked(f, 'v2', 2); await kicked(f, 'v2', 2);
+  f.advance(3000); await f.observe('v1', 1);
+  await stillRunning(f);
+});
+
+test('cambio de portal en la misma pestaña: el turno no se parte', async () => {
+  const f = fixture(); await f.enable();
+  await f.observe('v1', 1); await kicked(f, 'v2', 1);
+  f.advance(1000); await kicked(f, 'v2', 1);
+  f.advance(20000); await f.observe('v2', 1);
+  await stillRunning(f);
+});
+
+test('cambio de portal: si nadie entra, el turno se cierra con la hora de la salida', async () => {
+  for (const how of ['observación', 'alarma', 'pestaña cerrada']) {
+    const f = fixture(); await f.enable();
+    await f.observe('v1', 1); await f.observe('v2', 2, 'logged-out');
+    const left = f.iso(f.now());
+    await kicked(f, 'v1', 1);
+    if (how === 'pestaña cerrada') { f.urls.delete(2); await f.worker.tabRemoved(2); }
+    else {
+      f.advance(61000);
+      if (how === 'alarma') { await f.worker.heartbeat(); await f.worker.flush(); }
+      else await kicked(f, 'v2', 2);
+    }
+    assert.deepEqual(f.shift(), ['session-start', 'session-end'], how);
+    assert.equal(f.delivered.find(event => event.type === 'session-end').at, left, how);
+  }
+});
+
+test('cambio de portal: entrar mucho después cierra el turno viejo y empieza otro', async () => {
+  const f = fixture(); await f.enable();
+  await f.observe('v1', 1); await f.observe('v2', 2, 'logged-out');
+  await kicked(f, 'v1', 1);
+  f.advance(2 * 3600000); await f.observe('v2', 2);
+  assert.deepEqual(f.shift(), ['session-start', 'session-end', 'session-start']);
+});
+
+test('cambio de portal: una salida de hace días no manda un evento vencido ni frena la grabación', async () => {
+  const f = fixture(); await f.enable();
+  await f.observe('v1', 1); await f.observe('v2', 2, 'logged-out');
+  await kicked(f, 'v1', 1);
+  f.advance(48 * 3600000); await f.observe('v2', 2);
+  assert.deepEqual(f.shift(), ['session-start', 'session-start']);
+  assert.equal(f.state().mode, 'auto');
+});
+
+test('turno: cerrar mientras el V2 todavía carga no le impide empezar el siguiente', async () => {
+  const f = fixture(); await f.enable();
+  await f.observe('v1', 1); await f.observe('v2', 2, 'logged-out'); await f.observe('v2', 2, 'unknown');
+  await f.signOut(1);
+  await f.observe('v2', 2);
+  assert.deepEqual(f.shift(), ['session-start', 'session-end', 'session-start']);
+});
