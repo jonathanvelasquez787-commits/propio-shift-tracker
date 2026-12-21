@@ -1156,13 +1156,10 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
           const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
           if (day > end) break;
           const list = index.days.get(todayCallDateKey(day));
-          if (list) for (const call of list) picked.push(call);
+          if (list) list.forEach((call, n) => picked.push([list.order[n], call]));
         }
-        if (picked.length > 1) {
-          const positions = index.positions ??= new Map(calls.map((call, i) => [call, i]));
-          picked.sort((a, b) => positions.get(a) - positions.get(b));
-        }
-        return picked;
+        // Mismo orden que en `calls`: el índice anota la posición de cada llamada al armarse.
+        return picked.sort((a, b) => a[0] - b[0]).map(pair => pair[1]);
       }
       // Una sola fecha por callDate distinto, no una por llamada.
       const inside = new Map();
@@ -2220,10 +2217,13 @@ function withReportCallReadIndex(work, bulk) {
   // Sólo vive durante esta lectura síncrona; cada consulta devuelve su propio arreglo.
   if (callsForDay.reportReadIndex?.source === calls) return work();
   const previous = callsForDay.reportReadIndex, source = calls, days = new Map();
+  let position = 0;
   for (const call of source) {
     const key = callDateKeyFromValue(call.callDate);
-    if (!days.has(key)) days.set(key, []);
-    days.get(key).push(call);
+    let list = days.get(key);
+    if (!list) days.set(key, list = Object.assign([], { order: [] }));
+    list.push(call);
+    list.order.push(position++);
   }
   callsForDay.reportReadIndex = {source, days, bulk};
   try { return work(); } finally { callsForDay.reportReadIndex = previous; }
@@ -8595,6 +8595,7 @@ export function render() {
       // Si cambió el día de calendario real, checkDayRollover ya hace un render completo (incluye
       // renderHeader), así que nos ahorramos la llamada duplicada a renderHeader en ese mismo tick.
       if (checkDayRollover()) return;
+      // Todo el tick comparte UN índice de llamadas por día: sin él, cada alarma recorría la historia entera.
       withReportCallReadIndex(() => {
         renderHeader();
         // renderSchedule también corre en cada tick: "Adherencia del bloque" y el indicador en vivo
@@ -8603,22 +8604,22 @@ export function render() {
         renderDayStatsCards();
         updateLiveActivityBar();
         updateCallsStatusCard();
+        checkShiftAlarm();
+        checkBreakStartAlarm();
+        checkBreakEndAlarm();
+        checkBreakOverrunAlarm();
+        checkProductiveBreakEarnedAlarm();
+        checkFreelancerBreakPrompt();
+        checkFreelancerBreakOver();
+        checkFreelancerGoalPrompt();
+        renderFreelancerSession();
+        // Cuenta regresiva en vivo de "Estás en una ventana ahora" — se repinta cada segundo, ya que
+        // ahora vive tanto en el modal como en "Ganancias de hoy" (siempre visible en Inicio).
+        renderHigherRateLiveCard();
+        refreshHigherRateWindowsIfNeeded();
+        renderGameLive();
+        checkReinforcementInactivity();
       });
-      checkShiftAlarm();
-      checkBreakStartAlarm();
-      checkBreakEndAlarm();
-      checkBreakOverrunAlarm();
-      checkProductiveBreakEarnedAlarm();
-      checkFreelancerBreakPrompt();
-      checkFreelancerBreakOver();
-      checkFreelancerGoalPrompt();
-      renderFreelancerSession();
-      // Cuenta regresiva en vivo de "Estás en una ventana ahora" — se repinta cada segundo, ya que
-      // ahora vive tanto en el modal como en "Ganancias de hoy" (siempre visible en Inicio).
-      renderHigherRateLiveCard();
-      refreshHigherRateWindowsIfNeeded();
-      renderGameLive();
-      checkReinforcementInactivity();
     }, 1000);
     render();
     restorePendingLiveCallBackup();

@@ -1,3 +1,5 @@
+import { parsedTimeMs } from './call-records.js';
+
 const MONETARY_STEPS = [25, 50, 75, 100];
 
 function finiteNumber(value, fallback = 0) {
@@ -7,7 +9,8 @@ function finiteNumber(value, fallback = 0) {
 
 function timestamp(value) {
   if (value == null || value === '' || typeof value === 'boolean') return NaN;
-  return value instanceof Date ? value.getTime() : new Date(value).getTime();
+  if (value instanceof Date) return value.getTime();
+  return typeof value === 'string' ? parsedTimeMs(value) : new Date(value).getTime();
 }
 
 function mergedIntervals(items, start, end) {
