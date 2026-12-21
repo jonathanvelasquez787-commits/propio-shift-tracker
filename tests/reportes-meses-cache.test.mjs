@@ -273,3 +273,12 @@ test('las llamadas del ciclo son las mismas y en el mismo orden, sin crear una f
   const indexed = h.withReportCallReadIndex(() => h.callsInCycleBounds(start, end));
   assert.deepEqual([...indexed].map(c => c.id), expected.map(c => c.id), 'con el índice, mismo orden del arreglo');
 });
+
+test('el ACW de las tendencias sale del resumen de la semana, sin recalcular los 14 días', () => {
+  const reports = fs.readFileSync(new URL('../js/reports.js', import.meta.url), 'utf8');
+  assert.ok(!/acwForWeek/.test(reports));
+  assert.match(reports, /pctChange\(cur\.gapTotal, prev\.gapTotal\)/);
+  const main = fs.readFileSync(new URL('../js/app-main.js', import.meta.url), 'utf8');
+  assert.match(main, /gapTotal: stats\.gapTotal,/);
+  assert.match(main, /gapTotal: rows\.reduce\(\(a, r\) => a \+ r\.gapTotal, 0\)/);
+});

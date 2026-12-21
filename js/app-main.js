@@ -3308,6 +3308,7 @@ export function weekSummaryForOffset(offset = weekViewOffset) {
       connected,
       productive,
       earnings: stats.earnings,
+      gapTotal: stats.gapTotal,
       adherencePct: adherence ? adherence.scorePct : null,
       note: getDayNote(dayKey),
     };
@@ -3319,6 +3320,7 @@ export function weekSummaryForOffset(offset = weekViewOffset) {
     productive: rows.reduce((a, r) => a + r.productive, 0),
     calls: rows.reduce((a, r) => a + r.calls, 0),
     earnings: rows.reduce((a, r) => a + r.earnings, 0),
+    gapTotal: rows.reduce((a, r) => a + r.gapTotal, 0),
     avgAdherence: withAdherence.length
       ? Math.round(withAdherence.reduce((a, r) => a + r.adherencePct, 0) / withAdherence.length)
       : null,

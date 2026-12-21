@@ -802,6 +802,7 @@
           "namedCases": [
             "las estadísticas de un día pasado se calculan una vez; hoy y lo que viene siguen al reloj",
             "las llamadas del ciclo son las mismas y en el mismo orden, sin crear una fecha por llamada",
+            "el ACW de las tendencias sale del resumen de la semana, sin recalcular los 14 días",
             "la segunda visita reutiliza los días pasados y da el mismo resultado",
             "hoy y los días futuros nunca se guardan: siguen el reloj",
             "los días desde el que empezó un turno abierto no se guardan; los anteriores sí",
