@@ -457,3 +457,60 @@ test('V2: la señal de fin no se pierde si en ese momento no se reconoce la sesi
   const usable = sent.filter(packet => packet.session === 'authenticated' && packet.signal === 'disconnected');
   assert.equal(usable.length, 1, 'llega una vez con la sesión reconocida');
 });
+
+const portalShown = async f => (await f.send({ kind: 'status' })).portalVersion;
+
+test('aviso: status dice en qué portal hay sesión, o ninguno', async () => {
+  const f = fixture(); await f.enable();
+  assert.equal(await portalShown(f), null);
+  await f.observe('v1', 1); assert.equal(await portalShown(f), 'v1');
+  await f.observe('v1', 1, 'logged-out', { path: '/Login' }); assert.equal(await portalShown(f), null);
+  await f.observe('v2', 2); assert.equal(await portalShown(f), 'v2');
+  await f.observe('v2', 2, 'unknown'); assert.equal(await portalShown(f), 'v2', 'una recarga no lo borra');
+  f.urls.set(2, 'https://propio.com/'); assert.equal(await portalShown(f), null, 'la pestaña se fue a otra web');
+});
+
+test('aviso: si los dos parecen tener sesión manda el que entró último', async () => {
+  const f = fixture(); await f.enable();
+  await f.observe('v1', 1); f.advance(1000);
+  await f.observe('v2', 2); assert.equal(await portalShown(f), 'v2');
+  f.advance(1000); await f.observe('v1', 1); assert.equal(await portalShown(f), 'v2', 'la pestaña vieja todavía no se enteró');
+  await f.observe('v1', 1, 'logged-out', { path: '/Login' }); f.advance(1000);
+  await f.observe('v1', 1); assert.equal(await portalShown(f), 'v1');
+});
+
+test('aviso: una pestaña que dejó de dar lecturas no cuenta', async () => {
+  const f = fixture(); await f.enable();
+  await f.observe('v2', 2);
+  f.advance(90000); assert.equal(await portalShown(f), 'v2', 'en segundo plano las lecturas llegan espaciadas');
+  f.advance(31000); assert.equal(await portalShown(f), null);
+});
+
+test('aviso: la píldora se pinta junto a la versión solo con el cuadro abierto', async () => {
+  let open = false, answer = { portalVersion: 'v2' }, pill = null, tick;
+  const sent = [], inserted = [], clicks = [], styles = [];
+  const version = { parentNode: { insertBefore(element, next) { assert.equal(next, version); inserted.push(element); pill = element; } } };
+  const document = { hidden: false, head: { appendChild: style => styles.push(style) }, createElement: () => ({ style: {}, dataset: {} }), addEventListener: (type, fn) => clicks.push([type, fn]),
+    getElementById: id => ({ extBoxVersion: version, extStatusBox: { hidden: !open }, extBoxPortal: pill })[id] || null };
+  vm.runInNewContext(readFileSync(new URL('extension/propio-bridge/panel-guard.js', root), 'utf8'), {
+    window: { location: { search: '', origin: 'chrome-extension://v2-extension' } }, URL, URLSearchParams, document,
+    chrome: { runtime: { sendMessage: async packet => { sent.push(packet.kind); if (answer instanceof Error) throw answer; return answer; } } },
+    setInterval: fn => { tick = fn; return 1; }, setTimeout: fn => fn() });
+  assert.equal(typeof tick, 'function', 'se revisa sola');
+  assert.match(styles[0].textContent, /^@media \(max-width:439px\).*flex-basis:100%/, 'en un panel angosto pasan debajo del título');
+  await tick(); assert.equal(sent.length, 0, 'cerrado no pregunta'); assert.equal(pill, null);
+  open = true; await tick();
+  assert.equal(pill.id, 'extBoxPortal'); assert.equal(pill.textContent, 'Portal V2');
+  assert.match(pill.style.cssText, /background:rgb\(34,197,94\);color:#05250f;/);
+  answer = { portalVersion: 'v1' }; await tick();
+  assert.equal(pill.textContent, 'Portal V1'); assert.match(pill.style.cssText, /background:rgb\(99,102,241\);color:#fff;/);
+  answer = { portalVersion: null }; await tick();
+  assert.equal(pill.textContent, 'Sin portal'); assert.match(pill.style.cssText, /border:1px solid #8b93a7;.*background:transparent;color:#8b93a7;/);
+  answer = { ok: false }; await tick(); assert.equal(pill.textContent, 'Sin portal', 'sin el dato no cambia');
+  answer = new Error('worker'); await tick(); assert.equal(pill.textContent, 'Sin portal');
+  answer = { portalVersion: 'v2' };
+  const [type, onClick] = clicks[0]; assert.equal(type, 'click'); onClick(); await new Promise(resolve => setImmediate(resolve));
+  assert.equal(pill.textContent, 'Portal V2', 'al pulsar se actualiza sin esperar');
+  assert.equal(inserted.length, 1);
+  assert.deepEqual([...new Set(sent)], ['status']);
+});

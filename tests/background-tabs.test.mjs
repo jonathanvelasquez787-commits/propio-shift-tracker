@@ -36,6 +36,16 @@ test('background protection changes only exact work origins without activating, 
   f.api.alarms.onAlarm.fire({name:'unrelated'});await guard.check();assert.equal(f.refreshed,2);
 });
 
+test('the new Propio portal tab is protected too and restored when it leaves', async () => {
+  const f=fixture();f.rows.set(7,{id:7,url:'https://interpreters-v2.propio-ls.com/portal',autoDiscardable:true});
+  // Como Chrome: la consulta solo devuelve las pestañas que coinciden con los patrones pedidos.
+  const all=f.api.tabs.query;f.api.tabs.query=async({url})=>(await all()).filter(tab=>url.some(pattern=>tab.url.startsWith(pattern.slice(0,-1))));
+  const guard=f.start();await guard.check();
+  assert.equal(f.rows.get(7).autoDiscardable,false);
+  f.rows.get(7).url='https://unrelated.test/';await guard.check();
+  assert.equal(f.rows.get(7).autoDiscardable,true);
+});
+
 test('protection restores only owned flags after navigation and survives a service-worker restart', async () => {
   const f=fixture();let guard=f.start();await guard.check();
   f.rows.get(1).url='https://unrelated.test/';f.rows.get(3).url='https://unrelated.test/';

@@ -453,6 +453,16 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
     .filter(([id, tab]) => id !== String(tabId) && holdsSession(tab) && !(tab.blockedDocument && tab.blockedDocument === tab.documentId)));
   const v2Busy = state => stillOpen(Object.entries(state.tabs)
     .filter(([, tab]) => tab.portal === 'v2' && holdsSession(tab) && tab.offline !== true));
+  // Para el aviso del cuadro: en qué portal hay sesión. Si parecen los dos, manda el que entró último
+  // (Propio saca al otro, pero una pestaña en segundo plano tarda en enterarse). Una pestaña que
+  // lleva dos minutos sin dar lecturas no cuenta.
+  async function signedInPortal(state) {
+    const held = Object.entries(state.tabs)
+      .filter(([, tab]) => holdsSession(tab) && !(tab.blockedDocument && tab.blockedDocument === tab.documentId) && now() - Date.parse(tab.seenAt) < 120000)
+      .sort(([, a], [, b]) => String(b.enteredAt || '').localeCompare(String(a.enteredAt || '')));
+    for (const entry of held) if (await stillOpen([entry])) return entry[1].portal === 'v2' ? 'v2' : 'v1';
+    return null;
+  }
   const onPortal = (state, portal) => Object.entries(state.tabs).filter(([, tab]) => (tab.portal || 'v1') === portal);
   // Portal en el que se espera la entrada: esta misma pestaña si cambió de portal, o el otro si sigue abierto.
   async function awaitedPortal(state, previous, portal) {
@@ -704,7 +714,8 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
         const previous = state.tabs[tabId] || {};
         const blocked = previous.blockedDocument === packet.documentId;
         const signedIn = packet.session === 'authenticated' || (packet.session === 'unknown' && (previous.portal || 'v1') === portal && previous.signedIn === true);
-        state.tabs[tabId] = { ...previous, portal, signedIn, documentId: packet.documentId, session: packet.session, call: packet.call, offline: packet.offline === true,
+        const enteredAt = signedIn ? (previous.signedIn && (previous.portal || 'v1') === portal && previous.enteredAt) || at : null;
+        state.tabs[tabId] = { ...previous, portal, signedIn, enteredAt, documentId: packet.documentId, session: packet.session, call: packet.call, offline: packet.offline === true,
           seenAt: Number.isFinite(observed) ? new Date(observed).toISOString() : at, observationFresh: recentObservation() };
         // A logout page can briefly load inside the portal before the public
         // redirect. Unknown UI keeps the intent; a new authenticated document cancels it.
@@ -877,7 +888,7 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
       const classic = portals.filter(tab => tab.portal !== 'v2');
       const layout = classic.length === 1 && classic[0].layout && now() >= Date.parse(classic[0].layout.reportedAt) && now() - Date.parse(classic[0].layout.reportedAt) < 15000 ? classic[0].layout : null;
       const workerSessionState = await workerSession.status(state.accountScope);
-      return { workerSession: workerSessionState, workerLease: await workerLease.status(), workerData: await workerData.status(), workerPlan: workerPlanStatus(), mode: state.mode, shiftOnEntry: state.shiftOnEntryPreference !== false, shiftOnExit: state.shiftOnExitPreference !== false, paired: !!state.accountScope, active: Object.values(state.tabs).some(tab => tab.active), completed: state.completed, history: state.history || null, layout, preparation: state.preparation, automationStatus: automationStatus(state), queued: state.queue.length, queueSummary: pendingQueueSummary(state.queue, now()), queueItems: state.queue.slice(0, 50).map(item => ({ type: item.event.type, at: item.event.at })), last: state.last, attention: state.attention, call, portal: authenticated.length ? 'authenticated' : portals.some(tab => tab.session === 'logged-out') ? 'logged-out' : 'unknown', diagnostic: state.diagnostic || { requests: 0, recognized: 0, last: [] } };
+      return { workerSession: workerSessionState, workerLease: await workerLease.status(), workerData: await workerData.status(), workerPlan: workerPlanStatus(), mode: state.mode, shiftOnEntry: state.shiftOnEntryPreference !== false, shiftOnExit: state.shiftOnExitPreference !== false, paired: !!state.accountScope, active: Object.values(state.tabs).some(tab => tab.active), completed: state.completed, history: state.history || null, layout, preparation: state.preparation, automationStatus: automationStatus(state), queued: state.queue.length, queueSummary: pendingQueueSummary(state.queue, now()), queueItems: state.queue.slice(0, 50).map(item => ({ type: item.event.type, at: item.event.at })), last: state.last, attention: state.attention, call, portalVersion: await signedInPortal(state), portal: authenticated.length ? 'authenticated' : portals.some(tab => tab.session === 'logged-out') ? 'logged-out' : 'unknown', diagnostic: state.diagnostic || { requests: 0, recognized: 0, last: [] } };
     }
     if (packet?.kind === 'pair') {
       const targets = await trackers();

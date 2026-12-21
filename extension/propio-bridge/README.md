@@ -1,4 +1,4 @@
-# Propio · Tracker y vista original · 4.4.2
+# Propio · Tracker y vista original · 4.4.3
 
 La extensión conecta Propio Shift Tracker con la sesión y el historial de Propio. Su
 registro de llamadas funciona independientemente de la apariencia del portal.
@@ -185,9 +185,15 @@ usa 1. Un valor inválido o archivo inaccesible conserva esa altura completa.
 El organizador no abre ni lee archivos personales; abrir un archivo de notas
 al iniciar Windows se configura por separado mediante un acceso de Inicio.
 
+## Aviso «Portal V1 / V2»
+
+En el cuadro de la extensión, junto a la versión, una etiqueta dice en qué portal
+de Propio hay sesión: «Portal V1» (anterior), «Portal V2» (nuevo) o «Sin portal».
+Si las dos pestañas parecen tener sesión, muestra la del portal al que entraste último.
+
 ## Trabajo con otra pestaña al frente
 
-La extensión protege las pestañas abiertas de Propio Shift Tracker, Propio y UseInterpreter
+La extensión protege las pestañas abiertas de Propio Shift Tracker, Propio (portal anterior y nuevo) y UseInterpreter
 contra el descarte automático por memoria (`autoDiscardable: false`). No activa,
 recarga ni mueve esas pestañas. Al navegar a otro sitio devuelve el indicador
 solo si lo cambió ella; conserva las exclusiones previas ajenas.
