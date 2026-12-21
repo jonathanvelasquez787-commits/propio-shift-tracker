@@ -3,6 +3,7 @@ import { ui, translateText, translateMarkup, displayLocale } from './i18n.js';
 // app-main.js injects Higher Rate helpers; app-context.js owns shared app state.
 import { calls, settings, state } from './app-context.js';
 import { callPayMinutes } from './pay-estimate.js';
+import { parsedTimeMs } from './call-records.js';
 
 let HIGHER_RATE_EARLY_GRACE_MIN, HIGHER_RATE_TIERS, appConfirm, callDateKeyFromValue, callDateToDate;
 let callsForDay, dayKeyFromIsoDate, escapeHtml, financeConvertedInline, financeRunAutoFillCascade, formatBlockDurationLabel;
@@ -194,9 +195,20 @@ export async function applyHigherRateCorrection(windowId, draft, stamp, mode = '
     // Suma de bonos de un conjunto de llamadas (día, ciclo, etc.) — se reutiliza tanto en
     // importedCallStats como en cycleEarningsForBounds (ciclo de pago completo).
     export function higherRateBonusForCalls(sourceCalls) {
+      // Con años de historial, comparar cada llamada con TODAS las ventanas tardaba cientos de ms en cada
+      // acción de Finanzas: aquí cada llamada recibe solo las ventanas que tocan su hora. No guarda nada
+      // entre sumas, qué bono gana lo sigue decidiendo higherRateBonusForCall y las llamadas con bono
+      // congelado siguen sin mirar ventanas.
+      let hours;
       return sourceCalls.reduce((sum, c) => {
-        const bonus = higherRateBonusForCall(c);
-        return sum + (bonus ? bonus.amount : 0);
+        if (!hours && !c.frozenHigherRateBonus) {
+          hours = {};
+          for (const window of settings.higherRateWindows || []) {
+            const { from, to } = higherRateWindowSpan(window);
+            for (let hour = from / 36e5 | 0; hour * 36e5 < to; hour++) (hours[hour] ||= []).push(window);
+          }
+        }
+        return sum + (higherRateBonusForCall(c, hours?.[parsedTimeMs(c.startISO) / 36e5 | 0] || [])?.amount || 0);
       }, 0);
     }
 
