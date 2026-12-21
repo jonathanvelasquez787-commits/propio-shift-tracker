@@ -9,7 +9,7 @@ import { createWorkerData } from './worker-data.js';
 import { buildWorkerPlan } from './worker-plan.js';
 
 const KEY = 'bridge-v1';
-// Portal nuevo: solo cuenta para el turno. Los pedidos, las llamadas y los clics siguen siendo del V1.
+// Portal nuevo: turno y llamadas (avisos de Twilio y lo que se ve). La API, el historial y los clics siguen siendo del V1.
 const PORTAL_V2_ORIGIN = 'https://interpreters-v2.propio-ls.com';
 // Cada portal admite una sola sesión: al entrar en uno el otro cae al login, a veces antes de que se reconozca la entrada.
 export const PORTAL_SWITCH_MS = 60000;
@@ -175,7 +175,7 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
   // de Propio se vio viva. Si Chrome se cierra de golpe, se va la luz o se apaga la PC no llega ninguna señal de fin: al
   // volver (onStartup, o cualquier vuelta de la alarma) la llamada huerfana se cierra con ESE momento, marcada como aproximada.
   async function tabIsPortal(tabId) {
-    try { const tab = await api.tabs.get(tabId); return typeof tab?.url === 'string' && tab.url.startsWith(`${PORTAL_ORIGIN}/`); }
+    try { const tab = await api.tabs.get(tabId); return typeof tab?.url === 'string' && [PORTAL_ORIGIN, PORTAL_V2_ORIGIN].some(origin => tab.url.startsWith(`${origin}/`)); }
     catch (error) { return !/No tab with id/i.test(String(error?.message || error)); }
   }
   function closeOrphan(state, id, endedBy = 'chrome-restarted', lastMs = null) {
@@ -509,7 +509,10 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
     const kind = propioRequestKind(details.url);
     if (!kind || details.tabId < 0 || pending.size >= 200) return;
     if (kind === 'portal-api' && details.method !== 'POST' && !['xmlhttprequest', 'websocket'].includes(details.type)) return;
-    try { if (new URL(details.initiator).origin !== PORTAL_ORIGIN) return; } catch { return; }
+    try {
+      const from = new URL(details.initiator).origin;
+      if (from !== PORTAL_ORIGIN && !(kind === 'twilio' && from === PORTAL_V2_ORIGIN)) return;
+    } catch { return; }
     // Other portal APIs contribute only a counter; never inspect their bodies.
     let signal = null, format = 'not-read', odd = false;
     try {
