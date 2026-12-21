@@ -3606,6 +3606,51 @@
           ]
         }
       ]
+    },
+    {
+      "id": "portal-v2-turno",
+      "area": "extensión",
+      "acceptance": "El turno empieza al entrar a cualquiera de los dos portales y se cierra solo cuando ninguna pestaña abierta sigue con sesión; el V2 solo se observa y, si no está Offline, no se pulsa Start en el V1. Al cambiar de portal el turno no se parte: si la entrada no llega en un minuto se cierra con la hora de la salida.",
+      "sources": [
+        "extension/propio-bridge/bridge-worker.js",
+        "extension/propio-bridge/v2-portal-content.js",
+        "extension/propio-bridge/v2-portal-observer.js"
+      ],
+      "tests": [
+        {
+          "file": "tests/extension-portal-v2.test.mjs",
+          "namedCases": [
+            "V2: la sesión se reconoce por la ruta y el saludo en tres partes",
+            "V2: offline es verdadero solo con el estado Offline",
+            "V2: el observador espera estabilidad, manda solo clasificaciones fijas y no hace clic",
+            "V2: manifest y armado agregan solo su content script aislado, sin CSS",
+            "turno: entrar por el V2 lo inicia una sola vez y salir lo cierra",
+            "turno: el login del V2 con el V1 adentro no cierra, y salir del V1 con el V2 adentro tampoco",
+            "turno: la salida del V1 con el botón respeta al V2 y después el V2 cierra",
+            "turno: una vista sin reconocer (recarga) sigue sosteniendo la sesión",
+            "turno: una pestaña que ya se fue a otra web no sostiene la sesión",
+            "turno: si no se pueden consultar las pestañas no se cierra a ciegas",
+            "turno: tras cerrar, entrar en el /login del V2 que ya estaba abierto empieza otro",
+            "turno: dos pestañas del V1, salir de una deja el turno abierto",
+            "turno: con una sola pestaña del V1 salir cierra como antes",
+            "disponibilidad: V2 en línea o en llamada no deja pulsar Start en el V1",
+            "disponibilidad: V2 Offline junto al V1 no lo bloquea",
+            "disponibilidad: si el V2 pasa a Online antes de confirmar, no se confirma el clic",
+            "disponibilidad: un V2 que ya se fue del portal no bloquea",
+            "disponibilidad: el Stop del V1 sigue funcionando con el V2 en línea",
+            "V2: su observación no pide ninguna acción",
+            "V2: el worker también le pide una lectura en segundo plano",
+            "los pedidos que salen del V2 se siguen ignorando",
+            "cambio de portal: el viejo cae al login antes de reconocer el nuevo y el turno no se parte",
+            "cambio de portal: del nuevo al viejo tampoco se parte",
+            "cambio de portal en la misma pestaña: el turno no se parte",
+            "cambio de portal: si nadie entra, el turno se cierra con la hora de la salida",
+            "cambio de portal: entrar mucho después cierra el turno viejo y empieza otro",
+            "cambio de portal: una salida de hace días no manda un evento vencido ni frena la grabación",
+            "turno: cerrar mientras el V2 todavía carga no le impide empezar el siguiente"
+          ]
+        }
+      ]
     }
   ],
   "limits": [
