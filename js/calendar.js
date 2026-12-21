@@ -149,7 +149,7 @@ function renderCalendarMonthView() {
     // para cualquier ancho extremo.
     let amtLinesHtml = '';
     if (status === 'normal') {
-      const dayEarningsForCell = importedCallStats(callsForDay(dayKey), dayKey).earnings;
+      const dayEarningsForCell = importedCallStats(callsForDay(dayKey), dayKey, true).earnings;
       const amtHtml = ui`<span class="cal-day-amt">$${dayEarningsForCell.toFixed(2)}</span>`;
       const amtAltHtml = calHasCurrency ? ui`<span class="cal-day-amt-alt">${escapeHtml(calCurrencyLabel)}${(dayEarningsForCell * calExchangeRate).toFixed(2)}</span>` : '';
       amtLinesHtml = `${amtHtml}${amtAltHtml}`;
