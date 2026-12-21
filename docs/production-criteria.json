@@ -944,6 +944,13 @@
             "copia diaria: sin fallas copia todas las cuentas, se puede correr dos veces y sigue borrando lo de más de 30 días",
             "copia diaria: el archivo SQL termina en LISTO y se puede correr dos veces seguidas"
           ]
+        },
+        {
+          "file": "tests/sonda-monitor.test.mjs",
+          "namedCases": [
+            "sonda del monitor: un número de envío repetido se reemplaza y la sonda sale igual",
+            "sonda del monitor: el archivo SQL termina en LISTO, se puede correr dos veces y no abre permisos"
+          ]
         }
       ]
     },
