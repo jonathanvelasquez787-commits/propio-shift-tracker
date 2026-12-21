@@ -3585,6 +3585,30 @@
       ]
     },
     {
+      "id": "portal-v2-lector-de-llamadas",
+      "area": "extensión",
+      "acceptance": "El lector del portal V2 clasifica entrante, conectada, fin o desconocido y emite una sola señal por cambio estable, sin sacar datos de la página.",
+      "sources": [
+        "extension/propio-bridge/v2-call-reader.js"
+      ],
+      "tests": [
+        {
+          "file": "tests/extension-v2-llamadas.test.mjs",
+          "namedCases": [
+            "V2 reader classifies the incoming dialog for phone and video",
+            "V2 reader finds the incoming title glued to the text around it",
+            "V2 reader needs the job route and a live call to report connected",
+            "V2 reader ends on Call ended, Wrapping up and the resting states",
+            "V2 reader ignores Call ended written in notes or hidden",
+            "V2 follower emits one signal per confirmed change",
+            "V2 follower ignores changes shorter than 750 ms and unknown samples",
+            "V2 follower never accepts an ended job again and reports a missed call once",
+            "V2 follower does not invent an accept after a reload or a reset"
+          ]
+        }
+      ]
+    },
+    {
       "id": "portal-v2-turno",
       "area": "extensión",
       "acceptance": "El turno empieza al entrar a cualquiera de los dos portales y se cierra solo cuando ninguna pestaña abierta sigue con sesión; el V2 solo se observa y, si no está Offline, no se pulsa Start en el V1. Al cambiar de portal el turno no se parte: si la entrada no llega en un minuto se cierra con la hora de la salida.",
@@ -3621,6 +3645,7 @@
             "V2: el observador manda la llamada y repite la señal hasta que el worker la recibe",
             "V2: un aviso de Twilio abre y cierra la llamada y lo que se ve en la página no la duplica",
             "V2: el latido no corta una llamada de una pestaña del V2",
+            "V2: la señal de fin no se pierde si en ese momento no se reconoce la sesión",
             "cambio de portal: el viejo cae al login antes de reconocer el nuevo y el turno no se parte",
             "cambio de portal: del nuevo al viejo tampoco se parte",
             "cambio de portal en la misma pestaña: el turno no se parte",
@@ -3628,29 +3653,6 @@
             "cambio de portal: entrar mucho después cierra el turno viejo y empieza otro",
             "cambio de portal: una salida de hace días no manda un evento vencido ni frena la grabación",
             "turno: cerrar mientras el V2 todavía carga no le impide empezar el siguiente"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "portal-v2-lector-de-llamadas",
-      "area": "extensión",
-      "acceptance": "El lector del portal V2 clasifica entrante, conectada, fin o desconocido y emite una sola señal por cambio estable, sin sacar datos de la página.",
-      "sources": [
-        "extension/propio-bridge/v2-call-reader.js"
-      ],
-      "tests": [
-        {
-          "file": "tests/extension-v2-llamadas.test.mjs",
-          "namedCases": [
-            "V2 reader classifies the incoming dialog for phone and video",
-            "V2 reader needs the job route and a live call to report connected",
-            "V2 reader ends on Call ended, Wrapping up and the resting states",
-            "V2 reader ignores Call ended written in notes or hidden",
-            "V2 follower emits one signal per confirmed change",
-            "V2 follower ignores changes shorter than 750 ms and unknown samples",
-            "V2 follower never accepts an ended job again and reports a missed call once",
-            "V2 follower does not invent an accept after a reload or a reset"
           ]
         }
       ]

@@ -434,3 +434,26 @@ test('V2: el latido no corta una llamada de una pestaña del V2', async () => {
   assert.ok(f.state().tabs[2].active);
   assert.equal(f.delivered.filter(event => event.type === 'call-end').length, 0);
 });
+
+test('V2: la señal de fin no se pierde si en ese momento no se reconoce la sesión', async () => {
+  const { createV2Observer } = await observerModule();
+  const view = { getComputedStyle: () => ({ visibility: 'visible', display: 'block' }) };
+  const row = label => ({ textContent: label, hidden: false, ownerDocument: { defaultView: view }, closest: () => null,
+    getClientRects: () => [{}], getAttribute: key => key === 'aria-label' ? label : null });
+  const hello = ['Welcome back,', 'Nombre', '(12345)'].map(textContent => ({ textContent }));
+  hello[0].parentElement = { children: hello };
+  let status = 'Online', greeting = true, clock = 1000;
+  const document = { querySelectorAll: selector => selector === 'span' ? (greeting ? [hello[0]] : []) :
+    selector.startsWith('[role="status"] [aria-label') ? [row(status)] : [] };
+  const location = { pathname: '/portal' }, sent = [];
+  const observer = createV2Observer({ document, location, documentId: 'v2-document-abcdef', now: () => clock,
+    send: async packet => { sent.push(packet); return { ok: true }; } });
+  const run = async () => { for (let i = 0; i < 3; i++) { await observer.sample(); clock += 750; } };
+  await run();
+  location.pathname = '/job/a/audio'; status = 'On a call'; await run();
+  location.pathname = '/portal'; status = 'Wrap up'; greeting = false; await run();
+  assert.equal(sent.at(-1).session, 'unknown'); assert.equal(sent.at(-1).signal, 'disconnected');
+  greeting = true; await run();
+  const usable = sent.filter(packet => packet.session === 'authenticated' && packet.signal === 'disconnected');
+  assert.equal(usable.length, 1, 'llega una vez con la sesión reconocida');
+});

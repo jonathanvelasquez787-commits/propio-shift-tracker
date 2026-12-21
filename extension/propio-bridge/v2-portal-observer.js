@@ -40,8 +40,8 @@ export function createV2Observer({ document, location, send, documentId, now = (
       const signal = pendingSignal;
       const result = await send({ kind: 'portal-observation', documentId, observedAt: new Date(time).toISOString(),
         session: reading.session, call, offline: offlineAt !== null && time - offlineAt >= 750, ...(signal ? { signal } : {}) });
-      // La señal se repite hasta que el worker la recibe.
-      if (result?.ok && pendingSignal === signal) pendingSignal = null;
+      // La señal se repite hasta que el worker puede usarla: con la sesión sin reconocer la descarta.
+      if (result?.ok && reading.session === 'authenticated' && pendingSignal === signal) pendingSignal = null;
       return result;
     } catch (error) {
       if (/extension context invalidated/i.test(String(error?.message))) stop();

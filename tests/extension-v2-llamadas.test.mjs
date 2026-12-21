@@ -29,6 +29,11 @@ test('V2 reader classifies the incoming dialog for phone and video', () => {
   assert.equal(readV2Call(page({ status: 'Offline', dialogs: other }), '/portal'), 'idle');
 });
 
+test('V2 reader finds the incoming title glued to the text around it', () => {
+  const dialogs = [element('This is a legal callIncoming phone call12 seconds remainingRejectAccept', { buttons: answers() })];
+  assert.equal(readV2Call(page({ status: 'Online', dialogs }), '/portal'), 'incoming');
+});
+
 test('V2 reader needs the job route and a live call to report connected', () => {
   assert.equal(readV2Call(page({ status: 'On a call' }), JOB), 'connected');
   assert.equal(readV2Call(page({ buttons: [element('End call')] }), JOB), 'connected');
