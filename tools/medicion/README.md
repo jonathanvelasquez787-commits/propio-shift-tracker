@@ -61,3 +61,27 @@ Otras rutas que usan: `/tmp/pub_main` (build de `main`), `/tmp/pub_new` (build d
 **Ayudas de PR (necesitan un token en `/tmp/.tk`, que NO se sube nunca)**
 - `estado_pr.py N`: una línea con el estado del PR (head, mezclado, checks, comentario de Codex).
 - `hilos_codex.py N [PRRT_… "texto"]`: lista, responde y resuelve los hilos de revisión.
+
+## Scripts agregados el 20-dic-2026 (v22; antes vivían como bloques en un archivo de texto del contexto)
+Valen las mismas reglas de arriba: copiar todo a `/tmp/m`, correr con `python3 -I` y no cambiar las rutas fijas. Ojo: varias cabeceras de comentarios son copia de su script de origen (`e5_*`, `e6_tick.py`, `cmp.py`, `reloj_idle.py`); vale lo que dice este índice y los argumentos del propio script.
+
+**Zips de la extensión y capturas**
+- `mkzip.py CARPETA SALIDA.zip PREFIJO`: arma un zip de la extensión (prefijo `propio-bridge/` para el del repo; vacío = manifest en la raíz). `zips_ver.py ZIP_PREFIJO ZIP_RAIZ [ZIP_VIEJO_CON_PREFIJO]`: integridad y qué archivos cambiaron contra el zip anterior.
+- `shot.py`: capturas de la landing con un servidor en `public/` (puerto 8765).
+- `chk_csv.mjs`: arnés simplificado de `parseMochiCsv`; necesita un clon de `main` en `/tmp/repo_ro` y un CSV real de Mochi que NO está en el repo.
+
+**Ajustes guardados y cambio de sección**
+- `e_medir.py PUBLIC AÑOS POR_DIA [CICLOS]` y `e_show.py` (lee su salida por stdin): qué pasa tras guardar un ajuste visual (cambiar de pestaña de Reportes guarda `settings.reportsTab`): tareas largas de 50 ms o más y cada rpc a la nube falsa, que sí contesta `push_user_data_v2`.
+- `e5_medir.py`, `e5_menu.py`, `e5_prof.py`, `e5_anal.py`: lentitud al cambiar de sección. `e5_prof.py` deja un perfil (variable `PROF=reports|finance|calendar`); `e5_anal.py PERFIL.json [MS] [FUNCION_RAIZ]` reparte su costo entre las funciones hijas.
+
+**Reloj de cada segundo**
+- `reloj.py PUBLIC AÑOS POR_DIA [--pages …] [--win 15] [--shift] [--prof reports] [--cpu 4] [--clock ISO] [--out f.json]`: mide el reloj de 1 s. `reloj_idle.py`: igual, con aviso de inactividad a 1 min. `reloj_anal.py PERFIL.json [TOP]`: tiempo propio e inclusivo por función. `cmp.py`: compara `/tmp/pub_main` contra `/tmp/pub_rama`.
+- `e6_tick.py` (variables `WIN` y `OUTP`) y `tickan.py`: perfil del tic. `e6_eq.py PUBLIC SALIDA.json`: guarda los textos de Reportes e Inicio tras 2 s de reloj para compararlos antes y después (la hora siempre difiere).
+
+**Importar CSV de muchos años**
+- `gen_csv_n.py AÑOS RUTA [--hoy]`: CSV inventado estilo Mochi (60 llamadas por día, sin domingos). `gen_c10.py`: `/tmp/m/c10.csv` de 10 años (187,200 filas).
+- `csvimp2.py`: mide «Pegar Llamadas → Importar CSV» con más detalle que `csvimp.py` (huecos entre cuadros, textos de la barra, tareas largas, comprobación de lo guardado). Variantes: `csvimp_reload.py` (`--reload-at`: recarga a mitad del tramo), `csvpprof.py`, `csvprof2.py`, `csvmed2.py`, `csvopen2.py` (`--prof`: perfil de CPU durante «Importar»), `csvpmet.py` y `csvcmet.py`.
+- `mk_csvprof.py` y `mk_csvprev.py`: crean `csvprof.py` y `csvprev.py` a partir de `csvimp2.py` (perfil; textos de la barra hasta la vista previa).
+- `exp_imp50.py PUBLIC AÑOS`: exporta con `#exportBtn` y reimporta con `#importJsonFile` a N años y 50 por día (en su cabecera original decía «temporal»).
+- Para leer resultados: `dsum.py RESULTADO.json` (fase «Guardando: N de M días»), `stk.py PERFIL.json FUNCION_RAIZ [TOP]`, `win.py RESULTADO PERFIL` y `show.py` (lee líneas `RESULT` por stdin).
+- `t_parse.mjs`: compara el parseo de `main` contra la rama; necesita `/tmp/m/c10.csv`, `/tmp/m/mochi-csv-main.mjs` y `/tmp/repo`.
