@@ -2851,7 +2851,8 @@
             "protection restores only owned flags after navigation and survives a service-worker restart",
             "a failed restoration remains owned for retry rather than leaving unrelated tabs protected",
             "background refresh requests current tracker data and samples hidden portals, skipping discarded/frozen ones",
-            "portal can sample from an extension message with its interval stopped and coalesces overlapping requests"
+            "portal can sample from an extension message with its interval stopped and coalesces overlapping requests",
+            "the new Propio portal tab is protected too and restored when it leaves"
           ]
         },
         {
@@ -3611,11 +3612,12 @@
     {
       "id": "portal-v2-turno",
       "area": "extensión",
-      "acceptance": "El turno empieza al entrar a cualquiera de los dos portales y se cierra solo cuando ninguna pestaña abierta sigue con sesión; el V2 solo se observa y, si no está Offline, no se pulsa Start en el V1. Al cambiar de portal el turno no se parte: si la entrada no llega en un minuto se cierra con la hora de la salida.",
+      "acceptance": "El turno empieza al entrar a cualquiera de los dos portales y se cierra solo cuando ninguna pestaña abierta sigue con sesión; el V2 solo se observa y, si no está Offline, no se pulsa Start en el V1. Al cambiar de portal el turno no se parte: si la entrada no llega en un minuto se cierra con la hora de la salida. El cuadro de la extensión dice en qué portal hay sesión (V1, V2 o ninguno); el worker solo entrega esa clasificación fija.",
       "sources": [
         "extension/propio-bridge/bridge-worker.js",
         "extension/propio-bridge/v2-portal-content.js",
-        "extension/propio-bridge/v2-portal-observer.js"
+        "extension/propio-bridge/v2-portal-observer.js",
+        "extension/propio-bridge/panel-guard.js"
       ],
       "tests": [
         {
@@ -3652,7 +3654,11 @@
             "cambio de portal: si nadie entra, el turno se cierra con la hora de la salida",
             "cambio de portal: entrar mucho después cierra el turno viejo y empieza otro",
             "cambio de portal: una salida de hace días no manda un evento vencido ni frena la grabación",
-            "turno: cerrar mientras el V2 todavía carga no le impide empezar el siguiente"
+            "turno: cerrar mientras el V2 todavía carga no le impide empezar el siguiente",
+            "aviso: status dice en qué portal hay sesión, o ninguno",
+            "aviso: si los dos parecen tener sesión manda el que entró último",
+            "aviso: una pestaña que dejó de dar lecturas no cuenta",
+            "aviso: la píldora se pinta junto a la versión solo con el cuadro abierto"
           ]
         }
       ]

@@ -1,5 +1,5 @@
 const KEY = 'work-tabs-protection';
-const ORIGINS = ['https://interpreters.propio-ls.com', 'https://propio-shift-tracker.vercel.app', 'https://app.useinterpreter.com'];
+const ORIGINS = ['https://interpreters.propio-ls.com', 'https://interpreters-v2.propio-ls.com', 'https://propio-shift-tracker.vercel.app', 'https://app.useinterpreter.com'];
 const isWorkTab = tab => {
   try { return !tab.incognito && ORIGINS.includes(new URL(tab.url).origin); } catch { return false; }
 };
