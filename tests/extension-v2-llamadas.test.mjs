@@ -75,7 +75,6 @@ test('V2 follower ignores changes shorter than 750 ms and unknown samples', () =
   const { hold } = follower();
   hold('idle');
   assert.equal(hold('connected', JOB, 749), null);
-  assert.equal(hold('connected', JOB, 749), null);
   assert.equal(hold('idle'), null);
   assert.equal(hold('connected', JOB), 'accepted');
   assert.equal(hold('unknown', JOB), null);
