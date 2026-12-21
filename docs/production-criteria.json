@@ -3583,6 +3583,29 @@
           ]
         }
       ]
+    },
+    {
+      "id": "portal-v2-lector-de-llamadas",
+      "area": "extensión",
+      "acceptance": "El lector del portal V2 clasifica entrante, conectada, fin o desconocido y emite una sola señal por cambio estable, sin sacar datos de la página.",
+      "sources": [
+        "extension/propio-bridge/v2-call-reader.js"
+      ],
+      "tests": [
+        {
+          "file": "tests/extension-v2-llamadas.test.mjs",
+          "namedCases": [
+            "V2 reader classifies the incoming dialog for phone and video",
+            "V2 reader needs the job route and a live call to report connected",
+            "V2 reader ends on Call ended, Wrapping up and the resting states",
+            "V2 reader ignores Call ended written in notes or hidden",
+            "V2 follower emits one signal per confirmed change",
+            "V2 follower ignores changes shorter than 750 ms and unknown samples",
+            "V2 follower never accepts an ended job again and reports a missed call once",
+            "V2 follower does not invent an accept after a reload or a reset"
+          ]
+        }
+      ]
     }
   ],
   "limits": [
