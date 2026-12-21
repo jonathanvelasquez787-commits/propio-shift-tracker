@@ -3617,7 +3617,10 @@
             "disponibilidad: el Stop del V1 sigue funcionando con el V2 en línea",
             "V2: su observación no pide ninguna acción",
             "V2: el worker también le pide una lectura en segundo plano",
-            "los pedidos que salen del V2 se siguen ignorando",
+            "los pedidos del V2 a la API del portal se siguen ignorando",
+            "V2: el observador manda la llamada y repite la señal hasta que el worker la recibe",
+            "V2: un aviso de Twilio abre y cierra la llamada y lo que se ve en la página no la duplica",
+            "V2: el latido no corta una llamada de una pestaña del V2",
             "cambio de portal: el viejo cae al login antes de reconocer el nuevo y el turno no se parte",
             "cambio de portal: del nuevo al viejo tampoco se parte",
             "cambio de portal en la misma pestaña: el turno no se parte",
@@ -3625,6 +3628,29 @@
             "cambio de portal: entrar mucho después cierra el turno viejo y empieza otro",
             "cambio de portal: una salida de hace días no manda un evento vencido ni frena la grabación",
             "turno: cerrar mientras el V2 todavía carga no le impide empezar el siguiente"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "portal-v2-lector-de-llamadas",
+      "area": "extensión",
+      "acceptance": "El lector del portal V2 clasifica entrante, conectada, fin o desconocido y emite una sola señal por cambio estable, sin sacar datos de la página.",
+      "sources": [
+        "extension/propio-bridge/v2-call-reader.js"
+      ],
+      "tests": [
+        {
+          "file": "tests/extension-v2-llamadas.test.mjs",
+          "namedCases": [
+            "V2 reader classifies the incoming dialog for phone and video",
+            "V2 reader needs the job route and a live call to report connected",
+            "V2 reader ends on Call ended, Wrapping up and the resting states",
+            "V2 reader ignores Call ended written in notes or hidden",
+            "V2 follower emits one signal per confirmed change",
+            "V2 follower ignores changes shorter than 750 ms and unknown samples",
+            "V2 follower never accepts an ended job again and reports a missed call once",
+            "V2 follower does not invent an accept after a reload or a reset"
           ]
         }
       ]
