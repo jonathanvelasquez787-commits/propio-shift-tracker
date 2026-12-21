@@ -5,6 +5,7 @@ import { initGameAudio, playGameSound, syncGameAudio } from './reinforcement-aud
 import { activeWorkSinceLastCall, monetaryMilestones } from './reinforcement-rules.js';
 import { callFeedbackAmount, chooseCallFeedback, configureReinforcementFeedback, normalizeInactivityMinutes, notifyReinforcement, reinforcementFeedbackEnabled, reinforcementText } from './reinforcement-feedback.js';
 import { playCallCelebration } from './call-celebration.js';
+import { parsedTimeMs } from './call-records.js';
 import {
   createDefaultReinforcementState,
   initPositiveReinforcement,
@@ -294,11 +295,15 @@ export function checkReinforcementInactivity(now = Date.now()) {
   const elapsed = activeWorkSinceLastCall({ ...state, calls, now, workIntervals, pauseHistory: [...(state.pauseHistory || []), ...interruptions] });
   const interval = normalizeInactivityMinutes(settings.reinforcement?.inactivityMinutes) * 60000;
   if (elapsed < interval) return false;
-  const lastCall = calls.filter((call) => new Date(call.endISO).getTime() <= Number(now))
-    .filter((call) => new Date(call.endISO).getTime() >= new Date(state.shiftStartedAt).getTime())
-    .sort((a, b) => new Date(b.endISO) - new Date(a.endISO))[0];
+  // La última terminada del turno, en una pasada: ya avisado, esto corre cada segundo.
+  const since = new Date(state.shiftStartedAt).getTime();
+  let lastEndISO, lastEnd = -Infinity;
+  for (const call of calls) {
+    const end = parsedTimeMs(call.endISO);
+    if (end <= Number(now) && end >= since && end > lastEnd) { lastEnd = end; lastEndISO = call.endISO; }
+  }
   const dayKey = currentGameDayKey();
-  const key = `idle-support:${dayKey}:${hashText(lastCall?.endISO || state.shiftStartedAt)}`;
+  const key = `idle-support:${dayKey}:${hashText(lastEndISO || state.shiftStartedAt)}`;
   const previous = state.game.ledger[key];
   if (previous) {
     if (settings.reinforcement?.inactivityRepeat !== true) return false;

@@ -268,8 +268,8 @@ test('las llamadas del ciclo son las mismas y en el mismo orden, sin crear una f
   conversions = 0;
   assert.deepEqual([...h.callsInCycleBounds(start, end)].map(c => c.id), expected.map(c => c.id));
   assert.ok(conversions <= keys.length, 'una conversión por fecha distinta');
-  const index = { source: list, days: new Map() };
-  for (const c of list) { const l = index.days.get(c.callDate) || []; l.push(c); index.days.set(c.callDate, l); }
-  h.callsForDay.reportReadIndex = index;
-  assert.deepEqual([...h.callsInCycleBounds(start, end)].map(c => c.id), expected.map(c => c.id), 'con el índice, mismo orden del arreglo');
+  h.callDateKeyFromValue = value => value;
+  vm.runInContext(functions('../js/app-main.js', ['withReportCallReadIndex']), h);
+  const indexed = h.withReportCallReadIndex(() => h.callsInCycleBounds(start, end));
+  assert.deepEqual([...indexed].map(c => c.id), expected.map(c => c.id), 'con el índice, mismo orden del arreglo');
 });

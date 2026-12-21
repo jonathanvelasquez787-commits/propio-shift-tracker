@@ -789,6 +789,15 @@
       ],
       "tests": [
         {
+          "file": "tests/reloj-un-indice.test.mjs",
+          "namedCases": [
+            "todas las piezas del reloj leen con un solo índice de llamadas por segundo",
+            "al cambiar de día el reloj no sigue con el resto",
+            "las llamadas del ciclo salen en el orden guardado sin numerar toda la historia",
+            "la fecha de fin de cada llamada se interpreta una sola vez y una corrección se ve enseguida"
+          ]
+        },
+        {
           "file": "tests/reportes-meses-cache.test.mjs",
           "namedCases": [
             "las estadísticas de un día pasado se calculan una vez; hoy y lo que viene siguen al reloj",

@@ -325,3 +325,26 @@ test('cola real limita a tres toasts y no repite el último texto después de ex
   assert.equal(h.announcements.at(-1), 'Anuncio personal');
 });
 
+test('ya avisada la inactividad, cada segundo no vuelve a interpretar las fechas de todas las llamadas', (t) => {
+  const at = new Date(2026, 8, 29, 12).getTime();
+  const h = harness(t, { at });
+  h.state.shiftStartedAt = h.iso(at - 3 * 3600000);
+  // Fuera de orden: la última terminada no es la última de la lista.
+  for (let i = 0; i < 300; i++) h.add(`c${i}`, { endISO: h.iso(at - 2 * 3600000 + ((i * 7) % 300) * 1000) });
+  assert.equal(checkReinforcementInactivity(h.now), true);
+  const Fixed = globalThis.Date;
+  let parsed = 0;
+  globalThis.Date = class extends Fixed {
+    constructor(...args) { if (typeof args[0] === 'string') parsed++; super(...args); }
+    static parse(value) { parsed++; return Fixed.parse(value); }
+  };
+  try { assert.equal(checkReinforcementInactivity(h.now), false); } finally { globalThis.Date = Fixed; }
+  assert.ok(parsed < 20, `${parsed} fechas interpretadas`);
+  assert.equal(h.ledger('idle-support:').length, 1);
+  // Una llamada anterior del turno no cambia cuál es la última; una más nueva sí arranca otro aviso.
+  h.add('vieja', { endISO: h.iso(at - 2.5 * 3600000) });
+  assert.equal(checkReinforcementInactivity(h.now), false);
+  h.add('nueva', { endISO: h.iso(at - 3600000 * 1.5) });
+  assert.equal(checkReinforcementInactivity(h.now), true);
+  assert.equal(h.ledger('idle-support:').length, 2);
+});

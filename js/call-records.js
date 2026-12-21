@@ -78,10 +78,22 @@ export function acwCallRecord(calls, startedAt) {
   return calls.find(call => Date.parse(call.endISO || call.records?.propio?.endISO) === time) || null;
 }
 
+// El reloj de cada segundo pregunta por la fecha de fin de TODAS las llamadas: cada texto se interpreta una vez y se
+// recuerda. La clave es el texto, así que una llamada corregida (otro texto) se lee sola de nuevo.
+const parsedTimes = new Map();
+export function parsedTimeMs(value) {
+  let ms = parsedTimes.get(value);
+  if (ms === undefined) {
+    if (parsedTimes.size >= 500000) parsedTimes.clear();
+    parsedTimes.set(value, ms = Date.parse(value));
+  }
+  return ms;
+}
+
 export function latestCompletedCall(calls, nowMs = Date.now()) {
   let latest = null, latestEnd = -Infinity;
   for (const call of calls) {
-    const end = Date.parse(call.records?.tool?.endISO || call.endISO);
+    const end = parsedTimeMs(call.records?.tool?.endISO || call.endISO);
     if (Number.isFinite(end) && end <= nowMs && end > latestEnd) { latest = call; latestEnd = end; }
   }
   return latest;
