@@ -85,3 +85,9 @@ Valen las mismas reglas de arriba: copiar todo a `/tmp/m`, correr con `python3 -
 - `exp_imp50.py PUBLIC AÑOS`: exporta con `#exportBtn` y reimporta con `#importJsonFile` a N años y 50 por día (en su cabecera original decía «temporal»).
 - Para leer resultados: `dsum.py RESULTADO.json` (fase «Guardando: N de M días»), `stk.py PERFIL.json FUNCION_RAIZ [TOP]`, `win.py RESULTADO PERFIL` y `show.py` (lee líneas `RESULT` por stdin).
 - `t_parse.mjs`: compara el parseo de `main` contra la rama; necesita `/tmp/m/c10.csv`, `/tmp/m/mochi-csv-main.mjs` y `/tmp/repo`.
+
+## Finanzas (21-dic-2026)
+Reescritos: los originales del chat de #654 nunca llegaron al repo, así que sus cifras no se comparan con las de estos. Copiar todo a `/tmp/m` (`cmp_fin.py` importa la siembra de `fin.py`).
+
+- `fin.py PUBLIC [AÑOS=5] [POR_DIA=50] [--windows 20] [--cpu 1] [--out f.json]`: clic → pintado y tareas largas al entrar a Finanzas (1.ª, 2.ª y 3.ª vez), abrir «Ya lo gasté», guardar y deshacer un gasto, aplicar una reserva y «mes anterior» en Reportes. El trabajo diferido (p. ej. preparar la subida al guardar) no entra en `frame_ms`: se ve en `largas`. Cada acción se comprueba (`ok`); sale con 1 si alguna no hizo efecto o hubo error de página.
+- `cmp_fin.py PUBLIC_ANTES PUBLIC_DESPUES [AÑOS=2] [POR_DIA=24] [--out dif.json]`: compara los textos de Inicio (hoy, 8 días atrás y la lista de llamadas), Finanzas, Reportes, Calendario y Pagos con reloj y azar fijos, ventanas Higher Rate y huecos clasificados a mano. Sale con 0 solo si nada difiere. Primero corre `main` contra `main`: debe dar 0.
