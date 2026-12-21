@@ -1509,7 +1509,7 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
     }
 
 
-    export function importedCallStats(sourceCalls = calls, dayKey = getActiveDayKey()) {
+    export function importedCallStats(sourceCalls = calls, dayKey = getActiveDayKey(), onlyEarnings) {
       const normalizedDayKey = callDateKeyFromValue(dayKey);
       const sorted = [...sourceCalls].sort((a, b) => new Date(a.startISO) - new Date(b.startISO));
       const productiveCalls = sorted.filter(c => c.countsAsProductive !== false);
@@ -1522,6 +1522,7 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
       // datos que la app importa.
       const higherRateBonus = higherRateBonusForCalls(sorted);
       const earnings = sorted.reduce((a, c) => a + parseMoney(c.pay), 0) + higherRateBonus;
+      if (onlyEarnings) return { earnings };
       const longest = sorted.length ? Math.max(...sorted.map(c => c.durationMin || 0)) : 0;
       const shortest = sorted.length ? Math.min(...sorted.map(c => c.durationMin || 0)) : 0;
       // "Más corta" puede caer en 0 min por una llamada real pero rarísima (Propio exporta

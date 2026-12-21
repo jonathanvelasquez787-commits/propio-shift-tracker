@@ -391,7 +391,7 @@ function renderCalYearView() {
       // Días futuros no tienen llamadas ni turno todavía — calDayTier ya resuelve 'cal-tier-nodata'
       // sola vía calDayStatus, sin necesidad de un caso especial aquí. Mismo criterio que
       // renderCalendarMonth (pinta el mes completo, sin cortar en "hoy").
-      monthTotal += importedCallStats(callsForDay(dayKey), dayKey).earnings;
+      monthTotal += importedCallStats(callsForDay(dayKey), dayKey, true).earnings;
       const tier = calDayTier(dayKey);
       const status=calDayStatus(dayKey),description=status==='nodata'?translateText('Sin datos: no se evalúa la meta'):status==='off'?translateText('Libre'):ui`${formatMinutes(productiveMinutesForDay(dayKey))} min productivos; meta ${formatMinutes(effectiveDailyGoal(dayKey).min)} min`;
       cells.push({ empty: false, tier,description:`${dayKey} · ${description}` });

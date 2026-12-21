@@ -3565,6 +3565,23 @@
           ]
         }
       ]
+    },
+    {
+      "id": "calendario-anio-rapido",
+      "area": "rendimiento",
+      "acceptance": "La vista del año del Calendario suma las ganancias reales de cada día, incluido el bono Higher Rate, sin clasificar huecos.",
+      "sources": [
+        "js/calendar.js",
+        "js/app-main.js"
+      ],
+      "tests": [
+        {
+          "file": "tests/calendario-anio-rapido.test.mjs",
+          "namedCases": [
+            "the calendar year adds real earnings without classifying any day gaps"
+          ]
+        }
+      ]
     }
   ],
   "limits": [
