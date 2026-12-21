@@ -43,7 +43,7 @@ function harness() {
   vm.runInContext('let storageSnapshotPending = false;\nlet pastDaysRevision = 0;\n'
     + 'let reportsPastDayCache = { signature: \'\', refs: null, days: new Map() };\n'
     + functions('../js/app-main.js', ['safeLocalStorageSet', 'canPersistLocalChanges', 'saveAll', 'persistFullSnapshot', 'saveStateOnly',
-      'saveSettingsOnly', 'liveChangeIsToday', 'shiftChangeIsTodayOnly', 'reportsPastDayIsStable', 'reportsPastDayCacheNow', 'reportsPastDayFacts', 'dayAdherence']), h);
+      'saveSettingsOnly', 'liveChangeIsToday', 'shiftChangeIsTodayOnly', 'reportsPastDayIsStable', 'reportsPastDayCacheNow', 'reportsPastDayFacts', 'reportsPastDayMemo', 'dayAdherence']), h);
   h.saveAll({ render: false });
   writes.length = 0;
   return h;
@@ -237,4 +237,39 @@ test('la llamada más antigua y las llamadas por hora dan lo mismo con el camino
     { startISO: '2026-01-05T10:00:00Z' }, { startISO: 'basura' }, { startISO: undefined }];
   assert.deepEqual([...byHour.reportsCallsByHour(14)], reference(byHour.calls));
   assert.deepEqual([...byHour.reportsCallsByHour(3)], reference(byHour.calls, 3));
+});
+
+test('las estadísticas de un día pasado se calculan una vez; hoy y lo que viene siguen al reloj', () => {
+  const h = harness();
+  let computed = 0;
+  const yesterday = dayKey(daysFromToday(-1)), today = dayKey(), tomorrow = dayKey(daysFromToday(1));
+  const compute = key => () => { computed++; return { earnings: 2, key }; };
+  const first = h.reportsPastDayMemo('stats|', yesterday, compute(yesterday));
+  for (let i = 0; i < 4; i++) assert.equal(h.reportsPastDayMemo('stats|', yesterday, compute(yesterday)), first);
+  assert.equal(computed, 1);
+  h.reportsPastDayMemo('stats|', today, compute(today)); h.reportsPastDayMemo('stats|', today, compute(today));
+  h.reportsPastDayMemo('stats|', tomorrow, compute(tomorrow)); h.reportsPastDayMemo('stats|', tomorrow, compute(tomorrow));
+  assert.equal(computed, 5, 'hoy y los días que vienen se recalculan siempre');
+  h.saveAll({ render: false });
+  h.reportsPastDayMemo('stats|', yesterday, compute(yesterday));
+  assert.equal(computed, 6, 'un guardado vacía la caché');
+});
+
+test('las llamadas del ciclo son las mismas y en el mismo orden, sin crear una fecha por llamada', () => {
+  const keys = ['01/05/2026', '01/06/2026', '01/07/2026', '01/20/2026', '01/06/2026'];
+  const list = Array.from({ length: 40 }, (_, i) => ({ id: i, callDate: keys[i % keys.length] }));
+  let conversions = 0;
+  const toDate = key => { conversions++; return new Date(Number(key.slice(6)), Number(key.slice(0, 2)) - 1, Number(key.slice(3, 5))); };
+  const key = d => `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}/${d.getFullYear()}`;
+  const h = vm.createContext({ Date, calls: list, callDateToDate: toDate, todayCallDateKey: key, callsForDay: {} });
+  vm.runInContext(functions('../js/app-main.js', ['callsInCycleBounds']), h);
+  const start = new Date(2026, 0, 5), end = new Date(2026, 0, 11);
+  const expected = list.filter(c => { const d = toDate(c.callDate); return d >= start && d <= end; });
+  conversions = 0;
+  assert.deepEqual([...h.callsInCycleBounds(start, end)].map(c => c.id), expected.map(c => c.id));
+  assert.ok(conversions <= keys.length, 'una conversión por fecha distinta');
+  const index = { source: list, days: new Map() };
+  for (const c of list) { const l = index.days.get(c.callDate) || []; l.push(c); index.days.set(c.callDate, l); }
+  h.callsForDay.reportReadIndex = index;
+  assert.deepEqual([...h.callsInCycleBounds(start, end)].map(c => c.id), expected.map(c => c.id), 'con el índice, mismo orden del arreglo');
 });

@@ -1164,9 +1164,15 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
         }
         return picked;
       }
+      // Una sola fecha por callDate distinto, no una por llamada.
+      const inside = new Map();
       return calls.filter(c => {
-        const d = callDateToDate(c.callDate);
-        return d && d >= start && d <= end;
+        let hit = inside.get(c.callDate);
+        if (hit === undefined) {
+          const d = callDateToDate(c.callDate);
+          inside.set(c.callDate, hit = !!d && d >= start && d <= end);
+        }
+        return hit;
       });
     }
 
@@ -2969,12 +2975,16 @@ function slotMinuteAdherence(dayKey, originalSlot, sessions) {
 
 // Reportes, racha y semana piden la adherencia de los mismos días recientes varias veces por dibujo: los días pasados
 // estables se calculan una vez (misma regla de vaciado que reportsPastDayFacts). Hoy y turno abierto siguen al reloj.
+function reportsPastDayMemo(prefix, dayKey, compute) {
+  if (!reportsPastDayIsStable(dayKey)) return compute();
+  const days = reportsPastDayCacheNow().days, key = prefix + dayKey;
+  if (!days.has(key)) days.set(key, compute());
+  return days.get(key);
+}
+
 export function dayAdherence(dayKey) {
   const normalized = callDateKeyFromValue(dayKey);
-  if (!reportsPastDayIsStable(normalized)) return dayAdherenceCompute(normalized);
-  const days = reportsPastDayCacheNow().days, key = 'adh|' + normalized;
-  if (!days.has(key)) days.set(key, dayAdherenceCompute(normalized));
-  return days.get(key);
+  return reportsPastDayMemo('adh|', normalized, () => dayAdherenceCompute(normalized));
 }
 
 function dayAdherenceCompute(dayKey) {
@@ -3283,7 +3293,7 @@ export function weekSummaryForOffset(offset = weekViewOffset) {
     const hasShift = !!bounds.start;
     const connected = hasShift ? connectedMinutesForDay(dayKey) : 0;
     const productive = productiveMinutesForDay(dayKey);
-    const stats = importedCallStats(dayCalls, dayKey);
+    const stats = reportsPastDayMemo('stats|', dayKey, () => importedCallStats(dayCalls, dayKey));
     // No se calcula/expone adherencia para días futuros: dayAdherence penaliza con 0% un turno "no
     // iniciado" en días pasados, pero un día futuro no debe mostrarse como si ya hubiera fallado.
     const adherence = (!isFuture && !isOff) ? dayAdherence(dayKey) : null;
@@ -5929,7 +5939,7 @@ async function renderEarningsDetails(retry = false) {
   const dayKey = getActiveDayKey(), { start, end } = cycleBoundsForOffset();
   const shortDay = new Intl.DateTimeFormat(displayLocale(), { month: 'short', day: 'numeric' });
   view.renderEarningsBreakdown(wrap, callsForDay(dayKey),
-    calls.filter(call => { const date = callDateToDate(call.callDate); return date && date >= start && date <= end; }),
+    callsInCycleBounds(start, end),
     { ui, translateText, escapeHtml, money, financeConvertedNote, parseMoney, higherRateBonusForCall,
       dayLabel: formatCallDayLabel(dayKey), cycleLabel: `${shortDay.format(start)} – ${shortDay.format(end)}`,
       exchangeRate: settings.exchangeRate, currencyLabel: settings.currencyLabel });
