@@ -339,22 +339,19 @@ function reportsBestWorstDay() {
 }
 
 function reportsTrends() {
+  // El ACW de cada semana ya viene en el resumen (totals.gapTotal): antes se volvían a calcular los 14 días.
   const cur = weekSummaryForOffset(0).totals;
   const prev = weekSummaryForOffset(-1).totals;
   const pctChange = (curVal, prevVal) => {
     if (!Number.isFinite(prevVal) || prevVal === 0) return curVal > 0 ? null : 0;
     return Math.round(((curVal - prevVal) / prevVal) * 100);
   };
-  const acwForWeek = (offset) => weekDaysForOffset(offset).reduce((a, d) => {
-    const dayKey = todayCallDateKey(d);
-    return a + importedCallStats(callsForDay(dayKey), dayKey).gapTotal;
-  }, 0);
   return {
     productivePct: pctChange(cur.productive, prev.productive),
     adherencePct: pctChange(cur.avgAdherence, prev.avgAdherence),
     earningsPct: pctChange(cur.earnings, prev.earnings),
     callsPct: pctChange(cur.calls, prev.calls),
-    acwPct: pctChange(acwForWeek(0), acwForWeek(-1)),
+    acwPct: pctChange(cur.gapTotal, prev.gapTotal),
   };
 }
 

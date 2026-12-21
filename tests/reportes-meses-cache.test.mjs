@@ -273,3 +273,21 @@ test('las llamadas del ciclo son las mismas y en el mismo orden, sin crear una f
   h.callsForDay.reportReadIndex = index;
   assert.deepEqual([...h.callsInCycleBounds(start, end)].map(c => c.id), expected.map(c => c.id), 'con el índice, mismo orden del arreglo');
 });
+
+test('el ACW de las tendencias sale del resumen de la semana y las llamadas del ciclo salen en el orden del arreglo sin mapa de posiciones', () => {
+  const src = fs.readFileSync(new URL('../js/reports.js', import.meta.url), 'utf8');
+  assert.ok(!/acwForWeek/.test(src), 'reportsTrends ya no recalcula los 14 días del ACW');
+  assert.match(src, /pctChange\(cur\.gapTotal, prev\.gapTotal\)/);
+  const main = fs.readFileSync(new URL('../js/app-main.js', import.meta.url), 'utf8');
+  assert.match(main, /gapTotal: rows\.reduce\(\(a, r\) => a \+ r\.gapTotal, 0\)/);
+  assert.match(main, /dayPositions/);
+  const list = Array.from({ length: 30 }, (_, i) => ({ id: i, callDate: ['a', 'b', 'c'][(i * 7) % 3] }));
+  const index = { source: list, days: new Map(), dayPositions: new Map() };
+  list.forEach((c, i) => { const l = index.days.get(c.callDate) || [], w = index.dayPositions.get(c.callDate) || []; l.push(c); w.push(i); index.days.set(c.callDate, l); index.dayPositions.set(c.callDate, w); });
+  const days = { a: new Date(2026, 0, 5), b: new Date(2026, 0, 6), c: new Date(2026, 0, 7) };
+  const h = vm.createContext({ Date, calls: list, callDateToDate: k => days[k], callsForDay: { reportReadIndex: index },
+    todayCallDateKey: d => ({ 5: 'c', 6: 'b', 7: 'a' })[d.getDate()] || 'x' });
+  vm.runInContext(functions('../js/app-main.js', ['callsInCycleBounds']), h);
+  const got = [...h.callsInCycleBounds(new Date(2026, 0, 5), new Date(2026, 0, 7))].map(c => c.id);
+  assert.deepEqual(got, list.map(c => c.id), 'mismo orden del arreglo');
+});

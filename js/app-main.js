@@ -1151,13 +1151,15 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
       const index = callsForDay.reportReadIndex;
       const atMidnight = d => d instanceof Date && d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0 && d.getMilliseconds() === 0;
       if (index && index.source === calls && atMidnight(start) && atMidnight(end)) {
-        const picked = [];
+        const picked = [], where = index.dayPositions;
         for (let i = 0; i < 400; i++) {
           const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
           if (day > end) break;
-          const list = index.days.get(todayCallDateKey(day));
-          if (list) for (const call of list) picked.push(call);
+          const key = todayCallDateKey(day), list = index.days.get(key), at = where?.get(key);
+          // Las posiciones se anotan al armar el índice: no hace falta un mapa de TODAS las llamadas por tic.
+          if (list) list.forEach((call, j) => picked.push(where ? [at[j], call] : call));
         }
+        if (where) return picked.sort((a, b) => a[0] - b[0]).map(pair => pair[1]);
         if (picked.length > 1) {
           const positions = index.positions ??= new Map(calls.map((call, i) => [call, i]));
           picked.sort((a, b) => positions.get(a) - positions.get(b));
@@ -2219,13 +2221,16 @@ function isViewingToday() {
 function withReportCallReadIndex(work, bulk) {
   // Sólo vive durante esta lectura síncrona; cada consulta devuelve su propio arreglo.
   if (callsForDay.reportReadIndex?.source === calls) return work();
-  const previous = callsForDay.reportReadIndex, source = calls, days = new Map();
+  const previous = callsForDay.reportReadIndex, source = calls, days = new Map(), dayPositions = new Map();
+  let position = 0;
   for (const call of source) {
     const key = callDateKeyFromValue(call.callDate);
-    if (!days.has(key)) days.set(key, []);
-    days.get(key).push(call);
+    let list = days.get(key);
+    if (!list) { days.set(key, list = []); dayPositions.set(key, []); }
+    list.push(call);
+    dayPositions.get(key).push(position++);
   }
-  callsForDay.reportReadIndex = {source, days, bulk};
+  callsForDay.reportReadIndex = {source, days, dayPositions, bulk};
   try { return work(); } finally { callsForDay.reportReadIndex = previous; }
 }
 
@@ -3308,6 +3313,7 @@ export function weekSummaryForOffset(offset = weekViewOffset) {
       connected,
       productive,
       earnings: stats.earnings,
+      gapTotal: stats.gapTotal,
       adherencePct: adherence ? adherence.scorePct : null,
       note: getDayNote(dayKey),
     };
@@ -3319,6 +3325,7 @@ export function weekSummaryForOffset(offset = weekViewOffset) {
     productive: rows.reduce((a, r) => a + r.productive, 0),
     calls: rows.reduce((a, r) => a + r.calls, 0),
     earnings: rows.reduce((a, r) => a + r.earnings, 0),
+    gapTotal: rows.reduce((a, r) => a + r.gapTotal, 0),
     avgAdherence: withAdherence.length
       ? Math.round(withAdherence.reduce((a, r) => a + r.adherencePct, 0) / withAdherence.length)
       : null,
@@ -8603,12 +8610,14 @@ export function render() {
         renderDayStatsCards();
         updateLiveActivityBar();
         updateCallsStatusCard();
+        // Las alarmas leen el turno de hoy (dayShiftBounds): con el índice de este tic no recorren todas las
+        // llamadas cada una. Solo leen y avisan; ninguna cambia las llamadas.
+        checkShiftAlarm();
+        checkBreakStartAlarm();
+        checkBreakEndAlarm();
+        checkBreakOverrunAlarm();
+        checkProductiveBreakEarnedAlarm();
       });
-      checkShiftAlarm();
-      checkBreakStartAlarm();
-      checkBreakEndAlarm();
-      checkBreakOverrunAlarm();
-      checkProductiveBreakEarnedAlarm();
       checkFreelancerBreakPrompt();
       checkFreelancerBreakOver();
       checkFreelancerGoalPrompt();
