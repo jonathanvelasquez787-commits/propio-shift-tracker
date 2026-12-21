@@ -19,7 +19,8 @@ const buttonLabels = root => shown(root, 'button,[role="button"]')
 
 export function readV2Call(document, pathname) {
   const ringing = shown(document, DIALOGS).some(dialog => {
-    if (!/\bincoming (phone|video) call\b/.test(normalize(dialog.textContent))) return false;
+    // No word boundaries: textContent glues the title to the neighbouring elements.
+    if (!/incoming (phone|video) call/.test(normalize(dialog.textContent))) return false;
     const labels = buttonLabels(dialog);
     return labels.includes('accept') && labels.includes('reject');
   });

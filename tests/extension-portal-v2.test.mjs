@@ -122,7 +122,8 @@ function fixture() {
       if (url.startsWith('chrome-extension:')) return [];
       if (broken) throw new Error('tabs unavailable');
       return [...urls].filter(([, open]) => open.startsWith(url.slice(0, -1))).map(([id, open]) => ({ id, url: open }));
-    }, sendMessage: async (id, packet) => {
+    }, get: async id => ({ id, url: urls.get(id) }),
+    sendMessage: async (id, packet) => {
       if (packet.kind === 'identify-tracker') return { accountScope: scope, plan: { startAt: iso(start), endAt: iso(start + 8 * 3600000), scheduledPauses: [], hasCall: false,
         automationLease: { version: 1, owner: coordinationOwner, grantedAt: iso(clock), expiresAt: iso(clock + 25000) }, ...plan } };
       if (packet.kind === 'sample-portal') { sampled.push(id); return { ok: true }; }
@@ -295,7 +296,7 @@ test('V2: el worker también le pide una lectura en segundo plano', async () => 
   assert.deepEqual(f.sampled.sort(), [1, 2]);
 });
 
-test('los pedidos que salen del V2 se siguen ignorando', async () => {
+test('los pedidos del V2 a la API del portal se siguen ignorando', async () => {
   const f = fixture(); await f.enable();
   const request = async (requestId, initiator, url) => {
     f.worker.beforeRequest({ requestId, tabId: 2, method: 'POST', type: 'xmlhttprequest', initiator, timeStamp: f.now(), url,
@@ -303,10 +304,10 @@ test('los pedidos que salen del V2 se siguen ignorando', async () => {
     await f.worker.completed({ requestId, statusCode: 200 });
   };
   await request('1', V2, `${PORTAL_ORIGIN}/api/Interpreter/UpdateInterpreterStatus`);
-  await request('2', V2, 'https://eventgw.us1.twilio.com/v4/EndpointEvents');
   assert.equal(f.state().diagnostic, undefined);
   await request('3', PORTAL_ORIGIN, 'https://eventgw.us1.twilio.com/v4/EndpointEvents');
   assert.equal(f.state().diagnostic.requests, 1, 'control: el V1 sí se cuenta');
+  assert.equal(f.state().diagnostic.last.length, 1);
 });
 
 // Cada portal admite una sola sesión: al entrar en uno, el otro cae solo al login.
@@ -384,4 +385,75 @@ test('turno: cerrar mientras el V2 todavía carga no le impide empezar el siguie
   await f.signOut(1);
   await f.observe('v2', 2);
   assert.deepEqual(f.shift(), ['session-start', 'session-end', 'session-start']);
+});
+
+test('V2: el observador manda la llamada y repite la señal hasta que el worker la recibe', async () => {
+  const { createV2Observer } = await observerModule();
+  const view = { getComputedStyle: () => ({ visibility: 'visible', display: 'block' }) };
+  const seen = (name, label) => ({ textContent: name, hidden: false, ownerDocument: { defaultView: view }, closest: () => null,
+    getClientRects: () => [{}], getAttribute: key => key === 'aria-label' ? label ?? null : null });
+  let status = 'Online', clock = 1000, ok = false;
+  const document = { querySelectorAll: selector => selector.startsWith('[role="status"] [aria-label') ? [seen(status, status)] : [] };
+  const location = { pathname: '/portal' }, sent = [];
+  const observer = createV2Observer({ document, location, documentId: 'v2-document-abcdef', now: () => clock,
+    send: async packet => { sent.push(packet); return { ok }; } });
+  const run = async () => { for (let i = 0; i < 2; i++) { await observer.sample(); clock += 750; } };
+  location.pathname = '/job/zzq77/audio'; status = 'Online'; location.pathname = '/portal'; await run();
+  assert.equal(sent.at(-1).call, 'idle');
+  location.pathname = '/job/zzq77/audio'; status = 'On a call'; await run();
+  assert.equal(sent.at(-1).call, 'connected'); assert.equal(sent.at(-1).signal, 'accepted');
+  await observer.sample(); assert.equal(sent.at(-1).signal, 'accepted', 'sin respuesta se repite');
+  ok = true; await observer.sample(); await observer.sample(); assert.equal(sent.at(-1).signal, undefined);
+  assert.doesNotMatch(JSON.stringify(sent), /zzq77/);
+});
+
+test('V2: un aviso de Twilio abre y cierra la llamada y lo que se ve en la página no la duplica', async () => {
+  const f = fixture(); await f.enable();
+  await f.observe('v2', 2, 'authenticated', { call: 'idle' });
+  const twilio = async (requestId, name) => {
+    f.worker.beforeRequest({ requestId, tabId: 2, method: 'POST', type: 'xmlhttprequest', initiator: V2, timeStamp: f.now(),
+      url: 'https://eventgw.us1.twilio.com/v4/EndpointEvents', requestBody: { raw: [{ bytes: new TextEncoder().encode(JSON.stringify({ name })).buffer }] } });
+    await f.worker.completed({ requestId, statusCode: 200 });
+  };
+  const calls = () => f.delivered.map(event => event.type).filter(type => type.startsWith('call-'));
+  await twilio('1', 'accepted-by-local');
+  await f.worker.flush();
+  assert.deepEqual(calls(), ['call-start'], 'Twilio solo ya abre la llamada');
+  f.advance(2000); await f.observe('v2', 2, 'authenticated', { path: '/job/a/audio', call: 'connected', signal: 'accepted' });
+  f.advance(60000); await twilio('2', 'disconnected-by-local');
+  f.advance(1000); await f.observe('v2', 2, 'authenticated', { call: 'idle', signal: 'disconnected' });
+  await f.worker.flush();
+  assert.deepEqual(calls(), ['call-start', 'call-end']);
+});
+
+test('V2: el latido no corta una llamada de una pestaña del V2', async () => {
+  const f = fixture(); await f.enable();
+  await f.observe('v2', 2, 'authenticated', { path: '/job/a/audio', call: 'connected', signal: 'accepted' });
+  f.advance(10000); await f.observe('v2', 2, 'authenticated', { path: '/job/a/audio', call: 'connected' });
+  await f.worker.heartbeat(); await f.worker.flush();
+  assert.ok(f.state().tabs[2].active);
+  assert.equal(f.delivered.filter(event => event.type === 'call-end').length, 0);
+});
+
+test('V2: la señal de fin no se pierde si en ese momento no se reconoce la sesión', async () => {
+  const { createV2Observer } = await observerModule();
+  const view = { getComputedStyle: () => ({ visibility: 'visible', display: 'block' }) };
+  const row = label => ({ textContent: label, hidden: false, ownerDocument: { defaultView: view }, closest: () => null,
+    getClientRects: () => [{}], getAttribute: key => key === 'aria-label' ? label : null });
+  const hello = ['Welcome back,', 'Nombre', '(12345)'].map(textContent => ({ textContent }));
+  hello[0].parentElement = { children: hello };
+  let status = 'Online', greeting = true, clock = 1000;
+  const document = { querySelectorAll: selector => selector === 'span' ? (greeting ? [hello[0]] : []) :
+    selector.startsWith('[role="status"] [aria-label') ? [row(status)] : [] };
+  const location = { pathname: '/portal' }, sent = [];
+  const observer = createV2Observer({ document, location, documentId: 'v2-document-abcdef', now: () => clock,
+    send: async packet => { sent.push(packet); return { ok: true }; } });
+  const run = async () => { for (let i = 0; i < 3; i++) { await observer.sample(); clock += 750; } };
+  await run();
+  location.pathname = '/job/a/audio'; status = 'On a call'; await run();
+  location.pathname = '/portal'; status = 'Wrap up'; greeting = false; await run();
+  assert.equal(sent.at(-1).session, 'unknown'); assert.equal(sent.at(-1).signal, 'disconnected');
+  greeting = true; await run();
+  const usable = sent.filter(packet => packet.session === 'authenticated' && packet.signal === 'disconnected');
+  assert.equal(usable.length, 1, 'llega una vez con la sesión reconocida');
 });
