@@ -1,5 +1,6 @@
 import {validPayReceipt,validPayReceipts,payReceiptFor,payReceiptKey,payCycleExpected} from './pay-receipt-model.js';
 
+const officialIcon='<svg class="ic-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>';
 let editor=null;
 let lastRender=null;
 const amountHtml=(ctx,amount)=>`${ctx.money(amount)}${ctx.financeConvertedInline(amount)}`;
@@ -33,6 +34,7 @@ function renderPayDates(context) {
     <div class="pd-legend-row">
       <span class="pd-legend-item"><span class="pd-legend-dot" style="background:var(--accent-blue-2, var(--cyan));"></span>Ciclo actual</span>
       <span class="pd-legend-item"><span class="pd-legend-dot" style="background:var(--good);"></span>Recibido</span>
+      <button type="button" class="pd-official-btn" data-official-calendar>${officialIcon}<span>Calendario oficial</span></button>
     </div>`;
   const row=cycle=>{
     const record=payReceiptFor(records(context),cycle.cycleStart,cycle.cycleEnd);
@@ -111,7 +113,32 @@ function deleteReceipt(ctx) {
   });
 }
 
+function setOfficialCalendarZoom(zoomed,x=0,y=0) {
+  const view=document.getElementById('officialCalendarView');
+  view.classList.toggle('is-zoomed',zoomed);
+  document.getElementById('officialCalendarZoomBtn').setAttribute('aria-pressed',String(zoomed));
+  view.scrollLeft=zoomed?x*view.scrollWidth-view.clientWidth/2:0;
+  view.scrollTop=zoomed?y*view.scrollHeight-view.clientHeight/2:0;
+}
+
+function zoomOfficialCalendar(event) {
+  const view=document.getElementById('officialCalendarView'),box=view.getBoundingClientRect();
+  // Con teclado no hay punto tocado: se amplía el centro.
+  const x=event.detail?(event.clientX-box.left)/box.width:.5,y=event.detail?(event.clientY-box.top)/box.height:.5;
+  setOfficialCalendarZoom(!view.classList.contains('is-zoomed'),x,y);
+}
+
+// La imagen se descarga recién al abrir la ventana.
+function openOfficialCalendar(ctx) {
+  const image=document.getElementById('officialCalendarImg');
+  if(!image.getAttribute('src'))image.setAttribute('src',image.getAttribute('data-src'));
+  document.getElementById('officialCalendarZoomBtn').onclick=zoomOfficialCalendar;
+  ctx.openModal('officialCalendarModal');
+  setOfficialCalendarZoom(false);
+}
+
 export function payReceiptAction(context,action,value) {
+  if(action==='official')return openOfficialCalendar(context);
   if(action==='render'||action==='retry')return renderPayDates(context);
   if(action==='open')return openReceipt(context,value);
   if(action==='preview')return updateReceiptPreview(context);
