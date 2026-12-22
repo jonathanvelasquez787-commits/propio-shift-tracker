@@ -26,7 +26,7 @@ if (typeof document !== 'undefined' && globalThis.chrome?.runtime?.sendMessage) 
   const style = document.createElement('style');
   style.textContent = '#extBoxPortal{display:inline-flex;align-items:center;gap:6px;margin:0 -4px 0 auto;padding:3px 9px;border:1px solid var(--line);border-radius:20px;font-size:11px;font-weight:600;color:var(--text);white-space:nowrap}'
     + '#extBoxPortal::before{content:"";width:6px;height:6px;border-radius:50%}'
-    + '#extBoxPortal[data-portal=v1]::before{background:var(--accent)}#extBoxPortal[data-portal=v2]::before{background:var(--good)}'
+    + '#extBoxPortal[data-portal=v1]::before{background:var(--cyan)}#extBoxPortal[data-portal=v2]::before{background:var(--good)}'
     + '#extBoxPortal[data-portal=none]{color:var(--muted)}#extBoxPortal[data-portal=none]::before{box-shadow:inset 0 0 0 1px var(--muted)}'
     // En un panel angosto no caben en una línea: el título arriba y las etiquetas debajo.
     + '@media (max-width:429px){.ext-box-head:has(#extBoxPortal){flex-wrap:wrap}.ext-box-head:has(#extBoxPortal)>div{flex-basis:100%}}';

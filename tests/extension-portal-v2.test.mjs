@@ -508,8 +508,11 @@ test('aviso: la píldora se pinta junto a la versión solo con el cuadro abierto
   open = true; await tick();
   assert.equal(pill.id, 'extBoxPortal'); assert.equal(pill.textContent, 'Portal V2');
   assert.equal(pill.dataset.portal, 'v2'); assert.equal(pill.style.cssText, undefined, 'el aspecto sale de la hoja, con los colores de la app');
-  for (const rule of ['v1]::before{background:var(--accent)}', 'v2]::before{background:var(--good)}', 'none]::before{box-shadow:inset 0 0 0 1px var(--muted)}'])
+  for (const rule of ['v1]::before{background:var(--cyan)}', 'v2]::before{background:var(--good)}', 'none]::before{box-shadow:inset 0 0 0 1px var(--muted)}'])
     assert.ok(styles[0].textContent.includes(`#extBoxPortal[data-portal=${rule}`), rule);
+  // El panel no carga tokens.css: cada color tiene que existir en app-core.css o el punto sale transparente.
+  const core = readFileSync(new URL('css/app-core.css', root), 'utf8');
+  for (const [, name] of styles[0].textContent.matchAll(/var\((--[a-z-]+)\)/g)) assert.ok(new RegExp(`\\s${name}\\s*:`).test(core), `${name} no existe en el panel`);
   answer = { portalVersion: 'v1' }; await tick();
   assert.equal(pill.textContent, 'Portal V1'); assert.equal(pill.dataset.portal, 'v1');
   answer = { portalVersion: null }; await tick();
