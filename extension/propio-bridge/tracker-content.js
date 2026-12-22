@@ -68,6 +68,7 @@
         ? packet.plan.scheduledPauses.map(slot => ({ type: slot?.type, startedAt: slot?.startedAt, endedAt: slot?.endedAt })) : [];
       if (plan) plan.scheduleVerified = Array.isArray(packet.plan.scheduledPauses) && packet.plan.scheduledPauses.length <= 100;
       if (plan) plan.lastCallEndedAt = typeof packet.plan.lastCallEndedAt === 'string' ? packet.plan.lastCallEndedAt : null;
+      if (plan) plan.nextStartAt = typeof packet.plan.nextStartAt === 'string' ? packet.plan.nextStartAt : null;
       if (plan) {
         const work = packet.plan.workSession;
         plan.workSession = work && typeof work.startedAt === 'string'

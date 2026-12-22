@@ -8,6 +8,19 @@ const POLL_MS = 2000;
 const hhmm = iso => { const d = new Date(iso); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const fmt = seconds => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 
+// «· faltan h:mm:ss» hasta esa hora (vacío si no hay hora o ya pasó).
+const left = (iso, now) => {
+  const s = Math.ceil((Date.parse(iso) - now) / 1000), two = n => String(n).padStart(2, '0');
+  return s > 0 ? ` · faltan ${Math.floor(s / 3600)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : '';
+};
+const WEEKDAYS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const nextShift = (iso, now) => {
+  if (!left(iso, now)) return '';
+  const next = new Date(iso), days = Math.round((new Date(next).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 86400000);
+  const day = days === 0 ? 'hoy' : days === 1 ? 'mañana' : `${WEEKDAYS[next.getDay()]}${days >= 7 ? ` ${next.getDate()}` : ''}`;
+  return ` · ${day} ${hhmm(iso)}${left(iso, now)}`;
+};
+
 // Que dice la pildora segun el estado de la disponibilidad automatica (null solo mientras no ha llegado ningun dato).
 export function acwPillModel(snapshot, now = Date.now()) {
   if (!snapshot) return null;
@@ -23,9 +36,9 @@ export function acwPillModel(snapshot, now = Date.now()) {
     case 'in-call': return { tone: 'go', text: 'En llamada' };
     case 'incoming': return { tone: 'go', text: 'Llamada entrante' };
     case 'available': return { tone: 'go', text: 'Disponible' };
-    case 'before-shift': return { tone: 'info', text: snapshot.startAt && Number.isFinite(Date.parse(snapshot.startAt)) ? `Turno empieza ${hhmm(snapshot.startAt)}` : 'Antes de tu turno' };
-    case 'before-shift-manual': return { tone: 'info', text: 'Esperando inicio de turno' };
-    case 'shift-ended': return { tone: 'info', text: 'Fuera de turno' };
+    case 'before-shift': return { tone: 'info', text: snapshot.startAt && Number.isFinite(Date.parse(snapshot.startAt)) ? `Turno empieza ${hhmm(snapshot.startAt)}${left(snapshot.startAt, now)}` : 'Antes de tu turno' };
+    case 'before-shift-manual': return { tone: 'info', text: `Esperando inicio de turno${left(snapshot.startAt, now)}` };
+    case 'shift-ended': return { tone: 'info', text: `Fuera de turno${nextShift(snapshot.nextStartAt, now)}` };
     case 'connection': return { tone: 'wait', text: 'Esperando tu sesión' };
     case 'offline-control': return { tone: 'wait', text: 'Esperando el botón de Propio' };
     case 'retry': return { tone: 'wait', text: 'Reintentando…' };
@@ -184,7 +197,7 @@ export function installAcwPill(api, { window, document, setTimer = setInterval, 
       host = document.createElement('div'); host.id = 'pst-acw-pill';
       const root = host.attachShadow({ mode: 'closed' });
       pill = document.createElement('div'); pill.setAttribute('role', 'status');
-      pill.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:2147483000;padding:9px 24px;border-radius:999px;font:600 14px/1.2 system-ui,sans-serif;border:2px solid;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:grab;touch-action:none;user-select:none;white-space:nowrap';
+      pill.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:2147483000;padding:9px 24px;border-radius:999px;font:600 14px/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums;border:2px solid;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:grab;touch-action:none;user-select:none;white-space:nowrap';
       wireDrag(pill);
       root.append(pill); document.body.append(host);
     }

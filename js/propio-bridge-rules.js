@@ -37,7 +37,9 @@ export function validateBridgePlan(value, now = Date.now()) {
     ? { startedAt: new Date(workStart).toISOString(),
       endedAt: Number.isFinite(workEnd) && Math.abs(workEnd - now) <= BRIDGE_MAX_AGE && workEnd <= now ? new Date(workEnd).toISOString() : null,
       manual: work.manual === true, callAtStart: work.callAtStart === true } : null;
-  return { startAt: new Date(start).toISOString(), endAt: new Date(end).toISOString(), hasCall: value.hasCall === true, ended: value.ended === true,
+  const next = typeof value.nextStartAt === 'string' ? Date.parse(value.nextStartAt) : NaN;
+  return { startAt: new Date(start).toISOString(), endAt: new Date(end).toISOString(),
+    nextStartAt: next > start && next - now <= 15 * BRIDGE_MAX_AGE ? new Date(next).toISOString() : null, hasCall: value.hasCall === true, ended: value.ended === true,
     workSession,
     acw, acwVerified: value.acwVerified !== false && (value.acw === null || !!acw),
     lastCallEndedAt: typeof value.lastCallEndedAt === 'string' && Date.parse(value.lastCallEndedAt) >= start && Date.parse(value.lastCallEndedAt) <= Math.min(now, end) ? new Date(value.lastCallEndedAt).toISOString() : null,
