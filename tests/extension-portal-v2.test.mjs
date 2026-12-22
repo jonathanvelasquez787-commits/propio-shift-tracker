@@ -503,15 +503,17 @@ test('aviso: la píldora se pinta junto a la versión solo con el cuadro abierto
     chrome: { runtime: { sendMessage: async packet => { sent.push(packet.kind); if (answer instanceof Error) throw answer; return answer; } } },
     setInterval: fn => { tick = fn; return 1; }, setTimeout: fn => fn() });
   assert.equal(typeof tick, 'function', 'se revisa sola');
-  assert.match(styles[0].textContent, /^@media \(max-width:439px\).*flex-basis:100%/, 'en un panel angosto pasan debajo del título');
+  assert.match(styles[0].textContent, /@media \(max-width:429px\).*flex-basis:100%/, 'en un panel angosto pasan debajo del título');
   await tick(); assert.equal(sent.length, 0, 'cerrado no pregunta'); assert.equal(pill, null);
   open = true; await tick();
   assert.equal(pill.id, 'extBoxPortal'); assert.equal(pill.textContent, 'Portal V2');
-  assert.match(pill.style.cssText, /background:rgb\(34,197,94\);color:#05250f;/);
+  assert.equal(pill.dataset.portal, 'v2'); assert.equal(pill.style.cssText, undefined, 'el aspecto sale de la hoja, con los colores de la app');
+  for (const rule of ['v1]::before{background:var(--accent)}', 'v2]::before{background:var(--good)}', 'none]::before{box-shadow:inset 0 0 0 1px var(--muted)}'])
+    assert.ok(styles[0].textContent.includes(`#extBoxPortal[data-portal=${rule}`), rule);
   answer = { portalVersion: 'v1' }; await tick();
-  assert.equal(pill.textContent, 'Portal V1'); assert.match(pill.style.cssText, /background:rgb\(99,102,241\);color:#fff;/);
+  assert.equal(pill.textContent, 'Portal V1'); assert.equal(pill.dataset.portal, 'v1');
   answer = { portalVersion: null }; await tick();
-  assert.equal(pill.textContent, 'Sin portal'); assert.match(pill.style.cssText, /border:1px solid #8b93a7;.*background:transparent;color:#8b93a7;/);
+  assert.equal(pill.textContent, 'Sin portal'); assert.equal(pill.dataset.portal, 'none');
   answer = { ok: false }; await tick(); assert.equal(pill.textContent, 'Sin portal', 'sin el dato no cambia');
   answer = new Error('worker'); await tick(); assert.equal(pill.textContent, 'Sin portal');
   answer = { portalVersion: 'v2' };
