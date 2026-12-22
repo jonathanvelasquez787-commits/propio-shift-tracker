@@ -372,7 +372,8 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
     record(state, 'pause-end', at, { version: 1, id, type: 'pause-end', at, startedAt: pause.startedAt, pauseType: pause.type });
     if (state.queue.some(item => item.event.id === id)) pause.requestId = id;
   }
-  function prepareFirst(state, tabId, packet, v2Online) {
+  function prepareFirst(state, tabId, packet, otherOnline) {
+    const v2 = state.tabs[tabId]?.portal === 'v2';
     const prep = state.preparation, plan = validateBridgePlan(prep.plan, now());
     prep.spacing.waitUntil = null;
     const lost = prep.controlLost || { since: 0, seenAt: 0 };
@@ -401,7 +402,7 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
     if (prep.availabilityPaused) return hold('manual-paused');
     const coordination = coordinationReason(state);
     if (coordination) return hold(coordination);
-    const portals = Object.entries(state.tabs).filter(([, tab]) => tab.portal !== 'v2' && tab.session === 'authenticated' && tab.blockedDocument !== tab.documentId && now() - Date.parse(tab.seenAt) < 15000);
+    const portals = Object.entries(state.tabs).filter(([, tab]) => (tab.portal === 'v2') === v2 && tab.session === 'authenticated' && tab.blockedDocument !== tab.documentId && now() - Date.parse(tab.seenAt) < 15000);
     if (portals.length !== 1 || portals[0][0] !== String(tabId)) return hold('multiple-portals');
     const spacing = prep.spacing;
     const lastEnded = Math.max(Date.parse(spacing.lastEndedAt) || 0, Date.parse(plan.lastCallEndedAt) || 0);
@@ -428,8 +429,8 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
       else prep.controlLost = { since: lost.since && now() - lost.seenAt < 60000 ? lost.since : now(), seenAt: now() };
       return hold(packet.available === true ? 'available' : 'offline-control');
     }
-    // En línea (o en llamada) por el V2: no se pulsa Start en el V1. Stop sí sigue funcionando.
-    if (v2Online) return hold('multiple-portals');
+    // En línea (o en llamada) por el otro portal: no se pulsa Start en este. Stop sí sigue funcionando.
+    if (otherOnline) return hold('multiple-portals');
     if ((prep.startTries?.count || 0) >= START_ATTEMPTS_MAX) {
       if (now() - prep.startTries.lastAt < START_BACKOFF_MS) return hold('start-failing');
       prep.startTries = { count: 0, lastAt: 0 };
@@ -451,8 +452,9 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
   }
   const sessionElsewhere = (state, tabId) => stillOpen(Object.entries(state.tabs)
     .filter(([id, tab]) => id !== String(tabId) && holdsSession(tab) && !(tab.blockedDocument && tab.blockedDocument === tab.documentId)));
-  const v2Busy = state => stillOpen(Object.entries(state.tabs)
-    .filter(([, tab]) => tab.portal === 'v2' && holdsSession(tab) && tab.offline !== true));
+  const otherBusy = (state, v2) => stillOpen(Object.entries(state.tabs)
+    .filter(([, tab]) => (tab.portal === 'v2') !== v2 && holdsSession(tab) && tab.offline !== true));
+  const fromPortal = sender => { try { return [PORTAL_ORIGIN, PORTAL_V2_ORIGIN].includes(new URL(sender.url).origin); } catch { return false; } };
   // Para el aviso del cuadro: en qué portal hay sesión. Si parecen los dos, manda el que entró último
   // (Propio saca al otro, pero una pestaña en segundo plano tarda en enterarse). Una pestaña que
   // lleva dos minutos sin dar lecturas no cuenta.
@@ -629,7 +631,7 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
     }
     if (packet?.kind === 'confirm-automation-action') {
       if (sender.frameId !== 0 || !Number.isInteger(sender.tab?.id)) return null;
-      try { if (new URL(sender.url).origin !== PORTAL_ORIGIN) return null; } catch { return null; }
+      if (!fromPortal(sender)) return null;
       return transact(async state => {
         const prep = state.preparation, command = prep.command, tab = state.tabs[sender.tab.id];
         const elapsed = now() - command?.at;
@@ -638,7 +640,7 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
             !Number.isFinite(elapsed) || elapsed < 0 || elapsed > 3000 || JSON.stringify(validateBridgePlan(prep.plan, now())) !== command.plan ||
             !tab || tab.documentId !== packet.documentId || tab.session !== 'authenticated' || tab.call !== 'idle' ||
             Object.values(state.tabs).some(item => item.active || ['incoming','connected'].includes(item.call))) return { ok: false };
-        if (command.action === 'start' && await v2Busy(state)) { prep.command = null; prep.waitReason = 'multiple-portals'; return { ok: false }; }
+        if (command.action === 'start' && await otherBusy(state, tab.portal === 'v2')) { prep.command = null; prep.waitReason = 'multiple-portals'; return { ok: false }; }
         prep.command = null;
         if (command.action === 'start') prep.startTries = { count: (prep.startTries?.count || 0) + 1, lastAt: now() };
         return { ok: true, authorizationUntil: acceptedLease.expiresAt };
@@ -667,7 +669,7 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
     }
     if (packet?.kind === 'portal-manual-availability') {
       if (sender.frameId !== 0 || !sender.tab || !['start', 'stop'].includes(packet.action)) return null;
-      try { if (new URL(sender.url).origin !== PORTAL_ORIGIN) return null; } catch { return null; }
+      if (!fromPortal(sender)) return null;
       return transact(state => {
         const tab = state.tabs[sender.tab.id];
         if (!state.session || tab?.session !== 'authenticated' || tab.documentId !== packet.documentId || tab.blockedDocument === packet.documentId ||
@@ -743,12 +745,15 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
         }
         if (packet.session === 'logged-out') delete state.tabs[tabId].blockedDocument;
         if (packet.session === 'authenticated' && !blocked && packet.signal) callSignal(state, tabId, packet.signal, at);
-        if (portal === 'v1' && !blocked && recentObservation()) schedulePauseEnd(state, packet);
+        if (!blocked && recentObservation()) schedulePauseEnd(state, packet);
       });
       await ensureWorkerPlan();
       await flush();
-      if (portal === 'v2') return { ok: true };
-      return transact(async state => ({ ok: true, ...(recentObservation() ? prepareFirst(state, sender.tab.id, packet, await v2Busy(state)) : { prepare: false, stopCalls: false }), historyEnabled: state.mode === 'auto' && !!state.accountScope && packet.session === 'authenticated' && packet.call !== 'connected' && !Object.values(state.tabs).some(tab => tab.active) }));
+      // El V2 sin sesión no decide nada, y una pestaña vieja en su login no pisa lo que se ve del V2.
+      if (portal === 'v2' && packet.session !== 'authenticated') return { ok: true };
+      const forAvailability = portal === 'v2' ? { ...packet, offline: packet.canStart === true } : packet;
+      const decides = state => recentObservation() && (packet.session === 'authenticated' || !Object.values(state.tabs).some(tab => tab.portal === 'v2' && holdsSession(tab)));
+      return transact(async state => ({ ok: true, ...(decides(state) ? prepareFirst(state, sender.tab.id, forAvailability, await otherBusy(state, portal === 'v2')) : { prepare: false, stopCalls: false }), historyEnabled: portal === 'v1' && state.mode === 'auto' && !!state.accountScope && packet.session === 'authenticated' && packet.call !== 'connected' && !Object.values(state.tabs).some(tab => tab.active) }));
     }
     if (packet?.kind === 'portal-history') {
       if (sender.frameId !== 0 || !sender.tab || !Number.isInteger(sender.tab.id) || sender.tab.id < 0) return null;
