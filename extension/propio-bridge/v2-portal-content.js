@@ -1,5 +1,6 @@
 import { createV2Observer } from './v2-portal-observer.js';
 import { installAcwPill } from './acw-pill.js';
+import { installV2DarkMode } from './v2-dark-mode.js';
 if (location.origin === 'https://interpreters-v2.propio-ls.com' && window.top === window) {
   const observer = createV2Observer({ document, location, documentId: crypto.randomUUID(), send: packet => chrome.runtime.sendMessage(packet) });
   let inFlight = null;
@@ -37,5 +38,6 @@ if (location.origin === 'https://interpreters-v2.propio-ls.com' && window.top ==
   document.addEventListener('resume', tick);
   chrome.runtime.onMessage.addListener(onMessage);
   void tick();
+  installV2DarkMode(chrome, { window, document });
   installAcwPill(chrome, { window, document });
 }
