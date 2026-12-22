@@ -97,14 +97,16 @@ test('V2: manifest y armado agregan solo su content script aislado, sin CSS', ()
     // El archivo armado corre en el V2 y en ningún otro origen.
     const run = origin => {
       const seen = { intervals: 0, listeners: 0 };
-      const window = { addEventListener() {}, removeEventListener() {} }; window.top = window;
+      const window = { location: { origin, pathname: '/login' }, addEventListener() {}, removeEventListener() {} }; window.top = window;
       vm.runInNewContext(readFileSync(join(output, 'v2-portal-content.js'), 'utf8'), { window, location: { origin, pathname: '/login' },
         document: { querySelectorAll: () => [], addEventListener() {}, removeEventListener() {} }, crypto: { randomUUID: () => 'v2-document-abcdef' },
-        chrome: { runtime: { id: 'x', sendMessage: async () => ({}), onMessage: { addListener: () => seen.listeners++, removeListener() {} } } },
+        chrome: { runtime: { id: 'x', sendMessage: async () => ({}), onMessage: { addListener: () => seen.listeners++, removeListener() {} } },
+          storage: { local: { get: async () => ({}), set: async () => {} }, onChanged: { addListener() {}, removeListener() {} } } },
         setInterval: () => { seen.intervals++; return 1; }, clearInterval() {} });
       return seen;
     };
-    assert.deepEqual(run(V2), { intervals: 1, listeners: 1 });
+    // Dos relojes: el observador y la píldora de ACW.
+    assert.deepEqual(run(V2), { intervals: 2, listeners: 1 });
     assert.deepEqual(run(PORTAL_ORIGIN), { intervals: 0, listeners: 0 });
   } finally { rmSync(output, { recursive: true, force: true }); }
 });
@@ -691,4 +693,11 @@ test('V2 Traer: mientras usa el calendario la disponibilidad no pulsa nada', asy
   assert.deepEqual(await w.observer.collect({}), { ok: false, reason: 'portal-busy' }, 'con el cuadro a medias Traer espera');
   await w.sample(1000);
   assert.equal(find(w.body, 'Continue with camera').clicks, 1);
+});
+
+test('pildora de ACW: el worker tambien contesta a la pagina de la V2 y a ninguna otra', async () => {
+  const f = fixture(); await f.enable(); await f.observe('v2', 2);
+  assert.equal((await f.worker.message({ kind: 'acw-pill' }, f.sender(2)))?.ok, true);
+  f.urls.set(3, 'https://example.com/');
+  assert.equal(await f.worker.message({ kind: 'acw-pill' }, f.sender(3)), null);
 });

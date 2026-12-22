@@ -102,7 +102,7 @@ test('pildora de ACW: el worker solo contesta a la pagina de Propio y el cuadro 
   const worker = read('extension/propio-bridge/bridge-worker.js');
   const i = worker.indexOf("packet?.kind === 'acw-pill'");
   const body = worker.slice(i, i + 500);
-  assert.ok(body.includes('sender.frameId !== 0') && body.includes('PORTAL_ORIGIN'));
+  assert.ok(body.includes('sender.frameId !== 0') && body.includes('!fromPortal(sender)'));
   assert.ok(read('extension/propio-bridge/original-portal-entry.js').includes('installAcwPill(chrome'));
   const box = read('js/extension-box.js');
   assert.match(box, /'extBoxAcwPill', 'Píldora de ACW en Propio'/);
@@ -215,4 +215,20 @@ test('pildora de ACW: si a la izquierda de Calls no hay espacio, no la tapa y se
   await new Promise(r => setTimeout(r, 5)); ticks[0](); await new Promise(r => setTimeout(r, 5)); ticks[0]();
   const pill = made[0].shadowKids[0];
   assert.equal(pill.style.right, '20px'); assert.equal(pill.style.bottom, '20px');
+});
+
+test('pildora de ACW: en la V2 se dibuja y no sale en el login', async () => {
+  const location = { origin: 'https://interpreters-v2.propio-ls.com', pathname: '/portal' };
+  const v2 = { location, addEventListener() {} }; v2.top = v2;
+  const { document, made } = fakeDom(); const ticks = []; let reason = 'offline-control';
+  const api = fakeApi({}, () => ({ ok: true, status: snap({ reason, waitUntil: null }) }));
+  const handle = installAcwPill(api, { window: v2, document, setTimer: (f) => { ticks.push(f); return 1; }, clearTimer() {}, now: () => NOW });
+  assert.ok(handle, 'se instala en la V2');
+  await new Promise(r => setTimeout(r, 5)); ticks[0]();
+  assert.equal(made[0].shadowKids[0].textContent, 'Esperando el botón de Propio');
+  location.pathname = '/login'; ticks[0]();
+  assert.equal(made[0].isConnected, false);
+  assert.equal(acwPillModel(snap({ reason: 'start-failing', waitUntil: null }), NOW).text, 'Propio no responde');
+  assert.ok(read('extension/propio-bridge/v2-portal-content.js').includes('installAcwPill(chrome'));
+  handle.stop();
 });
