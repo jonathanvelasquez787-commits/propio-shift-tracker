@@ -1,4 +1,4 @@
-# Propio · Tracker y vista original · 4.4.3
+# Propio · Tracker y vista original · 4.4.4
 
 La extensión conecta Propio Shift Tracker con la sesión y el historial de Propio. Su
 registro de llamadas funciona independientemente de la apariencia del portal.
@@ -190,6 +190,16 @@ al iniciar Windows se configura por separado mediante un acceso de Inicio.
 En el cuadro de la extensión, junto a la versión, una etiqueta dice en qué portal
 de Propio hay sesión: «Portal V1» (anterior), «Portal V2» (nuevo) o «Sin portal».
 Si las dos pestañas parecen tener sesión, muestra la del portal al que entraste último.
+
+## Disponibilidad en el portal nuevo (V2)
+
+Con la automatización activada, sigue las mismas reglas que en el anterior y
+pulsa «Go online» y «Go offline». Si «Go online» abre el cuadro de micrófono y
+cámara, pulsa su botón «Continue … camera» (nunca uno que diga seguir sin
+cámara). Si pulsás «Go offline», queda en pausa hasta que pulses «Go online».
+Si una llamada suena y el portal queda Offline sin contestarla, también queda en
+pausa. Nunca pulsa «Accept» ni «Reject». Los textos de estado todavía dicen
+«Start Calls».
 
 ## Trabajo con otra pestaña al frente
 

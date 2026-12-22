@@ -285,7 +285,8 @@ test('disponibilidad: el Stop del V1 sigue funcionando con el V2 en línea', asy
 
 test('V2: su observación no pide ninguna acción', async () => {
   const f = fixture(); await f.enable();
-  assert.deepEqual(await f.observe('v2', 2), { ok: true });
+  const reply = await f.observe('v2', 2);
+  assert.deepEqual([reply.prepare, reply.stopCalls, reply.historyEnabled], [false, false, false]);
   assert.equal(f.state().preparation.command, undefined);
 });
 
@@ -513,4 +514,77 @@ test('aviso: la píldora se pinta junto a la versión solo con el cuadro abierto
   assert.equal(pill.textContent, 'Portal V2', 'al pulsar se actualiza sin esperar');
   assert.equal(inserted.length, 1);
   assert.deepEqual([...new Set(sent)], ['status']);
+});
+
+// Página con botones "visibles" y selectores con comas, para probar los clics.
+function live(body) {
+  for (const item of [body, ...body.all()]) {
+    const one = item.querySelectorAll.bind(item);
+    item.querySelectorAll = selector => selector.split(/,(?=\[|[a-z])/).flatMap(one);
+    Object.assign(item, { closest: () => null, getClientRects: () => [1],
+      ownerDocument: { defaultView: { getComputedStyle: () => ({ visibility: 'visible', display: 'block' }) } } });
+  }
+  return body;
+}
+const find = (body, text) => body.all().find(item => item.attrs.text === text);
+function ringingDialog(...labels) {
+  return node('div', { role: 'dialog' }, node('h2', { text: 'Incoming phone call' }), ...labels.map(text => node('button', { text })));
+}
+async function watcher(reply) {
+  const { createV2Observer } = await observerModule();
+  const w = { clock: 1000, sent: [], body: null, listener: null };
+  w.observer = createV2Observer({ location: { pathname: '/portal' }, documentId: 'v2-document-abcdef', now: () => w.clock,
+    trustedClick: event => event.trusted,
+    document: { querySelectorAll: selector => w.body.querySelectorAll(selector), addEventListener: (type, listener) => { w.listener = listener; } },
+    send: async packet => { w.sent.push(packet); return reply(packet); } });
+  w.sample = async ms => { w.clock += ms; await w.observer.sample(); };
+  w.press = (text, trusted) => w.listener({ trusted, target: { closest: () => find(w.body, text) } });
+  return w;
+}
+const until = new Date(10_000_000).toISOString();
+
+test('V2: con permiso del worker pulsa Go online, el Continue del cuadro y Go offline, nunca Accept ni Reject', async () => {
+  let order = 'prepare';
+  const w = await watcher(packet => packet.kind === 'portal-observation'
+    ? { ok: true, [order]: true, commandId: 'command-1', authorizationUntil: until } : { ok: true, authorizationUntil: until });
+  w.body = live(page());
+  await w.sample(0); await w.sample(750);
+  assert.equal(find(w.body, 'Go online').clicks, 1);
+  const dialog = () => live(node('body', {}, ...page().children,
+    node('div', { role: 'dialog' }, ...['Accept', 'Reject', 'Continue without camera', 'Continue with camera'].map(text => node('button', { text })))));
+  w.body = dialog(); order = 'nada'; await w.sample(1000);
+  assert.deepEqual(['Accept', 'Reject', 'Continue without camera', 'Continue with camera'].map(text => find(w.body, text).clicks), [0, 0, 0, 1]);
+  const online = live(page({ status: 'Online' }));
+  online.all().find(item => item.attrs.text === 'Go online').attrs.text = 'Go offline';
+  w.body = online; order = 'stopCalls'; await w.sample(1000);
+  assert.equal(find(w.body, 'Go offline').clicks, 1);
+});
+
+test('V2: lo que pulsa a mano pausa o reanuda y tras una llamada perdida no se vuelve a poner Online', async () => {
+  const w = await watcher(() => ({ ok: true }));
+  const manual = () => w.sent.filter(packet => packet.kind === 'portal-manual-availability').map(packet => packet.action);
+  w.body = live(page()); await w.sample(0); await w.sample(750); await w.sample(750);
+  w.press('Go online', false); assert.deepEqual(manual(), [], 'un clic de la extensión no cuenta');
+  w.press('Go online', true); await Promise.resolve(); assert.deepEqual(manual(), ['start']);
+  w.body = live(node('body', {}, ...page({ status: 'Online' }).children, ringingDialog('Accept', 'Reject')));
+  await w.sample(1000); await w.sample(1000);
+  w.body = live(page()); await w.sample(1000);
+  assert.equal(w.sent.at(-1).canStart, undefined);
+  await w.sample(1000);
+  assert.deepEqual(manual(), ['start', 'stop']);
+});
+
+test('disponibilidad: el V2 pide Go online, se confirma y respeta la pausa manual', async () => {
+  const f = fixture(); await f.enable();
+  const offline = { call: 'idle', offline: true, canStart: true };
+  const reply = await f.observe('v2', 2, 'authenticated', offline);
+  assert.equal(reply.prepare, true);
+  const confirm = { kind: 'confirm-automation-action', commandId: reply.commandId, documentId: f.documentId('v2', 2) };
+  assert.equal((await f.worker.message(confirm, f.sender(2))).ok, true);
+  assert.equal((await f.worker.message({ kind: 'portal-manual-availability', action: 'stop', documentId: f.documentId('v2', 2) }, f.sender(2))).ok, true);
+  f.advance(16000);
+  assert.equal((await f.observe('v2', 2, 'authenticated', offline)).prepare, false);
+  assert.equal(f.state().preparation.waitReason, 'manual-paused');
+  await f.observe('v1', 1, 'logged-out');
+  assert.equal(f.state().preparation.waitReason, 'manual-paused', 'el login del V1 no pisa lo del V2');
 });
