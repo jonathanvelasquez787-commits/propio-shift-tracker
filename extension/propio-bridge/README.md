@@ -1,4 +1,4 @@
-# Propio · Tracker y vista original · 4.4.5
+# Propio · Tracker y vista original · 4.4.6
 
 La extensión conecta Propio Shift Tracker con la sesión y el historial de Propio. Su
 registro de llamadas funciona independientemente de la apariencia del portal.
@@ -198,8 +198,7 @@ pulsa «Go online» y «Go offline». Si «Go online» abre el cuadro de micróf
 cámara, pulsa su botón «Continue … camera» (nunca uno que diga seguir sin
 cámara). Si pulsás «Go offline», queda en pausa hasta que pulses «Go online».
 Si una llamada suena y el portal queda Offline sin contestarla, también queda en
-pausa. Nunca pulsa «Accept» ni «Reject». Los textos de estado todavía dicen
-«Start Calls».
+pausa. Nunca pulsa «Accept» ni «Reject».
 
 ## Historial en el portal nuevo (V2)
 

@@ -162,7 +162,7 @@ test('pause explanations distinguish manual return, timed close, missing duratio
  x.view.update({...timed,pauseEndsAt:iso(now-1)});assert.match(x.nodes.automationDetail.textContent,/Esperando confirmar su cierre/);
  x.view.update({...timed,pauseEndsAt:null});assert.match(x.nodes.automationDetail.textContent,/sin duración prevista confirmada/);
  assert.match(x.nodes.automationDetail.textContent,/Terminá la pausa en Inicio/);
- x.view.update({...timed,pauseType:'lunch'});assert.match(x.nodes.automationDetail.textContent,/pulsá Start Calls/);
+ x.view.update({...timed,pauseType:'lunch'});assert.match(x.nodes.automationDetail.textContent,/ponete disponible en Propio/);
  x.view.update({...timed,pauseActual:false});assert.match(x.nodes.automationDetail.textContent,/programado hasta/);
  assert.match(x.nodes.automationDetail.textContent,/No hay una pausa activa/);
  x.view.update({...timed,paused:true});assert.equal(x.nodes.automationTitle.textContent,'Pausada por vos');

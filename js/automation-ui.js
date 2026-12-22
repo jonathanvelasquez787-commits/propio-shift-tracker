@@ -16,7 +16,7 @@ function momentLabel(value, now) {
 const withoutFinalDot = text => text.replace(/\.$/, '');
 
 function pauseDescription(snapshot, now) {
-  if (snapshot.devicePassive || snapshot.coordinationConfirmed === false) return translateText('Esta PC registra llamadas y conserva tus opciones, pero no pulsa Start Calls ni Stop Calls ni termina pausas automáticamente.');
+  if (snapshot.devicePassive || snapshot.coordinationConfirmed === false) return translateText('Esta PC registra llamadas y conserva tus opciones, pero no cambia tu disponibilidad ni termina pausas automáticamente.');
   const type = snapshot.pauseType === 'break' ? 'Break' : snapshot.pauseType === 'lunch' ? 'Lunch' : null;
   const mode = snapshot.options.timed
     ? translateText('Cierre automático solo para pausas con regreso activado y duración configurada.')
@@ -32,7 +32,7 @@ function pauseDescription(snapshot, now) {
     ? translateText('La extensión intentará cerrar la pausa y volver a disponibilidad si el turno y la conexión lo permiten.')
     : (snapshot.options[snapshot.pauseType]
       ? translateText('Terminá la pausa en Inicio; después se intentará ponerte disponible dentro del turno.')
-      : translateText('Terminá la pausa en Inicio y pulsá Start Calls en Propio cuando quieras volver.')));
+      : translateText('Terminá la pausa en Inicio y ponete disponible en Propio cuando quieras volver.')));
 }
 
 function statusMessages(key, snapshot) {
@@ -40,8 +40,8 @@ function statusMessages(key, snapshot) {
     missing: [translateText('Sin conexión confirmada'), translateText('Abrí Propio y comprobá que la extensión de Chrome esté activada. Los controles manuales siguen disponibles.')],
     stale: [translateText('Esperando una lectura reciente'), translateText('La extensión debe confirmar el estado de Propio antes de mostrar la próxima acción.')],
     'recording-off': [translateText('Registro automático apagado'), translateText('Activá Registrar mi actividad en la extensión de Chrome para usar las opciones automáticas.')],
-    'manual-paused': [translateText('Pausada por vos'), translateText('El registro de llamadas continúa. Reanudá la disponibilidad desde la extensión o con Start Calls en Propio.')],
-    'device-passive': [translateText('Solo registro en esta PC'), translateText('Esta PC registra llamadas y conserva tus opciones, pero no pulsa Start Calls ni Stop Calls ni termina pausas automáticamente.')],
+    'manual-paused': [translateText('Pausada por vos'), translateText('El registro de llamadas continúa. Reanudá la disponibilidad desde la extensión o poniéndote disponible en Propio.')],
+    'device-passive': [translateText('Solo registro en esta PC'), translateText('Esta PC registra llamadas y conserva tus opciones, pero no cambia tu disponibilidad ni termina pausas automáticamente.')],
     coordination: [translateText('Esperando permiso para esta PC'), translateText('Otra PC puede estar usando la disponibilidad automática, o falta conexión con la nube. El registro continúa. Pausá los iniciadores de la PC anterior; el permiso vence en hasta 30 segundos.')],
     review: [translateText('La conexión necesita revisión'), translateText('Abrí el estado de conexión de la extensión para ver qué necesita atención. El inicio automático espera.')],
     connection: [translateText('Esperando tu sesión de Propio'), translateText('Abrí Propio con tu sesión para que la extensión pueda confirmar la disponibilidad.')],
@@ -51,22 +51,22 @@ function statusMessages(key, snapshot) {
     'before-shift-manual': [translateText('Antes del horario de disponibilidad'), translateText('El inicio automático del turno está apagado. Los regresos de pausas y la espera entre llamadas conservan sus opciones.')],
     'in-call': [translateText('Estás en llamada'), translateText('La extensión registra la actividad y no toca los controles de una llamada conectada.')],
     incoming: [translateText('Tenés una llamada entrante'), translateText('Vos elegís si aceptarla. La extensión espera tu decisión.')],
-    'portal-state': [translateText('Esperando confirmar el estado de Propio'), translateText('La extensión espera un estado claro antes de tocar Start Calls o Stop Calls.')],
+    'portal-state': [translateText('Esperando confirmar el estado de Propio'), translateText('La extensión espera un estado claro antes de cambiar tu disponibilidad.')],
     'multiple-portals': [translateText('Hay varias pestañas de Propio'), translateText('Dejá una sola pestaña del portal para evitar actuar sobre la sesión equivocada.')],
     pause: [snapshot?.pauseType === 'lunch' ? translateText('En Lunch') : snapshot?.pauseType === 'break' ? translateText('En Break') : translateText('Esperando que termine tu pausa'),
       translateText('La disponibilidad respeta tu descanso y la opción de regreso que elegiste.')],
-    spacing: [translateText('Próximo intento'), ui`Al alcanzar ${snapshot?.options.minutes} minutos de ACW, la extensión de Chrome intentará pulsar Start Calls.`],
+    spacing: [translateText('Próximo intento'), ui`Al alcanzar ${snapshot?.options.minutes} minutos de ACW, la extensión de Chrome intentará ponerte disponible.`],
     'acw-update': [translateText('La aplicación necesita actualizarse'), translateText('Recargá Propio Shift Tracker cuando estés libre para compartir su ACW actual con la extensión de Chrome.')],
     'acw-pending': [translateText('Esperando confirmar tu ACW'), translateText('La extensión necesita una lectura reciente del contador antes de volver a ponerte disponible.')],
-    'pause-return-off': [translateText('Regreso de esta pausa en manual'), translateText('Pulsá Start Calls en Propio cuando quieras volver. La espera entre llamadas no sustituye esta elección.')],
+    'pause-return-off': [translateText('Regreso de esta pausa en manual'), translateText('Ponete disponible en Propio cuando quieras volver. La espera entre llamadas no sustituye esta elección.')],
     'first-done': [translateText('Inicio del turno ya utilizado'), translateText('El inicio del turno ya se utilizó. Los regresos de pausas y la espera conservan sus opciones independientes.')],
     'first-call-wait': [translateText('Esperando tu primera llamada'), translateText('El inicio automático del turno está apagado. Cuando registres tu primera llamada, la espera de ACW te pone disponible.')],
-    off: [translateText('Sin inicio automático pendiente'), translateText('Vos pulsás Start Calls cuando quieras estar disponible. Podés revisar tus opciones en la extensión.')],
+    off: [translateText('Sin inicio automático pendiente'), translateText('Ponete disponible en Propio cuando quieras. Podés revisar tus opciones en la extensión.')],
     available: [translateText('Ya estás disponible en Propio'), translateText('La próxima llamada queda a tu elección. La extensión no acepta llamadas por vos.')],
-    'offline-control': [translateText('Esperando el control Start Calls'), translateText('Propio debe confirmar Offline o Not Available y habilitar el botón antes del próximo intento.')],
+    'offline-control': [translateText('Esperando el botón de Propio'), translateText('Propio debe confirmar Offline o Not Available y habilitar el botón antes del próximo intento.')],
     retry: [translateText('Esperando para reintentar'), translateText('La extensión deja un intervalo entre intentos de disponibilidad.')],
-    'start-failing': [translateText('Propio no respondió a Start Calls'), translateText('La extensión lo intentó varias veces sin éxito y espera unos minutos. Podés pulsar Start Calls vos.')],
-    starting: [translateText('Intentando ponerte disponible'), translateText('La extensión ha solicitado Start Calls. Esperamos la confirmación de Propio.')],
+    'start-failing': [translateText('Propio no responde'), translateText('La extensión lo intentó varias veces sin éxito y espera unos minutos. Podés ponerte disponible vos.')],
+    starting: [translateText('Intentando ponerte disponible'), translateText('La extensión pidió ponerte disponible. Esperamos la confirmación de Propio.')],
     confirming: [translateText('Confirmando la próxima acción'), translateText('Ya se alcanzó la hora prevista. La extensión vuelve a comprobar las condiciones antes de actuar.')],
   };
   return messages[key] || messages['portal-state'];

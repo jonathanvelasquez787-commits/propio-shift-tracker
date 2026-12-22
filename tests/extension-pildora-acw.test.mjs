@@ -39,7 +39,7 @@ test('pildora de ACW: nunca se esconde, en cada situacion dice algo corto (solo 
   assert.equal(text({ review: true }), 'Revisa el Tracker');
   assert.equal(text({}, NOW + 60000), 'Sin datos recientes');
   assert.equal(text({ reason: 'shift-ended', waitUntil: null }), 'Fuera de turno');
-  assert.equal(text({ reason: 'offline-control', waitUntil: null }), 'Esperando Start Calls');
+  assert.equal(text({ reason: 'offline-control', waitUntil: null }), 'Esperando el botón de Propio');
   assert.equal(text({ reason: 'retry', waitUntil: null }), 'Reintentando…');
   assert.equal(text({ reason: 'pause-return-off', waitUntil: null }), 'Regreso manual');
   assert.equal(text({ reason: 'first-done', waitUntil: null }), 'Primera llamada lista');

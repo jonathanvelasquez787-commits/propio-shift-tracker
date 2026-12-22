@@ -3625,6 +3625,12 @@
       ],
       "tests": [
         {
+          "file": "tests/textos-dos-portales.test.mjs",
+          "namedCases": [
+            "los textos sirven para los dos portales y no nombran el botón del V1"
+          ]
+        },
+        {
           "file": "tests/extension-v2-traer.test.mjs",
           "namedCases": [
             "V2 Traer: elige el rango en el calendario, recorre las páginas y repone las fechas",

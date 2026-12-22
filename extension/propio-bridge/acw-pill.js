@@ -27,9 +27,9 @@ export function acwPillModel(snapshot, now = Date.now()) {
     case 'before-shift-manual': return { tone: 'info', text: 'Esperando inicio de turno' };
     case 'shift-ended': return { tone: 'info', text: 'Fuera de turno' };
     case 'connection': return { tone: 'wait', text: 'Esperando tu sesión' };
-    case 'offline-control': return { tone: 'wait', text: 'Esperando Start Calls' };
+    case 'offline-control': return { tone: 'wait', text: 'Esperando el botón de Propio' };
     case 'retry': return { tone: 'wait', text: 'Reintentando…' };
-    case 'start-failing': return { tone: 'wait', text: 'Start Calls sin respuesta' };
+    case 'start-failing': return { tone: 'wait', text: 'Propio no responde' };
     case 'pause-return-off': return { tone: 'info', text: 'Regreso manual' };
     case 'first-done': return { tone: 'info', text: 'Primera llamada lista' };
     case 'off': return { tone: 'info', text: 'Disponibilidad apagada' };
