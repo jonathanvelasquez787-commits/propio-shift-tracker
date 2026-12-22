@@ -101,6 +101,12 @@
       "js/reports.js"
     ]
   },
+  "s_01a23fbf": {
+    "source": "Es tu máximo deseado de ACW acumulado del día. No cambia la espera entre llamadas de la extensión ni te pone disponible. Al alcanzar el máximo, la tarjeta llega al 100% y el contador puede seguir aumentando.",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_01bd29f9": {
     "source": "Resumen semanal",
     "files": [
@@ -208,6 +214,12 @@
     "source": "Continuás la pausa anterior desde su inicio original. Si descartás esta continuación, vuelve el tramo que ya estaba terminado.",
     "files": [
       "app.html"
+    ]
+  },
+  "s_03a1ad58": {
+    "source": "La extensión pidió ponerte disponible. Esperamos la confirmación de Propio.",
+    "files": [
+      "js/automation-ui.js"
     ]
   },
   "s_03a84ccf": {
@@ -1239,6 +1251,12 @@
     "source": ", que forma parte de estos términos.",
     "files": [
       "terminos.html"
+    ]
+  },
+  "s_15f4b551": {
+    "source": "Ponete disponible en Propio cuando quieras. Podés revisar tus opciones en la extensión.",
+    "files": [
+      "js/automation-ui.js"
     ]
   },
   "s_16057e86": {
@@ -2405,6 +2423,12 @@
     "source": "Siguiente",
     "files": [
       "app.html"
+    ]
+  },
+  "s_28bf6523": {
+    "source": "Esperando el botón de Propio",
+    "files": [
+      "js/automation-ui.js"
     ]
   },
   "s_28c5f735": {
@@ -5498,12 +5522,6 @@
       "index.html"
     ]
   },
-  "s_594b2b89": {
-    "source": "Es tu máximo deseado de ACW acumulado del día. No cambia la espera entre llamadas de la extensión ni pulsa Start Calls. Al alcanzar el máximo, la tarjeta llega al 100% y el contador puede seguir aumentando.",
-    "files": [
-      "app.html"
-    ]
-  },
   "s_595e8905": {
     "source": "Esperando permiso para esta PC",
     "files": [
@@ -5946,12 +5964,6 @@
       "js/app-main.js"
     ]
   },
-  "s_61e1c748": {
-    "source": "La extensión ha solicitado Start Calls. Esperamos la confirmación de Propio.",
-    "files": [
-      "js/automation-ui.js"
-    ]
-  },
   "s_61e6be1a": {
     "source": "No",
     "files": [
@@ -6056,12 +6068,6 @@
     "files": [
       "app.html",
       "js/theme-palettes.js"
-    ]
-  },
-  "s_63b676ff": {
-    "source": "La extensión espera un estado claro antes de tocar Start Calls o Stop Calls.",
-    "files": [
-      "js/automation-ui.js"
     ]
   },
   "s_63d91128": {
@@ -6452,12 +6458,6 @@
       "js/higher-rate.js"
     ]
   },
-  "s_6b6521ca": {
-    "source": "La extensión lo intentó varias veces sin éxito y espera unos minutos. Podés pulsar Start Calls vos.",
-    "files": [
-      "js/automation-ui.js"
-    ]
-  },
   "s_6b75c5eb": {
     "source": "Han pasado {minutes} minutos de trabajo sin llamadas · puedes retomar a tu ritmo",
     "files": [
@@ -6628,12 +6628,6 @@
     "source": "En tu cuenta:",
     "files": [
       "app.html"
-    ]
-  },
-  "s_6e7b53fb": {
-    "source": "Terminá la pausa en Inicio y pulsá Start Calls en Propio cuando quieras volver.",
-    "files": [
-      "js/automation-ui.js"
     ]
   },
   "s_6e806508": {
@@ -6829,12 +6823,6 @@
     "source": "Detalle de llamadas de hoy",
     "files": [
       "app.html"
-    ]
-  },
-  "s_71310300": {
-    "source": "Al alcanzar {{v0}} minutos de ACW, la extensión de Chrome intentará pulsar Start Calls.",
-    "files": [
-      "js/automation-ui.js"
     ]
   },
   "s_71356a2e": {
@@ -7119,12 +7107,6 @@
       "app.html"
     ]
   },
-  "s_75c420bb": {
-    "source": "Esperando el control Start Calls",
-    "files": [
-      "js/automation-ui.js"
-    ]
-  },
   "s_75cf3cfd": {
     "source": "Conexión a Propio detectada: {{v0}}",
     "files": [
@@ -7195,6 +7177,12 @@
     "source": "Fechas de pago",
     "files": [
       "app.html"
+    ]
+  },
+  "s_76e5fc1a": {
+    "source": "Al alcanzar {{v0}} minutos de ACW, la extensión de Chrome intentará ponerte disponible.",
+    "files": [
+      "js/automation-ui.js"
     ]
   },
   "s_7709b5f5": {
@@ -8204,6 +8192,12 @@
       "js/reports.js"
     ]
   },
+  "s_877c941a": {
+    "source": "La extensión espera un estado claro antes de cambiar tu disponibilidad.",
+    "files": [
+      "js/automation-ui.js"
+    ]
+  },
   "s_877f41b5": {
     "source": "Abrir aquí",
     "files": [
@@ -8238,6 +8232,12 @@
     "source": "Navega entre ciclos con las flechas dentro de Reportes.",
     "files": [
       "app.html"
+    ]
+  },
+  "s_87d54570": {
+    "source": "Ponete disponible en Propio cuando quieras volver. La espera entre llamadas no sustituye esta elección.",
+    "files": [
+      "js/automation-ui.js"
     ]
   },
   "s_87e672c3": {
@@ -8519,6 +8519,12 @@
       "index.html"
     ]
   },
+  "s_8bdc9a03": {
+    "source": "Terminá la pausa en Inicio y ponete disponible en Propio cuando quieras volver.",
+    "files": [
+      "js/automation-ui.js"
+    ]
+  },
   "s_8bde25c1": {
     "source": "Ganancias de hoy",
     "files": [
@@ -8547,12 +8553,6 @@
   },
   "s_8c626ae6": {
     "source": "Sin confirmar",
-    "files": [
-      "js/automation-ui.js"
-    ]
-  },
-  "s_8c668a90": {
-    "source": "Propio no respondió a Start Calls",
     "files": [
       "js/automation-ui.js"
     ]
@@ -9278,12 +9278,6 @@
       "js/finance.js"
     ]
   },
-  "s_9777dc94": {
-    "source": "Vos pulsás Start Calls cuando quieras estar disponible. Podés revisar tus opciones en la extensión.",
-    "files": [
-      "js/automation-ui.js"
-    ]
-  },
   "s_977a87b0": {
     "source": "{{v0}} llamadas completadas. Cada una cuenta, también las difíciles.",
     "files": [
@@ -9783,6 +9777,12 @@
       "js/shift-work-review.js"
     ]
   },
+  "s_a05aa3b1": {
+    "source": "El registro de llamadas continúa. Reanudá la disponibilidad desde la extensión o poniéndote disponible en Propio.",
+    "files": [
+      "js/automation-ui.js"
+    ]
+  },
   "s_a0761ad9": {
     "source": "Reporte de ganancias — {{v1}}",
     "files": [
@@ -10232,12 +10232,6 @@
     "source": "¡Meta alcanzada!",
     "files": [
       "js/reports.js"
-    ]
-  },
-  "s_a74e92c0": {
-    "source": "El registro de llamadas continúa. Reanudá la disponibilidad desde la extensión o con Start Calls en Propio.",
-    "files": [
-      "js/automation-ui.js"
     ]
   },
   "s_a77de2a6": {
@@ -10893,6 +10887,12 @@
       "privacidad.html"
     ]
   },
+  "s_b23f2fdc": {
+    "source": "La extensión lo intentó varias veces sin éxito y espera unos minutos. Podés ponerte disponible vos.",
+    "files": [
+      "js/automation-ui.js"
+    ]
+  },
   "s_b285539d": {
     "source": "Todo",
     "files": [
@@ -11048,6 +11048,12 @@
     "source": "No se pudo guardar el sonido — el almacenamiento del navegador está lleno.",
     "files": [
       "js/app-main.js"
+    ]
+  },
+  "s_b4a1c898": {
+    "source": "Esta PC registra llamadas y conserva tus opciones, pero no cambia tu disponibilidad ni termina pausas automáticamente.",
+    "files": [
+      "js/automation-ui.js"
     ]
   },
   "s_b4df5bf3": {
@@ -11556,12 +11562,6 @@
     "source": "Pago: —",
     "files": [
       "app.html"
-    ]
-  },
-  "s_be7d2b8c": {
-    "source": "Pulsá Start Calls en Propio cuando quieras volver. La espera entre llamadas no sustituye esta elección.",
-    "files": [
-      "js/automation-ui.js"
     ]
   },
   "s_bed1e13b": {
@@ -12624,6 +12624,12 @@
       "js/automation-ui.js"
     ]
   },
+  "s_d17f21dd": {
+    "source": "Propio no responde",
+    "files": [
+      "js/automation-ui.js"
+    ]
+  },
   "s_d1918071": {
     "source": "Personalizar",
     "files": [
@@ -13483,12 +13489,6 @@
       "app.html",
       "js/call-records-view.js",
       "js/positive-reinforcement.js"
-    ]
-  },
-  "s_ddf1ccd3": {
-    "source": "Esta PC registra llamadas y conserva tus opciones, pero no pulsa Start Calls ni Stop Calls ni termina pausas automáticamente.",
-    "files": [
-      "js/automation-ui.js"
     ]
   },
   "s_de59a815": {

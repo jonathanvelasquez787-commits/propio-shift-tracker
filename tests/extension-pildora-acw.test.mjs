@@ -39,7 +39,7 @@ test('pildora de ACW: nunca se esconde, en cada situacion dice algo corto (solo 
   assert.equal(text({ review: true }), 'Revisa el Tracker');
   assert.equal(text({}, NOW + 60000), 'Sin datos recientes');
   assert.equal(text({ reason: 'shift-ended', waitUntil: null }), 'Fuera de turno');
-  assert.equal(text({ reason: 'offline-control', waitUntil: null }), 'Esperando Start Calls');
+  assert.equal(text({ reason: 'offline-control', waitUntil: null }), 'Esperando el botón de Propio');
   assert.equal(text({ reason: 'retry', waitUntil: null }), 'Reintentando…');
   assert.equal(text({ reason: 'pause-return-off', waitUntil: null }), 'Regreso manual');
   assert.equal(text({ reason: 'first-done', waitUntil: null }), 'Primera llamada lista');
@@ -217,7 +217,7 @@ test('pildora de ACW: si a la izquierda de Calls no hay espacio, no la tapa y se
   assert.equal(pill.style.right, '20px'); assert.equal(pill.style.bottom, '20px');
 });
 
-test('pildora de ACW: en la V2 se dibuja, habla de Go online y no sale en el login', async () => {
+test('pildora de ACW: en la V2 se dibuja y no sale en el login', async () => {
   const location = { origin: 'https://interpreters-v2.propio-ls.com', pathname: '/portal' };
   const v2 = { location, addEventListener() {} }; v2.top = v2;
   const { document, made } = fakeDom(); const ticks = []; let reason = 'offline-control';
@@ -225,10 +225,10 @@ test('pildora de ACW: en la V2 se dibuja, habla de Go online y no sale en el log
   const handle = installAcwPill(api, { window: v2, document, setTimer: (f) => { ticks.push(f); return 1; }, clearTimer() {}, now: () => NOW });
   assert.ok(handle, 'se instala en la V2');
   await new Promise(r => setTimeout(r, 5)); ticks[0]();
-  assert.equal(made[0].shadowKids[0].textContent, 'Esperando Go online');
+  assert.equal(made[0].shadowKids[0].textContent, 'Esperando el botón de Propio');
   location.pathname = '/login'; ticks[0]();
   assert.equal(made[0].isConnected, false);
-  assert.equal(acwPillModel(snap({ reason: 'start-failing', waitUntil: null }), NOW, 'Go online').text, 'Go online sin respuesta');
+  assert.equal(acwPillModel(snap({ reason: 'start-failing', waitUntil: null }), NOW).text, 'Propio no responde');
   assert.ok(read('extension/propio-bridge/v2-portal-content.js').includes('installAcwPill(chrome'));
   handle.stop();
 });

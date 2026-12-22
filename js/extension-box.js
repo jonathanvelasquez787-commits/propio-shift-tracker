@@ -4,7 +4,7 @@ import { installAutomationStatusUi } from './automation-ui.js';
 
 const AVAILABILITY_REASONS = {
   connection: 'Esperando la conexión con Propio y Propio Shift Tracker.', schedule: 'La pestaña de Propio Shift Tracker todavía no confirma el horario y los descansos.',
-  'shift-ended': 'Fuera del turno: no pulsa Start Calls.', 'before-shift': 'Esperando la hora de inicio de tu turno.',
+  'shift-ended': 'Fuera del turno: no te pone disponible.', 'before-shift': 'Esperando la hora de inicio de tu turno.',
   review: 'La conexión necesita revisión antes de empezar.', 'in-call': 'Estás en llamada; no toca los controles.',
   incoming: 'Hay una llamada entrante. Vos elegís si aceptarla.', 'portal-state': 'Esperando un estado claro de Propio.',
   'multiple-portals': 'Hay más de una pestaña de Propio, o todavía no se confirma la única pestaña.',
@@ -12,16 +12,16 @@ const AVAILABILITY_REASONS = {
   'acw-update': 'Actualizá Propio Shift Tracker para usar su contador ACW.',
   'acw-pending': 'Esperando el ACW actualizado de Propio Shift Tracker.',
   'manual-paused': 'Disponibilidad automática pausada por vos. El registro de llamadas continúa.',
-  'pause-return-off': 'El regreso de esta pausa está apagado. Vos pulsás Start Calls para volver.',
+  'pause-return-off': 'El regreso de esta pausa está apagado. Ponete disponible en Propio para volver.',
   'first-done': 'La primera llamada ya fue tomada. El regreso de Break/Lunch sigue funcionando si está encendido.',
   'first-call-wait': 'Esperando tu primera llamada del turno. Después de ella, el ACW te pone disponible.',
   off: 'No hay un iniciador pendiente.', available: 'Ya estás disponible en Propio.',
-  'offline-control': 'Esperando Offline o Not Available con Start Calls disponible.',
-  retry: 'Esperando un momento antes de reintentar Start Calls.', starting: 'Pulsando Start Calls para ponerte disponible.',
-  'start-failing': 'Propio no respondió a Start Calls tras varios intentos. La extensión espera unos minutos; podés pulsarlo vos.',
-  stale: 'Lectura atrasada. Esperando confirmar Propio de nuevo; no se pulsa Start Calls ni Stop Calls.',
+  'offline-control': 'Esperando que Propio permita ponerte disponible.',
+  retry: 'Esperando un momento antes de volver a ponerte disponible.', starting: 'Poniéndote disponible en Propio.',
+  'start-failing': 'Propio no respondió tras varios intentos de ponerte disponible. La extensión espera unos minutos; podés hacerlo vos.',
+  stale: 'Lectura atrasada. Esperando confirmar Propio de nuevo; no se cambia tu disponibilidad.',
   'recording-off': 'El registro automático está apagado.',
-  'device-passive': 'Solo registro en esta PC. No pulsa Start Calls ni Stop Calls ni termina pausas automáticamente.',
+  'device-passive': 'Solo registro en esta PC. No cambia tu disponibilidad ni termina pausas automáticamente.',
   coordination: 'Esperando permiso de la nube para esta PC. Otra PC puede estar usando los iniciadores. El registro continúa; pausá la PC anterior y esperá hasta 30 segundos.',
 };
 const REASONS = {
@@ -398,7 +398,7 @@ export function initExtensionBox(doc = globalThis.document, chromeApi = globalTh
   const shiftEndRow = toggleRow('extBoxShiftEnd', 'Terminar el turno al cerrar sesión en Propio', 'Cierra tu turno cuando salgas de Propio.');
   shiftEndRow.row.hidden = true;
   const pausedRow = toggleRow('extBoxPaused', 'Pausar disponibilidad automática', 'No pausa el guardado de llamadas.');
-  const passiveRow = toggleRow('extBoxPassive', 'Solo registro en esta PC', 'Guarda tus llamadas, pero esta PC no pulsa Start Calls ni Stop Calls.');
+  const passiveRow = toggleRow('extBoxPassive', 'Solo registro en esta PC', 'Guarda tus llamadas, pero esta PC no cambia tu disponibilidad.');
   const firstRow = toggleRow('extBoxFirst', 'Estar disponible al iniciar el turno', 'Desde tu horario hasta la primera llamada.');
   const brkRow = toggleRow('extBoxResumeBreak', 'Estar disponible después del Break', 'Ponerte disponible al terminar el descanso.');
   const lunchRow = toggleRow('extBoxResumeLunch', 'Estar disponible después del Lunch', 'Ponerte disponible al terminar la comida.');
@@ -517,7 +517,7 @@ export function initExtensionBox(doc = globalThis.document, chromeApi = globalTh
     discard.disabled = busy || q.callLocked;
     resumeBtn.hidden = !q.showResume; resumeBtn.disabled = busy;
     refreshBtn.hidden = !q.showRefresh; refreshBtn.disabled = busy || q.callLocked;
-    if (q.showResume) { status.textContent = 'Disponibilidad en pausa'; if (!feedback && !m.attention) detail.textContent = 'Sigue registrando. Reanuda desde aquí o con Start Calls en Propio.'; }
+    if (q.showResume) { status.textContent = 'Disponibilidad en pausa'; if (!feedback && !m.attention) detail.textContent = 'Sigue registrando. Reanuda desde aquí o poniéndote disponible en Propio.'; }
     const a = extensionAvailabilityModel(state);
     const lock = busy || !a.paired;
     pausedRow.input.checked = a.paused; firstRow.input.checked = a.first; brkRow.input.checked = a.resumeBreak; lunchRow.input.checked = a.resumeLunch;

@@ -9,7 +9,7 @@ const hhmm = iso => { const d = new Date(iso); return `${String(d.getHours()).pa
 const fmt = seconds => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 
 // Que dice la pildora segun el estado de la disponibilidad automatica (null solo mientras no ha llegado ningun dato).
-export function acwPillModel(snapshot, now = Date.now(), button = 'Start Calls') {
+export function acwPillModel(snapshot, now = Date.now()) {
   if (!snapshot) return null;
   const view = automationStatusView(snapshot, now);
   switch (view.key) {
@@ -27,9 +27,9 @@ export function acwPillModel(snapshot, now = Date.now(), button = 'Start Calls')
     case 'before-shift-manual': return { tone: 'info', text: 'Esperando inicio de turno' };
     case 'shift-ended': return { tone: 'info', text: 'Fuera de turno' };
     case 'connection': return { tone: 'wait', text: 'Esperando tu sesión' };
-    case 'offline-control': return { tone: 'wait', text: `Esperando ${button}` };
+    case 'offline-control': return { tone: 'wait', text: 'Esperando el botón de Propio' };
     case 'retry': return { tone: 'wait', text: 'Reintentando…' };
-    case 'start-failing': return { tone: 'wait', text: `${button} sin respuesta` };
+    case 'start-failing': return { tone: 'wait', text: 'Propio no responde' };
     case 'pause-return-off': return { tone: 'info', text: 'Regreso manual' };
     case 'first-done': return { tone: 'info', text: 'Primera llamada lista' };
     case 'off': return { tone: 'info', text: 'Disponibilidad apagada' };
@@ -178,7 +178,7 @@ export function installAcwPill(api, { window, document, setTimer = setInterval, 
   function render() {
     if (stopped) return;
     const login = v2 && /^\/login(?:\/|$)/i.test(window.location.pathname);
-    const model = enabled && !login ? acwPillModel(snapshot, now(), v2 ? 'Go online' : 'Start Calls') : null;
+    const model = enabled && !login ? acwPillModel(snapshot, now()) : null;
     if (!model || !document.body) { hide(); return; }
     if (!host || !host.isConnected) {
       host = document.createElement('div'); host.id = 'pst-acw-pill';

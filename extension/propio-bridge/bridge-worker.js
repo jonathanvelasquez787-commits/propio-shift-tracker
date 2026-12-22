@@ -48,8 +48,8 @@ export function badgeFor(state, extra = {}) {
   if (state.mode !== 'auto' || BADGE_PROBLEMS.has(state.attention)) return { text: '!', title: 'Propio: la extensión NO está registrando. Abrí la ventanita para ver por qué.' };
   if (Number(state.diagnostic?.oddRun) >= SIGNALS_ODD_LIMIT) return { text: '!', title: 'Propio: parece que cambió sus señales de llamadas y la extensión podría no registrarlas. Abrí la ventanita.' };
   const prep = state.preparation || {}, nowMs = Number.isFinite(extra.now) ? extra.now : Date.now();
-  if (Number(prep.startTries?.count) >= START_ATTEMPTS_MAX && nowMs - Number(prep.startTries.lastAt) < START_BACKOFF_MS) return { text: '!', title: 'Propio: la extensión intentó ponerte disponible varias veces y Propio no respondió a Start Calls. Revisá el portal o pulsalo vos.' };
-  if (prep.controlLost?.since && nowMs - prep.controlLost.since >= CONTROL_LOST_LIMIT_MS && nowMs - prep.controlLost.seenAt < 60000) return { text: '!', title: 'Propio: la extensión no encuentra el botón Start Calls en el portal. Si Propio cambió sus textos, abrí la ventanita.' };
+  if (Number(prep.startTries?.count) >= START_ATTEMPTS_MAX && nowMs - Number(prep.startTries.lastAt) < START_BACKOFF_MS) return { text: '!', title: 'Propio: la extensión intentó ponerte disponible varias veces y Propio no respondió. Revisá el portal o hacelo vos.' };
+  if (prep.controlLost?.since && nowMs - prep.controlLost.since >= CONTROL_LOST_LIMIT_MS && nowMs - prep.controlLost.seenAt < 60000) return { text: '!', title: 'Propio: la extensión no encuentra el botón para ponerte disponible en el portal. Si Propio cambió sus textos, abrí la ventanita.' };
   // Parte 5: sin sesion propia del worker (falta, vencida o de otra cuenta) NO puede trabajar con todo cerrado; el resto de fallas del modo todo cerrado se ven solo en el cuadro.
   if (extra.workerSession) return { text: '!', title: 'Propio: la extensión no puede trabajar con todo cerrado porque falta la sesión propia del worker. Abrí la ventanita y tocá «Conectar sesión del worker».' };
   // Sesion de Propio cerrada: hay una pestaña del portal con la sesion cerrada y ninguna con la sesion abierta.

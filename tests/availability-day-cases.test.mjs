@@ -299,7 +299,7 @@ test('Start Calls waits five minutes after five confirmed attempts that never ma
   assert.equal((await f.observe()).prepare, false);
   assert.equal(f.storage['bridge-v1'].preparation.waitReason, 'start-failing');
   assert.equal(badge().text, '!');
-  assert.match(badge().title, /Start Calls/);
+  assert.match(badge().title, /Propio no respondió/);
   f.advance(240000);
   assert.equal((await f.observe()).prepare, false, 'still waiting inside the five minutes');
   f.advance(120000);
@@ -333,7 +333,7 @@ test('the Chrome icon warns only after the Start Calls control stays missing for
   assert.equal(badge().text, '', 'two minutes forty seconds is still normal');
   for (let i = 0; i < 4; i++) { await missing(); f.advance(20000); }
   assert.equal(badge().text, '!');
-  assert.match(badge().title, /Start Calls/);
+  assert.match(badge().title, /botón para ponerte disponible/);
   f.advance(61000);
   assert.equal(badge().text, '', 'without new readings the warning does not outlive the portal');
   await missing();
