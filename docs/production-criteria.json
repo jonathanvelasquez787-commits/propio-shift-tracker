@@ -2981,6 +2981,13 @@
           ]
         },
         {
+          "file": "tests/calendario-oficial.test.mjs",
+          "namedCases": [
+            "the official calendar image downloads only when its popup opens and always opens unzoomed",
+            "the official calendar button sits in pay dates and its image ships with the web and the extension"
+          ]
+        },
+        {
           "file": "tests/pay-receipts.test.mjs",
           "namedCases": [
             "received cycle payments require explicit valid amounts and dates; calendar passage is not evidence",

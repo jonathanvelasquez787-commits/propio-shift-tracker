@@ -41,6 +41,7 @@ if (appHtml) {
   await cp(path.join(appDir, 'css'), path.join(out, 'css'), { recursive: true });
   await mkdir(path.join(out, 'icons'), { recursive: true });
   await copyFile(path.join(appDir, 'icons/app-icon.svg'), path.join(out, 'icons/app-icon.svg'));
+  await cp(path.join(appDir, 'img'), path.join(out, 'img'), { recursive: true });
   // Fuera lo que una extension no puede o no debe cargar: analitica remota, monitoreo, service worker.
   const panel = appHtml
     .replace(/<script[^>]*(?:_vercel\/insights|monitoring\.js|register-sw\.js)[^>]*><\/script>\s*/g, '')

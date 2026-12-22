@@ -7734,6 +7734,7 @@ export function render() {
     document.getElementById('payDatesBody').addEventListener('click', event => {
       const button = event.target instanceof Element ? event.target.closest('[data-pay-receipt]') : null;
       if (button) usePayReceipts('open', button.getAttribute('data-pay-receipt'));
+      if (event.target instanceof Element && event.target.closest('[data-official-calendar]')) usePayReceipts('official');
     });
     document.getElementById('payReceiptSaveBtn').addEventListener('click', () => usePayReceipts('save'));
     document.getElementById('payReceiptDeleteBtn').addEventListener('click', () => usePayReceipts('delete'));

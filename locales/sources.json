@@ -2413,6 +2413,12 @@
       "js/finance-review.js"
     ]
   },
+  "s_287ccd41": {
+    "source": "Ampliar o reducir el calendario",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_2896ac06": {
     "source": "Escribe la contraseña que vas a usar de ahora en adelante.",
     "files": [
@@ -4372,6 +4378,12 @@
     "source": "Solo disponible viendo 'Hoy'",
     "files": [
       "js/app-main.js"
+    ]
+  },
+  "s_4831a253": {
+    "source": "Calendario oficial 2027",
+    "files": [
+      "app.html"
     ]
   },
   "s_486fc70c": {
@@ -12203,6 +12215,12 @@
       "app.html"
     ]
   },
+  "s_ca27e911": {
+    "source": "De Propio · tocá la imagen para ampliar",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_ca28dfd4": {
     "source": "#{{v0}}",
     "files": [
@@ -12313,6 +12331,12 @@
     "source": "Sesión de Propio pendiente de confirmar",
     "files": [
       "js/automation-ui.js"
+    ]
+  },
+  "s_cd151576": {
+    "source": "Calendario oficial",
+    "files": [
+      "js/pay-receipts.js"
     ]
   },
   "s_cd40624f": {
@@ -15479,6 +15503,12 @@
     "source": "{{v2}}{{v3}}/{{v4}} min",
     "files": [
       "js/app-main.js"
+    ]
+  },
+  "s_fd23df5d": {
+    "source": "Calendario de pagos 2027 de Propio",
+    "files": [
+      "app.html"
     ]
   },
   "s_fd50c919": {
