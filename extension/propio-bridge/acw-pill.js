@@ -9,7 +9,7 @@ const hhmm = iso => { const d = new Date(iso); return `${String(d.getHours()).pa
 const fmt = seconds => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 
 // Que dice la pildora segun el estado de la disponibilidad automatica (null solo mientras no ha llegado ningun dato).
-export function acwPillModel(snapshot, now = Date.now()) {
+export function acwPillModel(snapshot, now = Date.now(), button = 'Start Calls') {
   if (!snapshot) return null;
   const view = automationStatusView(snapshot, now);
   switch (view.key) {
@@ -27,9 +27,9 @@ export function acwPillModel(snapshot, now = Date.now()) {
     case 'before-shift-manual': return { tone: 'info', text: 'Esperando inicio de turno' };
     case 'shift-ended': return { tone: 'info', text: 'Fuera de turno' };
     case 'connection': return { tone: 'wait', text: 'Esperando tu sesión' };
-    case 'offline-control': return { tone: 'wait', text: 'Esperando Start Calls' };
+    case 'offline-control': return { tone: 'wait', text: `Esperando ${button}` };
     case 'retry': return { tone: 'wait', text: 'Reintentando…' };
-    case 'start-failing': return { tone: 'wait', text: 'Start Calls sin respuesta' };
+    case 'start-failing': return { tone: 'wait', text: `${button} sin respuesta` };
     case 'pause-return-off': return { tone: 'info', text: 'Regreso manual' };
     case 'first-done': return { tone: 'info', text: 'Primera llamada lista' };
     case 'off': return { tone: 'info', text: 'Disponibilidad apagada' };
@@ -126,7 +126,10 @@ export function applyChipStyle(pill, chip) {
 }
 
 export function installAcwPill(api, { window, document, setTimer = setInterval, clearTimer = clearInterval, now = () => Date.now() } = {}) {
-  if (window.top !== window || window.location.origin !== 'https://interpreters.propio-ls.com' || !/^\/portal(?:\/|$)/.test(window.location.pathname)) return;
+  // La V2 es una sola carga (login, portal, ajustes y llamada): se instala en cualquier ruta y se oculta en el login.
+  const v2 = window.location.origin === 'https://interpreters-v2.propio-ls.com';
+  const v1 = window.location.origin === 'https://interpreters.propio-ls.com' && /^\/portal(?:\/|$)/.test(window.location.pathname);
+  if (window.top !== window || !(v1 || v2)) return;
   let enabled = true, snapshot = null, polledAt = 0, inFlight = false, stopped = false, host = null, pill = null, revision = 0, pos = null, dragging = false, chipCache = null, chipAt = 0, originalOn = false;
   function place() {
     if (!pill) return;
@@ -174,7 +177,8 @@ export function installAcwPill(api, { window, document, setTimer = setInterval, 
   function hide() { if (host) { host.remove(); host = null; pill = null; } }
   function render() {
     if (stopped) return;
-    const model = enabled ? acwPillModel(snapshot, now()) : null;
+    const login = v2 && /^\/login(?:\/|$)/i.test(window.location.pathname);
+    const model = enabled && !login ? acwPillModel(snapshot, now(), v2 ? 'Go online' : 'Start Calls') : null;
     if (!model || !document.body) { hide(); return; }
     if (!host || !host.isConnected) {
       host = document.createElement('div'); host.id = 'pst-acw-pill';
@@ -184,7 +188,7 @@ export function installAcwPill(api, { window, document, setTimer = setInterval, 
       wireDrag(pill);
       root.append(pill); document.body.append(host);
     }
-    if (!chipAt || now() - chipAt >= 3000 || now() < chipAt) { chipCache = readChipStyle(window, document); chipAt = now() || 1; }
+    if (!v2 && (!chipAt || now() - chipAt >= 3000 || now() < chipAt)) { chipCache = readChipStyle(window, document); chipAt = now() || 1; }
     const chip = chipCache;
     if (chip) applyChipStyle(pill, chip);
     else {
