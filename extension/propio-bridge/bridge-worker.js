@@ -627,7 +627,11 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
       // Solo lectura para la pildora de ACW que se dibuja en la pagina de Propio.
       if (sender.frameId !== 0 || !Number.isInteger(sender.tab?.id)) return null;
       if (!fromPortal(sender)) return null;
-      return { ok: true, status: await transact(state => automationStatus(state)) };
+      // El próximo turno va aparte del estado común: solo la píldora lo usa.
+      return { ok: true, status: await transact(state => {
+        const status = automationStatus(state);
+        return status && { ...status, nextStartAt: state.preparation.plan?.nextStartAt || null };
+      }) };
     }
     if (packet?.kind === 'confirm-automation-action') {
       if (sender.frameId !== 0 || !Number.isInteger(sender.tab?.id)) return null;

@@ -52,8 +52,8 @@ test('pildora de ACW: nunca se esconde, en cada situacion dice algo corto (solo 
 test('pildora de ACW: antes del turno dice a que hora empieza, o el aviso manual si no hay inicio automatico', () => {
   const start = iso(NOW + 3600000), d = new Date(start);
   const hhmm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  assert.equal(acwPillModel(snap({ reason: 'before-shift', waitUntil: null, startAt: start }), NOW)?.text, `Turno empieza ${hhmm}`);
-  assert.equal(acwPillModel(snap({ reason: 'before-shift', waitUntil: null, startAt: start, options: { first: false, spacing: true, break: false, lunch: false, timed: false, minutes: 3 } }), NOW)?.text, 'Esperando inicio de turno');
+  assert.equal(acwPillModel(snap({ reason: 'before-shift', waitUntil: null, startAt: start }), NOW)?.text, `Turno empieza ${hhmm} · faltan 1:00:00`);
+  assert.equal(acwPillModel(snap({ reason: 'before-shift', waitUntil: null, startAt: start, options: { first: false, spacing: true, break: false, lunch: false, timed: false, minutes: 3 } }), NOW)?.text, 'Esperando inicio de turno · faltan 1:00:00');
   assert.equal(acwPillModel(snap({ reason: 'before-shift', waitUntil: null, startAt: start, options: { first: false, spacing: false, break: false, lunch: false, timed: false, minutes: 3 } }), NOW)?.text, 'Disponibilidad apagada');
 });
 

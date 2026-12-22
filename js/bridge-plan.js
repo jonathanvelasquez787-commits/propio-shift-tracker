@@ -1146,7 +1146,8 @@ export function getWorkSessionStatus() {
 
 export function getPropioBridgePlan() {
   if (!localStorageRevision.isCurrent()) return null;
-  const day = new Date(), today = todayCallDateKey(day);
+  const day = new Date(), today = todayCallDateKey(day), ms = Date.parse;
+  const kind = item => String(item.type).toLowerCase(), isRest = item => ['break','lunch'].includes(kind(item));
   // Horario planeado de un día, ya corrido por la llegada tarde si así está configurado.
   const windowOf = dayKey => {
     const planned = getShiftWindow(dayKey);
@@ -1171,27 +1172,27 @@ export function getPropioBridgePlan() {
   const freelance = freelanceOn(accountingDay);
   if (freelance && !state.shiftStartedAt) return null;
   if (!freelance && (forced === 'off' || (off && forced !== 'work'))) return null;
-  const activeStart = open && !stale ? Date.parse(state.shiftStartedAt) : NaN;
+  const activeStart = open && !stale ? ms(state.shiftStartedAt) : NaN;
   if (freelance) {
-    start.setTime(Date.parse(state.shiftStartedAt));
+    start.setTime(ms(state.shiftStartedAt));
     end.setTime(start.getTime() + 86400000);
   }
   // Una pausa que quedó corriendo junto con ese turno viejo tampoco cuenta; una empezada hoy sí.
   const activePause = stale && state.activePause && todayCallDateKey(new Date(state.activePause.startedAt)) !== today ? null : state.activePause;
   const since = Number.isFinite(activeStart) && activeStart < end.getTime() ? Math.min(activeStart, start.getTime()) : start.getTime();
   const pauseDuration = activePause ? referenceDurationMinForActivePause(stale ? today : currentShiftAccountingDayKey(day)) : null;
-  const lastPause = state.pauseHistory.filter(pause => Date.parse(pause.endedAt) >= since && Date.parse(pause.endedAt) <= day.getTime())
-    .sort((a, b) => Date.parse(b.endedAt) - Date.parse(a.endedAt))[0];
-  const takenPauses = state.pauseHistory.filter(pause => ['break','lunch'].includes(String(pause.type).toLowerCase()) &&
-    Date.parse(pause.endedAt) >= since && Date.parse(pause.endedAt) <= day.getTime() &&
-    Date.parse(pause.endedAt) - Date.parse(pause.startedAt) >= PAUSE_MIN_COUNTED_MIN * 60000);
-  const plannedSlots = freelance ? [] : reinforcementScheduleIntervals(accountingDay).filter(slot => ['break','lunch'].includes(String(slot.type).toLowerCase()));
+  const lastPause = state.pauseHistory.filter(pause => ms(pause.endedAt) >= since && ms(pause.endedAt) <= day.getTime())
+    .sort((a, b) => ms(b.endedAt) - ms(a.endedAt))[0];
+  const takenPauses = state.pauseHistory.filter(pause => isRest(pause) &&
+    ms(pause.endedAt) >= since && ms(pause.endedAt) <= day.getTime() &&
+    ms(pause.endedAt) - ms(pause.startedAt) >= PAUSE_MIN_COUNTED_MIN * 60000);
+  const plannedSlots = freelance ? [] : reinforcementScheduleIntervals(accountingDay).filter(isRest);
   // Un Break/Lunch ya terminado (de PAUSE_MIN_COUNTED_MIN minutos o más) cuenta como el planeado más cercano de su
   // tipo (uno por uno, hasta PAUSE_SLOT_MAX_DISTANCE_MIN), aunque se haya tomado antes y no se toque con el horario.
   const takenPairs = [];
   plannedSlots.forEach((slot, si) => takenPauses.forEach((pause, pi) => {
-    const dist = Math.abs(Date.parse(pause.startedAt) - Date.parse(slot.startedAt));
-    if (String(pause.type).toLowerCase() === String(slot.type).toLowerCase() && dist <= PAUSE_SLOT_MAX_DISTANCE_MIN * 60000) takenPairs.push({ si, pi, dist });
+    const dist = Math.abs(ms(pause.startedAt) - ms(slot.startedAt));
+    if (kind(pause) === kind(slot) && dist <= PAUSE_SLOT_MAX_DISTANCE_MIN * 60000) takenPairs.push({ si, pi, dist });
   }));
   takenPairs.sort((a, b) => a.dist - b.dist);
   const takenSlots = new Set(), takenUsed = new Set();
@@ -1200,20 +1201,27 @@ export function getPropioBridgePlan() {
     takenSlots.add(pair.si); takenUsed.add(pair.pi);
   }
   const scheduledPauses = plannedSlots.filter((slot, si) => !takenSlots.has(si))
-    .map(slot => ({ type: String(slot.type).toLowerCase(), startedAt: Math.max(start.getTime(), Date.parse(slot.startedAt)), endedAt: Math.min(end.getTime(), Date.parse(slot.endedAt)) }))
+    .map(slot => ({ type: kind(slot), startedAt: Math.max(start.getTime(), ms(slot.startedAt)), endedAt: Math.min(end.getTime(), ms(slot.endedAt)) }))
     .filter(slot => slot.startedAt < slot.endedAt)
     .map(slot => ({ type: slot.type, startedAt: new Date(slot.startedAt).toISOString(), endedAt: new Date(slot.endedAt).toISOString() }));
+  // Próximo turno planeado (hasta 2 semanas): la píldora cuenta lo que falta cuando el de hoy ya terminó.
+  let nextStartAt = null;
+  for (let ahead = 1, from = callDateToDate(accountingDay); !freelance && !nextStartAt && ahead < 15; ahead++) {
+    const key = todayCallDateKey(new Date(from.getFullYear(), from.getMonth(), from.getDate() + ahead));
+    const next = windowOf(key), note = getDayNote(key)?.forcedStatus;
+    if (next.start > day && (note === 'work' || !next.off && note !== 'off')) nextStartAt = next.start.toISOString();
+  }
   const acwStart = computeCurrentAcwStart();
-  return { startAt: start.toISOString(), endAt: end.toISOString(),
+  return { startAt: start.toISOString(), endAt: end.toISOString(), nextStartAt,
     workSession: getWorkSessionStatus(),
     scheduledPauses,
     acw: acwStart ? { startedAt: acwStart.toISOString(), observedAt: day.toISOString() } : null,
     lastCallEndedAt: [state.lastCallEndedAt, ...calls.map(call => call.endISO || call.records?.propio?.endISO)]
-      .filter(value => Date.parse(value) >= since && Date.parse(value) <= Math.min(day.getTime(), end.getTime()))
-      .sort((a, b) => Date.parse(b) - Date.parse(a))[0] || null,
-    hasCall: Boolean(state.activeCall) || calls.some(call => Date.parse(call.startISO) >= since && Date.parse(call.startISO) < end.getTime()),
-    ended: Boolean(state.shiftEndedAt && Date.parse(state.shiftEndedAt) >= start.getTime()),
+      .filter(value => ms(value) >= since && ms(value) <= Math.min(day.getTime(), end.getTime()))
+      .sort((a, b) => ms(b) - ms(a))[0] || null,
+    hasCall: Boolean(state.activeCall) || calls.some(call => ms(call.startISO) >= since && ms(call.startISO) < end.getTime()),
+    ended: Boolean(state.shiftEndedAt && ms(state.shiftEndedAt) >= start.getTime()),
     pause: activePause ? { type: activePause.type, startedAt: activePause.startedAt,
-      endsAt: Number.isFinite(pauseDuration) && pauseDuration > 0 ? new Date(Date.parse(activePause.startedAt) + pauseDuration * 60000).toISOString() : null } : null,
+      endsAt: Number.isFinite(pauseDuration) && pauseDuration > 0 ? new Date(ms(activePause.startedAt) + pauseDuration * 60000).toISOString() : null } : null,
     lastPause: lastPause ? { type: lastPause.type, startedAt: lastPause.startedAt, endedAt: lastPause.endedAt } : null };
 }
