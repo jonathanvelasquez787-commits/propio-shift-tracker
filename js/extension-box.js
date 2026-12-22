@@ -324,9 +324,13 @@ export function initExtensionBox(doc = globalThis.document, chromeApi = globalTh
   const ACW_NOTE = 'Muestra en Propio cuánto falta para que te pongas disponible.';
   const pillRow = appearanceRow('extBoxAcwPill', 'Píldora de ACW en Propio', ACW_NOTE);
   let layoutValue = null, layoutBusy = false, darkBusy = false, pillBusy = false, nativeLayout = null;
+  let portalNow = null, onlyV1Asked = false; // la vista original solo existe en el Portal V1
   const renderLayoutRow = () => {
     layoutRow.input.checked = layoutValue?.enabled === true; layoutRow.input.disabled = layoutBusy;
-    layoutRow.small.textContent = layoutValue?.enabled !== true ? LAYOUT_NOTE
+    if (portalNow !== 'v2') onlyV1Asked = false;
+    const onlyV1 = portalNow === 'v2' && (onlyV1Asked || layoutRow.input.checked);
+    layoutRow.small.className = onlyV1 ? 'is-warn' : '';
+    layoutRow.small.textContent = onlyV1 ? 'Solo funciona en el Portal V1.' : layoutValue?.enabled !== true ? LAYOUT_NOTE
       : nativeLayout && nativeLayout.revision === layoutValue.revision ? (LAYOUT_STATES[nativeLayout.state] || LAYOUT_NOTE)
       : 'Activada. Falta confirmar el componente en Propio: abrí una sola pestaña del portal.';
   };
@@ -341,6 +345,7 @@ export function initExtensionBox(doc = globalThis.document, chromeApi = globalTh
   };
   layoutRow.input.addEventListener('change', async () => {
     if (layoutBusy) return;
+    if (portalNow === 'v2') { onlyV1Asked = true; renderLayoutRow(); return; }
     const enabled = layoutRow.input.checked; layoutBusy = true; layoutRow.input.disabled = true;
     try {
       const next = { enabled, revision: globalThis.crypto.randomUUID() };
@@ -488,7 +493,7 @@ export function initExtensionBox(doc = globalThis.document, chromeApi = globalTh
     let state = null;
     try { state = await send({ kind: 'status' }); } catch { state = null; }
     const m = extensionBoxModel(state);
-    nativeLayout = state?.ok === false ? null : state?.layout || null; renderLayoutRow();
+    nativeLayout = state?.ok === false ? null : state?.layout || null; portalNow = state?.portalVersion; renderLayoutRow();
     workSession = state?.preparation?.plan?.workSession || null;
     automationUi.update(state?.ok === false ? null : state?.automationStatus || null);
     icon.dataset.extDot = m.dot;
