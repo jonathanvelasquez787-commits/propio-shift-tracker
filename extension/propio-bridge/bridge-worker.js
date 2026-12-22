@@ -753,11 +753,12 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
       if (portal === 'v2' && packet.session !== 'authenticated') return { ok: true };
       const forAvailability = portal === 'v2' ? { ...packet, offline: packet.canStart === true } : packet;
       const decides = state => recentObservation() && (packet.session === 'authenticated' || !Object.values(state.tabs).some(tab => tab.portal === 'v2' && holdsSession(tab)));
-      return transact(async state => ({ ok: true, ...(decides(state) ? prepareFirst(state, sender.tab.id, forAvailability, await otherBusy(state, portal === 'v2')) : { prepare: false, stopCalls: false }), historyEnabled: portal === 'v1' && state.mode === 'auto' && !!state.accountScope && packet.session === 'authenticated' && packet.call !== 'connected' && !Object.values(state.tabs).some(tab => tab.active) }));
+      const historyAllowed = state => state.mode === 'auto' && !!state.accountScope && packet.session === 'authenticated' && packet.call !== 'connected' && !Object.values(state.tabs).some(tab => tab.active);
+      return transact(async state => ({ ok: true, ...(decides(state) ? prepareFirst(state, sender.tab.id, forAvailability, await otherBusy(state, portal === 'v2')) : { prepare: false, stopCalls: false }), historyEnabled: historyAllowed(state) }));
     }
     if (packet?.kind === 'portal-history') {
       if (sender.frameId !== 0 || !sender.tab || !Number.isInteger(sender.tab.id) || sender.tab.id < 0) return null;
-      try { if (new URL(sender.url).origin !== PORTAL_ORIGIN) return null; } catch { return null; }
+      try { if (![PORTAL_ORIGIN, PORTAL_V2_ORIGIN].includes(new URL(sender.url).origin)) return null; } catch { return null; }
       if (!Number.isSafeInteger(packet.count) || packet.count < 0 || packet.count > 1000000 ||
           !Number.isSafeInteger(packet.invalid) || packet.invalid < 0 || packet.invalid > 1000000 ||
           !Array.isArray(packet.records) || packet.records.length > 100) return null;
@@ -866,7 +867,8 @@ export function createBridgeWorker(api, { now = () => Date.now(), randomId = () 
       if (!range.ok) return { ok: false, reason: range.reason };
       const gate = await transact(state => !state.accountScope ? 'account-needed' : Object.values(state.tabs).some(tab => tab.active) ? 'active-portal-call' : '');
       if (gate) return { ok: false, reason: gate };
-      const tabs = (await api.tabs.query({ url: `${PORTAL_ORIGIN}/*` })).filter(tab => Number.isInteger(tab.id) && !tab.discarded);
+      // Solo un portal admite sesión a la vez: el que no tenga historial a la vista contesta «no-history» y se sigue.
+      const tabs = (await api.tabs.query({ url: [`${PORTAL_ORIGIN}/*`, `${PORTAL_V2_ORIGIN}/*`] })).filter(tab => Number.isInteger(tab.id) && !tab.discarded);
       if (!tabs.length) return { ok: false, reason: 'no-portal' };
       tabs.sort((a, b) => Number(Boolean(b.active)) - Number(Boolean(a.active)));
       let answer = null;

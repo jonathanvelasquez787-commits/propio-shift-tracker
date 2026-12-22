@@ -111,13 +111,15 @@ test('V2: manifest y armado agregan solo su content script aislado, sin CSS', ()
 
 const scope = 'b'.repeat(64), start = Date.parse('2026-12-21T14:00:00Z');
 function fixture() {
-  let clock = start + 600000, serial = 0, plan = {}, broken = false;
+  let clock = start + 600000, serial = 0, plan = {}, broken = false, collect = () => null;
   const coordinationOwner = '22222222-2222-4222-8222-222222222222';
   const storage = { 'bridge-v1': { schema: 1, coordinationOwner } }, delivered = [], sampled = [], urls = new Map();
   const iso = value => new Date(value).toISOString();
   const api = { runtime: { id: 'v2-extension', getURL: path => 'chrome-extension://v2-extension/' + path },
     storage: { local: { get: async key => ({ [key]: structuredClone(storage[key]) }), set: async value => Object.assign(storage, structuredClone(value)) } },
     tabs: { query: async ({ url }) => {
+      // «Traer de Propio» pide los dos portales en una sola consulta.
+      if (Array.isArray(url)) return [...urls].filter(([, open]) => url.some(pattern => open.startsWith(pattern.slice(0, -1)))).map(([id, open]) => ({ id, url: open }));
       if (url.startsWith(TRACKER_ORIGIN)) return [{ id: 100 }];
       if (url.startsWith('chrome-extension:')) return [];
       if (broken) throw new Error('tabs unavailable');
@@ -127,6 +129,7 @@ function fixture() {
       if (packet.kind === 'identify-tracker') return { accountScope: scope, plan: { startAt: iso(start), endAt: iso(start + 8 * 3600000), scheduledPauses: [], hasCall: false,
         automationLease: { version: 1, owner: coordinationOwner, grantedAt: iso(clock), expiresAt: iso(clock + 25000) }, ...plan } };
       if (packet.kind === 'sample-portal') { sampled.push(id); return { ok: true }; }
+      if (packet.kind === 'collect-history') return collect(id, packet);
       delivered.push(packet.event); return { status: 'ok' };
     } } };
   const worker = createBridgeWorker(api, { now: () => clock, randomId: () => 'v2-event-' + String(++serial).padStart(12, '0') });
@@ -141,7 +144,7 @@ function fixture() {
   const send = packet => worker.message(packet, popup);
   const state = () => storage['bridge-v1'];
   return { worker, send, observe, state, delivered, sampled, urls, iso, documentId, sender, storage,
-    plan: value => { plan = value; }, advance: ms => { clock += ms; }, breakTabs: () => { broken = true; }, now: () => clock,
+    plan: value => { plan = value; }, onCollect: fn => { collect = fn; }, advance: ms => { clock += ms; }, breakTabs: () => { broken = true; }, now: () => clock,
     shift: () => delivered.map(event => event.type).filter(type => type.startsWith('session-')),
     // Salida del V1 con el botón: aviso del clic y llegada a la página pública.
     async signOut(id) {
@@ -286,7 +289,7 @@ test('disponibilidad: el Stop del V1 sigue funcionando con el V2 en línea', asy
 test('V2: su observación no pide ninguna acción', async () => {
   const f = fixture(); await f.enable();
   const reply = await f.observe('v2', 2);
-  assert.deepEqual([reply.prepare, reply.stopCalls, reply.historyEnabled], [false, false, false]);
+  assert.deepEqual([reply.prepare, reply.stopCalls, reply.historyEnabled], [false, false, true], 'solo el permiso de leer el historial');
   assert.equal(f.state().preparation.command, undefined);
 });
 
@@ -530,11 +533,11 @@ const find = (body, text) => body.all().find(item => item.attrs.text === text);
 function ringingDialog(...labels) {
   return node('div', { role: 'dialog' }, node('h2', { text: 'Incoming phone call' }), ...labels.map(text => node('button', { text })));
 }
-async function watcher(reply) {
+async function watcher(reply, collector) {
   const { createV2Observer } = await observerModule();
   const w = { clock: 1000, sent: [], body: null, listener: null };
   w.observer = createV2Observer({ location: { pathname: '/portal' }, documentId: 'v2-document-abcdef', now: () => w.clock,
-    trustedClick: event => event.trusted,
+    trustedClick: event => event.trusted, ...(collector ? { collector } : {}),
     document: { querySelectorAll: selector => w.body.querySelectorAll(selector), addEventListener: (type, listener) => { w.listener = listener; } },
     send: async packet => { w.sent.push(packet); return reply(packet); } });
   w.sample = async ms => { w.clock += ms; await w.observer.sample(); };
@@ -587,4 +590,105 @@ test('disponibilidad: el V2 pide Go online, se confirma y respeta la pausa manua
   assert.equal(f.state().preparation.waitReason, 'manual-paused');
   await f.observe('v1', 1, 'logged-out');
   assert.equal(f.state().preparation.waitReason, 'manual-paused', 'el login del V1 no pisa lo del V2');
+  });
+
+function historyPage(rows) {
+  const row = cells => node('tr', {}, ...cells.map(text => node('td', { text })));
+  return node('body', {}, node('table', { 'aria-label': 'Data table' },
+    node('thead', {}, node('tr', {}, ...['Job Type', 'Call Date', 'Call start', 'Duration↕', 'Pay↕'].map(text => node('th', { text })))),
+    node('tbody', {}, ...rows.map(row))));
+}
+
+test('V2 historial: lee la tabla, pasa la hora central a la de la PC y omite lo que no cuenta', async () => {
+  const { readV2History } = await import('../extension/propio-bridge/v2-history-reader.js');
+  const previous = process.env.TZ;
+  process.env.TZ = 'America/Tegucigalpa';
+  try {
+    const found = readV2History(historyPage([
+      ['Interpretation', '12/09/2026', '6:39 PM', '5 min', '$0.60'],
+      ['Interpretation', '07/01/2026', '12:30 AM', '62 min', '$7.44'],
+      ['Translation', '12/09/2026', '5:00 PM', '5 min', '$0.60'],
+      ['Interpretation', '12/09/2026', '4:00 PM', '0 min', '$0.00'],
+      ['Interpretation', '12/09/2026', 'sin hora', '5 min', '$0.60'],
+      ['No data available yet'],
+    ]), Date.parse('2026-12-21T18:00:00Z'));
+    assert.deepEqual([found.count, found.invalid], [3, 1]);
+    assert.deepEqual(found.records.map(r => [r.customerId, r.callDate, r.callStart, r.durationMin, r.pay, r.billable, r.dropped]), [
+      ['V2', '12/09/2026', '6:39 PM', 5, '$0.60', 'Yes', 'No'],
+      // En julio la hora central va una hora adelante de Honduras: cambia hasta el día.
+      ['V2', '06/30/2026', '11:30 PM', 62, '$7.44', 'Yes', 'No'],
+    ]);
+    assert.equal(readV2History(node('body')), null);
+  } finally {
+    if (previous === undefined) delete process.env.TZ; else process.env.TZ = previous;
+  }
+});
+
+test('V2 historial: el observador manda las filas solo con permiso, una vez y sin hacer clic', async () => {
+  const { createV2Observer } = await observerModule();
+  const table = historyPage([['Interpretation', '12/09/2026', '6:39 PM', '5 min', '$0.60']]);
+  const session = page({ status: 'Online' });
+  const document = { querySelectorAll: selector => selector.startsWith('table') ? table.querySelectorAll(selector) : session.querySelectorAll(selector) };
+  let clock = Date.parse('2026-12-21T18:00:00Z'), allowed = false;
+  const sent = [];
+  const observer = createV2Observer({ document, location: { pathname: '/portal' }, documentId: 'v2-document-abcdef', now: () => clock,
+    send: async packet => { sent.push(packet); return { ok: true, historyEnabled: allowed }; } });
+  const run = async times => { for (let i = 0; i < times; i++) { await observer.sample(); clock += 1000; } };
+  const history = () => sent.filter(packet => packet.kind === 'portal-history');
+  await run(5);
+  assert.equal(history().length, 0, 'sin permiso no se lee');
+  allowed = true;
+  await run(5);
+  assert.equal(history().length, 1);
+  assert.deepEqual([history()[0].coverage, history()[0].count, history()[0].records[0].customerId], ['page', 1, 'V2']);
+  assert.equal([...table.all(), ...session.all()].reduce((sum, item) => sum + item.clicks, 0), 0);
+});
+
+test('V2 historial: el worker entrega a la app las filas que vienen del V2', async () => {
+  const f = fixture(); await f.enable();
+  const answer = await f.observe('v2', 2);
+  assert.equal(answer.historyEnabled, true);
+  const day = new Date(f.now() - 86400000), two = n => String(n).padStart(2, '0');
+  const record = { customerId: 'V2', callDate: `${two(day.getMonth() + 1)}/${two(day.getDate())}/${day.getFullYear()}`, callStart: '9:00 AM',
+    durationMin: 5, billable: 'Yes', dropped: 'No', pay: '$0.60' };
+  const result = await f.worker.message({ kind: 'portal-history', documentId: f.documentId('v2', 2), count: 1, invalid: 0, coverage: 'page', records: [record] }, f.sender(2));
+  assert.deepEqual(result, { ok: true });
+  assert.deepEqual(f.delivered.filter(event => event.type === 'history-records').map(event => event.records), [[record]]);
+});
+
+test('V2 Traer: el worker pasa del V1 sin historial a la pestaña del V2', async () => {
+  const f = fixture(); await f.enable();
+  await f.observe('v1', 1, 'logged-out'); await f.observe('v2', 2);
+  const day = new Date(f.now() - 86400000), two = n => String(n).padStart(2, '0');
+  const date = `${two(day.getMonth() + 1)}/${two(day.getDate())}/${day.getFullYear()}`;
+  const record = { customerId: 'V2', callDate: date, callStart: '9:00 AM', durationMin: 5, billable: 'Yes', dropped: 'No', pay: '$0.60' };
+  const asked = [];
+  f.onCollect((id, packet) => { asked.push([id, packet.from, packet.to]); return id === 2 ? { ok: true, records: [record], invalid: 0, total: 1, shown: [date, date] } : { ok: false, reason: 'no-history' }; });
+  const result = await f.send({ kind: 'fetch-propio-history', from: date, to: date });
+  assert.equal(result.ok, true, result.reason);
+  assert.deepEqual(result.records, [record]);
+  assert.deepEqual(asked.at(-1), [2, date, date]);
+});
+
+test('V2 Traer: mientras usa el calendario la disponibilidad no pulsa nada', async () => {
+  let release;
+  const w = await watcher(packet => packet.kind === 'portal-observation'
+    ? { ok: true, prepare: true, commandId: 'command-1', authorizationUntil: until } : { ok: true, authorizationUntil: until },
+  () => new Promise(resolve => { release = resolve; }));
+  w.body = live(page());
+  let running = w.observer.collect({});
+  await w.sample(0); await w.sample(750);
+  assert.equal(find(w.body, 'Go online').clicks, 0, 'no pulsa Go online durante Traer');
+  assert.equal(w.sent.some(packet => packet.kind === 'confirm-automation-action'), false);
+  release({ ok: true }); await running;
+  await w.sample(1000);
+  assert.equal(find(w.body, 'Go online').clicks, 1);
+  const dialog = () => live(node('body', {}, ...page().children, node('div', { role: 'dialog' }, node('button', { text: 'Continue with camera' }))));
+  running = w.observer.collect({});
+  w.body = dialog(); await w.sample(1000);
+  assert.equal(find(w.body, 'Continue with camera').clicks, 0, 'ni el Continue del cuadro');
+  release({ ok: true }); await running;
+  assert.deepEqual(await w.observer.collect({}), { ok: false, reason: 'portal-busy' }, 'con el cuadro a medias Traer espera');
+  await w.sample(1000);
+  assert.equal(find(w.body, 'Continue with camera').clicks, 1);
 });

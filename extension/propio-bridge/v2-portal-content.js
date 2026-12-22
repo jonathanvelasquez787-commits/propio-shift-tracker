@@ -20,7 +20,12 @@ if (location.origin === 'https://interpreters-v2.propio-ls.com' && window.top ==
     } catch { stop(); }
   }
   function onMessage(message, sender, respond) {
-    if (sender.id !== chrome.runtime.id || message?.kind !== 'sample-portal') return;
+    if (sender.id !== chrome.runtime.id) return;
+    if (message?.kind === 'collect-history') {
+      observer.collect(message).then(respond, () => respond({ ok: false, reason: 'scan-failed' }));
+      return true;
+    }
+    if (message?.kind !== 'sample-portal') return;
     tick().then(() => respond({ ok: !observer.isStopped() }), () => respond({ ok: false }));
     return true;
   }
