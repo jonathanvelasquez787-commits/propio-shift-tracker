@@ -3693,6 +3693,24 @@
           ]
         }
       ]
+    },
+    {
+      "id": "portal-v2-oscuro",
+      "area": "extensión",
+      "acceptance": "El interruptor «Modo oscuro en Propio» también oscurece el Portal V2 cambiando solo sus colores; al apagarlo se ve como lo entrega Propio. No toca el portal viejo ni agrega CSS al manifest de la V2.",
+      "sources": [
+        "extension/propio-bridge/v2-dark-mode.js",
+        "extension/propio-bridge/v2-portal-content.js"
+      ],
+      "tests": [
+        {
+          "file": "tests/extension-v2-oscuro.test.mjs",
+          "namedCases": [
+            "el modo oscuro de la V2 sigue el mismo interruptor y al apagarlo no deja nada",
+            "solo actúa en la V2, todo cuelga del interruptor y el script de la V2 lo instala"
+          ]
+        }
+      ]
     }
   ],
   "limits": [
