@@ -21,15 +21,16 @@ if (new URLSearchParams(window.location.search).get('popup') === '1') {
 // Aviso «Portal V1 / V2»: píldora junto a la versión en el cuadro «Extensión de Chrome» (ventanita y panel lateral).
 // Vive aquí, solo en la extensión, para que la app no crezca.
 if (typeof document !== 'undefined' && globalThis.chrome?.runtime?.sendMessage) {
-  const LOOKS = {
-    v1: { text: 'Portal V1', ink: '#fff', fill: 'rgb(99,102,241)', edge: 'rgb(99,102,241)' },
-    v2: { text: 'Portal V2', ink: '#05250f', fill: 'rgb(34,197,94)', edge: 'rgb(34,197,94)' },
-    none: { text: 'Sin portal', ink: '#8b93a7', fill: 'transparent', edge: '#8b93a7' },
-  };
-  // En un panel angosto no caben en una línea: el título arriba y las etiquetas debajo.
-  const narrow = document.createElement('style');
-  narrow.textContent = '@media (max-width:439px){.ext-box-head:has(#extBoxPortal){flex-wrap:wrap}.ext-box-head:has(#extBoxPortal)>div{flex-basis:100%}}';
-  document.head.appendChild(narrow);
+  const TEXTS = { v1: 'Portal V1', v2: 'Portal V2', none: 'Sin portal' };
+  // Mismo tamaño y borde que la píldora de la versión; el estado lo marca solo un punto.
+  const style = document.createElement('style');
+  style.textContent = '#extBoxPortal{display:inline-flex;align-items:center;gap:6px;margin:0 -4px 0 auto;padding:3px 9px;border:1px solid var(--line);border-radius:20px;font-size:11px;font-weight:600;color:var(--text);white-space:nowrap}'
+    + '#extBoxPortal::before{content:"";width:6px;height:6px;border-radius:50%}'
+    + '#extBoxPortal[data-portal=v1]::before{background:var(--accent)}#extBoxPortal[data-portal=v2]::before{background:var(--good)}'
+    + '#extBoxPortal[data-portal=none]{color:var(--muted)}#extBoxPortal[data-portal=none]::before{box-shadow:inset 0 0 0 1px var(--muted)}'
+    // En un panel angosto no caben en una línea: el título arriba y las etiquetas debajo.
+    + '@media (max-width:429px){.ext-box-head:has(#extBoxPortal){flex-wrap:wrap}.ext-box-head:has(#extBoxPortal)>div{flex-basis:100%}}';
+  document.head.appendChild(style);
   let asking = false;
   const update = async () => {
     const version = document.getElementById('extBoxVersion');
@@ -39,7 +40,7 @@ if (typeof document !== 'undefined' && globalThis.chrome?.runtime?.sendMessage) 
       const status = await chrome.runtime.sendMessage({ kind: 'status' });
       // Sin el dato (el worker no respondió) se deja lo que ya se veía.
       if (!status || !('portalVersion' in status)) return;
-      const key = LOOKS[status.portalVersion] ? status.portalVersion : 'none';
+      const key = TEXTS[status.portalVersion] ? status.portalVersion : 'none';
       let pill = document.getElementById('extBoxPortal');
       if (!pill) {
         pill = document.createElement('span');
@@ -47,10 +48,8 @@ if (typeof document !== 'undefined' && globalThis.chrome?.runtime?.sendMessage) 
         version.parentNode.insertBefore(pill, version);
       }
       if (pill.dataset.portal === key) return;
-      const look = LOOKS[key];
       pill.dataset.portal = key;
-      pill.textContent = look.text;
-      pill.style.cssText = `margin-left:auto;margin-right:8px;padding:4px 10px;border:1px solid ${look.edge};border-radius:999px;background:${look.fill};color:${look.ink};font-size:13px;font-weight:800;line-height:16px;white-space:nowrap`;
+      pill.textContent = TEXTS[key];
     } catch { /* Se reintenta en la siguiente vuelta. */ } finally { asking = false; }
   };
   setInterval(update, 2000);
