@@ -1,4 +1,4 @@
-# Propio · Tracker y vista original · 4.4.4
+# Propio · Tracker y vista original · 4.4.5
 
 La extensión conecta Propio Shift Tracker con la sesión y el historial de Propio. Su
 registro de llamadas funciona independientemente de la apariencia del portal.
@@ -200,6 +200,15 @@ cámara). Si pulsás «Go offline», queda en pausa hasta que pulses «Go online
 Si una llamada suena y el portal queda Offline sin contestarla, también queda en
 pausa. Nunca pulsa «Accept» ni «Reject». Los textos de estado todavía dicen
 «Start Calls».
+
+## Historial en el portal nuevo (V2)
+
+Las filas a la vista de «All jobs history» se registran solas, sin clics. No
+traen Customer ID (figura «V2»); se cuentan como facturables y no cortadas, y
+la hora central se pasa a la de la PC. Se omiten traducciones y filas de 0 min.
+«Traer de Propio» usa el calendario y las páginas del historial y repone las
+fechas. Si las filas no cuadran con «N results» o tocás el portal, no importa
+nada. Mientras corre, la disponibilidad no pulsa nada.
 
 ## Trabajo con otra pestaña al frente
 

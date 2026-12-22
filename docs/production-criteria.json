@@ -2180,6 +2180,8 @@
         {
           "file": "tests/mochi-csv.test.mjs",
           "namedCases": [
+            "Portal V2: lo ya traído del V1 no se repite ni frena las filas nuevas, y el V1 completa el Customer ID",
+            "Portal V2: dos filas que se pisan por el redondeo son dos llamadas y la misma hora corrige",
             "el CSV de Mochi se lee con fechas mes/día de dos formas, horas con espacio duro y sin Customer ID",
             "el CSV de Mochi acepta coma o tabulador, comillas, hora de 24 h y coma decimal, y avisa si faltan columnas",
             "el simulacro de importar CSV de Mochi cuenta lo mismo que la importación real y no guarda nada",
@@ -3614,6 +3616,8 @@
       "area": "extensión",
       "acceptance": "El turno empieza al entrar a cualquiera de los dos portales y se cierra solo cuando ninguna pestaña abierta sigue con sesión; el V2 solo se observa y, si no está Offline, no se pulsa Start en el V1. Al cambiar de portal el turno no se parte: si la entrada no llega en un minuto se cierra con la hora de la salida. El cuadro de la extensión dice en qué portal hay sesión (V1, V2 o ninguno); el worker solo entrega esa clasificación fija.",
       "sources": [
+        "extension/propio-bridge/v2-history-reader.js",
+        "extension/propio-bridge/v2-history-fetch.js",
         "extension/propio-bridge/bridge-worker.js",
         "extension/propio-bridge/v2-portal-content.js",
         "extension/propio-bridge/v2-portal-observer.js",
@@ -3621,8 +3625,25 @@
       ],
       "tests": [
         {
+          "file": "tests/extension-v2-traer.test.mjs",
+          "namedCases": [
+            "V2 Traer: elige el rango en el calendario, recorre las páginas y repone las fechas",
+            "V2 Traer: con las fechas ya puestas no abre el calendario",
+            "V2 Traer: si las filas no cuadran con «N results» no se importa nada",
+            "V2 Traer: una fecha que el calendario no deja elegir no importa nada",
+            "V2 Traer: si la persona toca el portal se cancela y no se le mueve nada",
+            "V2 Traer: con horario de verano pide un día central de más y filtra por tu fecha",
+            "V2 Traer: mientras corre, la lectura automática no manda filas"
+          ]
+        },
+        {
           "file": "tests/extension-portal-v2.test.mjs",
           "namedCases": [
+            "V2 Traer: el worker pasa del V1 sin historial a la pestaña del V2",
+            "V2 Traer: mientras usa el calendario la disponibilidad no pulsa nada",
+            "V2 historial: lee la tabla, pasa la hora central a la de la PC y omite lo que no cuenta",
+            "V2 historial: el observador manda las filas solo con permiso, una vez y sin hacer clic",
+            "V2 historial: el worker entrega a la app las filas que vienen del V2",
             "V2: la sesión se reconoce por la ruta y el saludo en tres partes",
             "V2: offline es verdadero solo con el estado Offline",
             "V2: el observador espera estabilidad, manda solo clasificaciones fijas y no hace clic",

@@ -235,3 +235,28 @@ test('exportar e importar el CSV de la app devuelve el mismo detalle y no duplic
     setAppCalls(before);
   }
 });
+
+const portalText = rows => rows.map(([customer, time, minutes, pay]) => [customer, '09/01/2025', time, minutes, 'Yes', 'No', pay].join('\t')).join('\n');
+const portalRows = () => calls.map(call => [call.customerId, call.callStart, call.durationMin]);
+
+test('Portal V2: lo ya traído del V1 no se repite ni frena las filas nuevas, y el V1 completa el Customer ID', t => {
+  const x = harness(t);
+  assert.equal(x.h.importCalls(portalText([['42', '9:00 AM', 10, '$1.20']])), true);
+  setAppCalls([...calls, { id: 'propio_live', source: 'live', customerId: '', callDate: '09/01/2025', callStart: '11:00 AM', durationMin: 5,
+    startISO: at(1, '11:00').toISOString(), endISO: at(1, '11:05').toISOString(), pay: '$0.60', billable: 'Yes', dropped: 'No' }]);
+  assert.equal(x.h.importCalls(portalText([['V2', '9:00 AM', 10, '$1.20'], ['V2', '9:30 AM', 5, '$0.60'], ['V2', '11:00 AM', 5, '$0.60']])), true);
+  assert.deepEqual(JSON.parse(JSON.stringify(portalRows())).sort(), [['42', '9:00 AM', 10], ['V2', '11:00 AM', 5], ['V2', '9:30 AM', 5]]);
+  const reconciled = calls.find(call => call.callStart === '11:00 AM');
+  assert.ok(reconciled.records.tool && reconciled.records.propio, 'quedan los dos registros');
+  assert.equal(x.h.importCalls(portalText([['77', '11:00 AM', 5, '$0.60']])), true);
+  assert.equal(calls.length, 3);
+  assert.equal(calls.find(call => call.callStart === '11:00 AM').customerId, '77');
+});
+
+test('Portal V2: dos filas que se pisan por el redondeo son dos llamadas y la misma hora corrige', t => {
+  const x = harness(t);
+  assert.equal(x.h.importCalls(portalText([['V2', '10:00 AM', 2, '$0.24'], ['V2', '10:01 AM', 5, '$0.60']])), true);
+  assert.equal(calls.length, 2);
+  assert.equal(x.h.importCalls(portalText([['V2', '10:01 AM', 6, '$0.72']])), true);
+  assert.deepEqual(JSON.parse(JSON.stringify(portalRows())).sort(), [['V2', '10:00 AM', 2], ['V2', '10:01 AM', 6]]);
+});

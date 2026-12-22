@@ -3,7 +3,8 @@ import { parsePortalNumber } from './propio-history.js';
 export function validatePortalRecord(value, now = Date.now()) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const { customerId, callDate, callStart, billable, dropped } = value;
-  if (typeof customerId !== 'string' || !/^\d{1,20}$/.test(customerId)) return null;
+  // «V2»: el historial del Portal V2 no trae Customer ID.
+  if (typeof customerId !== 'string' || !/^(\d{1,20}|V2)$/.test(customerId)) return null;
   const date = typeof callDate === 'string' && callDate.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
   const clock = typeof callStart === 'string' && callStart.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
   if (!date || !clock || !/^(Yes|No)$/i.test(billable || '') || !/^(Yes|No)$/i.test(dropped || '')) return null;

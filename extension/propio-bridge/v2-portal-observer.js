@@ -1,7 +1,10 @@
-// Portal V2: turno, llamadas y disponibilidad. Los únicos clics son Go online, Go offline y el
-// Continue del cuadro de micrófono y cámara; nunca Accept ni Reject. No lee ni escribe historial.
-// Al worker salen únicamente clasificaciones fijas: nunca nombres, números ni texto de la página.
+// Portal V2: turno, llamadas, disponibilidad e historial. Los únicos clics son Go online, Go offline, el
+// Continue del cuadro de micrófono y cámara, y el calendario y las páginas de «Traer de Propio»;
+// nunca Accept ni Reject. Al worker salen clasificaciones fijas y las filas del historial (fecha,
+// hora, minutos y pago): nunca nombres, números de intérprete ni texto libre de la página.
 import { readV2Call, createV2CallFollower } from './v2-call-reader.js';
+import { readV2History } from './v2-history-reader.js';
+import { collectV2Range } from './v2-history-fetch.js';
 
 const WELCOME = /^welcome back,\s+.{1,180}\s*\(\d{1,12}\)$/i;
 const clean = element => String(element?.textContent || '').replace(/\s+/g, ' ').trim();
@@ -54,7 +57,7 @@ export function v2ContinueButton(document) {
   } catch { return null; }
 }
 
-export function createV2Observer({ document, location, send, documentId, now = () => Date.now(), trustedClick = event => event.isTrusted }) {
+export function createV2Observer({ document, location, send, documentId, now = () => Date.now(), trustedClick = event => event.isTrusted, collector = collectV2Range }) {
   let stopped = false, candidate = null, candidateAt = 0, offlineAt = null, pendingSignal = null;
   const calls = createV2CallFollower({ now });
   let wish = null, continueUntil = 0, rang = false, onlineAt = null;
@@ -87,6 +90,29 @@ export function createV2Observer({ document, location, send, documentId, now = (
       if (time - onlineAt >= 5000) rang = false;
     } else onlineAt = null;
   }
+  let historyKey = '', historyAt = 0, historySent = '', fetching = false;
+  // Mientras corre, la lectura automática se pausa: las filas de otras fechas no se importan solas.
+  async function collect({ from, to }) {
+    // Con el cuadro de Go online a medias tampoco empieza: primero se pulsa su Continue.
+    if (stopped || fetching || (continueUntil > now() && v2ContinueButton(document))) return { ok: false, reason: 'portal-busy' };
+    fetching = true;
+    try { return await collector({ document, location, from, to }); }
+    finally { fetching = false; historyKey = ''; }
+  }
+  // La tabla a la vista, ya quieta y una sola vez. Sin permiso del worker se olvida lo enviado.
+  async function history(enabled, time) {
+    let found = null;
+    try { if (enabled && /^\/portal\/?$/i.test(location.pathname)) found = readV2History(document, time); } catch { /* El turno se sigue detectando. */ }
+    const key = found?.count ? JSON.stringify(found) : '';
+    if (!enabled) historySent = '';
+    if (key !== historyKey) { historyKey = key; historyAt = time; return; }
+    if (!key || key === historySent || time - historyAt < 750) return;
+    for (let i = 0; i < Math.max(1, found.records.length); i += 100) {
+      const result = await send({ kind: 'portal-history', documentId, count: found.count, invalid: found.invalid, coverage: 'page', records: found.records.slice(i, i + 100) });
+      if (!result?.ok) return;
+    }
+    historySent = key;
+  }
   // Si la lectura de llamadas falla, el turno se sigue detectando.
   const readCall = () => { try { return readV2Call(document, location.pathname); } catch { return 'unknown'; } };
   async function sample() {
@@ -98,7 +124,7 @@ export function createV2Observer({ document, location, send, documentId, now = (
     if (reading.session === 'logged-out') { calls.reset(); pendingSignal = null; }
     else pendingSignal = calls.push(call, location.pathname) || pendingSignal;
     followRinging(call, reading, time);
-    if (continueUntil > time && reading.session === 'authenticated' && call !== 'incoming' && call !== 'connected') {
+    if (!fetching && continueUntil > time && reading.session === 'authenticated' && call !== 'incoming' && call !== 'connected') {
       const next = v2ContinueButton(document);
       if (next) { continueUntil = 0; next.click(); }
     }
@@ -116,6 +142,7 @@ export function createV2Observer({ document, location, send, documentId, now = (
       if (result?.ok && reading.session === 'authenticated' && pendingSignal === signal) pendingSignal = null;
       if (wish) await sendWish();
       else await act(result, result?.prepare === true && canStart ? 'start' : result?.stopCalls === true && available ? 'stop' : null, time);
+      if (!fetching) await history(result?.historyEnabled === true, time);
       return result;
     } catch (error) {
       if (/extension context invalidated/i.test(String(error?.message))) stop();
@@ -123,9 +150,9 @@ export function createV2Observer({ document, location, send, documentId, now = (
   }
   async function act(result, action, requestedAt) {
     const recent = () => now() >= requestedAt && now() - requestedAt <= 3000;
-    if (!action || !result.commandId || !recent() || !(Date.parse(result.authorizationUntil) > now())) return;
+    if (fetching || !action || !result.commandId || !recent() || !(Date.parse(result.authorizationUntil) > now())) return;
     const confirmed = await send({ kind: 'confirm-automation-action', documentId, commandId: result.commandId });
-    if (stopped || wish || !confirmed?.ok || !recent() || !(Date.parse(confirmed.authorizationUntil) > now()) || readCall() !== 'idle') return;
+    if (stopped || fetching || wish || !confirmed?.ok || !recent() || !(Date.parse(confirmed.authorizationUntil) > now()) || readCall() !== 'idle') return;
     const button = readV2Buttons(document, location.pathname)[action];
     if (!button) return;
     continueUntil = action === 'start' ? now() + 20000 : 0;
@@ -133,5 +160,5 @@ export function createV2Observer({ document, location, send, documentId, now = (
   }
   function stop() { stopped = true; document.removeEventListener?.('click', click, true); }
   document.addEventListener?.('click', click, true);
-  return { sample, stop, isStopped: () => stopped };
+  return { sample, stop, collect, isStopped: () => stopped };
 }

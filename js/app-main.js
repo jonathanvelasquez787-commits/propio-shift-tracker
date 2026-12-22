@@ -4465,19 +4465,19 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
     }
 
     function isReplaceableLiveCall(call) {
-      return !!call && String(call.source || '').toLowerCase() === 'live';
+      return /^live$/i.test(call?.source);
     }
 
     function sameImportedCallIdentity(existingCall, incomingCall) {
-      if (!existingCall || String(existingCall.source || '').toLowerCase() !== 'import') return false;
+      if (!/^import$/i.test(existingCall?.source)) return false;
       // startISO ya contiene la fecha real. No se compara callDate porque un turno nocturno puede
       // contabilizar la llamada en el día anterior aunque Propio la exporte con fecha calendario nueva.
-      const existingCustomer = String(existingCall.customerId || '').trim();
-      const incomingCustomer = String(incomingCall.customerId || '').trim();
-      if (!existingCustomer || !incomingCustomer || existingCustomer !== incomingCustomer) return false;
-      const a = new Date(existingCall.startISO).getTime();
-      const b = new Date(incomingCall.startISO).getTime();
-      return Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= 2 * 60000;
+      const [existingCustomer, incomingCustomer] = [existingCall, incomingCall].map(call => String(call.customerId || '').trim());
+      // Las filas del Portal V2 llevan «V2»: entre ellas solo se reconoce la misma hora exacta; una del V1 con minutos completa a la del V2.
+      if (!existingCustomer || !incomingCustomer ||
+        (existingCustomer !== incomingCustomer && !(existingCustomer === 'V2' && incomingCall.durationMin > 0)) ||
+        (incomingCustomer === 'V2' && existingCall.startISO !== incomingCall.startISO)) return false;
+      return Math.abs(new Date(existingCall.startISO) - new Date(incomingCall.startISO)) <= 120000;
     }
 
     // options.prepared: filas ya leídas (CSV de Mochi). options.dryRun: devuelve lo que aceptaría sin guardar nada.
@@ -4531,9 +4531,8 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
             return found.map(entry => entry.item);
           },
           exactStart(c) {
-            const key = new Date(c.startISO).getTime();
-            if (!Number.isFinite(key)) return [];
-            return live(exact.get(key)).filter(entry => sameImportedCallIdentity(entry.item, c)).map(entry => entry.item);
+            // Una fecha inválida no está en el mapa: devuelve vacío.
+            return live(exact.get(new Date(c.startISO).getTime())).filter(entry => sameImportedCallIdentity(entry.item, c)).map(entry => entry.item);
           },
           sameMinute(c) {
             const minute = Math.floor(Date.parse(c.startISO) / 60000);
@@ -4671,7 +4670,8 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
               withCallStart: timeLabelFromDate(new Date(ongoing.startISO)) });
             continue;
           }
-          const overlaps = callIndex.overlapping(c);
+          // Dos filas del V2 con distinta hora son dos llamadas aunque los minutos redondeados se pisen.
+          const overlaps = callIndex.overlapping(c).filter(x => x.customerId + c.customerId !== 'V2V2' || x.startISO === c.startISO);
           const exactOfficialCalls = callIndex.exactStart(c);
           const unrelatedOverlap = exactOfficialCalls.length && overlaps.find(call => !exactOfficialCalls.includes(call));
           if (unrelatedOverlap) {
@@ -4733,6 +4733,10 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
           const overlapsWith = overlaps[0];
           if (overlaps.length > 1 && overlaps.every(isReplaceableLiveCall)) {
             recordReviews.push({ id: `${c.customerId}|${c.startISO}`, call: { ...c, source: 'import' }, candidateIds: overlaps.map(call => call.id), receivedAt: importTs });
+          } else if (c.customerId === 'V2') {
+            // Ya está cubierta (p. ej. llegó del V1 con su Customer ID): se omite sin frenar las demás.
+            skippedDuplicates.push(c);
+            continue;
           }
           overlapSkipped++;
           skippedOverlaps.push({ ...c, withCustomerId: overlapsWith.customerId, withCallStart: overlapsWith.callStart });
