@@ -26,9 +26,17 @@ test('bloques como la propuesta D: animaciones continuas, detalle al tocar y sin
   assert.match(css, /animation-delay:var\(--sbd-shine/);
   assert.match(css, /animation-delay:var\(--sbd-beat/);
   assert.match(js, /new ResizeObserver/);
-  // Nada se pierde: el detalle de app-main se pliega y los avisos quedan a la vista.
+  // Nada se pierde: el detalle de app-main se pliega.
   assert.match(js, /el\('div', 'sbd-detail', subs, extra\)/);
-  assert.match(js, /\.sblk-diagnostic:not\(\.tone-good\)/);
   // En celular la columna de la tarjeta no puede crecer con el texto.
   assert.match(css, /sbd-card\{[^}]*grid-template-columns:minmax\(0,1fr\)/);
+});
+
+test('bloques: cerrada como D con «Adh.», abierta sin barras repetidas y sin «Omitido» con llamadas', () => {
+  const read = file => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+  const js = read('js/block-day-view.js'), css = read('css/app-shell.css');
+  assert.match(js, /const skipped = work && tone === 'bad' && used > 0;/);
+  assert.match(js, /`Adh\. /);
+  assert.match(css, /\.sbd-detail \.sblk-bar-row,[^{]*\.sblk-diagnostic-track,[^{]*\{display:none!important\}/);
+  assert.doesNotMatch(css, /\.sbd-card>\.sblk-diagnostic/);
 });

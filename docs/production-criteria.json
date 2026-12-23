@@ -3747,7 +3747,8 @@
           "namedCases": [
             "la franja de bloques calcula duraciones y lo que queda, también cruzando medianoche",
             "la vista de bloques se carga en la app y el pulso no anima box-shadow",
-            "bloques como la propuesta D: animaciones continuas, detalle al tocar y sin desbordar"
+            "bloques como la propuesta D: animaciones continuas, detalle al tocar y sin desbordar",
+            "bloques: cerrada como D con «Adh.», abierta sin barras repetidas y sin «Omitido» con llamadas"
           ]
         }
       ]
