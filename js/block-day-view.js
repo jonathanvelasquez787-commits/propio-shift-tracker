@@ -15,10 +15,33 @@ export const durationLabel = min => min < 60 ? `${min} min` : `${Math.floor(min 
 
 const el = (tag, cls, text = '') => Object.assign(document.createElement(tag), { className: cls, textContent: text });
 
+// Actividad real, pausa, estado y adherencia juntos en un renglón chico, sin quitar datos.
+function compactNotes(card) {
+  const sources = [...card.querySelectorAll('.sblk-sub-line, .sblk-diagnostic > div > div:first-child')];
+  if (!sources.length || card.closest('.is-nodata')) return;
+  const note = el('div', 'sbd-note');
+  for (const source of sources) {
+    const tone = source.closest('.sblk-diagnostic')?.className.match(/tone-(\w+)/)?.[1];
+    const item = el('span', tone ? `sbd-${tone}` : '', source.textContent.trim());
+    item.style.color = source.style.color;
+    note.append(item);
+  }
+  card.querySelector('.sblk-extra')?.append(note);
+  card.classList.add('sbd-noted');
+}
+
 function start() {
   const list = document.getElementById('scheduleList');
   if (!list) return false;
-  let intro = true, live = null;
+  let introAt = -1e9, shown = false, live = null;
+  // La app repinta la lista cada segundo: los desfases negativos hacen que brillo, pulso y llenado sigan donde iban.
+  const sync = () => {
+    const t = performance.now();
+    list.style.setProperty('--sbd-shine', `${-(t % 2400)}ms`);
+    list.style.setProperty('--sbd-beat', `${-(t % 1800)}ms`);
+    list.style.setProperty('--sbd-t', `${-Math.min(t - introAt, 1000)}ms`);
+    list.classList.toggle('sbd-intro', t - introAt < 1000);
+  };
   const words = () => TEXT[document.documentElement.lang.slice(0, 2)] || TEXT.es;
   const tick = () => {
     if (!live) return;
@@ -43,6 +66,8 @@ function start() {
       card.style.setProperty('--sbd-used', `${used}%`);
       card.querySelector('.sblk-head')?.append(el('b', `sbd-pct${started ? '' : ' is-pending'}`, started ? `${Math.round(used)}%` : durationLabel(minutes)));
       const seg = el('span', `sbd-seg${active ? ' is-live' : ''}`), fill = el('i', '');
+      if (active) card.querySelector('.sblk-range')?.after(el('span', 'sbd-dot'));
+      compactNotes(card);
       seg.dataset.accent = card.dataset.accent;
       seg.style.flexGrow = minutes;
       fill.style.width = `${used}%`;
@@ -56,14 +81,16 @@ function start() {
     }
     foot.append(el('span', '', first), live ? live.now : '', el('span', '', last));
     strip.append(bars, foot);
+    sync();
     list.prepend(strip);
     tick();
-    if (intro) {
-      intro = false;
-      list.classList.add('sbd-intro');
-      setTimeout(() => list.classList.remove('sbd-intro'), 1200);
-    }
   };
+  // El llenado corre cada vez que la vista pasa de oculta a visible, no al cargar a escondidas.
+  new ResizeObserver(() => {
+    const visible = list.offsetHeight > 0;
+    if (visible && !shown) { introAt = performance.now(); sync(); }
+    shown = visible;
+  }).observe(list);
   new MutationObserver(paint).observe(list, { childList: true });
   paint();
   setInterval(tick, 1000);
