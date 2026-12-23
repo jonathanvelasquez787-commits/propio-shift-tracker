@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { blockMinutes, remaining, durationLabel, shortClock, detailParts } from '../js/block-day-view.js';
+import { blockMinutes, remaining, durationLabel, shortClock, detailParts, leftLabel, dayTimeline } from '../js/block-day-view.js';
 
 test('la franja de bloques calcula duraciones y lo que queda, también cruzando medianoche', () => {
   assert.equal(blockMinutes('06:00 – 08:30'), 150);
@@ -51,10 +51,25 @@ test('bloques: el detalle usa el mismo estilo que la línea de datos sin mover n
   assert.match(css, /\.sbd-detail b\{color:var\(--text\)!important/);
 });
 
+test('«Tu día»: agendado, real y lo que queda del bloque', () => {
+  const blocks = [{ type: 'work', from: '07:00', to: '09:00', minutes: 120 }, { type: 'break', from: '09:00', to: '09:20', minutes: 20 },
+    { type: 'lunch', from: '09:20', to: '11:00', minutes: 100 }];
+  const at = (h, m) => new Date(2026, 11, 23, h, m);
+  const day = ['12/23/2026', [{ startISO: at(7, 0).toISOString(), endISO: at(8, 0).toISOString() }],
+    [{ type: 'pause', start: at(8, 0), end: at(8, 12) }], { startedAt: at(8, 36).toISOString() }];
+  const view = dayTimeline(blocks, day, at(9, 0));
+  assert.deepEqual(view.marks.map(m => m.text), ['07:00', '09:00', '09:20', '11:00']);
+  assert.deepEqual(view.real.map(p => [p.kind, Math.round(p.left), Math.round(p.width)]),
+    [['break soon', 50, 8], ['lunch soon', 58, 42], ['call', 0, 25], ['call', 40, 10], ['pause', 25, 5]]);
+  assert.equal(view.now, 50);
+  assert.equal(dayTimeline(blocks, day, new Date(2026, 11, 24, 9, 0)).now, null);
+  assert.equal(leftLabel('09:00', new Date(2026, 11, 23, 8, 15, 30)), '00:45');
+});
+
 test('bloques: un color por clase de bloque, también en los pendientes', () => {
   const css = fs.readFileSync(new URL('../css/app-shell.css', import.meta.url), 'utf8');
-  assert.match(css, /#scheduleList\{--sbd-break:#c084fc;--sbd-lunch:#4ade80\}/);
+  assert.match(css, /#scheduleList\{--sbd-break:[^}]*168,85,247[^}]*--sbd-lunch:[^}]*34,197,94/);
   for (const [accent, color] of [['cyan', 'cyan'], ['warn', 'sbd-break'], ['blue', 'sbd-lunch']])
-    assert.match(css, new RegExp(`:not\\(\\.is-nodata\\) \\.sblk-card\\.sbd-card\\[data-accent="${accent}"\\]\\{--sbd-c:var\\(--${color}\\)\\}`));
+    assert.ok(css.includes(`:not(.is-nodata) .sblk-card.sbd-card[data-accent="${accent}"]{--sbd-c:var(--${color})}`), accent);
   assert.doesNotMatch(css, /\.sbd-on\[data-accent/);
 });
