@@ -3737,7 +3737,7 @@
     {
       "id": "bloques-del-dia-vista",
       "area": "interfaz",
-      "acceptance": "«Bloques del día» muestra la franja del día, el anillo, el porcentaje y barras finas sin perder datos ni botones; animan solo transform y opacity y respetan reducir movimiento.",
+      "acceptance": "«Bloques del día» muestra la franja del día, el anillo, el porcentaje y barras finas sin perder datos ni botones (el detalle se ve al tocar el bloque); el pulso y el brillo animan solo transform y opacity, los anillos se llenan una vez al abrir la vista y todo respeta reducir movimiento.",
       "sources": [
         "js/block-day-view.js"
       ],
@@ -3746,7 +3746,8 @@
           "file": "tests/bloques-del-dia-vista.test.mjs",
           "namedCases": [
             "la franja de bloques calcula duraciones y lo que queda, también cruzando medianoche",
-            "la vista de bloques se carga en la app y el pulso no anima box-shadow"
+            "la vista de bloques se carga en la app y el pulso no anima box-shadow",
+            "bloques como la propuesta D: animaciones continuas, detalle al tocar y sin desbordar"
           ]
         }
       ]
