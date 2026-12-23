@@ -89,6 +89,7 @@ function arrange(card, detailLabel) {
   } else {
     data.append(el('span', tone, statusText));
   }
+  if (flag) data.append(flag); // en la segunda línea: arriba no entra en celular
   if (started) {
     const time = extra.querySelector('.sblk-bar-label-row strong')?.textContent.split('/')[0] || '';
     data.append(el('span', 'sbd-used', shortClock(time)));
@@ -97,7 +98,7 @@ function arrange(card, detailLabel) {
   const main = el('div', 'sbd-main',
     ring(started ? used : 0, head.querySelector('.sblk-icon svg')),
     el('div', 'sbd-body',
-      el('div', 'sbd-line sbd-top', name, range, active && el('span', 'sbd-dot'), flag,
+      el('div', 'sbd-line sbd-top', name, range, active && el('span', 'sbd-dot'),
         el('b', `sbd-pct${started ? '' : ' is-pending'}`, started ? `${Math.round(used)}%` : durationLabel(minutes))),
       data,
       bar('sbd-bar', started ? used : 0)));

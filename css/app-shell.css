@@ -3035,7 +3035,7 @@ html:root #scheduleList.sblk-timeline .sblk-item{grid-template-columns:minmax(0,
 html:root #scheduleList.sblk-timeline .sblk-item:last-child{padding-bottom:0!important}
 html:root #scheduleList .sblk-hour,html:root #scheduleList .sblk-rail,html:root #scheduleList .sblk-fill{display:none!important}
 html:root #scheduleList .sblk-card.sbd-card,#scheduleList .sbd-strip{border:1px solid var(--card-line)!important;background:color-mix(in srgb,var(--panel-navy) 95%,rgb(140,160,255))!important;font-variant-numeric:tabular-nums}
-html:root #scheduleList .sblk-card.sbd-card{--sbd-c:var(--muted);padding:7px 10px!important;border-radius:12px}
+html:root #scheduleList .sblk-card.sbd-card{--sbd-c:var(--muted);grid-template-columns:minmax(0,1fr)!important;padding:7px 10px!important;border-radius:12px}
 html:root #scheduleList .sblk-card.sbd-on[data-accent="cyan"]{--sbd-c:var(--cyan)}
 html:root #scheduleList .sblk-card.sbd-on[data-accent="warn"]{--sbd-c:var(--warn)}
 html:root #scheduleList .sblk-card.sbd-on[data-accent="blue"]{--sbd-c:var(--blue)}
@@ -3053,9 +3053,9 @@ html:root #scheduleList .sbd-ring .ic-svg{width:15px;height:15px;color:inherit!i
 #scheduleList .sbd-top{min-height:19px}
 #scheduleList .sbd-top .sblk-name{flex:0 1 auto;font-size:13px}
 #scheduleList .sbd-top .sblk-range{flex:0 0 auto;font-size:12px;color:var(--muted)}
-#scheduleList .sbd-flag{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:var(--muted)}
+#scheduleList .sbd-flag{font-size:11px;color:var(--muted)}
+#scheduleList .sbd-flag:last-child{margin-left:auto}
 #scheduleList .sbd-pct{margin-left:auto;font-size:14px;color:var(--sbd-c)}
-#scheduleList .sbd-flag+.sbd-pct{margin-left:0}
 #scheduleList .sbd-data{flex-wrap:wrap;min-height:16px;margin-bottom:5px;font-size:12px;color:var(--muted)}
 #scheduleList .sbd-data b{color:var(--text);font-weight:800}
 #scheduleList .sbd-data .is-met b{color:var(--good)}
