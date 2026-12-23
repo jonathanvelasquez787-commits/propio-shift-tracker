@@ -21,6 +21,13 @@ export function remaining(end, now) {
 export const durationLabel = min => min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60}` : ''}`;
 export const shortClock = time => String(time).trim().replace(/^00:/, '');
 
+// Detalle escrito como la línea de datos: horas de 24 h como arriba y las cifras aparte para ir en negrita.
+export function detailParts(text) {
+  const clean = String(text).trim()
+    .replace(/(\d{1,2}):(\d{2})\s?([ap])\.?\s?m\.?/gi, (_, h, m, half) => `${pad(h % 12 + (half.toLowerCase() === 'p' ? 12 : 0))}:${m}`)
+    .replace(/\b(\d+) (\p{L}+)\(s\)/u, (_, n, word) => `${n} ${word}${n === '1' ? '' : 's'}`);
+  return clean.split(/(\d[\d:/]*(?:%| min\b|m\b)?)/); // las posiciones impares son cifras
+}
 const el = (tag, cls, ...children) => {
   const node = document.createElement(tag);
   node.className = cls;
@@ -119,6 +126,8 @@ function arrange(card, detailLabel) {
     main.tabIndex = 0;
     main.setAttribute('role', 'button');
   }
+  const reason = diag?.querySelector('.sblk-diagnostic-track')?.previousElementSibling;
+  for (const line of [...subs.querySelectorAll('.sblk-sub-line'), reason].filter(Boolean)) line.replaceChildren(...detailParts(line.textContent).map((part, i) => i % 2 ? el('b', '', part) : part));
   const detail = el('div', 'sbd-detail', subs, extra);
   head.replaceWith(main);
   card.append(detail);

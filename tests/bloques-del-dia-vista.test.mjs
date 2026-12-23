@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { blockMinutes, remaining, durationLabel, shortClock } from '../js/block-day-view.js';
+import { blockMinutes, remaining, durationLabel, shortClock, detailParts } from '../js/block-day-view.js';
 
 test('la franja de bloques calcula duraciones y lo que queda, también cruzando medianoche', () => {
   assert.equal(blockMinutes('06:00 – 08:30'), 150);
@@ -39,4 +39,14 @@ test('bloques: cerrada como D con «Adh.», abierta sin barras repetidas y sin �
   assert.match(js, /`Adh\. /);
   assert.match(css, /\.sbd-detail \.sblk-bar-row,[^{]*\.sblk-diagnostic-track,[^{]*\{display:none!important\}/);
   assert.doesNotMatch(css, /\.sbd-card>\.sblk-diagnostic/);
+});
+
+test('bloques: el detalle usa el mismo estilo que la línea de datos sin mover nada', () => {
+  const css = fs.readFileSync(new URL('../css/app-shell.css', import.meta.url), 'utf8');
+  assert.deepEqual(detailParts('Actividad real: 06:25 AM – 10:25 PM · 1 llamada(s)'),
+    ['Actividad real: ', '06:25', ' – ', '22:25', ' · ', '1', ' llamada']);
+  assert.deepEqual(detailParts('Adherencia: 86% (129/150 min)'), ['Adherencia: ', '86%', ' (', '129/150 min', ')']);
+  assert.match(css, /\.sblk-diagnostic div\{font-size:11px!important;color:var\(--muted\)!important/);
+  assert.match(css, /\.sbd-detail \.sblk-sub-line\{line-height:16\.8px!important\}/);
+  assert.match(css, /\.sbd-detail b\{color:var\(--text\)!important/);
 });
