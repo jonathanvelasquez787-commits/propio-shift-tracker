@@ -10,7 +10,10 @@ if (typeof navigation !== 'undefined') {
   });
 }
 
-// Cuando cae del icono de Chrome (panel.html?popup=1) la ventanita mide lo que ella diga, con el maximo que deja Chrome de alto (600).
+// En la ventanita del icono la app va dentro de un marco (ventanita.html): cerrar tiene que cerrar la ventanita entera.
+if (typeof window !== 'undefined' && window.top !== window) window.close = () => window.top.close();
+
+// Cuando cae del icono de Chrome (panel.html?popup=1 en el marco de ventanita.html) la app mide lo que dice aqui; el alto es el maximo de Chrome (600).
 // El que se desplaza es la propia ventana (no el body): asi la barra de acciones pegada arriba se entera del scroll.
 if (new URLSearchParams(window.location.search).get('popup') === '1') {
   const style = document.createElement('style');

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Propio Shift Tracker</title>
+<!-- La ventanita del icono. Chrome mide ESTA página para darle tamaño. Si mide la app directa (panel.html), la encoge a
+     25 px y la vuelve a estirar sin parar y los botones saltan. Aquí nada cambia: la app va en un marco de tamaño fijo
+     (515 = 500 de la app + 15 de la barra de desplazamiento). -->
+<style>
+html,body{margin:0;width:515px;height:600px;overflow:hidden;background:#f2f5f9}
+@media (prefers-color-scheme:dark){html,body{background:#07111f}}
+iframe{display:block;width:515px;height:600px;border:0}
+</style>
+</head>
+<body>
+<iframe src="panel.html?popup=1" title="Propio Shift Tracker" autofocus></iframe>
+</body>
+</html>

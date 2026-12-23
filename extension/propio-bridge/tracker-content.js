@@ -1,6 +1,7 @@
 (() => {
   const protocol = 'pst-propio-bridge/v1', origin = location.protocol === 'chrome-extension:' ? location.origin : 'https://propio-shift-tracker.vercel.app';
-  if (location.origin !== origin || window.top !== window) return;
+  // En la ventanita del icono la app va dentro del marco de ventanita.html: ahí el puente también tiene que correr.
+  if (location.origin !== origin || (window.top !== window && location.protocol !== 'chrome-extension:')) return;
   let ready = null, stopped = false, heartbeat, lastAnnounced = 0, announcing = false;
   const pending = new Map();
   let refreshing = null, statusPending = false, lastStatusRequested = -Infinity;

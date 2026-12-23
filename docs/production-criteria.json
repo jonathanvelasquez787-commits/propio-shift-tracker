@@ -2964,6 +2964,28 @@
       "area": "Trabajo con pestañas en segundo plano"
     },
     {
+      "id": "extension-popup-fixed-size",
+      "area": "Ventanita de la extensión con tamaño fijo",
+      "acceptance": "Chrome mide una página estática (ventanita.html) y la app va en un marco de 515×600: la ventanita no se redimensiona sola ni saltan los botones. El puente con la extensión corre dentro de ese marco y cerrar desde la app cierra la ventanita entera.",
+      "sources": [
+        "extension/propio-bridge/ventanita.html",
+        "extension/propio-bridge/panel-guard.js",
+        "extension/propio-bridge/tracker-content.js",
+        "extension/propio-bridge/manifest.json",
+        "scripts/build-extension.mjs"
+      ],
+      "tests": [
+        {
+          "file": "tests/extension-ventanita-fija.test.mjs",
+          "namedCases": [
+            "ventanita fija: Chrome mide una pagina quieta y la app va en un marco del mismo tamaño",
+            "ventanita fija: el puente corre dentro del marco de la extension y en ningun marco de la web",
+            "ventanita fija: cerrar desde la app cierra la ventanita entera y no solo el marco"
+          ]
+        }
+      ]
+    },
+    {
       "id": "finance-reservations-receipts",
       "area": "Reservas, proyecciones y pagos recibidos por ciclo",
       "acceptance": "Reservar no registra pagos ni modifica llamadas; cada recepción es manual, única por ciclo, conserva el borrador si falla el guardado y compara un total recibido fijo contra las ganancias corregidas. Las confirmaciones rechazan datos obsoletos y repeticiones.",
