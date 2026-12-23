@@ -99,7 +99,7 @@ test('meta diaria una linea: la franja de bloques usa los bloques del dia y se e
   assert.deepEqual(sinDatos, [['is-nodata', true], ['is-nodata', true], ['is-nodata', false]]);
   assert.match(main, /const noDataDay = dayIsEffectivelyOff\(dayKey\);/);
   assert.match(main, /const plannedSlots = \(noDataDay && !effectiveSlots\.length && dayCfg\) \? buildPlannedSlots\(\{ \.\.\.dayCfg, off: false \}\) : effectiveSlots;/);
-  assert.match(main, /isToday: dayKey === todayCallDateKey\(\), noData: noDataDay, barStyle: settings\.homeBlocksBarStyle \}\);/);
+  assert.match(main, /isToday: dayKey === todayCallDateKey\(\), noData: noDataDay, barStyle: settings\.homeBlocksBarStyle, elapsedMin: \(now - callDateToDate\(dayKey\)\) \/ 6e4 \}\);/);
   assert.match(main, /class="sblk-item\$\{noDataDay \? ' is-nodata' : ''\}"/);
   assert.match(main, /translateText\('Sin datos · Libre'\)/);
   const grises = css.slice(css.indexOf('/* bloques sin datos */'));
@@ -167,4 +167,21 @@ test('meta diaria una linea: la franja de bloques va siempre abierta y sin flech
   bloques.clicks[0][1]({ preventDefault: () => { frenado = true; } });
   assert.equal(frenado, true, 'tocar el título no la cierra');
   assert.equal(ctx.saves, 0);
+});
+
+test('franja de bloques: se apagan solo los que ya pasaron', t => {
+  const prior = globalThis.document;
+  const prendidos = [new Set(), new Set(), new Set()];
+  const segs = prendidos.map(set => ({ classList: { toggle: (name, on) => { if (on) set.add(name); else set.delete(name); } } }));
+  const bar = { innerHTML: '', dataset: {}, style: {}, childNodes: segs };
+  const fold = { dataset: {}, style: {} };
+  globalThis.document = { getElementById: id => id === 'homeDayBar' ? bar : id === 'homeBlocksFold' ? fold : null };
+  t.after(() => { if (prior === undefined) delete globalThis.document; else globalThis.document = prior; });
+  const slots = [{ type: 'Work', startMin: 360, endMin: 510 }, { type: 'Break', startMin: 510, endMin: 530 }, { type: 'Work', startMin: 530, endMin: 680 }];
+  const pasados = elapsedMin => { renderHomeBlocksFold({ slots, isToday: true, elapsedMin }); return prendidos.map(set => set.has('is-past')); };
+  assert.deepEqual(pasados(300), [false, false, false]);
+  assert.deepEqual(pasados(509.9), [false, false, false]);
+  assert.deepEqual(pasados(600), [true, true, false]);
+  assert.deepEqual(pasados(1500), [true, true, true]);
+  assert.match(css, /\.sched-bar-seg\.is-past\{[^}]*grayscale\(1\)/);
 });

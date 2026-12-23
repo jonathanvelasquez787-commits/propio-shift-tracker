@@ -3270,6 +3270,7 @@ html:root #homeBlocksFold[data-bar-style="right"]:not(.is-nodata) .sched-bar-seg
 html:root #homeBlocksFold[data-bar-style="left"]:not(.is-nodata) .sched-bar-seg{ padding: 0 0 0 4px; box-shadow: inset 4px 0 0 var(--seg-c), inset 0 0 0 1px var(--seg-line); }
 html:root #homeBlocksFold[data-bar-style="bottom"]:not(.is-nodata) .sched-bar-seg{ padding: 0 0 6px 0; box-shadow: inset 0 -4px 0 var(--seg-c), inset 0 0 0 1px var(--seg-line); }
 html:root #homeBlocksFold[data-bar-style="frame"]:not(.is-nodata) .sched-bar-seg{ padding: 0; box-shadow: inset 0 0 0 2px var(--seg-c); }
+html:root #homeBlocksFold:not(.is-nodata) .sched-bar-seg.is-past{ filter: grayscale(1); opacity: .45; }
 /* traer de propio */
 html:root .calls-fetch{display:grid;gap:10px;margin-top:12px}
 html:root .calls-fetch[hidden],html:root .calls-fetch .note[hidden]{display:none}

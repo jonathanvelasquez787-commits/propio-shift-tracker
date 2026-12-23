@@ -6628,7 +6628,7 @@ function renderSchedule() {
       const freelancerBlocksOn = settings.freelancer?.enabled === true && !(settings.freelancer.since && callDateToDate(settings.freelancer.since) > callDateToDate(dayKey));
       if (scheduleAccordionEl) scheduleAccordionEl.classList.toggle('sched-freelancer-list', freelancerBlocksOn);
       const freeByScheduleOnly = !!(dayCfg && dayCfg.off) && getDayNote(dayKey)?.forcedStatus !== 'work';
-      renderHomeBlocksFold({ slots: (freelancerBlocksOn || (freeByScheduleOnly && !noDataDay)) ? [] : plannedSlots, isToday: dayKey === todayCallDateKey(), noData: noDataDay, barStyle: settings.homeBlocksBarStyle });
+      renderHomeBlocksFold({ slots: (freelancerBlocksOn || (freeByScheduleOnly && !noDataDay)) ? [] : plannedSlots, isToday: dayKey === todayCallDateKey(), noData: noDataDay, barStyle: settings.homeBlocksBarStyle, elapsedMin: (now - callDateToDate(dayKey)) / 6e4 });
       if (freelancerBlocksOn) {
         const offNote = document.getElementById('scheduleOffWorkedNote');
         if (offNote) offNote.style.display = 'none';
