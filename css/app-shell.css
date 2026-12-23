@@ -3078,10 +3078,6 @@ html:root #scheduleList .sbd-detail .sblk-sub-line,html:root #scheduleList .sbd-
 html:root #scheduleList .sbd-detail .sblk-sub-line{line-height:16.8px!important}
 html:root #scheduleList .sbd-detail b{color:var(--text)!important;font-weight:800}
 #scheduleList .sbd-strip{border-radius:14px;padding:14px;margin-bottom:8px;font-size:12px;color:var(--muted)}
-#scheduleList .sbd-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px;white-space:nowrap}
-#scheduleList .sbd-head>b{font-size:14px;font-weight:800;color:var(--text)}
-#scheduleList .sbd-end{margin-left:auto}
-#scheduleList .sbd-end b{font-size:13px;color:var(--text)}
 #scheduleList .sbd-tl{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px}
 #scheduleList .sbd-names,#scheduleList .sbd-lines{display:grid;grid-template-rows:24px 12px 12px;row-gap:6px;line-height:12px}
 #scheduleList .sbd-lines,#scheduleList .sbd-hours{position:relative}

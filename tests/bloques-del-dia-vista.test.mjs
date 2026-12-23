@@ -1,13 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { blockMinutes, remaining, durationLabel, shortClock, detailParts, leftLabel, dayTimeline } from '../js/block-day-view.js';
+import { blockMinutes, durationLabel, shortClock, detailParts, dayTimeline } from '../js/block-day-view.js';
 
-test('la franja de bloques calcula duraciones y lo que queda, también cruzando medianoche', () => {
+test('la franja de bloques calcula duraciones, también cruzando medianoche', () => {
   assert.equal(blockMinutes('06:00 – 08:30'), 150);
   assert.equal(blockMinutes('23:00 – 01:00'), 120);
-  assert.equal(remaining('11:20', new Date(2026, 11, 22, 10, 5, 0)), '01:15:00');
-  assert.equal(remaining('00:30', new Date(2026, 11, 22, 23, 30, 0)), '01:00:00');
   assert.deepEqual([durationLabel(40), durationLabel(150)], ['40 min', '2 h 30']);
 });
 
@@ -51,7 +49,7 @@ test('bloques: el detalle usa el mismo estilo que la línea de datos sin mover n
   assert.match(css, /\.sbd-detail b\{color:var\(--text\)!important/);
 });
 
-test('«Tu día»: agendado, real y lo que queda del bloque', () => {
+test('«Tu día»: agendado y real, sin título ni cuenta del bloque', () => {
   const blocks = [{ type: 'work', from: '07:00', to: '09:00', minutes: 120 }, { type: 'break', from: '09:00', to: '09:20', minutes: 20 },
     { type: 'lunch', from: '09:20', to: '11:00', minutes: 100 }];
   const at = (h, m) => new Date(2026, 11, 23, h, m);
@@ -63,7 +61,9 @@ test('«Tu día»: agendado, real y lo que queda del bloque', () => {
     [['break soon', 50, 8], ['lunch soon', 58, 42], ['call', 0, 25], ['call', 40, 10], ['pause', 25, 5]]);
   assert.equal(view.now, 50);
   assert.equal(dayTimeline(blocks, day, new Date(2026, 11, 24, 9, 0)).now, null);
-  assert.equal(leftLabel('09:00', new Date(2026, 11, 23, 8, 15, 30)), '00:45');
+  const read = file => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+  assert.doesNotMatch(read('js/block-day-view.js'), /sbd-head|sbd-end|'Tu día'|'Quedan'/);
+  assert.doesNotMatch(read('css/app-shell.css'), /\.sbd-(head|end)\b/);
 });
 
 test('bloques: un color por clase de bloque, también en los pendientes', () => {

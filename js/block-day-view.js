@@ -1,9 +1,9 @@
 // «Bloques del día» como la propuesta D. app-main calcula y pinta los datos (cada segundo durante el
 // turno); acá solo se acomodan. Nada se pierde: lo que no entra en la tarjeta se ve al tocarla.
 const TEXT = {
-  es: ['Tu día', 'Quedan', 'del bloque', 'Ver detalle', 'Agendado', 'Real', 'Llamada', 'Pausa', 'Break', 'Lunch', 'Sin llamada'],
-  en: ['Your day', 'Left', 'in this block', 'Details', 'Scheduled', 'Actual', 'Call', 'Pause', 'Break', 'Lunch', 'No call'],
-  pt: ['Seu dia', 'Faltam', 'do bloco', 'Ver detalhes', 'Agendado', 'Real', 'Chamada', 'Pausa', 'Break', 'Lunch', 'Sem chamada'],
+  es: ['Ver detalle', 'Agendado', 'Real', 'Llamada', 'Pausa', 'Break', 'Lunch', 'Sin llamada'],
+  en: ['Details', 'Scheduled', 'Actual', 'Call', 'Pause', 'Break', 'Lunch', 'No call'],
+  pt: ['Ver detalhes', 'Agendado', 'Real', 'Chamada', 'Pausa', 'Break', 'Lunch', 'Sem chamada'],
 };
 const KINDS = ['call', 'pause', 'break', 'lunch', 'none'];
 const RING = 100.53; // circunferencia del anillo (radio 16)
@@ -14,16 +14,6 @@ const pad = n => String(n).padStart(2, '0');
 export function blockMinutes(range) {
   const [start, end] = range.split('–').map(toMin);
   return (end - start + 1440) % 1440;
-}
-export function remaining(end, now) {
-  const s = (toMin(end) * 60 - (now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds()) + 86400) % 86400;
-  return `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`;
-}
-// «Quedan» en horas y minutos, redondeando hacia arriba.
-export function leftLabel(end, now) {
-  const [h, m, sec] = remaining(end, now).split(':').map(Number);
-  const min = h * 60 + m + (sec ? 1 : 0);
-  return `${pad(Math.floor(min / 60))}:${pad(min % 60)}`;
 }
 // «Tu día»: posiciones (%) desde el inicio del primer bloque; sirve aunque el turno cruce medianoche.
 export function dayTimeline(blocks, [dayKey, calls = [], pauses = [], live] = [], now = new Date()) {
@@ -85,7 +75,7 @@ function timelineView(data, words) {
   const marks = data.marks.map((mark, i) => at(el('span',
     `sbd-mark is-${mark.kind}${i === 0 ? ' is-first' : i === data.marks.length - 1 ? ' is-last' : ''}`, mark.text), mark.left));
   return el('div', 'sbd-tl',
-    el('div', 'sbd-names', el('span', ''), el('span', '', words[4]), el('span', '', words[5])),
+    el('div', 'sbd-names', el('span', ''), el('span', '', words[1]), el('span', '', words[2])),
     el('div', 'sbd-lines', el('div', 'sbd-hours', ...marks), track('sbd-plan', data.plan), track('sbd-real', data.real),
       data.now !== null && at(el('i', 'sbd-nowline'), data.now)));
 }
@@ -189,12 +179,9 @@ function arrange(card, detailLabel) {
 function start() {
   const list = document.getElementById('scheduleList');
   if (!list) return false;
-  let introAt = -Infinity, shown = false, live = null, pressed = null, focusKey = null, restoring = false;
+  let introAt = -Infinity, shown = false, pressed = null, focusKey = null, restoring = false;
   const open = new Set();
   const words = () => TEXT[document.documentElement.lang.slice(0, 2)] || TEXT.es;
-  const tick = () => {
-    if (live) live.value.textContent = leftLabel(live.end, new Date());
-  };
   // Las horas del medio que chocan (pantallas angostas) se ocultan; inicio y fin siempre quedan.
   const fit = () => {
     const marks = [...list.querySelectorAll('.sbd-mark')];
@@ -223,25 +210,21 @@ function start() {
   };
   const paint = () => {
     if (list.querySelector('#blockDayStrip')) return;
-    live = null;
     const cards = [...list.querySelectorAll('.sblk-card')];
     if (!cards.length) return;
     const w = words(), strip = el('div', 'sbd-strip'), blocks = [];
     strip.id = 'blockDayStrip';
     for (const card of cards) {
       const type = String(card.closest('.sblk-item').dataset.blockType).toLowerCase();
-      const block = arrange(card, w[3]);
+      const block = arrange(card, w[0]);
       setOpen(block.main);
       blocks.push({ ...block, type });
-      if (block.active) live = { end: block.to, value: el('b', '') };
     }
     strip.append(
-      el('div', 'sbd-head', el('b', '', w[0]), live && el('span', 'sbd-end', `${w[1]} `, live.value, ` ${w[2]}`)),
       timelineView(dayTimeline(blocks, list.sbdDay), w),
-      el('div', 'sbd-legend', ...KINDS.map((kind, i) => el('span', '', el('i', `is-${kind}`), w[6 + i]))));
+      el('div', 'sbd-legend', ...KINDS.map((kind, i) => el('span', '', el('i', `is-${kind}`), w[3 + i]))));
     sync();
     list.prepend(strip);
-    tick();
     fit();
     if (focusKey && document.activeElement === document.body) {
       restoring = true;
@@ -276,7 +259,6 @@ function start() {
   }).observe(list);
   new MutationObserver(paint).observe(list, { childList: true });
   paint();
-  setInterval(tick, 1000);
   return true;
 }
 // La vista de la app se inserta después de verificar la sesión: se espera a que exista la lista.
