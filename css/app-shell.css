@@ -3071,6 +3071,9 @@ html:root #scheduleList .sbd-ring .ic-svg{width:15px;height:15px;color:inherit!i
 #scheduleList .sbd-open .sbd-detail{display:block}
 html:root #scheduleList .sbd-detail .sblk-bar-row,html:root #scheduleList .sbd-detail .sblk-diagnostic-track,html:root #scheduleList .sbd-detail .sblk-diagnostic-icon{display:none!important}
 html:root #scheduleList .sbd-detail .sblk-extra,html:root #scheduleList .sbd-detail .sblk-diagnostic{margin:0!important;padding:0!important;border:0!important;background:none!important;font-size:11px}
+html:root #scheduleList .sbd-detail .sblk-sub-line,html:root #scheduleList .sbd-detail .sblk-diagnostic,html:root #scheduleList .sbd-detail .sblk-diagnostic div{font-size:11px!important;color:var(--muted)!important;font-weight:400!important}
+html:root #scheduleList .sbd-detail .sblk-sub-line{line-height:16.8px!important}
+html:root #scheduleList .sbd-detail b{color:var(--text)!important;font-weight:800}
 #scheduleList .sbd-strip{border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:12px}
 #scheduleList .sbd-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:var(--text);white-space:nowrap}
 #scheduleList .sbd-row b{font-size:13px}
