@@ -50,3 +50,11 @@ test('bloques: el detalle usa el mismo estilo que la línea de datos sin mover n
   assert.match(css, /\.sbd-detail \.sblk-sub-line\{line-height:16\.8px!important\}/);
   assert.match(css, /\.sbd-detail b\{color:var\(--text\)!important/);
 });
+
+test('bloques: un color por clase de bloque, también en los pendientes', () => {
+  const css = fs.readFileSync(new URL('../css/app-shell.css', import.meta.url), 'utf8');
+  assert.match(css, /#scheduleList\{--sbd-break:#c084fc;--sbd-lunch:#4ade80\}/);
+  for (const [accent, color] of [['cyan', 'cyan'], ['warn', 'sbd-break'], ['blue', 'sbd-lunch']])
+    assert.match(css, new RegExp(`:not\\(\\.is-nodata\\) \\.sblk-card\\.sbd-card\\[data-accent="${accent}"\\]\\{--sbd-c:var\\(--${color}\\)\\}`));
+  assert.doesNotMatch(css, /\.sbd-on\[data-accent/);
+});

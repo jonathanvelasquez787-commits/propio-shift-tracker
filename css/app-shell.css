@@ -3036,9 +3036,15 @@ html:root #scheduleList.sblk-timeline .sblk-item:last-child{padding-bottom:0!imp
 html:root #scheduleList .sblk-hour,html:root #scheduleList .sblk-rail,html:root #scheduleList .sblk-fill{display:none!important}
 html:root #scheduleList .sblk-card.sbd-card,#scheduleList .sbd-strip{border:1px solid var(--card-line)!important;background:color-mix(in srgb,var(--panel-navy) 95%,rgb(140,160,255))!important;font-variant-numeric:tabular-nums}
 html:root #scheduleList .sblk-card.sbd-card{--sbd-c:var(--muted);grid-template-columns:minmax(0,1fr)!important;padding:7px 10px!important;border-radius:12px}
-html:root #scheduleList .sblk-card.sbd-on[data-accent="cyan"]{--sbd-c:var(--cyan)}
-html:root #scheduleList .sblk-card.sbd-on[data-accent="warn"]{--sbd-c:var(--warn)}
-html:root #scheduleList .sblk-card.sbd-on[data-accent="blue"]{--sbd-c:var(--blue)}
+/* Un color por clase de bloque, también en los pendientes. Las paletas distintas de Original y Grafito
+   conservan los suyos. */
+html:root #scheduleList{--sbd-break:#c084fc;--sbd-lunch:#4ade80}
+html:root.theme-light #scheduleList{--sbd-break:rgb(var(--rail-break-rgb));--sbd-lunch:rgb(var(--rail-lunch-rgb))}
+@media (prefers-color-scheme:light){html:root:not(.theme-dark) #scheduleList{--sbd-break:rgb(var(--rail-break-rgb));--sbd-lunch:rgb(var(--rail-lunch-rgb))}}
+html:root[data-palette]:not([data-palette="original"]):not([data-palette="graphite"]) #scheduleList{--sbd-break:var(--warn);--sbd-lunch:var(--blue)}
+html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card.sbd-card[data-accent="cyan"]{--sbd-c:var(--cyan)}
+html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card.sbd-card[data-accent="warn"]{--sbd-c:var(--sbd-break)}
+html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card.sbd-card[data-accent="blue"]{--sbd-c:var(--sbd-lunch)}
 html:root #scheduleList .sblk-card.sbd-card.is-active{border-color:color-mix(in srgb,var(--sbd-c) 45%,transparent)!important;background:color-mix(in srgb,var(--panel-navy) 93%,var(--sbd-c))!important}
 #scheduleList .sbd-main[role]{cursor:pointer}
 #scheduleList .sbd-main{display:flex;align-items:center;gap:10px;border-radius:8px;-webkit-tap-highlight-color:transparent}
@@ -3046,7 +3052,7 @@ html:root #scheduleList .sblk-card.sbd-card.is-active{border-color:color-mix(in 
 #scheduleList .sbd-ring{position:relative;width:38px;height:38px;flex:none;display:grid;place-items:center;color:var(--sbd-c)}
 #scheduleList .sbd-arc{position:absolute;inset:0;width:38px;height:38px;transform:rotate(-90deg);fill:none;stroke-width:2.5}
 #scheduleList .sbd-track{stroke:rgba(140,160,255,.15)}
-#scheduleList .sbd-off .sbd-track{stroke-dasharray:2 4}
+#scheduleList .sbd-off .sbd-track{stroke:var(--sbd-c);stroke-opacity:.55;stroke-dasharray:2 4}
 #scheduleList .sbd-value{stroke:var(--sbd-c);stroke-dasharray:100.53;stroke-linecap:round}
 html:root #scheduleList .sbd-ring .ic-svg{width:15px;height:15px;color:inherit!important;stroke:currentColor!important}
 #scheduleList .sbd-body{flex:1;min-width:0}
@@ -3064,7 +3070,8 @@ html:root #scheduleList .sbd-ring .ic-svg{width:15px;height:15px;color:inherit!i
 #scheduleList .sbd-data .sbd-used{margin-left:auto}
 #scheduleList .sbd-data .warn,#scheduleList .sbd-flag.warn{color:var(--warn)}
 #scheduleList .sbd-data .bad,#scheduleList .sbd-flag.bad{color:var(--bad)}
-#scheduleList .sbd-bar,#scheduleList .sbd-mini{display:block;height:3px;border-radius:3px;background:rgba(140,160,255,.13);overflow:hidden}
+#scheduleList .sbd-bar,#scheduleList .sbd-mini{display:block;height:3px;border-radius:3px;background:color-mix(in srgb,var(--sbd-c) 19%,transparent);overflow:hidden}
+#scheduleList .sbd-top .sbd-dot{background:var(--sbd-c)}
 #scheduleList .sbd-mini{width:30px;margin-left:4px}
 #scheduleList .sbd-bar i,#scheduleList .sbd-mini i{display:block;height:100%;background:var(--sbd-c);transform-origin:left}
 #scheduleList .sbd-detail{display:none;margin-top:8px;padding-top:6px;border-top:1px solid var(--card-line)}
