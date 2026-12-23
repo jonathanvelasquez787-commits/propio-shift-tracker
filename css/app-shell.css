@@ -3072,6 +3072,23 @@ html:root #scheduleList .sblk-card.is-active .sblk-extra .sblk-bar-row .sblk-bar
 @keyframes sbd-shine{to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){#scheduleList *,#scheduleList *::after{animation:none!important}}
 
+/* Tarjetas compactas como en D: datos y tiempo en una sola línea, barra debajo. */
+html:root #scheduleList .sblk-item .sblk-card:not(.is-collapsed){padding:7px 10px!important}
+html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-extra{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 6px;padding-left:42px;margin-top:-4px}
+html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-tiles{display:flex!important;flex-wrap:wrap;gap:7px!important;margin:0!important}
+html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-tile{display:flex!important;align-items:center;gap:4px}
+html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-tile strong{margin:0!important;font-size:12px}
+html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-tile .sblk-bar-track{display:none}
+html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-tile[title] .sblk-bar-track{display:block;width:30px}
+html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-extra .sblk-bar-row{display:contents!important}
+html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-extra .sblk-bar-row .sblk-bar-label-row{display:block!important;order:1;margin:0 0 0 auto!important;font-size:0}
+html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-bar-label-row>span:first-child{display:none}
+html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-bar-label-row strong{font-size:11.5px;font-weight:600;color:var(--muted)}
+html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-extra .sblk-bar-row .sblk-bar-track{order:2;flex:1 0 100%}
+html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-diagnostic{order:3;flex:1 0 100%;margin-top:2px!important}
+html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-tile:first-child:not([title]) small{font-size:0}
+html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-tile:first-child:not([title]) small::after{content:"Prod.";font-size:10.5px}
+
 /* detalle llamada */
 .record-id{font-size:12px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
 #callEditModal .modal-card{padding:14px 16px;border-radius:20px}
