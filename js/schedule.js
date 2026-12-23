@@ -502,7 +502,7 @@ export function configureScheduleContext(context) {
     }
 
     // Franja de bloques bajo "Meta diaria" (Inicio): mismos tramos que la barra del Horario, con los bloques efectivos del día activo.
-    export function renderHomeBlocksFold({ slots, isToday, noData, barStyle }) {
+    export function renderHomeBlocksFold({ slots, isToday, noData, barStyle, elapsedMin }) {
       const fold = document.getElementById('homeBlocksFold');
       const bar = document.getElementById('homeDayBar');
       if (!fold || !bar) return;
@@ -519,9 +519,12 @@ export function configureScheduleContext(context) {
       fold.classList?.toggle('is-nodata', !!noData);
       fold.dataset.barStyle = barStyle || 'top';
       const sig = segs.map(s => `${s.type}:${s.startMin}:${s.dur}`).join('|');
-      if (bar.dataset.sig === sig) return;
-      bar.dataset.sig = sig;
-      bar.innerHTML = daySegmentsHtml(segs);
+      if (bar.dataset.sig !== sig) {
+        bar.dataset.sig = sig;
+        bar.innerHTML = daySegmentsHtml(segs);
+      }
+      // Los bloques que ya terminaron se apagan; corre en cada tick, sin repintar la franja.
+      bar.childNodes?.forEach((el, i) => el.classList.toggle('is-past', segs[i].startMin + segs[i].dur <= elapsedMin));
     }
 
     export function updateScheduleRowSummary(row) {
