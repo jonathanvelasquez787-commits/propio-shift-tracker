@@ -65,3 +65,11 @@ test('«Tu día»: agendado, real y lo que queda del bloque', () => {
   assert.equal(dayTimeline(blocks, day, new Date(2026, 11, 24, 9, 0)).now, null);
   assert.equal(leftLabel('09:00', new Date(2026, 11, 23, 8, 15, 30)), '00:45');
 });
+
+test('bloques: un color por clase de bloque, también en los pendientes', () => {
+  const css = fs.readFileSync(new URL('../css/app-shell.css', import.meta.url), 'utf8');
+  assert.match(css, /#scheduleList\{--sbd-break:[^}]*168,85,247[^}]*--sbd-lunch:[^}]*34,197,94/);
+  for (const [accent, color] of [['cyan', 'cyan'], ['warn', 'sbd-break'], ['blue', 'sbd-lunch']])
+    assert.ok(css.includes(`:not(.is-nodata) .sblk-card.sbd-card[data-accent="${accent}"]{--sbd-c:var(--${color})}`), accent);
+  assert.doesNotMatch(css, /\.sbd-on\[data-accent/);
+});
