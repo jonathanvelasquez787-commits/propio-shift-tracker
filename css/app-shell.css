@@ -3074,23 +3074,42 @@ html:root #scheduleList .sbd-detail .sblk-extra,html:root #scheduleList .sbd-det
 html:root #scheduleList .sbd-detail .sblk-sub-line,html:root #scheduleList .sbd-detail .sblk-diagnostic,html:root #scheduleList .sbd-detail .sblk-diagnostic div{font-size:11px!important;color:var(--muted)!important;font-weight:400!important}
 html:root #scheduleList .sbd-detail .sblk-sub-line{line-height:16.8px!important}
 html:root #scheduleList .sbd-detail b{color:var(--text)!important;font-weight:800}
-#scheduleList .sbd-strip{border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:12px}
-#scheduleList .sbd-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:var(--text);white-space:nowrap}
-#scheduleList .sbd-row b{font-size:13px}
-#scheduleList .sbd-end{margin-left:auto;color:var(--muted)}
-#scheduleList .sbd-foot{justify-content:space-between;margin:7px 0 0;color:var(--muted)}
-#scheduleList .sbd-now{color:var(--cyan)}
-#scheduleList .sbd-bars{display:flex;gap:3px}
-#scheduleList .sbd-seg{flex-basis:0;min-width:4px;height:10px;border-radius:3px;background:rgba(140,160,255,.13);overflow:hidden}
-#scheduleList .sbd-seg i{display:block;height:100%;background:var(--cyan);transform-origin:left}
-#scheduleList .sbd-seg[data-accent="warn"] i{background:var(--warn)}
-#scheduleList .sbd-seg[data-accent="blue"] i{background:var(--blue)}
+#scheduleList .sbd-strip{--sbd-break:color-mix(in srgb,rgb(168,85,247) 72%,var(--text));--sbd-lunch:color-mix(in srgb,rgb(34,197,94) 72%,var(--text));border-radius:14px;padding:14px;margin-bottom:8px;font-size:12px;color:var(--muted)}
+#scheduleList .sbd-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px;white-space:nowrap}
+#scheduleList .sbd-head>b{font-size:14px;font-weight:800;color:var(--text)}
+#scheduleList .sbd-end{margin-left:auto}
+#scheduleList .sbd-end b{font-size:13px;color:var(--text)}
+#scheduleList .sbd-tl{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px}
+#scheduleList .sbd-names,#scheduleList .sbd-lines{display:grid;grid-template-rows:24px 12px 12px;row-gap:6px;line-height:12px}
+#scheduleList .sbd-lines,#scheduleList .sbd-hours{position:relative}
+#scheduleList .sbd-mark{position:absolute;top:0;height:24px;transform:translateX(-50%);font-size:12.5px;line-height:15px;font-weight:800;color:var(--text)}
+#scheduleList .sbd-mark::after{content:"";position:absolute;left:calc(50% - 1px);bottom:-6px;width:2px;height:9px;background:currentColor}
+#scheduleList .sbd-mark.is-first{transform:none}
+#scheduleList .sbd-mark.is-first::after{left:0}
+#scheduleList .sbd-mark.is-last{transform:translateX(-100%)}
+#scheduleList .sbd-mark.is-last::after{left:calc(100% - 2px)}
+#scheduleList .sbd-mark.is-break{color:var(--sbd-break)}
+#scheduleList .sbd-mark.is-lunch{color:var(--sbd-lunch)}
+#scheduleList .sbd-track{position:relative;overflow:hidden;border-radius:4px;background:rgba(140,160,255,.13)}
+#scheduleList .sbd-k{position:absolute;top:0;bottom:0}
+#scheduleList .sbd-strip i.is-work{background:color-mix(in srgb,var(--cyan) 48%,var(--panel-navy))}
+#scheduleList .sbd-strip i.is-call{background:var(--cyan)}
+#scheduleList .sbd-strip i.is-pause{background:var(--warn)}
+#scheduleList .sbd-strip i.is-break{background:var(--sbd-break)}
+#scheduleList .sbd-strip i.is-lunch{background:var(--sbd-lunch)}
+#scheduleList .sbd-strip i.is-none{background:rgba(140,160,255,.2)}
+#scheduleList .sbd-strip i.is-soon{opacity:.45}
+#scheduleList .sbd-nowline{position:absolute;top:19px;bottom:-4px;width:2px;margin-left:-1px;background:var(--text)}
+#scheduleList .sbd-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:11px;padding-top:10px;border-top:1px solid var(--card-line)}
+#scheduleList .sbd-legend i{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:2px}
+#scheduleList.sbd-intro .sbd-real{animation:sbd-wipe 1.4s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--sbd-t,0ms)}
+@keyframes sbd-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 /* Animaciones de D. La lista se repinta cada segundo: los desfases negativos (--sbd-*) hacen que sigan donde iban. */
 #scheduleList .sbd-dot{width:7px;height:7px;flex:none;border-radius:50%;background:var(--cyan);position:relative}
 #scheduleList .sbd-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:sbd-pulse 1.8s ease-out infinite;animation-delay:var(--sbd-beat,0ms)}
-#scheduleList .sbd-seg.is-live i,#scheduleList .is-active .sbd-bar i{position:relative;overflow:hidden}
-#scheduleList .sbd-seg.is-live i::after,#scheduleList .is-active .sbd-bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);transform:translateX(-100%);animation:sbd-shine 2.4s linear infinite;animation-delay:var(--sbd-shine,0ms)}
-#scheduleList.sbd-intro .sbd-seg i,#scheduleList.sbd-intro .sbd-bar i,#scheduleList.sbd-intro .sbd-mini i{animation:sbd-fill 1.4s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--sbd-t,0ms)}
+#scheduleList .is-active .sbd-bar i{position:relative;overflow:hidden}
+#scheduleList .is-active .sbd-bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);transform:translateX(-100%);animation:sbd-shine 2.4s linear infinite;animation-delay:var(--sbd-shine,0ms)}
+#scheduleList.sbd-intro .sbd-bar i,#scheduleList.sbd-intro .sbd-mini i{animation:sbd-fill 1.4s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--sbd-t,0ms)}
 #scheduleList.sbd-intro .sbd-value{animation:sbd-ring 1.4s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--sbd-t,0ms)}
 @media (max-width:430px){#scheduleList .sbd-main{gap:8px}#scheduleList .sbd-top{column-gap:4px}#scheduleList .sbd-top .sblk-name{flex:0 0 auto}#scheduleList .sbd-top .sblk-range,#scheduleList .sbd-top .sbd-flag{font-size:10.5px}#scheduleList .sbd-data{column-gap:5px;font-size:11px}#scheduleList .sbd-data b{font-size:11px}#scheduleList .sbd-data>span{gap:2px}#scheduleList .sbd-mini{display:none}}
 @keyframes sbd-fill{from{transform:scaleX(0)}}

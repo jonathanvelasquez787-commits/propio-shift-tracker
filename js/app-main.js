@@ -6588,6 +6588,7 @@ function renderSchedule() {
       const live = !!(lastShiftSessionForBounds && lastShiftSessionForBounds.live);
       const now = new Date();
       const wrap = document.getElementById('scheduleList');
+      wrap.sbdDay = [dayKey, dayCalls, dayPauses, state.activeCall]; // lo dibuja «Tu día» (block-day-view)
       const subtitle = document.getElementById('scheduleSubtitle');
       const dayCfg = dayConfigFor(dayKey);
       const noDataDay = dayIsEffectivelyOff(dayKey);
@@ -6630,8 +6631,7 @@ function renderSchedule() {
       const freeByScheduleOnly = !!(dayCfg && dayCfg.off) && getDayNote(dayKey)?.forcedStatus !== 'work';
       renderHomeBlocksFold({ slots: (freelancerBlocksOn || (freeByScheduleOnly && !noDataDay)) ? [] : plannedSlots, isToday: dayKey === todayCallDateKey(), noData: noDataDay, barStyle: settings.homeBlocksBarStyle, elapsedMin: (now - callDateToDate(dayKey)) / 6e4 });
       if (freelancerBlocksOn) {
-        const offNote = document.getElementById('scheduleOffWorkedNote');
-        if (offNote) offNote.style.display = 'none';
+        if (offWorkedNote) offWorkedNote.style.display = 'none';
         const taken = dayPauseIntervals(dayKey).sort((a, b) => a.start - b.start);
         const totalTakenMin = taken.reduce((sum, p) => sum + (p.end - p.start) / 60000, 0);
         if (subtitle) {
