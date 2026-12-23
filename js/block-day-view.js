@@ -66,9 +66,13 @@ function arrange(card, detailLabel) {
   const chip = card.querySelector('.sblk-status');
   // «Actual» y «Hecho» los dicen el punto y el %; «Próximo» ya se lee como «Pendiente» abajo.
   const future = !noData && !chip.classList.contains('warn') && !parseFloat(card.style.getPropertyValue('--sblk-pct'));
+  // El único estado «malo» de un bloque de trabajo es «Omitido»: con llamadas dentro no corresponde.
+  const skipped = work && tone === 'bad' && used > 0;
+  // Se saca del detalle lo que ya se ve arriba; un estado gris de un bloque empezado («Sin shift») se queda.
+  if (!(work && started && !status?.style.color)) status?.remove();
   let flag = null;
   if (!active && !done && !future) flag = el('span', 'sbd-flag', chip.textContent.trim());
-  else if (work && started && tone) flag = el('span', `sbd-flag ${tone}`, statusText);
+  else if (work && started && tone && !skipped) flag = el('span', `sbd-flag ${tone}`, statusText);
 
   const data = el('div', 'sbd-line sbd-data');
   if (work && started) {
@@ -90,6 +94,12 @@ function arrange(card, detailLabel) {
     data.append(el('span', tone, statusText));
   }
   if (flag) data.append(flag); // en la segunda línea: arriba no entra en celular
+  const diag = extra.querySelector('.sblk-diagnostic'), diagTone = diag?.className.match(/tone-(warn|bad)/)?.[1];
+  let adherence = null;
+  if (diagTone) {
+    adherence = el('span', `sbd-flag ${diagTone}`, `Adh. ${diag.textContent.match(/\d+%/)?.[0] || ''}`);
+    adherence.title = diag.textContent.trim().replace(/\s+/g, ' ');
+  }
   if (started) {
     const time = extra.querySelector('.sblk-bar-label-row strong')?.textContent.split('/')[0] || '';
     data.append(el('span', 'sbd-used', shortClock(time)));
@@ -98,19 +108,20 @@ function arrange(card, detailLabel) {
   const main = el('div', 'sbd-main',
     ring(started ? used : 0, head.querySelector('.sblk-icon svg')),
     el('div', 'sbd-body',
-      el('div', 'sbd-line sbd-top', name, range, active && el('span', 'sbd-dot'),
+      el('div', 'sbd-line sbd-top', name, range, active && el('span', 'sbd-dot'), adherence,
         el('b', `sbd-pct${started ? '' : ' is-pending'}`, started ? `${Math.round(used)}%` : durationLabel(minutes))),
       data,
       bar('sbd-bar', started ? used : 0)));
   main.dataset.key = `${name.textContent}|${range.textContent}`;
-  main.title = detailLabel;
-  main.tabIndex = 0;
-  main.setAttribute('role', 'button');
-  // Un aviso de adherencia queda a la vista; si está todo bien, va en el detalle.
-  const warning = extra.querySelector('.sblk-diagnostic:not(.tone-good)');
+  // Sin nada más que mostrar (ej. un Lunch pendiente) no se ofrece abrirlo.
+  if (subs.textContent.trim() || extra.querySelector('.sblk-tiles, .sblk-diagnostic')) {
+    main.title = detailLabel;
+    main.tabIndex = 0;
+    main.setAttribute('role', 'button');
+  }
   const detail = el('div', 'sbd-detail', subs, extra);
   head.replaceWith(main);
-  card.append(...[warning, detail].filter(Boolean));
+  card.append(detail);
   card.classList.add('sbd-card', started ? 'sbd-on' : 'sbd-off');
   return { main, from, to, minutes, active, used: started ? used : 0, name: name.textContent };
 }
@@ -136,6 +147,7 @@ function start() {
     list.classList.toggle('sbd-intro', since < INTRO_MS);
   };
   const setOpen = main => {
+    if (!main.hasAttribute('role')) return;
     const isOpen = open.has(main.dataset.key);
     main.closest('.sblk-card').classList.toggle('sbd-open', isOpen);
     main.setAttribute('aria-expanded', String(isOpen));
