@@ -3735,6 +3735,23 @@
       ]
     },
     {
+      "id": "bloques-del-dia-vista",
+      "area": "interfaz",
+      "acceptance": "«Bloques del día» muestra la franja del día, el anillo, el porcentaje y barras finas sin perder datos ni botones; animan solo transform y opacity y respetan reducir movimiento.",
+      "sources": [
+        "js/block-day-view.js"
+      ],
+      "tests": [
+        {
+          "file": "tests/bloques-del-dia-vista.test.mjs",
+          "namedCases": [
+            "la franja de bloques calcula duraciones y lo que queda, también cruzando medianoche",
+            "la vista de bloques se carga en la app y el pulso no anima box-shadow"
+          ]
+        }
+      ]
+    },
+    {
       "id": "portal-v2-oscuro",
       "area": "extensión",
       "acceptance": "El interruptor «Modo oscuro en Propio» también oscurece el Portal V2 cambiando solo sus colores; al apagarlo se ve como lo entrega Propio. No toca el portal viejo ni agrega CSS al manifest de la V2.",
