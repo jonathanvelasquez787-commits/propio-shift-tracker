@@ -19,7 +19,7 @@ await portalV2.close();
 const original = await rollup({ input: path.join(root, 'extension/propio-bridge/original-portal-entry.js') });
 await original.write({ file: path.join(out, 'original-portal-content.js'), format: 'iife', inlineDynamicImports: true });
 await original.close();
-for (const name of ['manifest.json', 'tracker-content.js', 'panel-guard.js', 'popup.css', 'portal-dark.css', 'README.md', 'workspace.html', 'workspace.css', 'workspace.js', 'workspace-page.js', 'workspace-settings.js', 'workspace-setup.js', 'workspace-preferences.json', 'classic-portal.js']) {
+for (const name of ['manifest.json', 'tracker-content.js', 'panel-guard.js', 'ventanita.html', 'popup.css', 'portal-dark.css', 'README.md', 'workspace.html', 'workspace.css', 'workspace.js', 'workspace-page.js', 'workspace-settings.js', 'workspace-setup.js', 'workspace-preferences.json', 'classic-portal.js']) {
   await copyFile(path.join(root, 'extension/propio-bridge', name), path.join(out, name));
 }
 await mkdir(path.join(out, 'icons'), { recursive: true });

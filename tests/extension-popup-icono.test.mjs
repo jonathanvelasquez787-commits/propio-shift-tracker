@@ -16,7 +16,8 @@ function setup({ pageAnswers }) {
 
 test('toolbar icon drops the app down as a real extension popup', () => {
   const manifest = JSON.parse(read('manifest.json'));
-  assert.equal(manifest.action.default_popup, 'panel.html?popup=1');
+  assert.equal(manifest.action.default_popup, 'ventanita.html');
+  assert.match(read('ventanita.html'), /src="panel\.html\?popup=1"/);
   assert.doesNotMatch(read('worker.js'), /window-launcher/);
   assert.match(read('panel-guard.js'), /popup/);
   assert.match(read('panel-guard.js'), /height:600px/);
