@@ -21,6 +21,7 @@ const SHELL = [
   `/assets/locales.js?v=${BUILD_VERSION}`,
   `/assets/theme-toggle.js?v=${BUILD_VERSION}`,
   `/assets/footer-year.js?v=${BUILD_VERSION}`,
+  `/assets/block-day-view.js?v=${BUILD_VERSION}`,
   `/assets/landing-ui.js?v=${BUILD_VERSION}`,
   `/assets/landing.js?v=${BUILD_VERSION}`,
   `/assets/boot.js?v=${BUILD_VERSION}`,

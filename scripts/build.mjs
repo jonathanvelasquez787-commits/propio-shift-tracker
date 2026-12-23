@@ -35,6 +35,7 @@ const entries = {
   landing: 'js/landing-entry.js',
   'landing-ui': 'js/landing-ui.js',
   'theme-toggle': 'js/theme-toggle.js',
+  'block-day-view': 'js/block-day-view.js',
   'guide-theme': 'js/guide-theme.js',
 };
 
@@ -115,6 +116,7 @@ for (const name of ['index.html', 'app.html', 'privacidad.html', 'terminos.html'
     .replaceAll('/js/theme-init.js', `/assets/theme-init.js?v=${release}`)
     .replaceAll('/js/footer-year.js', `/assets/footer-year.js?v=${release}`)
     .replaceAll('js/theme-toggle.js', `/assets/theme-toggle.js?v=${release}`)
+    .replaceAll('/js/block-day-view.js', `/assets/block-day-view.js?v=${release}`)
     .replaceAll('js/landing-ui.js', `/assets/landing-ui.js?v=${release}`)
     .replaceAll('js/landing.js', `/assets/landing.js?v=${release}`)
     .replaceAll('/js/boot.js', `/assets/boot.js?v=${release}`)
