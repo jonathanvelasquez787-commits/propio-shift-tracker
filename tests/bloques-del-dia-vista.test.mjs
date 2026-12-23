@@ -16,5 +16,4 @@ test('la vista de bloques se carga en la app y el pulso no anima box-shadow', ()
   assert.match(read('app.html'), /block-day-view\.js/);
   assert.match(read('scripts/build.mjs'), /'block-day-view'/);
   assert.match(read('css/app-shell.css'), /@keyframes sbd-pulse\{from\{opacity/);
-  assert.match(read('css/app-shell.css'), /\.sblk-extra \.sblk-bar-row\{display:contents!important\}/);
 });

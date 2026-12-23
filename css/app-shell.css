@@ -3030,64 +3030,69 @@ html.theme-light #scheduleConfigAccordion .sched-bk-name-select { color-scheme: 
 .boot-btn-quiet:focus-visible { background: var(--panel-soft, rgba(148, 163, 184, .16)); outline: none; }
 /* fin sesion-traspaso */
 
-/* «Bloques del día» (propuesta D): franja, anillo y barras finas. Lo pinta js/block-day-view.js. */
+/* «Bloques del día» (propuesta D). app-main pinta los datos y js/block-day-view.js los acomoda. */
 html:root #scheduleList.sblk-timeline .sblk-item{grid-template-columns:minmax(0,1fr)!important;padding-bottom:6px!important}
+html:root #scheduleList.sblk-timeline .sblk-item:last-child{padding-bottom:0!important}
 html:root #scheduleList .sblk-hour,html:root #scheduleList .sblk-rail,html:root #scheduleList .sblk-fill{display:none!important}
-html:root #scheduleList .sblk-item[data-block-type="work"]{--sbd-c:var(--cyan)}
-html:root #scheduleList .sblk-item[data-block-type="break"]{--sbd-c:var(--warn)}
-html:root #scheduleList .sblk-item[data-block-type="lunch"]{--sbd-c:var(--blue)}
-html:root #scheduleList .sblk-item .sblk-card{border-left-width:1px!important;border-left-color:var(--card-line)!important;border-radius:12px}
-html:root #scheduleList .sblk-item .sblk-card.is-active{border-color:rgba(var(--cyan-rgb),.5)!important}
-html:root #scheduleList .sblk-item.is-nodata{--sbd-c:var(--muted)}
-#scheduleList .sblk-card .sblk-icon{position:relative;width:34px;height:34px;flex:0 0 34px;font-size:15px;color:var(--sbd-c)}
-#scheduleList .sblk-icon::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--sbd-c) var(--sbd-used,0%),rgba(140,160,255,.18) 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px))}
-#scheduleList .sbd-pct{margin-left:auto;font-size:14px;color:var(--sbd-c);font-variant-numeric:tabular-nums;white-space:nowrap}
-#scheduleList .sbd-pct.is-pending{color:var(--muted)}
-#scheduleList .sblk-card.is-collapsed .sbd-pct{display:none}
-html:root #scheduleList .sblk-card.is-active .sblk-status,html:root #scheduleList .sblk-card.is-done .sblk-status{display:none!important}
-html:root #scheduleList .sblk-card .sblk-head .sblk-status{margin-left:auto!important}
-html:root #scheduleList .sblk-card .sblk-status+.sbd-pct{margin-left:0}
-html:root #scheduleList .sblk-card.is-active .sblk-status+.sbd-pct,html:root #scheduleList .sblk-card.is-done .sblk-status+.sbd-pct{margin-left:auto}
-html:root #scheduleList .sblk-card .sblk-extra .sblk-bar-row .sblk-bar-track{height:3px;border:0}
-html:root #scheduleList .sblk-card .sblk-tile .sblk-bar-track{height:2px}
-html:root #scheduleList .sblk-card .sblk-bar-track>div{background:var(--sbd-c)!important;transform-origin:left}
-#scheduleList .sbd-strip{border:1px solid var(--card-line);border-radius:14px;background:var(--panel-navy);padding:10px 12px;margin-bottom:8px;font-size:12px}
-#scheduleList .sbd-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:var(--text)}
-#scheduleList .sbd-end{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
-#scheduleList .sbd-foot{justify-content:space-between;margin:6px 0 0;color:var(--muted)}
+html:root #scheduleList .sblk-card.sbd-card,#scheduleList .sbd-strip{border:1px solid var(--card-line)!important;background:color-mix(in srgb,var(--panel-navy) 95%,rgb(140,160,255))!important;font-variant-numeric:tabular-nums}
+html:root #scheduleList .sblk-card.sbd-card{--sbd-c:var(--muted);padding:7px 10px!important;border-radius:12px}
+html:root #scheduleList .sblk-card.sbd-on[data-accent="cyan"]{--sbd-c:var(--cyan)}
+html:root #scheduleList .sblk-card.sbd-on[data-accent="warn"]{--sbd-c:var(--warn)}
+html:root #scheduleList .sblk-card.sbd-on[data-accent="blue"]{--sbd-c:var(--blue)}
+html:root #scheduleList .sblk-card.sbd-card.is-active{border-color:color-mix(in srgb,var(--sbd-c) 45%,transparent)!important;background:color-mix(in srgb,var(--panel-navy) 93%,var(--sbd-c))!important}
+#scheduleList .sbd-main{display:flex;align-items:center;gap:10px;cursor:pointer;border-radius:8px;-webkit-tap-highlight-color:transparent}
+#scheduleList .sbd-main:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+#scheduleList .sbd-ring{position:relative;width:38px;height:38px;flex:none;display:grid;place-items:center;color:var(--sbd-c)}
+#scheduleList .sbd-arc{position:absolute;inset:0;width:38px;height:38px;transform:rotate(-90deg);fill:none;stroke-width:2.5}
+#scheduleList .sbd-track{stroke:rgba(140,160,255,.15)}
+#scheduleList .sbd-off .sbd-track{stroke-dasharray:2 4}
+#scheduleList .sbd-value{stroke:var(--sbd-c);stroke-dasharray:100.53;stroke-linecap:round}
+html:root #scheduleList .sbd-ring .ic-svg{width:15px;height:15px;color:inherit!important;stroke:currentColor!important}
+#scheduleList .sbd-body{flex:1;min-width:0}
+#scheduleList .sbd-line{display:flex;align-items:center;gap:0 8px;min-width:0;white-space:nowrap}
+#scheduleList .sbd-top{min-height:19px}
+#scheduleList .sbd-top .sblk-name{flex:0 1 auto;font-size:13px}
+#scheduleList .sbd-top .sblk-range{flex:0 0 auto;font-size:12px;color:var(--muted)}
+#scheduleList .sbd-flag{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:var(--muted)}
+#scheduleList .sbd-pct{margin-left:auto;font-size:14px;color:var(--sbd-c)}
+#scheduleList .sbd-flag+.sbd-pct{margin-left:0}
+#scheduleList .sbd-data{flex-wrap:wrap;min-height:16px;margin-bottom:5px;font-size:12px;color:var(--muted)}
+#scheduleList .sbd-data b{color:var(--text);font-weight:800}
+#scheduleList .sbd-data .is-met b{color:var(--good)}
+#scheduleList .sbd-data>span{display:inline-flex;align-items:center;gap:4px}
+#scheduleList .sbd-data .sbd-used{margin-left:auto}
+#scheduleList .sbd-data .warn,#scheduleList .sbd-flag.warn{color:var(--warn)}
+#scheduleList .sbd-data .bad,#scheduleList .sbd-flag.bad{color:var(--bad)}
+#scheduleList .sbd-bar,#scheduleList .sbd-mini{display:block;height:3px;border-radius:3px;background:rgba(140,160,255,.13);overflow:hidden}
+#scheduleList .sbd-mini{width:30px;margin-left:4px}
+#scheduleList .sbd-bar i,#scheduleList .sbd-mini i{display:block;height:100%;background:var(--sbd-c);transform-origin:left}
+html:root #scheduleList .sblk-card.sbd-card>.sblk-diagnostic{margin:5px 0 0 48px!important;padding-top:5px!important;font-size:11px}
+#scheduleList .sbd-detail{display:none;margin-top:8px;padding-top:6px;border-top:1px solid var(--card-line)}
+#scheduleList .sbd-open .sbd-detail{display:block}
+#scheduleList .sbd-strip{border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:12px}
+#scheduleList .sbd-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:var(--text);white-space:nowrap}
+#scheduleList .sbd-row b{font-size:13px}
+#scheduleList .sbd-end{margin-left:auto;color:var(--muted)}
+#scheduleList .sbd-foot{justify-content:space-between;margin:7px 0 0;color:var(--muted)}
 #scheduleList .sbd-now{color:var(--cyan)}
 #scheduleList .sbd-bars{display:flex;gap:3px}
-#scheduleList .sbd-seg{flex-basis:0;min-width:4px;height:8px;border-radius:4px;background:rgba(140,160,255,.18);overflow:hidden}
+#scheduleList .sbd-seg{flex-basis:0;min-width:4px;height:10px;border-radius:3px;background:rgba(140,160,255,.13);overflow:hidden}
 #scheduleList .sbd-seg i{display:block;height:100%;background:var(--cyan);transform-origin:left}
 #scheduleList .sbd-seg[data-accent="warn"] i{background:var(--warn)}
 #scheduleList .sbd-seg[data-accent="blue"] i{background:var(--blue)}
-#scheduleList .sbd-dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);position:relative}
-#scheduleList .sbd-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:sbd-pulse 1.8s ease-out infinite}
-#scheduleList .sbd-seg.is-live i{position:relative;overflow:hidden}
-#scheduleList .sbd-seg.is-live i::after,html:root #scheduleList .sblk-card.is-active .sblk-extra .sblk-bar-row .sblk-bar-track>div::after{content:"";display:block;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);transform:translateX(-100%);animation:sbd-shine 2.4s linear infinite}
-html:root #scheduleList .sblk-card.is-active .sblk-extra .sblk-bar-row .sblk-bar-track>div{overflow:hidden}
-#scheduleList.sbd-intro .sbd-seg i,html:root #scheduleList.sbd-intro .sblk-card .sblk-bar-track>div{animation:sbd-fill 1s cubic-bezier(.2,.7,.2,1)}
+/* Animaciones de D. La lista se repinta cada segundo: los desfases negativos (--sbd-*) hacen que sigan donde iban. */
+#scheduleList .sbd-dot{width:7px;height:7px;flex:none;border-radius:50%;background:var(--cyan);position:relative}
+#scheduleList .sbd-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:sbd-pulse 1.8s ease-out infinite;animation-delay:var(--sbd-beat,0ms)}
+#scheduleList .sbd-seg.is-live i,#scheduleList .is-active .sbd-bar i{position:relative;overflow:hidden}
+#scheduleList .sbd-seg.is-live i::after,#scheduleList .is-active .sbd-bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);transform:translateX(-100%);animation:sbd-shine 2.4s linear infinite;animation-delay:var(--sbd-shine,0ms)}
+#scheduleList.sbd-intro .sbd-seg i,#scheduleList.sbd-intro .sbd-bar i,#scheduleList.sbd-intro .sbd-mini i{animation:sbd-fill 1.4s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--sbd-t,0ms)}
+#scheduleList.sbd-intro .sbd-value{animation:sbd-ring 1.4s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--sbd-t,0ms)}
+@media (max-width:430px){#scheduleList .sbd-main{gap:8px}#scheduleList .sbd-data{column-gap:5px;font-size:11px}#scheduleList .sbd-data b{font-size:11px}#scheduleList .sbd-data>span{gap:2px}#scheduleList .sbd-mini{display:none}}
 @keyframes sbd-fill{from{transform:scaleX(0)}}
-@keyframes sbd-pulse{from{opacity:.6}to{opacity:0;transform:scale(3)}}
+@keyframes sbd-ring{from{stroke-dashoffset:100.53}}
+@keyframes sbd-pulse{from{opacity:.6}to{opacity:0;transform:scale(3.3)}}
 @keyframes sbd-shine{to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){#scheduleList *,#scheduleList *::after{animation:none!important}}
-
-/* Tarjetas compactas como en D: datos y tiempo en una sola línea, barra debajo. */
-html:root #scheduleList .sblk-item .sblk-card:not(.is-collapsed){padding:7px 10px!important}
-html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-extra{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 6px;padding-left:42px;margin-top:-4px}
-html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-tiles{display:flex!important;flex-wrap:wrap;gap:7px!important;margin:0!important}
-html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-tile{display:flex!important;align-items:center;gap:4px}
-html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-tile strong{margin:0!important;font-size:12px}
-html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-tile .sblk-bar-track{display:none}
-html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-tile[title] .sblk-bar-track{display:block;width:30px}
-html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-extra .sblk-bar-row{display:contents!important}
-html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-extra .sblk-bar-row .sblk-bar-label-row{display:block!important;order:1;margin:0 0 0 auto!important;font-size:0}
-html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-bar-label-row>span:first-child{display:none}
-html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-bar-label-row strong{font-size:11.5px;font-weight:600;color:var(--muted)}
-html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-extra .sblk-bar-row .sblk-bar-track{order:2;flex:1 0 100%}
-html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-diagnostic{order:3;flex:1 0 100%;margin-top:2px!important}
-html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-tile:first-child:not([title]) small{font-size:0}
-html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card:not(.is-collapsed) .sblk-tile:first-child:not([title]) small::after{content:"Prod.";font-size:10.5px}
 
 /* detalle llamada */
 .record-id{font-size:12px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
