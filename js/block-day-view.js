@@ -1,10 +1,11 @@
 // «Bloques del día» como la propuesta D. app-main calcula y pinta los datos (cada segundo durante el
 // turno); acá solo se acomodan. Nada se pierde: lo que no entra en la tarjeta se ve al tocarla.
 const TEXT = {
-  es: ['en curso', 'Quedan', 'ahora', 'Ver detalle'],
-  en: ['in progress', 'Left', 'now', 'Details'],
-  pt: ['em andamento', 'Faltam', 'agora', 'Ver detalhes'],
+  es: ['Tu día', 'Quedan', 'del bloque', 'Ver detalle', 'Agendado', 'Real', 'Llamada', 'Pausa', 'Break', 'Lunch', 'Sin llamada'],
+  en: ['Your day', 'Left', 'in this block', 'Details', 'Scheduled', 'Actual', 'Call', 'Pause', 'Break', 'Lunch', 'No call'],
+  pt: ['Seu dia', 'Faltam', 'do bloco', 'Ver detalhes', 'Agendado', 'Real', 'Chamada', 'Pausa', 'Break', 'Lunch', 'Sem chamada'],
 };
+const KINDS = ['call', 'pause', 'break', 'lunch', 'none'];
 const RING = 100.53; // circunferencia del anillo (radio 16)
 const INTRO_MS = 1400;
 const toMin = t => { const [h, m] = String(t).trim().split(':').map(Number); return h * 60 + m; };
@@ -17,6 +18,41 @@ export function blockMinutes(range) {
 export function remaining(end, now) {
   const s = (toMin(end) * 60 - (now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds()) + 86400) % 86400;
   return `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`;
+}
+// «Quedan» en horas y minutos, redondeando hacia arriba.
+export function leftLabel(end, now) {
+  const [h, m, sec] = remaining(end, now).split(':').map(Number);
+  const min = h * 60 + m + (sec ? 1 : 0);
+  return `${pad(Math.floor(min / 60))}:${pad(min % 60)}`;
+}
+// «Tu día»: posiciones (%) desde el inicio del primer bloque; sirve aunque el turno cruce medianoche.
+export function dayTimeline(blocks, [dayKey, calls = [], pauses = [], live] = [], now = new Date()) {
+  const first = toMin(blocks[0].from), last = blocks.at(-1);
+  const rel = time => (toMin(time) - first + 1440) % 1440;
+  const total = rel(last.from) + last.minutes;
+  const [month, day, year] = String(dayKey).split('/').map(Number);
+  const zero = new Date(year, month - 1, day, 0, first).getTime();
+  const at = value => (new Date(value).getTime() - zero) / 60000;
+  const nowMin = at(now);
+  const pieces = list => list.flatMap(([kind, from, to]) => {
+    const a = Math.max(from, 0), b = Math.min(to, total);
+    return b > a ? [{ kind, left: a / total * 100, width: (b - a) / total * 100 }] : [];
+  });
+  const plan = blocks.map(b => [b.type, rel(b.from), rel(b.from) + b.minutes]);
+  const rests = blocks.filter(b => b.type !== 'work');
+  return {
+    marks: [['day', 0, blocks[0].from], ...rests.map(b => [b.type, rel(b.from), b.from]), ['day', total, last.to]]
+      .map(([kind, min, text]) => ({ kind, text, left: min / total * 100 })),
+    plan: pieces(plan),
+    real: pieces([
+      // Break y lunch que todavía no llegan se ven tenues.
+      ...plan.filter(([kind]) => kind !== 'work').map(([kind, from, to]) => [`${kind} soon`, Math.max(from, nowMin), to]),
+      ...calls.map(c => ['call', at(c.startISO), at(c.endISO)]),
+      ['call', live ? at(live.startedAt) : nowMin, nowMin],
+      ...pauses.map(p => [p.type, at(p.start), at(p.end)]),
+    ]),
+    now: nowMin >= 0 && nowMin <= total ? nowMin / total * 100 : null,
+  };
 }
 export const durationLabel = min => min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60}` : ''}`;
 export const shortClock = time => String(time).trim().replace(/^00:/, '');
@@ -39,6 +75,21 @@ const bar = (cls, pct) => {
   fill.style.width = `${pct}%`;
   return el('span', cls, fill);
 };
+function timelineView(data, words) {
+  const at = (node, left) => { node.style.left = `${left}%`; return node; };
+  const track = (cls, list) => el('div', `sbd-track ${cls}`, ...list.map(p => {
+    const piece = at(el('i', `sbd-k ${p.kind.split(' ').map(kind => `is-${kind}`).join(' ')}`), p.left);
+    piece.style.width = `${p.width}%`;
+    return piece;
+  }));
+  const marks = data.marks.map((mark, i) => at(el('span',
+    `sbd-mark is-${mark.kind}${i === 0 ? ' is-first' : i === data.marks.length - 1 ? ' is-last' : ''}`, mark.text), mark.left));
+  return el('div', 'sbd-tl',
+    el('div', 'sbd-names', el('span', ''), el('span', '', words[4]), el('span', '', words[5])),
+    el('div', 'sbd-lines', el('div', 'sbd-hours', ...marks), track('sbd-plan', data.plan), track('sbd-real', data.real),
+      data.now !== null && at(el('i', 'sbd-nowline'), data.now)));
+}
+
 function ring(pct, icon) {
   const svgEl = (tag, attrs) => {
     const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -142,10 +193,19 @@ function start() {
   const open = new Set();
   const words = () => TEXT[document.documentElement.lang.slice(0, 2)] || TEXT.es;
   const tick = () => {
-    if (!live) return;
-    const now = new Date();
-    live.left.textContent = `${words()[1]} ${remaining(live.end, now)}`;
-    live.now.textContent = `${words()[2]} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    if (live) live.value.textContent = leftLabel(live.end, new Date());
+  };
+  // Las horas del medio que chocan (pantallas angostas) se ocultan; inicio y fin siempre quedan.
+  const fit = () => {
+    const marks = [...list.querySelectorAll('.sbd-mark')];
+    if (marks.length < 3 || !list.offsetWidth) return;
+    const end = marks.at(-1).getBoundingClientRect().left;
+    let edge = marks[0].getBoundingClientRect().right;
+    for (const mark of marks.slice(1, -1)) {
+      const box = mark.getBoundingClientRect(), fits = box.left >= edge + 4 && box.right <= end - 4;
+      mark.style.visibility = fits ? '' : 'hidden';
+      if (fits) edge = box.right;
+    }
   };
   // La lista entera se rehace cada segundo: sin estos desfases, brillo y pulso volvían a cero.
   const sync = () => {
@@ -166,25 +226,23 @@ function start() {
     live = null;
     const cards = [...list.querySelectorAll('.sblk-card')];
     if (!cards.length) return;
-    const strip = el('div', 'sbd-strip'), bars = el('div', 'sbd-bars');
+    const w = words(), strip = el('div', 'sbd-strip'), blocks = [];
     strip.id = 'blockDayStrip';
-    let first = '', last = '';
     for (const card of cards) {
-      const block = arrange(card, words()[3]);
+      const type = String(card.closest('.sblk-item').dataset.blockType).toLowerCase();
+      const block = arrange(card, w[3]);
       setOpen(block.main);
-      first ||= block.from;
-      last = block.to;
-      const seg = bar(`sbd-seg${block.active ? ' is-live' : ''}`, block.used);
-      seg.dataset.accent = card.dataset.accent;
-      seg.style.flexGrow = block.minutes;
-      bars.append(seg);
-      if (block.active) live = { end: block.to, name: block.name, left: el('span', 'sbd-end'), now: el('span', 'sbd-now') };
+      blocks.push({ ...block, type });
+      if (block.active) live = { end: block.to, value: el('b', '') };
     }
-    if (live) strip.append(el('div', 'sbd-row', el('span', 'sbd-dot'), el('b', '', `${live.name} ${words()[0]}`), live.left));
-    strip.append(bars, el('div', 'sbd-row sbd-foot', el('span', '', first), live?.now, el('span', '', last)));
+    strip.append(
+      el('div', 'sbd-head', el('b', '', w[0]), live && el('span', 'sbd-end', `${w[1]} `, live.value, ` ${w[2]}`)),
+      timelineView(dayTimeline(blocks, list.sbdDay), w),
+      el('div', 'sbd-legend', ...KINDS.map((kind, i) => el('span', '', el('i', `is-${kind}`), w[6 + i]))));
     sync();
     list.prepend(strip);
     tick();
+    fit();
     if (focusKey && document.activeElement === document.body) {
       restoring = true;
       [...list.querySelectorAll('.sbd-main')].find(main => main.dataset.key === focusKey)?.focus({ preventScroll: true, focusVisible: true });
@@ -213,6 +271,7 @@ function start() {
   new ResizeObserver(() => {
     const visible = list.offsetHeight > 0;
     if (visible && !shown) { introAt = performance.now(); sync(); }
+    fit();
     shown = visible;
   }).observe(list);
   new MutationObserver(paint).observe(list, { childList: true });
