@@ -3738,7 +3738,7 @@
     {
       "id": "bloques-del-dia-vista",
       "area": "interfaz",
-      "acceptance": "«Bloques del día» muestra la tarjeta del día (agendado, real, horas y leyenda, sin título ni cuenta del bloque), el anillo, el porcentaje y barras finas sin perder datos ni botones (el detalle se ve al tocar el bloque); el pulso y el brillo animan solo transform y opacity, los anillos se llenan una vez al abrir la vista y todo respeta reducir movimiento. Cada clase de bloque tiene su color (trabajo celeste, break morado, lunch verde), también si está pendiente, con los mismos tonos que «Tu día».",
+      "acceptance": "«Bloques del día» muestra la tarjeta del día (agendado, real, horas y leyenda, sin título ni cuenta del bloque), el riel con el punto que baja, la caja con borde de color, el porcentaje y barras finas sin perder datos ni botones (el detalle se ve al tocar el bloque); el pulso y el brillo animan solo transform y opacity, las barras se llenan una vez al abrir la vista y todo respeta reducir movimiento. Cada clase de bloque tiene su color (trabajo celeste, break morado, lunch verde), también si está pendiente, con los mismos tonos que «Tu día».",
       "sources": [
         "js/block-day-view.js"
       ],
@@ -3752,7 +3752,8 @@
             "bloques: cerrada como D con «Adh.», abierta sin barras repetidas y sin «Omitido» con llamadas",
             "bloques: el detalle usa el mismo estilo que la línea de datos sin mover nada",
             "«Tu día»: agendado y real, sin título ni cuenta del bloque",
-            "bloques: un color por clase de bloque, también en los pendientes"
+            "bloques: un color por clase de bloque, también en los pendientes",
+            "bloques: riel a la izquierda con el punto que baja, caja con borde de color e icono sin anillo"
           ]
         }
       ]

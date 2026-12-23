@@ -20,7 +20,6 @@ test('bloques como la propuesta D: animaciones continuas, detalle al tocar y sin
   const read = file => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
   const js = read('js/block-day-view.js'), css = read('css/app-shell.css');
   assert.deepEqual([shortClock('00:19:32'), shortClock('02:30:00')], ['19:32', '02:30:00']);
-  assert.match(css, /@keyframes sbd-ring\{from\{stroke-dashoffset/);
   assert.match(css, /animation-delay:var\(--sbd-shine/);
   assert.match(css, /animation-delay:var\(--sbd-beat/);
   assert.match(js, /new ResizeObserver/);
@@ -72,4 +71,13 @@ test('bloques: un color por clase de bloque, también en los pendientes', () => 
   for (const [accent, color] of [['cyan', 'cyan'], ['warn', 'sbd-break'], ['blue', 'sbd-lunch']])
     assert.ok(css.includes(`:not(.is-nodata) .sblk-card.sbd-card[data-accent="${accent}"]{--sbd-c:var(--${color})}`), accent);
   assert.doesNotMatch(css, /\.sbd-on\[data-accent/);
+});
+
+test('bloques: riel a la izquierda con el punto que baja, caja con borde de color e icono sin anillo', () => {
+  const read = file => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+  const js = read('js/block-day-view.js'), css = read('css/app-shell.css');
+  assert.doesNotMatch(css, /\.sblk-rail,[^{]*\{display:none/);
+  assert.match(css, /\.sblk-card\.sbd-card\{border-left:4px solid var\(--sbd-rail\)!important\}/);
+  assert.doesNotMatch(js + css, /sbd-ring|sbd-arc/);
+  assert.match(read('js/app-main.js'), /class="sblk-dot" style="top:\$\{sblkPct\}%"/);
 });

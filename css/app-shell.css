@@ -3031,9 +3031,6 @@ html.theme-light #scheduleConfigAccordion .sched-bk-name-select { color-scheme: 
 /* fin sesion-traspaso */
 
 /* «Bloques del día» (propuesta D). app-main pinta los datos y js/block-day-view.js los acomoda. */
-html:root #scheduleList.sblk-timeline .sblk-item{grid-template-columns:minmax(0,1fr)!important;padding-bottom:6px!important}
-html:root #scheduleList.sblk-timeline .sblk-item:last-child{padding-bottom:0!important}
-html:root #scheduleList .sblk-hour,html:root #scheduleList .sblk-rail,html:root #scheduleList .sblk-fill{display:none!important}
 html:root #scheduleList .sblk-card.sbd-card,#scheduleList .sbd-strip{border:1px solid var(--card-line)!important;background:color-mix(in srgb,var(--panel-navy) 95%,rgb(140,160,255))!important;font-variant-numeric:tabular-nums}
 html:root #scheduleList .sblk-card.sbd-card{--sbd-c:var(--muted);grid-template-columns:minmax(0,1fr)!important;padding:7px 10px!important;border-radius:12px}
 /* Un color por clase de bloque, también en los pendientes: los mismos tonos que «Tu día». */
@@ -3042,15 +3039,15 @@ html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card.sbd-card[data-acce
 html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card.sbd-card[data-accent="warn"]{--sbd-c:var(--sbd-break)}
 html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card.sbd-card[data-accent="blue"]{--sbd-c:var(--sbd-lunch)}
 html:root #scheduleList .sblk-card.sbd-card.is-active{border-color:color-mix(in srgb,var(--sbd-c) 45%,transparent)!important;background:color-mix(in srgb,var(--panel-navy) 93%,var(--sbd-c))!important}
+html:root #scheduleList .sblk-item .sblk-card.sbd-card{border-left:4px solid var(--sbd-rail)!important}
+#scheduleList .sblk-item[data-block-type="work"]{--sbd-rail:var(--cyan)}
+#scheduleList .sblk-item[data-block-type="break"]{--sbd-rail:var(--sbd-break)}
+#scheduleList .sblk-item[data-block-type="lunch"]{--sbd-rail:var(--sbd-lunch)}
+html:root #scheduleList .sblk-item .sblk-rail::before{background:color-mix(in srgb,var(--sbd-rail) 75%,transparent)}
+html:root #scheduleList .sblk-item .sblk-dot{border-color:var(--sbd-rail)}
 #scheduleList .sbd-main[role]{cursor:pointer}
 #scheduleList .sbd-main{display:flex;align-items:center;gap:10px;border-radius:8px;-webkit-tap-highlight-color:transparent}
 #scheduleList .sbd-main:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-#scheduleList .sbd-ring{position:relative;width:38px;height:38px;flex:none;display:grid;place-items:center;color:var(--sbd-c)}
-#scheduleList .sbd-arc{position:absolute;inset:0;width:38px;height:38px;transform:rotate(-90deg);fill:none;stroke-width:2.5}
-#scheduleList .sbd-track{stroke:rgba(140,160,255,.15)}
-#scheduleList .sbd-off .sbd-track{stroke:var(--sbd-c);stroke-opacity:.55;stroke-dasharray:2 4}
-#scheduleList .sbd-value{stroke:var(--sbd-c);stroke-dasharray:100.53;stroke-linecap:round}
-html:root #scheduleList .sbd-ring .ic-svg{width:15px;height:15px;color:inherit!important;stroke:currentColor!important}
 #scheduleList .sbd-body{flex:1;min-width:0}
 #scheduleList .sbd-line{display:flex;align-items:center;gap:0 8px;min-width:0;white-space:nowrap}
 #scheduleList .sbd-top{min-height:19px}
@@ -3109,10 +3106,8 @@ html:root #scheduleList .sbd-detail b{color:var(--text)!important;font-weight:80
 #scheduleList .is-active .sbd-bar i{position:relative;overflow:hidden}
 #scheduleList .is-active .sbd-bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);transform:translateX(-100%);animation:sbd-shine 2.4s linear infinite;animation-delay:var(--sbd-shine,0ms)}
 #scheduleList.sbd-intro .sbd-bar i,#scheduleList.sbd-intro .sbd-mini i{animation:sbd-fill 1.4s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--sbd-t,0ms)}
-#scheduleList.sbd-intro .sbd-value{animation:sbd-ring 1.4s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--sbd-t,0ms)}
 @media (max-width:430px){#scheduleList .sbd-main{gap:8px}#scheduleList .sbd-top{column-gap:4px}#scheduleList .sbd-top .sblk-name{flex:0 0 auto}#scheduleList .sbd-top .sblk-range,#scheduleList .sbd-top .sbd-flag{font-size:10.5px}#scheduleList .sbd-data{column-gap:5px;font-size:11px}#scheduleList .sbd-data b{font-size:11px}#scheduleList .sbd-data>span{gap:2px}#scheduleList .sbd-mini{display:none}}
 @keyframes sbd-fill{from{transform:scaleX(0)}}
-@keyframes sbd-ring{from{stroke-dashoffset:100.53}}
 @keyframes sbd-pulse{from{opacity:.6}to{opacity:0;transform:scale(3.3)}}
 @keyframes sbd-shine{to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){#scheduleList *,#scheduleList *::after{animation:none!important}}

@@ -6,7 +6,6 @@ const TEXT = {
   pt: ['Ver detalhes', 'Agendado', 'Real', 'Chamada', 'Pausa', 'Break', 'Lunch', 'Sem chamada'],
 };
 const KINDS = ['call', 'pause', 'break', 'lunch', 'none'];
-const RING = 100.53; // circunferencia del anillo (radio 16)
 const INTRO_MS = 1400;
 const toMin = t => { const [h, m] = String(t).trim().split(':').map(Number); return h * 60 + m; };
 const pad = n => String(n).padStart(2, '0');
@@ -80,23 +79,7 @@ function timelineView(data, words) {
       data.now !== null && at(el('i', 'sbd-nowline'), data.now)));
 }
 
-function ring(pct, icon) {
-  const svgEl = (tag, attrs) => {
-    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
-    for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
-    return node;
-  };
-  const arc = svgEl('svg', { class: 'sbd-arc', viewBox: '0 0 38 38', 'aria-hidden': 'true' });
-  arc.append(svgEl('circle', { class: 'sbd-track', cx: 19, cy: 19, r: 16 }));
-  if (pct > 0) {
-    const value = svgEl('circle', { class: 'sbd-value', cx: 19, cy: 19, r: 16 });
-    value.style.strokeDashoffset = RING * (1 - Math.min(pct, 100) / 100);
-    arc.append(value);
-  }
-  return el('span', 'sbd-ring', arc, icon);
-}
-
-// Reacomoda una tarjeta de app-main: anillo, dos líneas de datos, barra fina y el detalle plegado.
+// Reacomoda una tarjeta de app-main: icono, dos líneas de datos, barra fina y el detalle plegado.
 function arrange(card, detailLabel) {
   const head = card.querySelector('.sblk-head'), extra = card.querySelector('.sblk-extra');
   const item = card.closest('.sblk-item');
@@ -154,7 +137,7 @@ function arrange(card, detailLabel) {
   }
 
   const main = el('div', 'sbd-main',
-    ring(started ? used : 0, head.querySelector('.sblk-icon svg')),
+    head.querySelector('.sblk-icon'),
     el('div', 'sbd-body',
       el('div', 'sbd-line sbd-top', name, range, active && el('span', 'sbd-dot'), adherence,
         el('b', `sbd-pct${started ? '' : ' is-pending'}`, started ? `${Math.round(used)}%` : durationLabel(minutes))),
@@ -250,7 +233,7 @@ function start() {
   document.addEventListener('focusin', event => { if (!restoring) focusKey = event.target.matches?.('.sbd-main:focus-visible') ? keyOf(event.target) : null; });
   document.addEventListener('pointerdown', () => { focusKey = null; });
 
-  // El llenado de anillos y barras corre cada vez que la vista se abre, no al cargar a escondidas.
+  // El llenado de barras corre cada vez que la vista se abre, no al cargar a escondidas.
   new ResizeObserver(() => {
     const visible = list.offsetHeight > 0;
     if (visible && !shown) { introAt = performance.now(); sync(); }
