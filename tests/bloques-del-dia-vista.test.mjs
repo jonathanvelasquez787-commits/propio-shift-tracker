@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { blockMinutes, durationLabel, shortClock, detailParts, dayTimeline, legendOpen } from '../js/block-day-view.js';
+import { blockMinutes, durationLabel, shortClock, detailParts, dayTimeline, legendOpen, openBlocks } from '../js/block-day-view.js';
 
 test('la franja de bloques calcula duraciones, también cruzando medianoche', () => {
   assert.equal(blockMinutes('06:00 – 08:30'), 150);
@@ -105,4 +105,18 @@ test('«Bloques de hoy»: la leyenda arranca cerrada, se abre al tocar y se recu
   const css = fs.readFileSync(new URL('../css/app-shell.css', import.meta.url), 'utf8');
   assert.match(css, /#homeDayBar \.sbd-legend\{display:none/);
   assert.match(css, /#homeDayBar\[aria-expanded="true"\] \.sbd-legend\{display:flex\}/);
+});
+
+test('bloques: lo que se abre o se cierra se recuerda al volver a entrar', () => {
+  const data = new Map(), store = () => ({ getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) });
+  assert.deepEqual([...openBlocks(store)], []);
+  openBlocks(store, new Set(['Bloque 1', 'Break 1']));
+  assert.deepEqual([...openBlocks(store)], ['Bloque 1', 'Break 1']);
+  openBlocks(store, new Set(['Break 1']));
+  assert.deepEqual([...openBlocks(store)], ['Break 1']);
+  const blocked = () => { throw new Error('sin almacenamiento'); };
+  assert.deepEqual([...openBlocks(blocked, new Set(['Bloque 2']))], ['Bloque 2']);
+  const js = fs.readFileSync(new URL('../js/block-day-view.js', import.meta.url), 'utf8');
+  assert.match(js, /const open = openBlocks\(store\)/);
+  assert.match(js, /openBlocks\(store, open\);/);
 });

@@ -19,6 +19,16 @@ export function legendOpen(storage, value) {
   } catch { return !!value; }
 }
 
+// Qué bloques quedaron abiertos, por nombre: vale al volver a entrar y en otros días.
+const OPEN_KEY = 'propio-blocks-open-v1';
+export function openBlocks(storage, value) {
+  try {
+    if (value !== undefined) storage().setItem(OPEN_KEY, JSON.stringify([...value]));
+    const saved = JSON.parse(storage().getItem(OPEN_KEY));
+    return new Set(Array.isArray(saved) ? saved : []);
+  } catch { return new Set(value); }
+}
+
 export function blockMinutes(range) {
   const [start, end] = range.split('–').map(toMin);
   return (end - start + 1440) % 1440;
@@ -174,7 +184,7 @@ function start() {
   const views = [list, host], introAt = new Map(), shown = new Set();
   const store = () => localStorage;
   let legend = legendOpen(store), down = false, pressed = null, focusKey = null, restoring = false;
-  const open = new Set();
+  const open = openBlocks(store), nameOf = key => key.split('|')[0];
   const words = () => TEXT[document.documentElement.lang.slice(0, 2)] || TEXT.es;
   // Las horas del medio que chocan (pantallas angostas) se ocultan; inicio y fin siempre quedan.
   const fit = () => {
@@ -201,7 +211,7 @@ function start() {
   };
   const setOpen = main => {
     if (!main.hasAttribute('role')) return;
-    const isOpen = open.has(main.dataset.key);
+    const isOpen = open.has(nameOf(main.dataset.key));
     main.closest('.sblk-card').classList.toggle('sbd-open', isOpen);
     main.setAttribute('aria-expanded', String(isOpen));
   };
@@ -234,7 +244,8 @@ function start() {
 
   const keyOf = target => target.closest?.('.sbd-main')?.dataset.key;
   const toggle = key => {
-    if (!open.delete(key)) open.add(key);
+    if (!open.delete(nameOf(key))) open.add(nameOf(key));
+    openBlocks(store, open);
     for (const main of list.querySelectorAll('.sbd-main')) setOpen(main);
   };
   // Con pointerdown/up: el repintado puede cambiar la tarjeta a mitad del clic.
