@@ -3147,7 +3147,6 @@ function setEarningsViewMode(mode, { persist = false } = {}) {
   const dayView = document.getElementById('earningsDayView');
   const cycleView = document.getElementById('earningsCycleView');
   const goalBadge = document.getElementById('goalPctBadge');
-  const subtitle = document.getElementById('earningsSectionSubtitle');
   const title = document.getElementById('earningsSectionTitle');
   markActiveButtons(document.querySelectorAll('#earningsModeToggle .earnings-mode-btn'), btn => btn.getAttribute('data-earnings-mode') === earningsViewMode, persist);
   if (dayView) dayView.style.display = earningsViewMode === 'day' ? '' : 'none';
@@ -3156,10 +3155,8 @@ function setEarningsViewMode(mode, { persist = false } = {}) {
   document.dispatchEvent(new CustomEvent('earningsviewchange', { detail: { mode: earningsViewMode } }));
   if (earningsViewMode === 'cycle') {
     if (title) title.textContent = translateText('Ganancias del ciclo');
-    if (subtitle) subtitle.textContent = translateText('Total del ciclo');
   } else {
     if (title) title.textContent = earningsSectionLabel(getActiveDayKey());
-    if (subtitle) subtitle.textContent = translateText('Gana, meta y margen del día, de un vistazo.');
   }
 }
 
@@ -6325,7 +6322,6 @@ function openGapEditor(dayKey, gapKey) {
   const prevLabel = row.isShiftStartGap ? translateText('Inicio de turno') : `#${row.prev.customerId}`;
   const prevTimeLabel = row.isShiftStartGap ? timeLabelFromDate(new Date(row.prev.startISO)) : row.prev.callStart;
   if (title) title.textContent = ui`Editar hueco · ${prevLabel} → #${row.cur.customerId}`;
-  if (subtitle) subtitle.textContent = ui`${prevTimeLabel} → ${row.cur.callStart} · ${formatMinutes(row.residual)} min útiles`;
   if (preview) {
     preview.textContent = annotation
       ? ui`Clasificado por vos: ${gapLabelText(label)}${note ? ui` · Nota: ${note}` : ''}`
