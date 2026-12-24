@@ -3774,6 +3774,23 @@
           ]
         }
       ]
+    },
+    {
+      "id": "rotating-earnings-tags",
+      "area": "Píldoras de Ganancias de hoy",
+      "acceptance": "Las píldoras que comparten sitio se turnan cada 4 s sin mover a las demás y el detalle del ACW sigue abriendo al tocarlo.",
+      "sources": [
+        "js/tag-rotation.js"
+      ],
+      "tests": [
+        {
+          "file": "tests/tag-rotation.test.mjs",
+          "namedCases": [
+            "las píldoras que comparten sitio se turnan cada 4 s, el ACW dura dos turnos y tocar la Diferencia abre su detalle",
+            "las píldoras de Break y Lunch ya no se repiten en Ganancias de hoy"
+          ]
+        }
+      ]
     }
   ],
   "limits": [
