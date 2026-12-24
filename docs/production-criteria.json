@@ -3737,7 +3737,7 @@
     {
       "id": "bloques-del-dia-vista",
       "area": "interfaz",
-      "acceptance": "«Bloques de hoy», en inicio, muestra la línea del día (agendado, real y horas al lado de su rayita; la leyenda arranca oculta, se abre al tocar y se recuerda), sin copia en «Bloques del día», que muestra el riel con el punto que baja, la caja con borde de color, el porcentaje y barras finas sin perder datos ni botones (el detalle se ve al tocar el bloque); el pulso y el brillo animan solo transform y opacity, las barras se llenan una vez al abrir la vista y todo respeta reducir movimiento. Cada clase de bloque tiene su color (trabajo celeste, break morado, lunch verde), también si está pendiente, con los mismos tonos que «Tu día».",
+      "acceptance": "«Bloques de hoy», en inicio, muestra la línea del día (agendado, real y horas al lado de su rayita; la leyenda arranca oculta, se abre al tocar y se recuerda), sin copia en «Bloques del día», que muestra el riel con el punto que baja, la caja con borde de color, el porcentaje y barras finas sin perder datos ni botones (el detalle se ve al tocar el bloque y lo abierto o cerrado se recuerda al volver a entrar); el pulso y el brillo animan solo transform y opacity, las barras se llenan una vez al abrir la vista y todo respeta reducir movimiento. Cada clase de bloque tiene su color (trabajo celeste, break morado, lunch verde), también si está pendiente, con los mismos tonos que «Tu día».",
       "sources": [
         "js/block-day-view.js"
       ],
@@ -3752,7 +3752,8 @@
             "bloques: el detalle usa el mismo estilo que la línea de datos sin mover nada",
             "«Tu día»: agendado y real, sin título ni cuenta del bloque",
             "bloques: un color por clase de bloque, también en los pendientes",
-            "bloques: riel a la izquierda con el punto que baja, caja con borde de color e icono sin anillo", "«Bloques de hoy»: las dos líneas van en el marco de inicio, sin palabras al lado, cajitas ni copia abajo", "«Bloques de hoy»: la leyenda arranca cerrada, se abre al tocar y se recuerda"
+            "bloques: riel a la izquierda con el punto que baja, caja con borde de color e icono sin anillo", "«Bloques de hoy»: las dos líneas van en el marco de inicio, sin palabras al lado, cajitas ni copia abajo", "«Bloques de hoy»: la leyenda arranca cerrada, se abre al tocar y se recuerda",
+            "bloques: lo que se abre o se cierra se recuerda al volver a entrar"
           ]
         }
       ]
