@@ -73,7 +73,7 @@ const bar = (cls, pct) => {
   fill.style.width = `${pct}%`;
   return el('span', cls, fill);
 };
-function timelineView(data, words) {
+function timelineView(data) {
   const at = (node, left) => { node.style.left = `${left}%`; return node; };
   const track = (cls, list) => el('div', `sbd-track ${cls}`, ...list.map(p => {
     const piece = at(el('i', `sbd-k ${p.kind.split(' ').map(kind => `is-${kind}`).join(' ')}`), p.left);
@@ -83,7 +83,6 @@ function timelineView(data, words) {
   const marks = data.marks.map((mark, i) => at(el('span',
     `sbd-mark is-${mark.kind}${i === 0 ? ' is-first' : i === data.marks.length - 1 ? ' is-last' : ''}`, mark.text), mark.left));
   return el('div', 'sbd-tl',
-    el('div', 'sbd-names', el('span', ''), el('span', '', words[1]), el('span', '', words[2])),
     el('div', 'sbd-lines', el('div', 'sbd-hours', ...marks), track('sbd-plan', data.plan), track('sbd-real', data.real),
       data.now !== null && at(el('i', 'sbd-nowline'), data.now)));
 }
@@ -219,7 +218,7 @@ function start() {
       blocks.push({ ...block, type });
     }
     strip.append(
-      timelineView(dayTimeline(blocks, list.sbdDay), w),
+      timelineView(dayTimeline(blocks, list.sbdDay)),
       el('div', 'sbd-legend', ...KINDS.map((kind, i) => el('span', '', el('i', `is-${kind}`), w[3 + i]))));
     sync();
     host.title = w[0];

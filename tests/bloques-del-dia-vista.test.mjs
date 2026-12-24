@@ -82,11 +82,12 @@ test('bloques: riel a la izquierda con el punto que baja, caja con borde de colo
   assert.match(read('js/app-main.js'), /class="sblk-dot" style="top:\$\{sblkPct\}%"/);
 });
 
-test('«Bloques de hoy»: la línea Agendado/Real va en el marco de inicio, sin cajitas ni copia abajo', () => {
+test('«Bloques de hoy»: las dos líneas van en el marco de inicio, sin palabras al lado, cajitas ni copia abajo', () => {
   const read = file => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
   const js = read('js/block-day-view.js'), css = read('css/app-shell.css');
   assert.match(js, /host = document\.getElementById\('homeDayBar'\)/);
   assert.match(js, /host\.replaceChildren\(strip\)/);
+  assert.doesNotMatch(js + css, /sbd-names/);
   assert.doesNotMatch(js, /list\.prepend\(strip\)/);
   assert.doesNotMatch(js + read('app.html'), /sched-daybar" id="homeDayBar"|blockDayStrip'\)\) return/);
   assert.doesNotMatch(css, /#scheduleList \.sbd-(strip|mark|legend|nowline)|#homeBlocksFold[^{\n]*\.sched-bar/);
