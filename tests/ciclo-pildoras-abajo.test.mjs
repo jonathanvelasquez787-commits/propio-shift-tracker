@@ -14,9 +14,9 @@ test('Ciclo: los botones Anterior, Ciclo actual y Siguiente van debajo del diner
   assert.ok(money > 0 && nav > money && tags > nav);
 });
 
-test('Ciclo: el subtítulo es solo Total del ciclo', () => {
-  assert.match(main, /translateText\('Total del ciclo'\)/);
-  assert.doesNotMatch(main, /Total del ciclo de pago actual/);
+test('Ganancias: el título va solo, sin frase debajo en Hoy ni en Ciclo', () => {
+  assert.doesNotMatch(html, /earningsSectionSubtitle|Gana, meta y margen/);
+  assert.doesNotMatch(main, /earningsSectionSubtitle|translateText\('Total del ciclo'\)/);
 });
 
 test('Ciclo: las píldoras tienen más aire que antes', () => {

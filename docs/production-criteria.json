@@ -1636,7 +1636,7 @@
           "file": "tests/ciclo-pildoras-abajo.test.mjs",
           "namedCases": [
             "Ciclo: los botones Anterior, Ciclo actual y Siguiente van debajo del dinero",
-            "Ciclo: el subtítulo es solo Total del ciclo",
+            "Ganancias: el título va solo, sin frase debajo en Hoy ni en Ciclo",
             "Ciclo: las píldoras tienen más aire que antes"
           ]
         },
