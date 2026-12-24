@@ -502,29 +502,19 @@ export function configureScheduleContext(context) {
     }
 
     // Franja de bloques bajo "Meta diaria" (Inicio): mismos tramos que la barra del Horario, con los bloques efectivos del día activo.
-    export function renderHomeBlocksFold({ slots, isToday, noData, barStyle, elapsedMin }) {
+    export function renderHomeBlocksFold({ slots, isToday, noData }) {
       const fold = document.getElementById('homeBlocksFold');
-      const bar = document.getElementById('homeDayBar');
-      if (!fold || !bar) return;
-      const segs = (Array.isArray(slots) ? slots : [])
-        .map(s => ({ type: String(s.type || '').toLowerCase(), startMin: s.startMin, dur: s.endMin - s.startMin }))
-        .filter(s => BLOCK_TYPE_LABELS[s.type] && s.dur > 0);
-      fold.style.display = segs.length ? '' : 'none';
-      fold.parentElement?.classList?.toggle('has-blocks-fold', segs.length > 0);
+      if (!fold) return;
+      // La línea Agendado/Real de adentro la pone block-day-view; acá solo el marco y su título.
+      const shown = (Array.isArray(slots) ? slots : [])
+        .some(s => BLOCK_TYPE_LABELS[String(s.type || '').toLowerCase()] && s.endMin > s.startMin);
+      fold.style.display = shown ? '' : 'none';
+      fold.parentElement?.classList?.toggle('has-blocks-fold', shown);
       const title = document.getElementById('homeBlocksTitle');
       if (title) {
         if (noData) title.textContent = isToday ? translateText('Bloques de hoy · sin datos: día libre') : translateText('Bloques del día · sin datos: día libre');
         else title.textContent = isToday ? translateText('Bloques de hoy') : translateText('Bloques del día');
       }
-      fold.classList?.toggle('is-nodata', !!noData);
-      fold.dataset.barStyle = barStyle || 'top';
-      const sig = segs.map(s => `${s.type}:${s.startMin}:${s.dur}`).join('|');
-      if (bar.dataset.sig !== sig) {
-        bar.dataset.sig = sig;
-        bar.innerHTML = daySegmentsHtml(segs);
-      }
-      // Los bloques que ya terminaron se apagan; corre en cada tick, sin repintar la franja.
-      bar.childNodes?.forEach((el, i) => el.classList.toggle('is-past', segs[i].startMin + segs[i].dur <= elapsedMin));
     }
 
     export function updateScheduleRowSummary(row) {

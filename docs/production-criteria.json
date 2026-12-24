@@ -345,7 +345,7 @@
             "Mi orden no recalcula 90 días al guardar llamada, break o lunch de hoy",
             "Mi orden sí recalcula cuando pudo cambiar un día pasado",
             "cambiar la pestaña de Reportes no recalcula Mi orden ni los días pasados del gráfico de meses",
-            "la pastilla Bloques/Llamadas y el estilo de la franja de inicio tampoco recalculan días pasados",
+            "la pastilla Bloques/Llamadas tampoco recalcula días pasados",
             "un ajuste que sí pudo cambiar un día pasado sigue recalculando, llegue con las opciones que llegue",
             "si un guardado anterior falló, un ajuste visual pasa por el guardado completo y por prudencia sí recalcula",
             "con un turno abierto desde ayer, Mi orden se refresca a los 30 s y no a los 10 min",
@@ -1575,8 +1575,7 @@
             "meta diaria una linea: la tarjeta ya no se pliega y conserva todos sus datos",
             "meta diaria una linea: CSS en una fila con la barra debajo y sin colores fijos",
             "meta diaria una linea: en celular achica el texto para que quepa en una linea",
-            "meta diaria una linea: la franja de bloques usa los bloques del dia y se esconde si no hay",
-            "franja de bloques: se apagan solo los que ya pasaron"
+            "meta diaria una linea: la franja de bloques usa los bloques del dia y se esconde si no hay"
           ]
         },
         {
@@ -3738,7 +3737,7 @@
     {
       "id": "bloques-del-dia-vista",
       "area": "interfaz",
-      "acceptance": "«Bloques del día» muestra la tarjeta del día (agendado, real, horas y leyenda, sin título ni cuenta del bloque), el riel con el punto que baja, la caja con borde de color, el porcentaje y barras finas sin perder datos ni botones (el detalle se ve al tocar el bloque); el pulso y el brillo animan solo transform y opacity, las barras se llenan una vez al abrir la vista y todo respeta reducir movimiento. Cada clase de bloque tiene su color (trabajo celeste, break morado, lunch verde), también si está pendiente, con los mismos tonos que «Tu día».",
+      "acceptance": "«Bloques de hoy», en inicio, muestra la línea del día (agendado, real y horas al lado de su rayita; la leyenda arranca oculta, se abre al tocar y se recuerda), sin copia en «Bloques del día», que muestra el riel con el punto que baja, la caja con borde de color, el porcentaje y barras finas sin perder datos ni botones (el detalle se ve al tocar el bloque); el pulso y el brillo animan solo transform y opacity, las barras se llenan una vez al abrir la vista y todo respeta reducir movimiento. Cada clase de bloque tiene su color (trabajo celeste, break morado, lunch verde), también si está pendiente, con los mismos tonos que «Tu día».",
       "sources": [
         "js/block-day-view.js"
       ],
@@ -3753,7 +3752,7 @@
             "bloques: el detalle usa el mismo estilo que la línea de datos sin mover nada",
             "«Tu día»: agendado y real, sin título ni cuenta del bloque",
             "bloques: un color por clase de bloque, también en los pendientes",
-            "bloques: riel a la izquierda con el punto que baja, caja con borde de color e icono sin anillo"
+            "bloques: riel a la izquierda con el punto que baja, caja con borde de color e icono sin anillo", "«Bloques de hoy»: la línea Agendado/Real va en el marco de inicio, sin cajitas ni copia abajo", "«Bloques de hoy»: la leyenda arranca cerrada, se abre al tocar y se recuerda"
           ]
         }
       ]

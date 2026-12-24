@@ -674,8 +674,6 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
         // Órdenes manuales de "Contraer/Expandir" del día (se restauran al recargar ese mismo día).
         // Pastilla Bloques / Llamadas de "Bloques del día": se recuerda al cerrar la pestaña y en otros navegadores.
         blocksViewMode: 'blocks',
-        // Estilo del color de la franja "Bloques de hoy": top | right | left | bottom | frame (se cambia tocando un bloque).
-        homeBlocksBarStyle: 'frame',
         // Estado recordado de la fila "Acciones de Hoy" (colapsada o no) y de la pastilla Hoy/Ciclo de Ganancias.
         heroActionsCollapsed: false,
         // Lado de los botones de la barra de acciones: false = turno a la izquierda y llamadas a la
@@ -757,7 +755,6 @@ export { onReinforcementCallSaved, onReinforcementCallsChanged, onReinforcementD
       if (settings.sidebarPinMigrated !== true) { settings.sidebarPinned = false; settings.sidebarPinMigrated = true; }
       delete settings.blocksCollapseSaved;
       if (settings.blocksViewMode !== 'calls') settings.blocksViewMode = 'blocks';
-      if (!homeBarStyles().includes(settings.homeBlocksBarStyle)) settings.homeBlocksBarStyle = 'frame';
       if (typeof settings.heroActionsCollapsed !== 'boolean') settings.heroActionsCollapsed = false;
       if (typeof settings.heroActionsSwapped !== 'boolean') settings.heroActionsSwapped = false;
       if (!['day', 'cycle'].includes(settings.earningsViewMode)) settings.earningsViewMode = 'day';
@@ -3192,20 +3189,6 @@ function setBlocksViewMode(mode) {
   applyBlocksViewMode(true);
   if (next === 'calls') renderTable();
 }
-
-function homeBarStyles() { return ['top', 'right', 'left', 'bottom', 'frame']; }
-
-// Un toque en un bloque de la franja "Bloques de hoy" pasa toda la franja al siguiente estilo del color.
-function cycleHomeBlocksBarStyle() {
-  const fold = document.getElementById('homeBlocksFold');
-  if (!fold || fold.classList.contains('is-nodata')) return;
-  const styles = homeBarStyles();
-  const next = styles[(styles.indexOf(settings.homeBlocksBarStyle) + 1) % styles.length];
-  settings.homeBlocksBarStyle = next;
-  fold.dataset.barStyle = next;
-  saveSettingsOnly({ pastDays: false });
-}
-
 
 // Semana 1 o 2 dentro de su ciclo de 14 días, a partir del inicio de esa semana (ya alineado por
 // startOfCycleWeek). Mismo cálculo de weekIndex que startOfCycleWeek, para no duplicar la lógica de
@@ -6629,7 +6612,7 @@ function renderSchedule() {
       const freelancerBlocksOn = settings.freelancer?.enabled === true && !(settings.freelancer.since && callDateToDate(settings.freelancer.since) > callDateToDate(dayKey));
       if (scheduleAccordionEl) scheduleAccordionEl.classList.toggle('sched-freelancer-list', freelancerBlocksOn);
       const freeByScheduleOnly = !!(dayCfg && dayCfg.off) && getDayNote(dayKey)?.forcedStatus !== 'work';
-      renderHomeBlocksFold({ slots: (freelancerBlocksOn || (freeByScheduleOnly && !noDataDay)) ? [] : plannedSlots, isToday: dayKey === todayCallDateKey(), noData: noDataDay, barStyle: settings.homeBlocksBarStyle, elapsedMin: (now - callDateToDate(dayKey)) / 6e4 });
+      renderHomeBlocksFold({ slots: (freelancerBlocksOn || (freeByScheduleOnly && !noDataDay)) ? [] : plannedSlots, isToday: dayKey === todayCallDateKey(), noData: noDataDay });
       if (freelancerBlocksOn) {
         if (offWorkedNote) offWorkedNote.style.display = 'none';
         const taken = dayPauseIntervals(dayKey).sort((a, b) => a.start - b.start);
@@ -7985,9 +7968,6 @@ export function render() {
       const btn = e.target instanceof Element ? e.target.closest('[data-blocks-view]') : null;
       if (!btn) return;
       setBlocksViewMode(btn.getAttribute('data-blocks-view'));
-    });
-    document.getElementById('homeDayBar')?.addEventListener('click', (e) => {
-      if (e.target instanceof Element && e.target.closest('.sched-bar-seg')) cycleHomeBlocksBarStyle();
     });
     // Delegado en el contenedor: las filas se reconstruyen por completo en cada
     // renderBlocksEditor/addBlockRow/removeBlockRowAt, así que un listener por botón individual se

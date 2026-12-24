@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { blockMinutes, durationLabel, shortClock, detailParts, dayTimeline } from '../js/block-day-view.js';
+import { blockMinutes, durationLabel, shortClock, detailParts, dayTimeline, legendOpen } from '../js/block-day-view.js';
 
 test('la franja de bloques calcula duraciones, también cruzando medianoche', () => {
   assert.equal(blockMinutes('06:00 – 08:30'), 150);
@@ -80,4 +80,28 @@ test('bloques: riel a la izquierda con el punto que baja, caja con borde de colo
   assert.match(css, /\.sblk-card\.sbd-card\{border-left:4px solid var\(--sbd-rail\)!important\}/);
   assert.doesNotMatch(js + css, /sbd-ring|sbd-arc/);
   assert.match(read('js/app-main.js'), /class="sblk-dot" style="top:\$\{sblkPct\}%"/);
+});
+
+test('«Bloques de hoy»: la línea Agendado/Real va en el marco de inicio, sin cajitas ni copia abajo', () => {
+  const read = file => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+  const js = read('js/block-day-view.js'), css = read('css/app-shell.css');
+  assert.match(js, /host = document\.getElementById\('homeDayBar'\)/);
+  assert.match(js, /host\.replaceChildren\(strip\)/);
+  assert.doesNotMatch(js, /list\.prepend\(strip\)/);
+  assert.doesNotMatch(js + read('app.html'), /sched-daybar" id="homeDayBar"|blockDayStrip'\)\) return/);
+  assert.doesNotMatch(css, /#scheduleList \.sbd-(strip|mark|legend|nowline)|#homeBlocksFold[^{\n]*\.sched-bar/);
+  assert.match(css, /#homeDayBar \.sbd-mark\{[^}]*font-size:11px/);
+});
+
+test('«Bloques de hoy»: la leyenda arranca cerrada, se abre al tocar y se recuerda', () => {
+  const saved = new Map(), store = () => ({ setItem: (k, v) => saved.set(k, v), getItem: k => saved.get(k) ?? null });
+  assert.equal(legendOpen(store), false);
+  assert.equal(legendOpen(store, true), true);
+  assert.equal(legendOpen(store), true);
+  assert.equal(legendOpen(store, false), false);
+  const blocked = () => { throw new Error('sin almacenamiento'); };
+  assert.deepEqual([legendOpen(blocked), legendOpen(blocked, true)], [false, true]);
+  const css = fs.readFileSync(new URL('../css/app-shell.css', import.meta.url), 'utf8');
+  assert.match(css, /#homeDayBar \.sbd-legend\{display:none/);
+  assert.match(css, /#homeDayBar\[aria-expanded="true"\] \.sbd-legend\{display:flex\}/);
 });

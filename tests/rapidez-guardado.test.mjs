@@ -278,9 +278,9 @@ function visualSettingsHarness() {
   h.document = { getElementById: id => (id === 'homeBlocksFold' ? fold : null), querySelector: () => null };
   h.reportFacts = { computed: 0 };
   vm.runInContext('let reportsPastDayCache = { signature: \'\', refs: null, days: new Map() };\n'
-    + functions('../js/app-main.js', ['reportsPastDayIsStable', 'reportsPastDayCacheNow', 'reportsPastDayFacts', 'setBlocksViewMode', 'homeBarStyles', 'cycleHomeBlocksBarStyle'])
+    + functions('../js/app-main.js', ['reportsPastDayIsStable', 'reportsPastDayCacheNow', 'reportsPastDayFacts', 'setBlocksViewMode'])
     + '\n' + functions('../js/reports.js', ['setReportsTab']), h);
-  h.settings.reportsTab = 'hoy'; h.settings.blocksViewMode = 'blocks'; h.settings.homeBlocksBarStyle = 'frame';
+  h.settings.reportsTab = 'hoy'; h.settings.blocksViewMode = 'blocks';
   return { h, writes, fold };
 }
 const readPastDays = (h, today, keys) => {
@@ -306,19 +306,16 @@ test('cambiar la pestaña de Reportes no recalcula Mi orden ni los días pasados
   } finally { clockAt = null; }
 });
 
-test('la pastilla Bloques/Llamadas y el estilo de la franja de inicio tampoco recalculan días pasados', () => {
+test('la pastilla Bloques/Llamadas tampoco recalcula días pasados', () => {
   pinClockAtNoon();
   try {
-    const { h, writes, fold } = visualSettingsHarness();
+    const { h, writes } = visualSettingsHarness();
     const today = dayKey(), keys = [1, 2, 3].map(n => dayKey(daysFromToday(-n)));
     readPastDays(h, today, keys);
     writes.length = 0;
     h.setBlocksViewMode('calls');
-    h.cycleHomeBlocksBarStyle();
     assert.equal(h.settings.blocksViewMode, 'calls');
-    assert.equal(h.settings.homeBlocksBarStyle, 'top');
-    assert.equal(fold.dataset.barStyle, 'top');
-    assert.deepEqual(writes, ['settings', 'settings']);
+    assert.deepEqual(writes, ['settings']);
     readPastDays(h, today, keys);
     assert.equal(h.computed, 90);
     assert.equal(h.reportFacts.computed, 3);

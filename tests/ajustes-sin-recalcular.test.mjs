@@ -28,7 +28,6 @@ const CLASSES = {
     "app-main.js::wireMiOrdenCard:miOrdenReward#1",
     "app-main.js::setEarningsViewMode:earningsViewMode#1",
     "app-main.js::setBlocksViewMode:blocksViewMode#1",
-    "app-main.js::cycleHomeBlocksBarStyle:homeBlocksBarStyle#1",
     "app-main.js::updateMasterVolumeSettings:masterVolume#1",
     "app-main.js::updateShiftAlertSettings:alertBeforeShiftMin#1",
     "app-main.js::updateBreakAlertSettings:alertBeforeBreakEndMin,alertBeforeBreakMin#1",
@@ -153,7 +152,7 @@ test('cada llamador de saveSettingsOnly está clasificado y los de apariencia, a
   assert.deepEqual(missing, [], 'clasificado pero ya no existe');
   const bad = sites.filter(site => classOf.get(site.id) === 'visual' && !site.keepsPastDays).map(site => site.id);
   assert.deepEqual(bad, [], 'ajuste visual que sigue recalculando días pasados');
-  assert.equal(sites.filter(site => classOf.get(site.id) === 'visual').length, 37);
+  assert.equal(sites.filter(site => classOf.get(site.id) === 'visual').length, 36);
   const stillRecalculating = sites.filter(site => classOf.get(site.id) === 'sinCalculo' && !site.keepsPastDays).map(site => site.id);
   assert.deepEqual(stillRecalculating, [], 'ajuste que no entra al cálculo y aún recalcula días pasados');
   assert.equal(sites.filter(site => classOf.get(site.id) === 'sinCalculo').length, 16);

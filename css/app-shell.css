@@ -1732,30 +1732,6 @@ html.theme-light #classicDailyGoalCard #goalDailyLabel { background: var(--accor
 /* fin meta diaria una linea */
 
 /* bloques bajo meta */
-#homeBlocksFold .sched-daybar{ display: flex; gap: 3px; height: 38px; margin-top: 0; }
-#homeBlocksFold .sched-bar-seg{ display: flex; align-items: center; justify-content: center; min-width: 0; border-radius: 9px; }
-#homeBlocksFold .sched-bar-seg .ic-svg{ width: 15px; height: 15px; }
-#homeBlocksFold .sched-daybar-ticks { position: relative; height: 16px; margin-top: -6px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; color: var(--muted); }
-#homeBlocksFold .sched-bar-tick { position: absolute; top: 0; white-space: nowrap; }
-#homeBlocksFold .sched-daybar{ height: 48px; gap: 4px; }
-#homeBlocksFold .sched-daybar-ticks { display: none; }
-#homeBlocksFold .sched-bar-seg{ flex: 1 1 0; flex-direction: column; justify-content: center; gap: 0; padding: 1px 2px; box-sizing: border-box; border-radius: 12px; overflow: hidden; line-height: 1.05; }
-#homeBlocksFold .sched-bar-head{ display: inline-flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 4px; max-width: 100%; }
-#homeBlocksFold .sched-bar-ic{ display: inline-flex; line-height: 0; }
-#homeBlocksFold .sched-bar-name, #homeBlocksFold .sched-bar-to{ display: none; }
-#homeBlocksFold .sched-bar-ic .ic-svg{ width: 13px; height: 13px; }
-#homeBlocksFold .sched-bar-range{ font-size: 9.5px; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: .9; }
-#homeBlocksFold .sched-bar-dur{ font-size: 10.5px; font-weight: 800; line-height: 1.2; margin-top: 0; white-space: nowrap; }
-@media (min-width: 761px) {
-  #homeBlocksFold .sched-bar-name{ display: inline; font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #homeBlocksFold .sched-bar-to{ display: inline; }
-}
-@media (max-width: 420px) {
-  #homeBlocksFold .sched-daybar { gap: 3px; }
-  #homeBlocksFold .sched-bar-seg { padding: 1px 0; }
-  #homeBlocksFold .sched-bar-range,
-  #homeBlocksFold .sched-bar-dur { font-size: 9.5px; letter-spacing: -.02em; }
-}
 
 /* Meta diaria pegada a las píldoras: su rótulo va sobre el borde */
 .big-earnings.has-blocks-fold > #earningsTagsRow.table-tags { margin-bottom: 0; }
@@ -2424,8 +2400,6 @@ html:root[data-palette]:not([data-palette="original"]) .hbc-slide[data-accent="c
   .chips > .hero-shift-actions:is([data-live-type="break"],[data-live-type="lunch"],[data-live-type="call"],[data-live-type="pending"]) > .hbc .hbc-track { background: rgba(255, 255, 255, .35); }
   .chips > .hero-shift-actions:is([data-live-type="break"],[data-live-type="lunch"],[data-live-type="call"],[data-live-type="pending"]) > .hbc .hbc-track i { background: white; }
 }
-@media (max-width: 479px) {
-}
 @media (max-width: 420px) {
   .chips > .hero-shift-actions:is([data-live-type="break"],[data-live-type="lunch"],[data-live-type="call"],[data-live-type="pending"]) .action-slot > .action-btn:is(.is-active,.is-pending) .action-icon-wrap { display: flex !important; }
 }
@@ -3031,10 +3005,10 @@ html.theme-light #scheduleConfigAccordion .sched-bk-name-select { color-scheme: 
 /* fin sesion-traspaso */
 
 /* «Bloques del día» (propuesta D). app-main pinta los datos y js/block-day-view.js los acomoda. */
-html:root #scheduleList .sblk-card.sbd-card,#scheduleList .sbd-strip{border:1px solid var(--card-line)!important;background:color-mix(in srgb,var(--panel-navy) 95%,rgb(140,160,255))!important;font-variant-numeric:tabular-nums}
+html:root #scheduleList .sblk-card.sbd-card{border:1px solid var(--card-line)!important;background:color-mix(in srgb,var(--panel-navy) 95%,rgb(140,160,255))!important;font-variant-numeric:tabular-nums}
 html:root #scheduleList .sblk-card.sbd-card{--sbd-c:var(--muted);grid-template-columns:minmax(0,1fr)!important;padding:7px 10px!important;border-radius:12px}
 /* Un color por clase de bloque, también en los pendientes: los mismos tonos que «Tu día». */
-#scheduleList{--sbd-break:color-mix(in srgb,rgb(168,85,247) 72%,var(--text));--sbd-lunch:color-mix(in srgb,rgb(34,197,94) 72%,var(--text))}
+#homeDayBar,#scheduleList{--sbd-break:color-mix(in srgb,rgb(168,85,247) 72%,var(--text));--sbd-lunch:color-mix(in srgb,rgb(34,197,94) 72%,var(--text))}
 html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card.sbd-card[data-accent="cyan"]{--sbd-c:var(--cyan)}
 html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card.sbd-card[data-accent="warn"]{--sbd-c:var(--sbd-break)}
 html:root #scheduleList .sblk-item:not(.is-nodata) .sblk-card.sbd-card[data-accent="blue"]{--sbd-c:var(--sbd-lunch)}
@@ -3074,31 +3048,33 @@ html:root #scheduleList .sbd-detail .sblk-extra,html:root #scheduleList .sbd-det
 html:root #scheduleList .sbd-detail .sblk-sub-line,html:root #scheduleList .sbd-detail .sblk-diagnostic,html:root #scheduleList .sbd-detail .sblk-diagnostic div{font-size:11px!important;color:var(--muted)!important;font-weight:400!important}
 html:root #scheduleList .sbd-detail .sblk-sub-line{line-height:16.8px!important}
 html:root #scheduleList .sbd-detail b{color:var(--text)!important;font-weight:800}
-#scheduleList .sbd-strip{border-radius:14px;padding:14px;margin-bottom:8px;font-size:12px;color:var(--muted)}
-#scheduleList .sbd-tl{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px}
-#scheduleList .sbd-names,#scheduleList .sbd-lines{display:grid;grid-template-rows:24px 12px 12px;row-gap:6px;line-height:12px}
-#scheduleList .sbd-lines,#scheduleList .sbd-hours{position:relative}
-#scheduleList .sbd-mark{position:absolute;top:0;height:24px;transform:translateX(-50%);font-size:12.5px;line-height:15px;font-weight:800;color:var(--text)}
-#scheduleList .sbd-mark::after{content:"";position:absolute;left:calc(50% - 1px);bottom:-6px;width:2px;height:9px;background:currentColor}
-#scheduleList .sbd-mark.is-first{transform:none}
-#scheduleList .sbd-mark.is-first::after{left:0}
-#scheduleList .sbd-mark.is-last{transform:translateX(-100%)}
-#scheduleList .sbd-mark.is-last::after{left:calc(100% - 2px)}
-#scheduleList .sbd-mark.is-break{color:var(--sbd-break)}
-#scheduleList .sbd-mark.is-lunch{color:var(--sbd-lunch)}
-#scheduleList .sbd-track{position:relative;overflow:hidden;border-radius:4px;background:rgba(140,160,255,.13)}
-#scheduleList .sbd-k{position:absolute;top:0;bottom:0}
-#scheduleList .sbd-strip i.is-work{background:color-mix(in srgb,var(--cyan) 48%,var(--panel-navy))}
-#scheduleList .sbd-strip i.is-call{background:var(--cyan)}
-#scheduleList .sbd-strip i.is-pause{background:var(--warn)}
-#scheduleList .sbd-strip i.is-break{background:var(--sbd-break)}
-#scheduleList .sbd-strip i.is-lunch{background:var(--sbd-lunch)}
-#scheduleList .sbd-strip i.is-none{background:rgba(140,160,255,.2)}
-#scheduleList .sbd-strip i.is-soon{opacity:.45}
-#scheduleList .sbd-nowline{position:absolute;top:19px;bottom:-4px;width:2px;margin-left:-1px;background:var(--text)}
-#scheduleList .sbd-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:11px;padding-top:10px;border-top:1px solid var(--card-line)}
-#scheduleList .sbd-legend i{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:2px}
-#scheduleList.sbd-intro .sbd-real{animation:sbd-wipe 1.4s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--sbd-t,0ms)}
+#homeDayBar{cursor:pointer;border-radius:8px;-webkit-tap-highlight-color:transparent}
+#homeDayBar:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+#homeDayBar .sbd-strip{padding-top:8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+#homeDayBar .sbd-tl{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px}
+#homeDayBar .sbd-names,#homeDayBar .sbd-lines{display:grid;grid-template-rows:14px 12px 12px;row-gap:6px;line-height:12px}
+#homeDayBar .sbd-lines,#homeDayBar .sbd-hours{position:relative}
+#homeDayBar .sbd-mark{position:absolute;top:0;height:14px;transform:translateX(-1px);padding-left:6px;white-space:nowrap;font-size:11px;line-height:14px;font-weight:800;color:var(--text)}
+#homeDayBar .sbd-mark::after{content:"";position:absolute;left:0;top:1px;bottom:-6px;width:2px;background:currentColor}
+#homeDayBar .sbd-mark.is-first{transform:none}
+#homeDayBar .sbd-mark.is-last{transform:translateX(-100%);padding:0 6px 0 0}
+#homeDayBar .sbd-mark.is-last::after{left:calc(100% - 2px)}
+#homeDayBar .sbd-mark.is-break{color:var(--sbd-break)}
+#homeDayBar .sbd-mark.is-lunch{color:var(--sbd-lunch)}
+#homeDayBar .sbd-track{position:relative;overflow:hidden;border-radius:4px;background:rgba(140,160,255,.13)}
+#homeDayBar .sbd-k{position:absolute;top:0;bottom:0}
+#homeDayBar .sbd-strip i.is-work{background:color-mix(in srgb,var(--cyan) 48%,var(--panel-navy))}
+#homeDayBar .sbd-strip i.is-call{background:var(--cyan)}
+#homeDayBar .sbd-strip i.is-pause{background:var(--warn)}
+#homeDayBar .sbd-strip i.is-break{background:var(--sbd-break)}
+#homeDayBar .sbd-strip i.is-lunch{background:var(--sbd-lunch)}
+#homeDayBar .sbd-strip i.is-none{background:rgba(140,160,255,.2)}
+#homeDayBar .sbd-strip i.is-soon{opacity:.45}
+#homeDayBar .sbd-nowline{position:absolute;top:16px;bottom:-4px;width:2px;margin-left:-1px;background:var(--text)}
+#homeDayBar .sbd-legend{display:none;flex-wrap:wrap;gap:6px 14px;margin-top:11px;padding-top:10px;border-top:1px solid var(--card-line)}
+#homeDayBar[aria-expanded="true"] .sbd-legend{display:flex}
+#homeDayBar .sbd-legend i{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:2px}
+#homeDayBar.sbd-intro .sbd-real{animation:sbd-wipe 1.4s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--sbd-t,0ms)}
 @keyframes sbd-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 /* Animaciones de D. La lista se repinta cada segundo: los desfases negativos (--sbd-*) hacen que sigan donde iban. */
 #scheduleList .sbd-dot{width:7px;height:7px;flex:none;border-radius:50%;background:var(--cyan);position:relative}
@@ -3110,7 +3086,7 @@ html:root #scheduleList .sbd-detail b{color:var(--text)!important;font-weight:80
 @keyframes sbd-fill{from{transform:scaleX(0)}}
 @keyframes sbd-pulse{from{opacity:.6}to{opacity:0;transform:scale(3.3)}}
 @keyframes sbd-shine{to{transform:translateX(100%)}}
-@media (prefers-reduced-motion:reduce){#scheduleList *,#scheduleList *::after{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#scheduleList *,#scheduleList *::after,#homeDayBar *{animation:none!important}}
 
 /* detalle llamada */
 .record-id{font-size:12px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
@@ -3231,8 +3207,6 @@ html:root:not(.theme-dark) .brand[data-state]{color:color-mix(in srgb,var(--st),
 }
 
 /* bloques sin datos */
-html:root #homeBlocksFold.is-nodata .sched-bar-seg{background:#cdd2df;color:#5b6482}
-html:root.theme-dark #homeBlocksFold.is-nodata .sched-bar-seg{background:#3b4156;color:#98a0ba}
 html:root .sblk-item.is-nodata .sblk-card{background:#e4e6ec;border-color:#cdd2df;border-left-color:#aab1c4 !important;box-shadow:none}
 html:root.theme-dark .sblk-item.is-nodata .sblk-card{background:#2b3042;border-color:#3b4156;border-left-color:#5b6482 !important}
 html:root .sblk-item.is-nodata .sblk-dot{border-color:#aab1c4 !important}
@@ -3267,23 +3241,6 @@ html:root.theme-light #dayNoteModal .dn-chip.active { background: var(--text); c
 html:root.theme-light #dayNoteModal .dn-chip.active.is-free::before { background: #fff; }
 html:root #dayNoteModal .dn-chip:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 
-/* bloques mini-tarjetas */
-html:root #homeBlocksFold{ --seg-bg: rgba(255,255,255,.06); --seg-line: rgba(255,255,255,.09); --seg-ink: #fff; --seg-work: #818cf8; --seg-break: #c084fc; --seg-lunch: #4ade80; }
-html:root.theme-light #homeBlocksFold{ --seg-bg: #fff; --seg-line: #dfe4f1; --seg-ink: #0f172a; --seg-work: rgb(var(--rail-work-rgb)); --seg-break: rgb(var(--rail-break-rgb)); --seg-lunch: rgb(var(--rail-lunch-rgb)); }
-@media (prefers-color-scheme: light) {
-  html:root:not(.theme-dark) #homeBlocksFold{ --seg-bg: #fff; --seg-line: #dfe4f1; --seg-ink: #0f172a; --seg-work: rgb(var(--rail-work-rgb)); --seg-break: rgb(var(--rail-break-rgb)); --seg-lunch: rgb(var(--rail-lunch-rgb)); }
-}
-html:root #homeBlocksFold:not(.is-nodata) .sched-bar-seg{ --seg-c: var(--seg-work); padding-top: 6px; background: var(--seg-bg); color: var(--seg-ink); box-shadow: inset 0 4px 0 var(--seg-c), inset 0 0 0 1px var(--seg-line); }
-html:root #homeBlocksFold:not(.is-nodata) .sched-bar-seg[data-bar-type="break"]{ --seg-c: var(--seg-break); }
-html:root #homeBlocksFold:not(.is-nodata) .sched-bar-seg[data-bar-type="lunch"]{ --seg-c: var(--seg-lunch); }
-html:root #homeBlocksFold:not(.is-nodata) .sched-bar-seg .ic-svg{ color: var(--seg-c); stroke: var(--seg-c); }
-html:root #homeBlocksFold:not(.is-nodata) .sched-bar-range{ color: var(--seg-ink); opacity: 1; }
-html:root #homeBlocksFold:not(.is-nodata) .sched-bar-dur{ color: var(--seg-ink); }
-html:root #homeBlocksFold[data-bar-style="right"]:not(.is-nodata) .sched-bar-seg{ padding: 0 4px 0 0; box-shadow: inset -4px 0 0 var(--seg-c), inset 0 0 0 1px var(--seg-line); }
-html:root #homeBlocksFold[data-bar-style="left"]:not(.is-nodata) .sched-bar-seg{ padding: 0 0 0 4px; box-shadow: inset 4px 0 0 var(--seg-c), inset 0 0 0 1px var(--seg-line); }
-html:root #homeBlocksFold[data-bar-style="bottom"]:not(.is-nodata) .sched-bar-seg{ padding: 0 0 6px 0; box-shadow: inset 0 -4px 0 var(--seg-c), inset 0 0 0 1px var(--seg-line); }
-html:root #homeBlocksFold[data-bar-style="frame"]:not(.is-nodata) .sched-bar-seg{ padding: 0; box-shadow: inset 0 0 0 2px var(--seg-c); }
-html:root #homeBlocksFold:not(.is-nodata) .sched-bar-seg.is-past{ filter: grayscale(1); opacity: .45; }
 /* traer de propio */
 html:root .calls-fetch{display:grid;gap:10px;margin-top:12px}
 html:root .calls-fetch[hidden],html:root .calls-fetch .note[hidden]{display:none}
