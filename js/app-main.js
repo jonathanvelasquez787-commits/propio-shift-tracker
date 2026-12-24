@@ -167,6 +167,7 @@ import { fillCallsFetchToday, initCallsFetch } from './calls-fetch.js';
 import { parseMochiCsvSteps } from './mochi-csv.js';
 import { initMochiImport } from './mochi-import.js';
 
+import { renderTagCells } from './tag-rotation.js';
 import {
   state, calls, settings, reportsMonthlyOffset, calMonthOffset, calViewMode, calYearOffset,
   scheduleEditDay, scheduleOffsetMin, scheduleViewMode, scheduleWeekOffset,
@@ -6202,23 +6203,19 @@ function renderHeader() {
   if (cycleGoalEditBtnEl) cycleGoalEditBtnEl.style.display = cycleViewOffset === 0 ? '' : 'none';
   const adherenceForTag = dayAdherence(dayKey);
   const connectedDiffers = hasShift && Math.abs(connected - workingMinutesForDay(dayKey)) >= 1;
-  const earningsTagsParts = [
-    ui`<span class="tag ${hasShift ? 'good' : ''}" title="Tiempo de turno, sin la conexión anticipada">En turno: ${hasShift ? formatDuration(workingMinutesForDay(dayKey) * 60000) : '—'}</span>`,
-    ui`<span class="tag good" title="Cantidad de llamadas de hoy y tiempo total en llamada">Calls: ${dayCalls.length} · ${formatCallTimeLabel(stats.total)}</span>`,
-    ui`<span class="tag good" title="Tiempo de ACW/AfterCallWork acumulado hoy (huecos entre llamadas sin clasificar como Break/Lunch/Otro)">ACW: ${formatDuration(stats.gapTotal * 60000)}</span>`,
-    connectedDiffers ? ui`<span class="tag good" title="Tiempo de conexión, incluida la conexión anticipada">Conectado: ${formatDuration(connected * 60000)}</span>` : '',
-    stats.breakGapTotal > 0 ? ui`<span class="tag warn" title="Tiempo de Break tomado hoy">Break: ${formatDuration(stats.breakGapTotal * 60000)}</span>` : '',
-    stats.lunchGapTotal > 0 ? ui`<span class="tag cyan" title="Tiempo de Lunch tomado hoy">Lunch: ${formatDuration(stats.lunchGapTotal * 60000)}</span>` : '',
-    stats.otherGapTotal > 0 ? ui`<span class="tag" title="Tiempo clasificado como Otro (huecos largos sin Break/Lunch real)">Otro: ${formatDuration(stats.otherGapTotal * 60000)}</span>` : '',
-    higherRateBreakdownTagsHtml(stats.higherRateBreakdown, 'tag'),
-    adherenceForTag ? ui`<span class="tag ${adherenceForTag.scorePct >= 90 ? 'good' : adherenceForTag.scorePct >= 70 ? 'warn' : 'bad'}" title="Qué tan apegado estuviste hoy a tu horario planeado">Adherencia: ${adherenceForTag.scorePct}%</span>` : '',
-  ].filter(Boolean);
-  const earningsTagsRowEl = document.getElementById('earningsTagsRow');
-  const acwChipEl = earningsTagsRowEl.querySelector('#acwLiveChip') || document.getElementById('acwLiveChip');
-  const acwDiffEl = document.getElementById('acwRecordDifference');
-  earningsTagsRowEl.innerHTML = earningsTagsParts.join('');
-  if (acwChipEl) earningsTagsRowEl.prepend(acwChipEl);
-  if (acwChipEl && acwDiffEl) acwChipEl.after(acwDiffEl);
+  // Cada grupo comparte un sitio y sus píldoras se turnan.
+  renderTagCells(document.getElementById('earningsTagsRow'), document.getElementById('acwLiveChip'), document.getElementById('acwRecordDifference'), [
+    [
+      ui`<span class="tag ${hasShift ? 'good' : ''}" title="Tiempo de turno, sin la conexión anticipada">En turno: ${hasShift ? formatDuration(workingMinutesForDay(dayKey) * 60000) : '—'}</span>`,
+      connectedDiffers ? ui`<span class="tag good" title="Tiempo de conexión, incluida la conexión anticipada">Conectado: ${formatDuration(connected * 60000)}</span>` : '',
+    ], [
+      ui`<span class="tag good" title="Cantidad de llamadas de hoy y tiempo total en llamada">Calls: ${dayCalls.length} · ${formatCallTimeLabel(stats.total)}</span>`,
+      ui`<span class="tag good" title="Tiempo de ACW/AfterCallWork acumulado hoy (huecos entre llamadas sin clasificar como Break/Lunch/Otro)">ACW: ${formatDuration(stats.gapTotal * 60000)}</span>`,
+      stats.otherGapTotal > 0 ? ui`<span class="tag" title="Tiempo clasificado como Otro (huecos largos sin Break/Lunch real)">Otro: ${formatDuration(stats.otherGapTotal * 60000)}</span>` : '',
+    ],
+    [higherRateBreakdownTagsHtml(stats.higherRateBreakdown, 'tag')],
+    [adherenceForTag ? ui`<span class="tag ${adherenceForTag.scorePct >= 90 ? 'good' : adherenceForTag.scorePct >= 70 ? 'warn' : 'bad'}" title="Qué tan apegado estuviste hoy a tu horario planeado">Adherencia: ${adherenceForTag.scorePct}%</span>` : ''],
+  ]);
   const earnBar = document.getElementById('earningsBar');
   earnBar.style.width = `${goalPct}%`;
   // Esta barra (relleno de "Ganancias de hoy") usaba var(--cyan) — en modo claro --cyan es en

@@ -3166,8 +3166,6 @@ html:root #scheduleList .sbd-detail b{color:var(--text)!important;font-weight:80
 .brand>.state-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(min-width:506px) and (max-width:760px){.hero-top-row .hero-top-actions .hero-action-btn.hero-action-btn-icon{width:32px;height:32px}.hero-top-row .hero-top-actions,.hero-top-row .hero-ajustes-reset-group{gap:6px}.hero{padding:10px;margin-bottom:6px}.hero-top-row{margin-bottom:6px;padding-bottom:8px}.chips{margin-top:4px}#earningsAccordion>summary{padding:12px 16px}#earningsDayView #earningsTagsRow.table-tags{margin-top:0}#earningsDayView #classicDailyGoalCard{padding:8px}}
 
-/* acw junto a las pildoras */
-#earningsTagsRow>#acwLiveChip{min-height:0;font-size:10px;padding:4px 6px;gap:4px;line-height:normal}
 
 /* hora y fecha arriba */
 @media(min-width:506px){.title-row{row-gap:0}.title-row>div:first-child{grid-row:1 / span 2;align-self:start}.title-row .hero-meta-row #clockNow{grid-row:1;align-self:start;transform:none}.title-row .hero-meta-row .clock-date-controls{grid-row:2;align-self:start}}
@@ -3185,9 +3183,19 @@ html:root .brand[data-state]{background:color-mix(in srgb,var(--st) 14%,transpar
 html:root.theme-dark .brand[data-state]{color:color-mix(in srgb,var(--st),white 28%) !important}
 html:root:not(.theme-dark) .brand[data-state]{color:color-mix(in srgb,var(--st),black 38%) !important}
 
-/* diferencia junto al acw */
-#earningsTagsRow>#acwRecordDifference{display:inline-flex;align-items:center;justify-content:center;padding:4px 6px;border-radius:999px;border:1px solid var(--line);font-size:10px;color:var(--pale-warn);background:rgba(var(--warn-rgb),.10);white-space:nowrap}
-#earningsTagsRow>#acwRecordDifference[hidden]{display:none}
+/* pildoras que se turnan */
+#earningsTagsRow>.tag-cell{display:inline-grid;min-width:0;max-width:100%;text-align:center}
+.tag-cell>*{grid-area:1/1;justify-content:center}
+.tag-cell>[hidden]{display:none !important}
+.tag-cell>[data-turn=off],.tag-cell>[data-turn=out]{opacity:0;pointer-events:none}
+.tag-cell>[data-turn=out]{animation:tag-out .2s linear}
+.tag-cell>[data-turn=in]{animation:tag-in .2s linear .2s backwards}
+.tag-cell:has(>#acwLiveChip:enabled){cursor:pointer}
+.tag-cell>:focus-visible{opacity:1}
+.tag-cell:has(>:focus-visible)>:not(:focus-visible){visibility:hidden}
+@keyframes tag-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-8px)}}
+@keyframes tag-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.tag-cell>[data-turn]{animation:none}}
 
 /* tarjeta en curso en una fila */
 /* Con Break, Lunch o llamada en curso la tarjeta se queda en la fila de botones; si falta lugar se achica hasta mostrar solo el cronometro. */
