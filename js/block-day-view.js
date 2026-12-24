@@ -10,6 +10,15 @@ const INTRO_MS = 1400;
 const toMin = t => { const [h, m] = String(t).trim().split(':').map(Number); return h * 60 + m; };
 const pad = n => String(n).padStart(2, '0');
 
+// La leyenda de la línea arranca oculta; se recuerda en este navegador.
+const LEGEND_KEY = 'propio-day-legend-v1';
+export function legendOpen(storage, value) {
+  try {
+    if (value !== undefined) storage().setItem(LEGEND_KEY, value ? '1' : '0');
+    return storage().getItem(LEGEND_KEY) === '1';
+  } catch { return !!value; }
+}
+
 export function blockMinutes(range) {
   const [start, end] = range.split('–').map(toMin);
   return (end - start + 1440) % 1440;
@@ -160,15 +169,18 @@ function arrange(card, detailLabel) {
 }
 
 function start() {
-  const list = document.getElementById('scheduleList');
-  if (!list) return false;
-  let introAt = -Infinity, shown = false, pressed = null, focusKey = null, restoring = false;
+  const list = document.getElementById('scheduleList'), host = document.getElementById('homeDayBar');
+  if (!list || !host) return false;
+  // La línea vive en «Bloques de hoy» (host); las tarjetas, en «Bloques del día» (list).
+  const views = [list, host], introAt = new Map(), shown = new Set();
+  const store = () => localStorage;
+  let legend = legendOpen(store), down = false, pressed = null, focusKey = null, restoring = false;
   const open = new Set();
   const words = () => TEXT[document.documentElement.lang.slice(0, 2)] || TEXT.es;
   // Las horas del medio que chocan (pantallas angostas) se ocultan; inicio y fin siempre quedan.
   const fit = () => {
-    const marks = [...list.querySelectorAll('.sbd-mark')];
-    if (marks.length < 3 || !list.offsetWidth) return;
+    const marks = [...host.querySelectorAll('.sbd-mark')];
+    if (marks.length < 3 || !host.offsetWidth) return;
     const end = marks.at(-1).getBoundingClientRect().left;
     let edge = marks[0].getBoundingClientRect().right;
     for (const mark of marks.slice(1, -1)) {
@@ -179,11 +191,14 @@ function start() {
   };
   // La lista entera se rehace cada segundo: sin estos desfases, brillo y pulso volvían a cero.
   const sync = () => {
-    const t = performance.now(), since = t - introAt;
-    list.style.setProperty('--sbd-shine', `${-Math.round(t % 2400)}ms`);
-    list.style.setProperty('--sbd-beat', `${-Math.round(t % 1800)}ms`);
-    list.style.setProperty('--sbd-t', `${-Math.round(Math.min(since, INTRO_MS))}ms`);
-    list.classList.toggle('sbd-intro', since < INTRO_MS);
+    const t = performance.now();
+    for (const view of views) {
+      const since = t - (introAt.get(view) ?? -Infinity);
+      view.style.setProperty('--sbd-shine', `${-Math.round(t % 2400)}ms`);
+      view.style.setProperty('--sbd-beat', `${-Math.round(t % 1800)}ms`);
+      view.style.setProperty('--sbd-t', `${-Math.round(Math.min(since, INTRO_MS))}ms`);
+      view.classList.toggle('sbd-intro', since < INTRO_MS);
+    }
   };
   const setOpen = main => {
     if (!main.hasAttribute('role')) return;
@@ -192,9 +207,9 @@ function start() {
     main.setAttribute('aria-expanded', String(isOpen));
   };
   const paint = () => {
-    if (list.querySelector('#blockDayStrip')) return;
+    if (list.querySelector('.sbd-card')) return; // ya acomodadas
     const cards = [...list.querySelectorAll('.sblk-card')];
-    if (!cards.length) return;
+    if (!cards.length) { host.replaceChildren(); return; }
     const w = words(), strip = el('div', 'sbd-strip'), blocks = [];
     strip.id = 'blockDayStrip';
     for (const card of cards) {
@@ -207,7 +222,9 @@ function start() {
       timelineView(dayTimeline(blocks, list.sbdDay), w),
       el('div', 'sbd-legend', ...KINDS.map((kind, i) => el('span', '', el('i', `is-${kind}`), w[3 + i]))));
     sync();
-    list.prepend(strip);
+    host.title = w[0];
+    host.setAttribute('aria-expanded', String(legend));
+    host.replaceChildren(strip);
     fit();
     if (focusKey && document.activeElement === document.body) {
       restoring = true;
@@ -233,13 +250,30 @@ function start() {
   document.addEventListener('focusin', event => { if (!restoring) focusKey = event.target.matches?.('.sbd-main:focus-visible') ? keyOf(event.target) : null; });
   document.addEventListener('pointerdown', () => { focusKey = null; });
 
+  const flip = () => {
+    legend = !legend;
+    legendOpen(store, legend);
+    host.setAttribute('aria-expanded', String(legend));
+  };
+  host.addEventListener('pointerdown', event => { down = event.button === 0; });
+  host.addEventListener('pointerup', () => { if (down) flip(); down = false; });
+  for (const type of ['pointerleave', 'pointercancel']) host.addEventListener(type, () => { down = false; });
+  host.addEventListener('click', event => { if (!event.detail) flip(); });
+  host.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    flip();
+  });
+
   // El llenado de barras corre cada vez que la vista se abre, no al cargar a escondidas.
-  new ResizeObserver(() => {
-    const visible = list.offsetHeight > 0;
-    if (visible && !shown) { introAt = performance.now(); sync(); }
+  const sizes = new ResizeObserver(() => {
+    for (const view of views) {
+      if (!view.offsetHeight) shown.delete(view);
+      else if (!shown.has(view)) { shown.add(view); introAt.set(view, performance.now()); sync(); }
+    }
     fit();
-    shown = visible;
-  }).observe(list);
+  });
+  for (const view of views) sizes.observe(view);
   new MutationObserver(paint).observe(list, { childList: true });
   paint();
   return true;
