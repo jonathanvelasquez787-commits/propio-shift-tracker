@@ -3787,7 +3787,8 @@
           "file": "tests/tag-rotation.test.mjs",
           "namedCases": [
             "las píldoras que comparten sitio se turnan cada 4 s, el ACW dura dos turnos y tocar la Diferencia abre su detalle",
-            "las píldoras de Break y Lunch ya no se repiten en Ganancias de hoy"
+            "las píldoras de Break y Lunch ya no se repiten en Ganancias de hoy",
+            "la píldora del turno se turna En turno, Conectado (aunque coincida) y Adherencia"
           ]
         }
       ]

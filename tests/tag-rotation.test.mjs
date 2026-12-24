@@ -57,3 +57,11 @@ test('las píldoras de Break y Lunch ya no se repiten en Ganancias de hoy', () =
   assert.doesNotMatch(main, />(Break|Lunch): \$\{formatDuration/);
   assert.match(main, /renderTagCells\(document\.getElementById\('earningsTagsRow'\),/);
 });
+
+test('la píldora del turno se turna En turno, Conectado (aunque coincida) y Adherencia', () => {
+  const main = fs.readFileSync(new URL('../js/app-main.js', import.meta.url), 'utf8');
+  const call = main.slice(main.indexOf("renderTagCells(document.getElementById('earningsTagsRow'),"));
+  const first = call.slice(0, call.indexOf('], ['));
+  assert.match(first, /En turno: [^\n]*\n\s*hasShift \? [^\n]*Conectado: [^\n]*\n\s*adherenceForTag \? [^\n]*Adherencia: /);
+  assert.doesNotMatch(main, /connectedDiffers/);
+});
