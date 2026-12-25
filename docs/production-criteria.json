@@ -3763,7 +3763,8 @@
             "«Tu día»: agendado y real, sin título ni cuenta del bloque",
             "bloques: un color por clase de bloque, también en los pendientes",
             "bloques: riel a la izquierda con el punto que baja, caja con borde de color e icono sin anillo", "«Bloques de hoy»: las dos líneas van en el marco de inicio, sin palabras al lado, cajitas ni copia abajo", "«Bloques de hoy»: la leyenda arranca cerrada, se abre al tocar y se recuerda",
-            "bloques: lo que se abre o se cierra se recuerda al volver a entrar"
+            "bloques: lo que se abre o se cierra se recuerda al volver a entrar",
+            "«Bloques de hoy»: en modo claro la línea de abajo tiene fondo gris, sin borde"
           ]
         }
       ]

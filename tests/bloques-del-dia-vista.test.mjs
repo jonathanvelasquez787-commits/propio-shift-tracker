@@ -120,3 +120,8 @@ test('bloques: lo que se abre o se cierra se recuerda al volver a entrar', () =>
   assert.match(js, /const open = openBlocks\(store\)/);
   assert.match(js, /openBlocks\(store, open\);/);
 });
+
+test('«Bloques de hoy»: en modo claro la línea de abajo tiene fondo gris, sin borde', () => {
+  const css = fs.readFileSync(new URL('../css/app-shell.css', import.meta.url), 'utf8');
+  assert.match(css, /html\.theme-light #homeDayBar \.sbd-real,html\.theme-light #homeDayBar \.sbd-strip i\.is-none\{background:#cbd5e1\}/);
+});
