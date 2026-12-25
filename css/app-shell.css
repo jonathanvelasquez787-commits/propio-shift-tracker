@@ -3070,6 +3070,7 @@ html:root #scheduleList .sbd-detail b{color:var(--text)!important;font-weight:80
 #homeDayBar .sbd-mark.is-break{color:var(--sbd-break)}
 #homeDayBar .sbd-mark.is-lunch{color:var(--sbd-lunch)}
 #homeDayBar .sbd-track{position:relative;overflow:hidden;border-radius:4px;background:rgba(140,160,255,.13)}
+html.theme-light #homeDayBar .sbd-real,html.theme-light #homeDayBar .sbd-strip i.is-none{background:#cbd5e1}
 #homeDayBar .sbd-k{position:absolute;top:0;bottom:0}
 #homeDayBar .sbd-strip i.is-work{background:color-mix(in srgb,var(--cyan) 48%,var(--panel-navy))}
 #homeDayBar .sbd-strip i.is-call{background:var(--cyan)}
