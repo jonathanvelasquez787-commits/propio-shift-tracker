@@ -1372,7 +1372,7 @@
         {
           "file": "tests/notifications-customize.test.mjs",
           "namedCases": [
-            "Avisos: mensaje y sonido de cada aviso van dentro de \"Personalizar\" plegado"
+            "Avisos: el sonido queda a la vista y el mensaje o archivo van en \"Personalizar\" plegado"
           ]
         },
         {
@@ -1474,6 +1474,15 @@
           "namedCases": [
             "popups confirmacion: titulo a la izquierda, lista con checks y botones con el principal a la derecha",
             "popups confirmacion: el boton principal es de color de aviso, sin tocar las revisiones, y sin colores fijos"
+          ]
+        },
+        {
+          "file": "tests/ajustes-menos-texto.test.mjs",
+          "namedCases": [
+            "ajustes menos texto: el sonido de los seis avisos queda a la vista, en la fila",
+            "ajustes menos texto: elegir sonido propio abre ✎ para subirlo",
+            "ajustes menos texto: las copias recuperables no se repiten y Ver muestra las acciones",
+            "ajustes menos texto: guardado en cuatro líneas y la ayuda plegada"
           ]
         },
         {

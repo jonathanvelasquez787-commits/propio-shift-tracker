@@ -25,7 +25,6 @@ import {
   readMeta,
   getLocalPersistenceFailure,
   describeSnapshot,
-  describeRecoveryCopy,
   RECOVERY_KEY,
   APP_KEYS,
   readLocalSnapshot,
@@ -35,8 +34,6 @@ import {
   syncThemeClass,
   retireLegacyQaStorage,
   preserveRecoveryCopy,
-  listRecoveryCopies,
-  restoreRecoveryCopy,
   forgetRecoveryCopies,
   localHasData,
   canOpenFast,
@@ -275,38 +272,6 @@ function injectAccountPanel(profile, email) {
       /* si falla el signOut igual sacamos al usuario */
     }
     window.location.replace('/');
-  });
-}
-
-async function injectRecoveryCopies(userId) {
-  // La lista puede tardar un instante (IndexedDB); si falla, simplemente no se muestra la sección.
-  let copies;
-  try { copies = await listRecoveryCopies(userId); } catch { return; }
-  if (!copies.length) return;
-  const card = document.querySelector('#goalsModal .modal-card');
-  if (!card) return;
-  const section = document.createElement('div');
-  section.innerHTML = ui`<div class="divider"></div>
-    <h3>Copias recuperables de este navegador</h3>
-    <p>Se conservan antes de reemplazar datos o cambiar de cuenta. Restaurar también guarda la copia que estás usando ahora.</p>
-    <select id="recoveryCopySelect" aria-label="Copia a recuperar"></select>
-    <button class="mc-btn-primary cyan" id="restoreRecoveryCopyBtn" type="button">Restaurar copia</button>`;
-  const recoveryGroup = document.getElementById('settingsRecoveryCopies');
-  if (recoveryGroup) recoveryGroup.appendChild(section);
-  else card.insertBefore(section, card.querySelector('.modal-actions'));
-  const select = document.getElementById('recoveryCopySelect');
-  copies.toReversed().forEach(copy => {
-    const option = document.createElement('option');
-    option.value = copy.id;
-    option.textContent = `${new Date(copy.createdAt).toLocaleString(displayLocale())} · ${describeRecoveryCopy(copy)}`;
-    select.appendChild(option);
-  });
-  document.getElementById('restoreRecoveryCopyBtn').addEventListener('click', () => {
-    const restore = async () => {
-      try { await restoreRecoveryCopy(select.value, userId); window.location.reload(); }
-      catch (error) { if (typeof window.toast === 'function') window.toast(error.message); }
-    };
-    window.appConfirm(translateText('¿Restaurar esta copia? Los datos actuales también quedarán conservados en este navegador.'), restore);
   });
 }
 
@@ -598,7 +563,10 @@ function renderSyncDetails(kind, text) {
   const meta = readMeta();
   const dateLabel = value => {
     const date = new Date(value || 0);
-    return Number.isFinite(date.getTime()) && date.getTime() > 0 ? date.toLocaleString(displayLocale()).replace(/\.$/, '') : '';
+    if (!Number.isFinite(date.getTime()) || date.getTime() <= 0) return '';
+    const time = { hour: 'numeric', minute: '2-digit' };
+    return date.toDateString() === new Date().toDateString() ? date.toLocaleTimeString(displayLocale(), time)
+      : date.toLocaleString(displayLocale(), { day: '2-digit', month: '2-digit', ...time });
   };
   const saved = dateLabel(meta.lastLocalSaveAt);
   const confirmed = dateLabel(meta.lastSyncedUpdatedAt);
@@ -608,14 +576,12 @@ function renderSyncDetails(kind, text) {
   const app = document.getElementById('syncAppDetail');
   if (local) local.textContent = getLocalPersistenceFailure()
     ? translateText('El último cambio no se pudo guardar. Conserva esta pestaña y revisa el aviso de guardado.')
-    : saved ? ui`Copia local guardada. Último cambio: ${saved}.` : translateText('Copia local disponible en este navegador.');
-  if (cloud) cloud.textContent = `${text} · ${confirmed ? ui`Última revisión confirmada: ${confirmed}.` : translateText('Todavía no hay una revisión de nube confirmada en este navegador.')}`;
+    : saved ? ui`Guardado · ${saved}` : translateText('Disponible');
+  if (cloud) cloud.textContent = !confirmed ? text : kind === 'ok' ? ui`Guardado · ${confirmed}` : ui`${text} · última ${confirmed}`;
   if (connection) connection.textContent = navigator.onLine === false
-    ? translateText('Sin red. Los cambios locales quedan pendientes; al reconectar se comprueba la cuenta y la revisión antes de subir.')
-    : translateText('Hay conexión de red. Solo una confirmación del servidor acredita el guardado en la nube.');
+    ? translateText('Sin red: se sube al reconectar') : translateText('En línea');
   if (app) app.textContent = navigator.serviceWorker?.controller
-    ? translateText('La caché de la app está activa. El respaldo de tus datos se gestiona por separado.')
-    : translateText('Todavía no se confirmó la caché de la app. Mantén conexión para abrirla de nuevo.');
+    ? translateText('Listo') : translateText('Todavía no: mantén la conexión');
   const details = document.getElementById('accountSyncDetails');
   details.dataset.state = kind;
 }
@@ -908,7 +874,6 @@ async function boot() {
     injectAccountPanel(null, session.user.email);
   }
   injectDeleteAccount(userId, () => bridgeUserId);
-  injectRecoveryCopies(userId);
   watchProductionHealth();
   injectCycleProjection();
 
