@@ -341,3 +341,30 @@ test('upcoming Higher Rate summary retains date, both hours and tier on one line
  h.status={...h.status,active:true,minutesLeft:12};h.renderHigherRateLiveCardInto(ids);assert.equal(classes.has('hr-live-compact'),false);assert.equal(sub.hidden,false);assert.equal(icon.hidden,false);assert.match(sub.textContent,/12/);assert.match(sub.textContent,/09:45/);
  t.after(()=>setLanguage('es'));
 });
+
+test('a break taken before or after its time counts what it lasted and only says extra or short by duration', () => {
+  setLanguage('es');
+  let taken = null;
+  const state = { shiftEndedAt: null };
+  const h = vm.createContext({ Date, ui, translateText, translateMarkup, state, calls: [], pauseForSlot: () => taken,
+    callDateToDate: () => at(23, 0), todayCallDateKey: () => key(at(23, 0)), formatDuration: String });
+  vm.runInContext(declarations('../js/app-main.js', ['toMinutes', 'dateAtTime', 'overlapMinutes', 'mergeIntervals',
+    'overlapMinutesWithIntervals', 'formatMinutes', 'formatDeltaMinutes', 'slotStats']), h);
+  const run = (from, to, pauses = []) => {
+    taken = { startedAt: from.toISOString(), endedAt: to.toISOString(), effectiveDurationMin: (to - from) / 60000 };
+    const stats = h.slotStats({ type: 'Break', start: '09:10', end: '09:30' }, [], pauses, null, null, key(at(23, 0)));
+    return [stats.filledMin, stats.status];
+  };
+  const rest = (from, to) => ({ type: 'break', start: from, end: to });
+  assert.deepEqual(run(at(23, 8, 30), at(23, 8, 50)), [20, 'Antes -40m'], 'taken early');
+  assert.deepEqual(run(at(23, 10), at(23, 10, 20)), [20, 'Tarde +50m'], 'taken late');
+  assert.deepEqual(run(at(23, 8, 30), at(23, 8, 55)), [20, 'Antes -40m · +5m extra'], 'longer than planned');
+  assert.deepEqual(run(at(23, 8, 30), at(23, 8, 40)), [10, 'Antes -40m · -10m menos'], 'shorter than planned');
+  state.activePause = { type: 'break', startedAt: at(23, 8, 30).toISOString() };
+  assert.deepEqual(run(at(23, 8, 30), at(23, 8, 40)), [10, 'Antes -40m'], 'still running: not short yet');
+  delete state.activePause;
+  const split = [rest(at(23, 9, 10), at(23, 9, 20)), rest(at(23, 9, 20), at(23, 9, 30))];
+  assert.deepEqual(run(at(23, 9, 10), at(23, 9, 20), split), [20, 'A tiempo'], 'two halves add up');
+  // La tarjeta de un descanso ya tomado no dice «Próximo».
+  assert.match(fs.readFileSync(new URL('../js/block-day-view.js', import.meta.url), 'utf8'), /!future && !taken\) flag/);
+});

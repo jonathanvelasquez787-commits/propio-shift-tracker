@@ -149,7 +149,8 @@ function arrange(card, detailLabel) {
   // Se saca del detalle lo que ya se ve arriba; un estado gris de un bloque empezado («Sin shift») se queda.
   if (!(work && started && !status?.style.color)) status?.remove();
   let flag = null;
-  if (!active && !done && !future) flag = el('span', 'sbd-flag', chip.textContent.trim());
+  const taken = !work && used > 0; // un Break/Lunch ya tomado antes de hora no es «Próximo»
+  if (!active && !done && !future && !taken) flag = el('span', 'sbd-flag', chip.textContent.trim());
   else if (work && started && tone && !skipped) flag = el('span', `sbd-flag ${tone}`, statusText);
 
   const data = el('div', 'sbd-line sbd-data');

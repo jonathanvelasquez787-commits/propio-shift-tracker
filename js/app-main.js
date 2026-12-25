@@ -2660,7 +2660,9 @@ function slotStats(slot, dayCalls = calls, dayPauses = dayPauseIntervals(getActi
     workPauseMin = 0;
   }
   const workUsed = Math.max(0, Math.min(durationMin, callMin + acwMin - workPauseMin));
-  const pauseUsed = Math.max(0, Math.min(durationMin, pauseMinSameType));
+  // El Break/Lunch tomado antes o después de su hora también cuenta, con lo que de verdad duró.
+  const actualPause = pauseForSlot(slot, dayKey);
+  const pauseUsed = Math.min(durationMin, Math.max(pauseMinSameType, actualPause?.effectiveDurationMin || 0));
   const filledMin = slot.type === 'Work' ? workUsed : pauseUsed;
   const pct = durationMin > 0 ? Math.min(100, (filledMin / durationMin) * 100) : 0;
 
@@ -2688,7 +2690,6 @@ function slotStats(slot, dayCalls = calls, dayPauses = dayPauseIntervals(getActi
     : null;
 
   const now = new Date();
-  const actualPause = pauseForSlot(slot, dayKey);
   let actualPauseRange = null;
   if (actualPause) {
     const aStart = new Date(actualPause.startedAt);
@@ -2697,7 +2698,7 @@ function slotStats(slot, dayCalls = calls, dayPauses = dayPauseIntervals(getActi
       start: aStart,
       end: aEnd,
       live: !aEnd,
-      durationMin: ((aEnd || now).getTime() - aStart.getTime()) / 60000,
+      durationMin: ((aEnd || now) - aStart) / 60000,
     };
   }
 
@@ -2761,24 +2762,25 @@ function slotStats(slot, dayCalls = calls, dayPauses = dayPauseIntervals(getActi
   } else if (actualPause) {
     const actualStart = actualPauseRange.start;
     const actualEnd = actualPauseRange.end || now;
-    const startDelta = (actualStart.getTime() - slotStart.getTime()) / 60000;
-    const endDelta = (actualEnd.getTime() - slotEnd.getTime()) / 60000;
+    const startDelta = (actualStart - slotStart) / 60000;
+    // «Extra» y «menos» son por duración, no por la hora a la que terminó; en curso aún no hay «menos».
+    const extraMin = Math.max(actualPauseRange.durationMin, pauseMinSameType) - durationMin;
     const parts = [];
     if (startDelta > 1) {
       parts.push(ui`Tarde ${formatDeltaMinutes(startDelta)}`);
       statusTone = 'warn';
     } else if (startDelta < -1) {
-      parts.push(ui`Antes -${formatMinutes(Math.abs(startDelta))}m`);
+      parts.push(ui`Antes -${formatMinutes(-startDelta)}m`);
       statusTone = 'warn';
     } else {
       parts.push(translateText('A tiempo'));
       statusTone = 'good';
     }
-    if (endDelta > 1) {
-      parts.push(ui`+${formatMinutes(endDelta)}m extra`);
+    if (extraMin > 1) {
+      parts.push(ui`+${formatMinutes(extraMin)}m extra`);
       statusTone = 'warn';
-    } else if (endDelta < -1) {
-      parts.push(ui`-${formatMinutes(Math.abs(endDelta))}m menos`);
+    } else if (extraMin < -1 && !(actualEnd >= Date.parse(state.activePause?.startedAt))) {
+      parts.push(ui`-${formatMinutes(-extraMin)}m menos`);
     }
     status = parts.join(' · ');
   } else if (now >= slotEnd) {
