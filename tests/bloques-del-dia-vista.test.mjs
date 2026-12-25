@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { blockMinutes, durationLabel, shortClock, detailParts, dayTimeline, legendOpen, openBlocks } from '../js/block-day-view.js';
+import { blockMinutes, durationLabel, shortClock, detailParts, dayTimeline, legendOpen, openBlocks, dayMark } from '../js/block-day-view.js';
 
 test('la franja de bloques calcula duraciones, también cruzando medianoche', () => {
   assert.equal(blockMinutes('06:00 – 08:30'), 150);
@@ -139,4 +139,21 @@ test('«Bloques de hoy»: lo pasado sin turno anotado se marca «Fuera de turno�
   assert.deepEqual(off([{ start: at(7), end: at(9) }], ev(at(7))), []); // salida sin anotar
   const view = fs.readFileSync(new URL('../js/block-day-view.js', import.meta.url), 'utf8');
   for (const word of ['Fuera de turno', 'Off shift', 'Fora do turno']) assert.ok(view.includes(word));
+});
+
+test('«Bloques de hoy»: un día marcado sin turno ni llamadas muestra el motivo en lo ya pasado', () => {
+  const blocks = [{ type: 'work', from: '07:00', to: '11:00', minutes: 240 }];
+  const at = h => new Date(2026, 11, 23, h);
+  const view = (calls, shifts, mark) => dayTimeline(blocks, ['12/23/2026', calls, [], null, shifts, [], mark], at(10));
+  const off = data => data.real.filter(piece => piece.kind === 'off').map(piece => [piece.left, piece.width]);
+  assert.equal(view([], [], 'Día festivo').idle, 'Día festivo');
+  assert.deepEqual(off(view([], [], 'Día festivo')), [[0, 75]]);
+  assert.equal(view([], [], '').idle, '');
+  assert.equal(view([], [{ start: at(7), end: at(9) }], 'Día festivo').idle, '');
+  assert.equal(view([{ startISO: at(8).toISOString(), endISO: at(9).toISOString() }], [], 'Día festivo').idle, '');
+  const meta = value => ({ holiday: { label: 'Día festivo' } })[value];
+  assert.equal(dayMark({ category: 'holiday', forcedStatus: 'off' }, meta, 'Libre'), 'Día festivo');
+  assert.equal(dayMark({ category: '', forcedStatus: 'off' }, meta, 'Libre'), 'Libre');
+  assert.equal(dayMark({ category: '', forcedStatus: 'work' }, meta, 'Libre'), '');
+  assert.equal(dayMark(null, meta, 'Libre'), '');
 });
