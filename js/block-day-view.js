@@ -1,11 +1,11 @@
 // «Bloques del día» como la propuesta D. app-main calcula y pinta los datos (cada segundo durante el
 // turno); acá solo se acomodan. Nada se pierde: lo que no entra en la tarjeta se ve al tocarla.
 const TEXT = {
-  es: ['Ver detalle', 'Agendado', 'Real', 'Llamada', 'Pausa', 'Break', 'Lunch', 'Sin llamada', 'Trabajo'],
-  en: ['Details', 'Scheduled', 'Actual', 'Call', 'Pause', 'Break', 'Lunch', 'No call', 'Work'],
-  pt: ['Ver detalhes', 'Agendado', 'Real', 'Chamada', 'Pausa', 'Break', 'Lunch', 'Sem chamada', 'Trabalho'],
+  es: ['Ver detalle', 'Agendado', 'Real', 'Llamada', 'Pausa', 'Break', 'Lunch', 'Sin llamada', 'Fuera de turno', 'Trabajo'],
+  en: ['Details', 'Scheduled', 'Actual', 'Call', 'Pause', 'Break', 'Lunch', 'No call', 'Off shift', 'Work'],
+  pt: ['Ver detalhes', 'Agendado', 'Real', 'Chamada', 'Pausa', 'Break', 'Lunch', 'Sem chamada', 'Fora do turno', 'Trabalho'],
 };
-const KINDS = ['call', 'pause', 'break', 'lunch', 'none'];
+const KINDS = ['call', 'pause', 'break', 'lunch', 'none', 'off'];
 const INTRO_MS = 1400;
 const toMin = t => { const [h, m] = String(t).trim().split(':').map(Number); return h * 60 + m; };
 const pad = n => String(n).padStart(2, '0');
@@ -44,7 +44,7 @@ export function blockMinutes(range) {
   return (end - start + 1440) % 1440;
 }
 // «Tu día»: posiciones (%) desde el inicio del primer bloque; sirve aunque el turno cruce medianoche.
-export function dayTimeline(blocks, [dayKey, calls = [], pauses = [], live] = [], now = new Date()) {
+export function dayTimeline(blocks, [dayKey, calls = [], pauses = [], live, shifts = [], events = []] = [], now = new Date()) {
   const first = toMin(blocks[0].from), last = blocks.at(-1);
   const rel = time => (toMin(time) - first + 1440) % 1440;
   const total = rel(last.from) + last.minutes;
@@ -58,11 +58,23 @@ export function dayTimeline(blocks, [dayKey, calls = [], pauses = [], live] = []
   });
   const plan = blocks.map(b => [b.type, rel(b.from), rel(b.from) + b.minutes]);
   const rests = blocks.filter(b => b.type !== 'work');
+  // Fuera de turno: lo ya pasado que ningún turno cubre. Sin turnos anotados no se marca nada,
+  // y tras un turno sin salida anotada (end null) tampoco: no se inventa.
+  // Solo turnos anotados: el estimado por llamadas no cuenta.
+  const marked = new Set(events.filter(e => e.type === 'shift').map(e => Date.parse(e.ts)));
+  const off = [];
+  if (shifts.length && shifts.every(s => marked.has(+s.start))) {
+    const end = Math.min(nowMin, total);
+    let from = 0;
+    for (const s of shifts) { off.push(['off', from, Math.min(at(s.start), end)]); from = Math.max(from, !s.live && marked.has(+s.end) ? at(s.end) : Infinity); }
+    off.push(['off', from, end]);
+  }
   return {
     marks: [['day', 0, blocks[0].from], ...rests.map(b => [b.type, rel(b.from), b.from]), ['day', total, last.to]]
       .map(([kind, min, text]) => ({ kind, text, left: min / total * 100 })),
     plan: pieces(plan),
     real: pieces([
+      ...off.filter(([, from, to]) => to - from >= 1),
       // Break y lunch que todavía no llegan se ven tenues.
       ...plan.filter(([kind]) => kind !== 'work').map(([kind, from, to]) => [`${kind} soon`, Math.max(from, nowMin), to]),
       ...calls.map(c => ['call', at(c.startISO), at(c.endISO)]),
@@ -196,7 +208,7 @@ function start() {
   let legend = legendOpen(store), down = false, pressed = null, focusKey = null, restoring = false, hovered = '';
   const open = openBlocks(store), nameOf = key => key.split('|')[0];
   const words = () => TEXT[document.documentElement.lang.slice(0, 2)] || TEXT.es;
-  const tip = () => words()[!hovered ? 0 : hovered === 'work' ? 8 : KINDS.indexOf(hovered) + 3];
+  const tip = () => words()[!hovered ? 0 : hovered === 'work' ? 9 : KINDS.indexOf(hovered) + 3];
   // Las horas del medio que chocan (pantallas angostas) se ocultan; inicio y fin siempre quedan.
   const fit = () => {
     const marks = [...host.querySelectorAll('.sbd-mark')];

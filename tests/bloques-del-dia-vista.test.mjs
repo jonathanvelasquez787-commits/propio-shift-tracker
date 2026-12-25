@@ -125,3 +125,18 @@ test('«Bloques de hoy»: en modo claro la línea de abajo tiene fondo gris, sin
   const css = fs.readFileSync(new URL('../css/app-shell.css', import.meta.url), 'utf8');
   assert.match(css, /html\.theme-light #homeDayBar \.sbd-real,html\.theme-light #homeDayBar \.sbd-strip i\.is-none\{background:#cbd5e1\}/);
 });
+
+test('«Bloques de hoy»: lo pasado sin turno anotado se marca «Fuera de turno», sin inventar turnos', () => {
+  const blocks = [{ type: 'work', from: '07:00', to: '11:00', minutes: 240 }];
+  const at = (h, m = 0) => new Date(2026, 11, 23, h, m);
+  const ev = (...times) => times.map(time => ({ type: 'shift', ts: time.toISOString() }));
+  const off = (shifts, events) => dayTimeline(blocks, ['12/23/2026', [], [], null, shifts, events], at(10)).real
+    .filter(piece => piece.kind === 'off').map(piece => [Math.round(piece.left * 2.4), Math.round(piece.width * 2.4)]);
+  // Entrada 7:30, corte 8:00–8:30 y turno vivo: nada hacia adelante.
+  assert.deepEqual(off([{ start: at(7, 30), end: at(8) }, { start: at(8, 30), end: at(10), live: true }], ev(at(7, 30), at(8), at(8, 30))), [[0, 30], [60, 30]]);
+  assert.deepEqual(off([{ start: at(7), end: at(9) }], ev(at(7), at(9))), [[120, 60]]);
+  assert.deepEqual(off([{ start: at(7, 30), end: at(9) }], []), []); // estimado por llamadas
+  assert.deepEqual(off([{ start: at(7), end: at(9) }], ev(at(7))), []); // salida sin anotar
+  const view = fs.readFileSync(new URL('../js/block-day-view.js', import.meta.url), 'utf8');
+  for (const word of ['Fuera de turno', 'Off shift', 'Fora do turno']) assert.ok(view.includes(word));
+});
