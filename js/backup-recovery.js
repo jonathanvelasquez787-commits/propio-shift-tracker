@@ -238,6 +238,6 @@ export async function openSnapshotRecovery(context) {
   const details = document.getElementById('confirmModalDetails');
   if (details) details.innerHTML = ui`<label class="note" for="snapshotRecoverySelect">Copia guardada en este navegador</label><select id="snapshotRecoverySelect" style="width:100%;max-width:100%;margin:8px 0 14px;">${copies.map(copy => {
     const date = new Date(copy.createdAt);
-    return `<option value="${escapeHtml(copy.id)}">${escapeHtml(`${context.fmtDate(date)} ${context.fmtTime(date)} · ${copy.counts?.calls ?? snapshotCounts(copy.snapshot)[0]}`)} ${escapeHtml(translateText('llamadas'))}</option>`;
+    return `<option value="${escapeHtml(copy.id)}">${escapeHtml(`${date.toLocaleString(context.displayLocale?.())} · ${copy.counts?.calls ?? snapshotCounts(copy.snapshot)[0]}`)} ${escapeHtml(translateText('llamadas'))} · ${copy.counts?.events ?? snapshotCounts(copy.snapshot)[1]} ${escapeHtml(translateText('acciones'))}</option>`;
   }).join('')}</select><p class="alert-hint">Estas copias son locales, privadas de tu cuenta y no sustituyen un respaldo JSON descargado. Borrar los datos del navegador también las elimina.</p>`;
 }

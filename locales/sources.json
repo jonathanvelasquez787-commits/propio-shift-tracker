@@ -478,12 +478,6 @@
       "privacidad.html"
     ]
   },
-  "s_089f7bfe": {
-    "source": "El ciclo siempre dura 14 días desde la fecha que pongas arriba. Se guarda solo. Ajusta esto si tus ciclos reales no coinciden con \"Ganancias del ciclo\".",
-    "files": [
-      "app.html"
-    ]
-  },
   "s_08be9c06": {
     "source": "apagado",
     "files": [
@@ -997,12 +991,6 @@
       "js/app-main.js"
     ]
   },
-  "s_106da2b3": {
-    "source": "¿Restaurar esta copia? Los datos actuales también quedarán conservados en este navegador.",
-    "files": [
-      "js/boot.js"
-    ]
-  },
   "s_10938061": {
     "source": "Este tramo estuvo tranquilo · la siguiente llamada será un nuevo paso",
     "files": [
@@ -1059,6 +1047,12 @@
   },
   "s_1171bdcd": {
     "source": "Mensaje y sonido",
+    "files": [
+      "app.html"
+    ]
+  },
+  "s_11ad0102": {
+    "source": "Exportar:",
     "files": [
       "app.html"
     ]
@@ -1167,6 +1161,12 @@
       "index.html",
       "privacidad.html",
       "terminos.html"
+    ]
+  },
+  "s_138236c7": {
+    "source": "Importar:",
+    "files": [
+      "app.html"
     ]
   },
   "s_13ac8f93": {
@@ -1864,6 +1864,12 @@
     "source": "Comida",
     "files": [
       "js/finance.js"
+    ]
+  },
+  "s_1f465c72": {
+    "source": "{{v0}} · última {{v1}}",
+    "files": [
+      "js/boot.js"
     ]
   },
   "s_1f518b1d": {
@@ -3183,12 +3189,6 @@
       "js/shift-work-review.js"
     ]
   },
-  "s_33489347": {
-    "source": "Copia local guardada. Último cambio: {{v0}}.",
-    "files": [
-      "js/boot.js"
-    ]
-  },
   "s_336f3a12": {
     "source": "Esperando confirmar la conexión de la extensión",
     "files": [
@@ -3453,6 +3453,12 @@
   },
   "s_3786aa68": {
     "source": "se calcula solo a partir de tus ganancias reales, sin que tengas que anotarlo tú.",
+    "files": [
+      "app.html"
+    ]
+  },
+  "s_37997855": {
+    "source": "lo restaura.",
     "files": [
       "app.html"
     ]
@@ -3736,6 +3742,12 @@
       "js/call-records-view.js"
     ]
   },
+  "s_3bb89513": {
+    "source": "El ciclo dura 14 días desde la fecha de arriba.",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_3bd044df": {
     "source": "El respaldo o la conexión con el servidor necesita atención. Conserva tus cambios en este navegador.",
     "files": [
@@ -3910,12 +3922,6 @@
     "source": "Inicio informado",
     "files": [
       "js/call-records-view.js"
-    ]
-  },
-  "s_3f668a24": {
-    "source": "Copia local disponible en este navegador.",
-    "files": [
-      "js/boot.js"
     ]
   },
   "s_3f883b70": {
@@ -4297,6 +4303,12 @@
     "source": "Gasto variable",
     "files": [
       "js/finance-planning.js"
+    ]
+  },
+  "s_467b537d": {
+    "source": "Todavía no: mantén la conexión",
+    "files": [
+      "js/boot.js"
     ]
   },
   "s_467d0cba": {
@@ -4754,6 +4766,7 @@
     "source": "Disponible",
     "files": [
       "app.html",
+      "js/boot.js",
       "js/call-recovery.js"
     ]
   },
@@ -5564,16 +5577,16 @@
       "app.html"
     ]
   },
-  "s_59da422a": {
-    "source": "Tus ciclos de 14 días — a qué altura vas y cuándo cae el próximo pago.",
+  "s_59c9189f": {
+    "source": "baja todo.",
     "files": [
       "app.html"
     ]
   },
-  "s_59dc7587": {
-    "source": "Todavía no hay una revisión de nube confirmada en este navegador.",
+  "s_59da422a": {
+    "source": "Tus ciclos de 14 días — a qué altura vas y cuándo cae el próximo pago.",
     "files": [
-      "js/boot.js"
+      "app.html"
     ]
   },
   "s_5a16ad58": {
@@ -5598,6 +5611,12 @@
     "source": "{{v0}} día",
     "files": [
       "js/mochi-import.js"
+    ]
+  },
+  "s_5a885364": {
+    "source": "Sin red: se sube al reconectar",
+    "files": [
+      "js/boot.js"
     ]
   },
   "s_5aaf8561": {
@@ -5743,12 +5762,6 @@
     "source": "Recargá Propio Shift Tracker cuando estés libre para compartir su ACW actual con la extensión de Chrome.",
     "files": [
       "js/automation-ui.js"
-    ]
-  },
-  "s_5dadeae9": {
-    "source": "La app instalada no mantiene la PC despierta ni garantiza llamadas o avisos con el equipo suspendido. Borrar datos del navegador también borra las copias locales; exporta tu JSON para conservar una copia independiente.",
-    "files": [
-      "app.html"
     ]
   },
   "s_5deee299": {
@@ -6486,6 +6499,7 @@
   "s_6be44c9c": {
     "source": "Conexión",
     "files": [
+      "app.html",
       "js/calls.js"
     ]
   },
@@ -6632,12 +6646,6 @@
   },
   "s_6e63625c": {
     "source": "Oscuro",
-    "files": [
-      "app.html"
-    ]
-  },
-  "s_6e748bd7": {
-    "source": "En tu cuenta:",
     "files": [
       "app.html"
     ]
@@ -6819,12 +6827,6 @@
       "privacidad.html"
     ]
   },
-  "s_70db0ee6": {
-    "source": "Copias recuperables de este navegador",
-    "files": [
-      "js/boot.js"
-    ]
-  },
   "s_70dcbac3": {
     "source": "{{v0}} estable",
     "files": [
@@ -6842,12 +6844,6 @@
     "files": [
       "app.html",
       "js/theme-palettes.js"
-    ]
-  },
-  "s_713b6e1f": {
-    "source": "Cómo se aplican tarifa y moneda",
-    "files": [
-      "app.html"
     ]
   },
   "s_7146f7aa": {
@@ -6984,12 +6980,6 @@
     "source": "Qué puedes registrar y cómo usar los números de tu jornada.",
     "files": [
       "index.html"
-    ]
-  },
-  "s_743e467a": {
-    "source": "Todavía no se confirmó la caché de la app. Mantén conexión para abrirla de nuevo.",
-    "files": [
-      "js/boot.js"
     ]
   },
   "s_745071d5": {
@@ -7635,12 +7625,6 @@
       "app.html"
     ]
   },
-  "s_7e64a952": {
-    "source": "Conexión:",
-    "files": [
-      "app.html"
-    ]
-  },
   "s_7e71593b": {
     "source": "Toca para ver el detalle.",
     "files": [
@@ -7687,12 +7671,6 @@
     "source": "Categoría",
     "files": [
       "app.html"
-    ]
-  },
-  "s_7f3a2403": {
-    "source": "La caché de la app está activa. El respaldo de tus datos se gestiona por separado.",
-    "files": [
-      "js/boot.js"
     ]
   },
   "s_7f5df705": {
@@ -7961,6 +7939,12 @@
       "js/positive-reinforcement.js"
     ]
   },
+  "s_838f703c": {
+    "source": "Exportá tu JSON como copia aparte: borrar datos del navegador borra las locales. Con la PC suspendida no hay avisos.",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_83b6b1b5": {
     "source": "(también visible en Inicio) siempre muestra el ciclo actual.",
     "files": [
@@ -8173,6 +8157,12 @@
       "js/higher-rate-review.js"
     ]
   },
+  "s_8614b59e": {
+    "source": "Abrir sin internet",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_873940c8": {
     "source": "{{v0}} min productivos; meta {{v1}} min",
     "files": [
@@ -8276,22 +8266,10 @@
       "js/finance.js"
     ]
   },
-  "s_881adcbf": {
-    "source": "Copia a recuperar",
-    "files": [
-      "js/boot.js"
-    ]
-  },
   "s_883bd696": {
     "source": "Termina en el futuro; revisá fecha, hora y duración.",
     "files": [
       "js/call-review-view.js"
-    ]
-  },
-  "s_8841c8bb": {
-    "source": "App y modo sin conexión:",
-    "files": [
-      "app.html"
     ]
   },
   "s_884e63d7": {
@@ -8788,6 +8766,12 @@
       "privacidad.html"
     ]
   },
+  "s_8f5081eb": {
+    "source": "En línea",
+    "files": [
+      "js/boot.js"
+    ]
+  },
   "s_8f552188": {
     "source": "Eliminar fila",
     "files": [
@@ -8828,6 +8812,12 @@
     "source": "¿Por qué dudas? Si ya lo has logrado antes, enfoca tu mente en tu meta, no en las excusas.",
     "files": [
       "js/saludo-tips.js"
+    ]
+  },
+  "s_8fb9c717": {
+    "source": "En tu cuenta",
+    "files": [
+      "app.html"
     ]
   },
   "s_8fc207dd": {
@@ -9364,12 +9354,6 @@
       "app.html"
     ]
   },
-  "s_996fb29b": {
-    "source": "Sin red. Los cambios locales quedan pendientes; al reconectar se comprueba la cuenta y la revisión antes de subir.",
-    "files": [
-      "js/boot.js"
-    ]
-  },
   "s_999075ee": {
     "source": "Inicio del ACW",
     "files": [
@@ -9448,6 +9432,12 @@
       "js/saludo-tips.js"
     ]
   },
+  "s_9a72692a": {
+    "source": "Copias:",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_9abb5872": {
     "source": "Subiendo {{v0}}…",
     "files": [
@@ -9521,6 +9511,12 @@
       "app.html"
     ]
   },
+  "s_9c3bc901": {
+    "source": "Guardado · {{v0}}",
+    "files": [
+      "js/boot.js"
+    ]
+  },
   "s_9c3c7f3c": {
     "source": "El pago por minuto debe ser mayor que cero.",
     "files": [
@@ -9591,6 +9587,12 @@
       "js/finance.js"
     ]
   },
+  "s_9d6333cd": {
+    "source": "lo anterior a restaurar o reiniciar, solo en este navegador.",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_9d773438": {
     "source": "Qué tan apegado estuviste hoy a tu horario planeado",
     "files": [
@@ -9601,12 +9603,6 @@
     "source": "Pendiente de reservar",
     "files": [
       "js/finance.js"
-    ]
-  },
-  "s_9d84e12f": {
-    "source": "Hay conexión de red. Solo una confirmación del servidor acredita el guardado en la nube.",
-    "files": [
-      "js/boot.js"
     ]
   },
   "s_9d889b79": {
@@ -10438,12 +10434,6 @@
       "app.html"
     ]
   },
-  "s_aa87bace": {
-    "source": "En este navegador:",
-    "files": [
-      "app.html"
-    ]
-  },
   "s_aaa0f5ae": {
     "source": "{{v4}}{{v5}}",
     "files": [
@@ -10875,12 +10865,6 @@
       "index.html"
     ]
   },
-  "s_b1ebcc18": {
-    "source": "Consultá la copia anterior a una restauración o reinicio. Se conserva solo en este navegador y para tu cuenta.",
-    "files": [
-      "app.html"
-    ]
-  },
   "s_b1f61146": {
     "source": "Esa hora se traslapa con la llamada #{{v0}} ({{v1}}). Ajusta la hora o la duración.",
     "files": [
@@ -11004,12 +10988,6 @@
   },
   "s_b3fcf515": {
     "source": "Ejemplo:",
-    "files": [
-      "app.html"
-    ]
-  },
-  "s_b401ff28": {
-    "source": "El cambio es manual. Tus importes guardados en dólares se conservan.",
     "files": [
       "app.html"
     ]
@@ -11689,6 +11667,12 @@
       "js/reports.js"
     ]
   },
+  "s_c0cac75e": {
+    "source": "Tu tarifa calcula lo nuevo; lo ya guardado en dólares no cambia.",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_c0d5e333": {
     "source": "Productividad",
     "files": [
@@ -11850,12 +11834,6 @@
   },
   "s_c4032edd": {
     "source": "Sí",
-    "files": [
-      "app.html"
-    ]
-  },
-  "s_c4055115": {
-    "source": "Se sincronizan con tu tarifa. Al cambiar la meta, elegís si aplica al día o a tu meta general.",
     "files": [
       "app.html"
     ]
@@ -12161,6 +12139,12 @@
       "js/app-main.js"
     ]
   },
+  "s_c954d280": {
+    "source": "En este navegador",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_c954f86e": {
     "source": "No se pudo guardar el perfil. Vuelve a intentar.",
     "files": [
@@ -12416,6 +12400,12 @@
     "source": "Ganando bono ahora",
     "files": [
       "js/detail-views.js"
+    ]
+  },
+  "s_cea6e971": {
+    "source": "Tasa en 0 o moneda vacía: se oculta la conversión.",
+    "files": [
+      "app.html"
     ]
   },
   "s_cea922f5": {
@@ -12727,12 +12717,6 @@
       "js/finance-planning.js"
     ]
   },
-  "s_d2dcddd4": {
-    "source": "\"Exportar JSON\" descarga un respaldo completo: llamadas, turnos, pausas, horario, metas, Finanzas, Higher Rate y ajustes. \"Importar JSON\" restaura todo eso. Los backups antiguos sin configuración siguen siendo compatibles.",
-    "files": [
-      "app.html"
-    ]
-  },
   "s_d2fa7170": {
     "source": "Inicia el shift para comenzar",
     "files": [
@@ -12823,12 +12807,6 @@
       "js/session-switch.js"
     ]
   },
-  "s_d47fc576": {
-    "source": "Restaurar copia",
-    "files": [
-      "js/boot.js"
-    ]
-  },
   "s_d48cea8e": {
     "source": "Descartar Lunch",
     "files": [
@@ -12869,12 +12847,6 @@
     "source": "¿Puedo usarlo en inglés y con mi moneda local?",
     "files": [
       "index.html"
-    ]
-  },
-  "s_d5012e16": {
-    "source": "La tarifa calcula nuevas estimaciones y tu meta general. Conserva pagos guardados, bonos y metas especiales.",
-    "files": [
-      "app.html"
     ]
   },
   "s_d5014a37": {
@@ -13374,12 +13346,6 @@
       "app.html"
     ]
   },
-  "s_dcdc1221": {
-    "source": "Se conservan antes de reemplazar datos o cambiar de cuenta. Restaurar también guarda la copia que estás usando ahora.",
-    "files": [
-      "js/boot.js"
-    ]
-  },
   "s_dce456ba": {
     "source": "Fuera de adherencia ahora",
     "files": [
@@ -13637,12 +13603,6 @@
     "source": "Sin registros: meta sin evaluar",
     "files": [
       "js/reports.js"
-    ]
-  },
-  "s_e082c01d": {
-    "source": "Última revisión confirmada: {{v0}}.",
-    "files": [
-      "js/boot.js"
     ]
   },
   "s_e08e216d": {
@@ -14246,12 +14206,6 @@
       "js/call-recovery.js",
       "js/orden-view.js",
       "js/session-switch.js"
-    ]
-  },
-  "s_ea63397b": {
-    "source": "El cambio es manual y conserva los importes en dólares. Dejá la tasa en 0 o la moneda vacía para ocultar la conversión.",
-    "files": [
-      "app.html"
     ]
   },
   "s_ea706a55": {
@@ -15094,12 +15048,6 @@
   },
   "s_f66f6a18": {
     "source": "Qué incluye el archivo",
-    "files": [
-      "app.html"
-    ]
-  },
-  "s_f672bc8e": {
-    "source": "Instalar la app no crea otro respaldo. Para abrir sin red necesitas haberla abierto antes, conservar los datos del navegador y tener una copia de tu cuenta en este dispositivo. Google y la sincronización necesitan conexión; una sesión vencida puede pedirte entrar de nuevo.",
     "files": [
       "app.html"
     ]

@@ -5049,7 +5049,7 @@ function renderPayDatesSection() { return usePayReceipts('render'); }
       const owner = state, preferences = settings, account = readMeta().userId;
       const view = await loadDetailViews({ retry: true });
       if (!view || state !== owner || settings !== preferences || readMeta().userId !== account) return toast(translateText('No se pudo preparar la recuperación. Volvé a intentarlo.'));
-      return view[action]({ ui, translateText, escapeHtml, fmtDate, fmtTime, validFinanceSettings,
+      return view[action]({ ui, translateText, displayLocale, escapeHtml, fmtDate, fmtTime, validFinanceSettings,
         data: () => ({ state, calls, settings }), account: () => readMeta().userId,
         restore: previous => { setAppState(previous.state); setAppCalls(previous.calls); setAppSettings(previous.settings); applyTheme(); render(); },
         preserve: (snapshot, kind) => preserveRecoveryCopy(readMeta().userId, snapshot, `before-${kind}`),
@@ -8051,7 +8051,11 @@ export function render() {
     // Mismo wiring que arriba, generalizado por `kind` (ver ALARM_SOUND_CONFIGS).
     Object.keys(ALARM_SOUND_CONFIGS).forEach((kind) => {
       const cfg = ALARM_SOUND_CONFIGS[kind];
-      document.getElementById(cfg.selectId).addEventListener('change', () => updateAlarmSound(kind));
+      document.getElementById(cfg.selectId).addEventListener('change', (e) => {
+        updateAlarmSound(kind);
+        // El selector está fuera de ✎: al elegir sonido propio se abre para poder subirlo.
+        if (e.target.value === 'custom') e.target.closest('.notif-row').querySelector('details').open = true;
+      });
       document.getElementById(cfg.fileInputId).addEventListener('change', (e) => handleAlarmSoundFile(kind, e));
       if (cfg.toggleId) document.getElementById(cfg.toggleId).addEventListener('change', () => updateCallSoundEnabled(kind));
       if (cfg.testId) document.getElementById(cfg.testId).addEventListener('click', () => testAlarmSound(kind));

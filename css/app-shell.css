@@ -863,8 +863,8 @@ html.theme-dark .boot-choice-note { color: var(--muted-3, #6f7f9e); }
 #payDatesBody .wk-row-title .wk-row-badge{white-space:normal}
 #payDatesRetryBtn[hidden]{display:none}
 
-#goalsModal #settingsRecoveryCopies:empty{display:none}
-#goalsModal #settingsRecoveryCopies select{width:100%;min-width:0}
+#accountSyncDetails .sync-line{display:flex;justify-content:space-between;gap:10px;margin:4px 0;font-size:12px}
+#accountSyncDetails .sync-line strong{text-align:right}
 #goalsModal .settings-delete-group{margin-top:25px;border-top:1px solid var(--line);border-bottom:0;background:rgba(var(--bad-rgb),.05);padding:0 12px;border-radius:0 0 12px 12px}
 #goalsModal .settings-delete-group>summary strong,#goalsModal .settings-delete-group .settings-group-icon{color:var(--bad)}
 #goalsModal .settings-delete-group .polished-delete{padding:0;border:0;background:transparent}
@@ -1963,7 +1963,7 @@ html.theme-light #homeBlocksFold > .gh-fold-body > .fin-preview-goto { backgroun
 
 /* avisos compactos */
 #setPanelAvisos .notif-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; padding: 8px 0; }
-#setPanelAvisos .notif-row > .sched-compact-head { flex: 1 1 260px; min-width: 0; margin: 0; }
+#setPanelAvisos .notif-row > .sched-compact-head { flex: 1 1 90px; min-width: 0; margin: 0; }
 #setPanelAvisos .notif-row .sched-compact-info-btn, #setPanelAvisos .notif-row .sched-help-wrap { display: none; }
 #setPanelAvisos .notif-row .alert-customize { flex: 0 0 auto; margin: 0; border: 0; }
 #setPanelAvisos .notif-row .alert-customize[open] { flex: 1 1 100%; }
@@ -1973,6 +1973,14 @@ html.theme-light #homeBlocksFold > .gh-fold-body > .fin-preview-goto { backgroun
 #setPanelAvisos .polished-productive { padding: 10px 14px; min-height: 0; gap: 14px; }
 #setPanelAvisos .polished-ring { width: 64px; height: 64px; flex: 0 0 64px; }
 #setPanelAvisos .polished-ring strong { font-size: 11px; line-height: 1.15; }
+#setPanelAvisos .notif-group .notif-row { gap: 6px 8px; }
+#setPanelAvisos .notif-group .notif-row > .sched-compact-row { flex: 0 0 auto; width: auto; margin: 0; }
+#setPanelAvisos .notif-group .notif-row > .notif-sound { flex: 0 1 160px; min-width: 136px; flex-wrap: nowrap; gap: 6px; }
+#setPanelAvisos .notif-group .notif-row .notif-sound .sched-compact-field { flex: 1; min-width: 0; }
+#setPanelAvisos .notif-group .notif-row .notif-sound select { flex: 1; width: auto; min-width: 0; }
+#setPanelAvisos .notif-group .notif-row .sched-compact-field.narrow label, #setPanelAvisos .notif-group .notif-row .notif-sound label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#setPanelAvisos .notif-group .notif-row .sched-compact-field.narrow input[type=number] { width: 44px; min-width: 0; }
+#setPanelAvisos .notif-row .alert-customize > summary::after { display: none; }
 /* fin avisos compactos */
 /* avisos parte 2 */
 #setPanelAvisos #positiveSettingsAccordion > summary { min-height: 0; padding: 12px 0; gap: 10px; }
