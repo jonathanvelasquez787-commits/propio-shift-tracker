@@ -8393,6 +8393,12 @@
       "js/call-records-view.js"
     ]
   },
+  "s_8a78b923": {
+    "source": "Importar JSON",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_8a7be87d": {
     "source": "Se omiten {{v0}}.",
     "files": [
@@ -10675,12 +10681,6 @@
   },
   "s_aefc34ac": {
     "source": "Reintentar detalle de importación",
-    "files": [
-      "app.html"
-    ]
-  },
-  "s_af3c240c": {
-    "source": "Exportar",
     "files": [
       "app.html"
     ]
@@ -15001,6 +15001,12 @@
     "source": "Ganancias registradas, incluido Higher Rate. No confirma dinero recibido ni incluye reservas o pagos de gastos.",
     "files": [
       "js/accounting-export.js"
+    ]
+  },
+  "s_f5f55e76": {
+    "source": "Exportar JSON",
+    "files": [
+      "app.html"
     ]
   },
   "s_f5f78000": {
