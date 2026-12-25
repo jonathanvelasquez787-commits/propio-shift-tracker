@@ -50,6 +50,7 @@ function scheduleHarness({ day = 12, now = at(12, 19), start = at(12, 10), end =
     document: { getElementById: id => elements.get(id) || null },
     getActiveDayKey: () => dayKey, callsForDay: () => [], dayPausesForSlotStats: () => [],
     dayEvents: () => [],
+    dayNoteCategoryMeta: () => null,
     dayShiftSessions: () => start ? [{ start, end: end || now, live: !end }] : [],
     dayConfigFor: () => ({ off: false }), dayIsEffectivelyOff: () => false,
     getEffectiveScheduleForDay: () => slots, originalPlannedSlotsForDay: () => slots,

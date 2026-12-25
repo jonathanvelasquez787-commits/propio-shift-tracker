@@ -1,9 +1,9 @@
 // «Bloques del día» como la propuesta D. app-main calcula y pinta los datos (cada segundo durante el
 // turno); acá solo se acomodan. Nada se pierde: lo que no entra en la tarjeta se ve al tocarla.
 const TEXT = {
-  es: ['Ver detalle', 'Agendado', 'Real', 'Llamada', 'Pausa', 'Break', 'Lunch', 'Sin llamada', 'Fuera de turno', 'Trabajo'],
-  en: ['Details', 'Scheduled', 'Actual', 'Call', 'Pause', 'Break', 'Lunch', 'No call', 'Off shift', 'Work'],
-  pt: ['Ver detalhes', 'Agendado', 'Real', 'Chamada', 'Pausa', 'Break', 'Lunch', 'Sem chamada', 'Fora do turno', 'Trabalho'],
+  es: ['Ver detalle', 'Agendado', 'Real', 'Llamada', 'Pausa', 'Break', 'Lunch', 'Sin llamada', 'Fuera de turno', 'Trabajo', 'Libre'],
+  en: ['Details', 'Scheduled', 'Actual', 'Call', 'Pause', 'Break', 'Lunch', 'No call', 'Off shift', 'Work', 'Day off'],
+  pt: ['Ver detalhes', 'Agendado', 'Real', 'Chamada', 'Pausa', 'Break', 'Lunch', 'Sem chamada', 'Fora do turno', 'Trabalho', 'Folga'],
 };
 const KINDS = ['call', 'pause', 'break', 'lunch', 'none', 'off'];
 const INTRO_MS = 1400;
@@ -39,12 +39,15 @@ export function stateKind(target, x) {
   return !now || x < box.left + box.width * parseFloat(now.style.left) / 100 ? 'none' : '';
 }
 
+// Nombre del día marcado: su motivo o, si solo se puso como libre, «Libre».
+export const dayMark = (note, meta, free) => meta?.(note?.category)?.label || (note?.forcedStatus === 'off' ? free : '');
+
 export function blockMinutes(range) {
   const [start, end] = range.split('–').map(toMin);
   return (end - start + 1440) % 1440;
 }
 // «Tu día»: posiciones (%) desde el inicio del primer bloque; sirve aunque el turno cruce medianoche.
-export function dayTimeline(blocks, [dayKey, calls = [], pauses = [], live, shifts = [], events = []] = [], now = new Date()) {
+export function dayTimeline(blocks, [dayKey, calls = [], pauses = [], live, shifts = [], events = [], mark = ''] = [], now = new Date()) {
   const first = toMin(blocks[0].from), last = blocks.at(-1);
   const rel = time => (toMin(time) - first + 1440) % 1440;
   const total = rel(last.from) + last.minutes;
@@ -69,7 +72,11 @@ export function dayTimeline(blocks, [dayKey, calls = [], pauses = [], live, shif
     for (const s of shifts) { off.push(['off', from, Math.min(at(s.start), end)]); from = Math.max(from, !s.live && marked.has(+s.end) ? at(s.end) : Infinity); }
     off.push(['off', from, end]);
   }
+  // Día marcado sin turno ni llamadas: lo ya pasado lleva el motivo en vez de «Sin llamada».
+  const idle = mark && !shifts.length && !calls.length && !(live && at(live.startedAt) < total) ? mark : '';
+  if (idle) off.push(['off', 0, Math.min(nowMin, total)]);
   return {
+    idle,
     marks: [['day', 0, blocks[0].from], ...rests.map(b => [b.type, rel(b.from), b.from]), ['day', total, last.to]]
       .map(([kind, min, text]) => ({ kind, text, left: min / total * 100 })),
     plan: pieces(plan),
@@ -208,7 +215,8 @@ function start() {
   let legend = legendOpen(store), down = false, pressed = null, focusKey = null, restoring = false, hovered = '';
   const open = openBlocks(store), nameOf = key => key.split('|')[0];
   const words = () => TEXT[document.documentElement.lang.slice(0, 2)] || TEXT.es;
-  const tip = () => words()[!hovered ? 0 : hovered === 'work' ? 9 : KINDS.indexOf(hovered) + 3];
+  let idleName = '';
+  const tip = () => hovered === 'off' && idleName ? idleName : words()[!hovered ? 0 : hovered === 'work' ? 9 : KINDS.indexOf(hovered) + 3];
   // Las horas del medio que chocan (pantallas angostas) se ocultan; inicio y fin siempre quedan.
   const fit = () => {
     const marks = [...host.querySelectorAll('.sbd-mark')];
@@ -250,9 +258,12 @@ function start() {
       setOpen(block.main);
       blocks.push({ ...block, type });
     }
+    const data = list.sbdDay || [];
+    const view = dayTimeline(blocks, [...data.slice(0, 6), dayMark(data[6], data[7], w[10])]);
+    idleName = view.idle;
     strip.append(
-      timelineView(dayTimeline(blocks, list.sbdDay)),
-      el('div', 'sbd-legend', ...KINDS.map((kind, i) => el('span', '', el('i', `is-${kind}`), w[3 + i]))));
+      timelineView(view),
+      el('div', 'sbd-legend', ...KINDS.map((kind, i) => el('span', '', el('i', `is-${kind}`), (kind === 'off' && idleName) || w[3 + i]))));
     sync();
     host.title = tip();
     host.setAttribute('aria-expanded', String(legend));

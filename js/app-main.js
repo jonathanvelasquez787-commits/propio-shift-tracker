@@ -6563,7 +6563,7 @@ function renderSchedule() {
       const live = !!(lastShiftSessionForBounds && lastShiftSessionForBounds.live);
       const now = new Date();
       const wrap = document.getElementById('scheduleList');
-      wrap.sbdDay = [dayKey, dayCalls, dayPauses, state.activeCall, shiftSessions, dayEvents(dayKey)]; // lo dibuja «Tu día» (block-day-view)
+      wrap.sbdDay = [dayKey, dayCalls, dayPauses, state.activeCall, shiftSessions, dayEvents(dayKey), getDayNote(dayKey), dayNoteCategoryMeta]; // lo dibuja «Tu día» (block-day-view)
       const subtitle = document.getElementById('scheduleSubtitle');
       const dayCfg = dayConfigFor(dayKey);
       const noDataDay = dayIsEffectivelyOff(dayKey);
