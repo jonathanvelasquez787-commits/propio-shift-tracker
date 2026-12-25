@@ -1489,7 +1489,8 @@
           "file": "tests/avisos-compactos.test.mjs",
           "namedCases": [
             "avisos compactos: cada aviso queda en una linea con el boton Personalizar al lado",
-            "avisos compactos: usa variables del tema y no colores fijos"
+            "avisos compactos: usa variables del tema y no colores fijos",
+            "avisos compactos: el lapiz no baja de linea, abierto o cerrado"
           ]
         },
         {
