@@ -1,9 +1,9 @@
 // «Bloques del día» como la propuesta D. app-main calcula y pinta los datos (cada segundo durante el
 // turno); acá solo se acomodan. Nada se pierde: lo que no entra en la tarjeta se ve al tocarla.
 const TEXT = {
-  es: ['Ver detalle', 'Agendado', 'Real', 'Llamada', 'Pausa', 'Break', 'Lunch', 'Sin llamada'],
-  en: ['Details', 'Scheduled', 'Actual', 'Call', 'Pause', 'Break', 'Lunch', 'No call'],
-  pt: ['Ver detalhes', 'Agendado', 'Real', 'Chamada', 'Pausa', 'Break', 'Lunch', 'Sem chamada'],
+  es: ['Ver detalle', 'Agendado', 'Real', 'Llamada', 'Pausa', 'Break', 'Lunch', 'Sin llamada', 'Trabajo'],
+  en: ['Details', 'Scheduled', 'Actual', 'Call', 'Pause', 'Break', 'Lunch', 'No call', 'Work'],
+  pt: ['Ver detalhes', 'Agendado', 'Real', 'Chamada', 'Pausa', 'Break', 'Lunch', 'Sem chamada', 'Trabalho'],
 };
 const KINDS = ['call', 'pause', 'break', 'lunch', 'none'];
 const INTRO_MS = 1400;
@@ -27,6 +27,16 @@ export function openBlocks(storage, value) {
     const saved = JSON.parse(storage().getItem(OPEN_KEY));
     return new Set(Array.isArray(saved) ? saved : []);
   } catch { return new Set(value); }
+}
+
+// Nombre del color bajo el mouse en la franja; el fondo ya transcurrido de la barra real es «Sin llamada».
+export function stateKind(target, x) {
+  const piece = target.closest?.('.sbd-k');
+  if (piece) return [...KINDS, 'work'].find(kind => piece.classList.contains(`is-${kind}`)) || '';
+  const track = target.closest?.('.sbd-real');
+  if (!track) return '';
+  const box = track.getBoundingClientRect(), now = track.parentElement.querySelector('.sbd-nowline');
+  return !now || x < box.left + box.width * parseFloat(now.style.left) / 100 ? 'none' : '';
 }
 
 export function blockMinutes(range) {
@@ -183,9 +193,10 @@ function start() {
   // La línea vive en «Bloques de hoy» (host); las tarjetas, en «Bloques del día» (list).
   const views = [list, host], introAt = new Map(), shown = new Set();
   const store = () => localStorage;
-  let legend = legendOpen(store), down = false, pressed = null, focusKey = null, restoring = false;
+  let legend = legendOpen(store), down = false, pressed = null, focusKey = null, restoring = false, hovered = '';
   const open = openBlocks(store), nameOf = key => key.split('|')[0];
   const words = () => TEXT[document.documentElement.lang.slice(0, 2)] || TEXT.es;
+  const tip = () => words()[!hovered ? 0 : hovered === 'work' ? 8 : KINDS.indexOf(hovered) + 3];
   // Las horas del medio que chocan (pantallas angostas) se ocultan; inicio y fin siempre quedan.
   const fit = () => {
     const marks = [...host.querySelectorAll('.sbd-mark')];
@@ -231,7 +242,7 @@ function start() {
       timelineView(dayTimeline(blocks, list.sbdDay)),
       el('div', 'sbd-legend', ...KINDS.map((kind, i) => el('span', '', el('i', `is-${kind}`), w[3 + i]))));
     sync();
-    host.title = w[0];
+    host.title = tip();
     host.setAttribute('aria-expanded', String(legend));
     host.replaceChildren(strip);
     fit();
@@ -265,6 +276,10 @@ function start() {
     legendOpen(store, legend);
     host.setAttribute('aria-expanded', String(legend));
   };
+  // El title va en la franja y no en cada color: por dentro se rehace cada segundo y se cerraría solo.
+  const point = kind => { hovered = kind; if (host.firstChild) host.title = tip(); };
+  host.addEventListener('pointermove', event => point(stateKind(event.target, event.clientX)));
+  host.addEventListener('pointerleave', () => point(''));
   host.addEventListener('pointerdown', event => { down = event.button === 0; });
   host.addEventListener('pointerup', () => { if (down) flip(); down = false; });
   for (const type of ['pointerleave', 'pointercancel']) host.addEventListener(type, () => { down = false; });
