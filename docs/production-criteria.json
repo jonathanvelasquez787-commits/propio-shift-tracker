@@ -2843,7 +2843,8 @@
           "namedCases": [
             "night work blocks preserve chronological order, duration and next-day call coverage",
             "night adherence counts full dated minutes and next-day pauses instead of a zero-length clock range",
-            "elapsed work after an early shift closure is incomplete rather than upcoming in both languages"
+            "elapsed work after an early shift closure is incomplete rather than upcoming in both languages",
+            "a break taken before or after its time counts what it lasted and only says extra or short by duration"
           ]
         },
         {
