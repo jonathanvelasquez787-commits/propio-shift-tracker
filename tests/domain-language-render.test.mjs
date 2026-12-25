@@ -49,6 +49,7 @@ function scheduleHarness({ day = 12, now = at(12, 19), start = at(12, 10), end =
     state: { shiftEndedAt: end?.toISOString() || null }, settings: {},
     document: { getElementById: id => elements.get(id) || null },
     getActiveDayKey: () => dayKey, callsForDay: () => [], dayPausesForSlotStats: () => [],
+    dayEvents: () => [],
     dayShiftSessions: () => start ? [{ start, end: end || now, live: !end }] : [],
     dayConfigFor: () => ({ off: false }), dayIsEffectivelyOff: () => false,
     getEffectiveScheduleForDay: () => slots, originalPlannedSlotsForDay: () => slots,

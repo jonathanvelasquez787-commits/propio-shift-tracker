@@ -3079,6 +3079,7 @@ html.theme-light #homeDayBar .sbd-real,html.theme-light #homeDayBar .sbd-strip i
 #homeDayBar .sbd-strip i.is-lunch{background:var(--sbd-lunch)}
 #homeDayBar .sbd-strip i.is-none{background:rgba(140,160,255,.2)}
 #homeDayBar .sbd-strip i.is-soon{opacity:.45}
+#homeDayBar .sbd-strip i.is-off{box-sizing:border-box;background:var(--panel-navy);border:1px dashed var(--muted)}
 #homeDayBar .sbd-nowline{position:absolute;top:16px;bottom:-4px;width:2px;margin-left:-1px;background:var(--text)}
 #homeDayBar .sbd-legend{display:none;flex-wrap:wrap;gap:6px 14px;margin-top:11px;padding-top:10px;border-top:1px solid var(--card-line)}
 #homeDayBar[aria-expanded="true"] .sbd-legend{display:flex}
