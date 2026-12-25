@@ -1963,13 +1963,14 @@ html.theme-light #homeBlocksFold > .gh-fold-body > .fin-preview-goto { backgroun
 
 /* avisos compactos */
 #setPanelAvisos .notif-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; padding: 8px 0; }
-#setPanelAvisos .notif-row > .sched-compact-head { flex: 1 1 90px; min-width: 0; margin: 0; }
+#setPanelAvisos .notif-row > .sched-compact-head { flex: 1 1 64px; min-width: 0; margin: 0; }
 #setPanelAvisos .notif-row .sched-compact-info-btn, #setPanelAvisos .notif-row .sched-help-wrap { display: none; }
-#setPanelAvisos .notif-row .alert-customize { flex: 0 0 auto; margin: 0; border: 0; }
-#setPanelAvisos .notif-row .alert-customize[open] { flex: 1 1 100%; }
-#setPanelAvisos .notif-row .alert-customize > summary { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; }
+/* El lapiz es un item mas de la fila: abierto o cerrado no baja de linea; lo que despliega va debajo. */
+#setPanelAvisos .notif-row .alert-customize { display: contents; }
+#setPanelAvisos .notif-row .alert-customize:not([open])::details-content { display: none; }
+#setPanelAvisos .notif-row .alert-customize[open]::details-content { flex: 1 0 100%; min-width: 0; }
+#setPanelAvisos .notif-row .alert-customize > summary { display: inline-flex; flex: 0 0 30px; align-items: center; justify-content: center; width: 30px; height: 30px; min-height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; }
 #setPanelAvisos .notif-row .alert-customize > summary small { display: none; }
-#setPanelAvisos .notif-row .alert-customize[open] > summary { margin-bottom: 8px; }
 #setPanelAvisos .polished-productive { padding: 10px 14px; min-height: 0; gap: 14px; }
 #setPanelAvisos .polished-ring { width: 64px; height: 64px; flex: 0 0 64px; }
 #setPanelAvisos .polished-ring strong { font-size: 11px; line-height: 1.15; }
