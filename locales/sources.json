@@ -551,6 +551,12 @@
       "js/app-main.js"
     ]
   },
+  "s_0a132bbe": {
+    "source": "Copia completa",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_0a2159c5": {
     "source": "Llamadas: {{v1}}",
     "files": [
@@ -1111,6 +1117,12 @@
     "files": [
       "js/landing.js",
       "js/settings.js"
+    ]
+  },
+  "s_12b0646f": {
+    "source": "Descargar",
+    "files": [
+      "app.html"
     ]
   },
   "s_12beabc4": {
@@ -2405,6 +2417,12 @@
     "source": "Ver proyección y distribución",
     "files": [
       "js/finance-review.js"
+    ]
+  },
+  "s_286296db": {
+    "source": "Respaldo",
+    "files": [
+      "app.html"
     ]
   },
   "s_287ccd41": {
@@ -4681,12 +4699,6 @@
       "js/app-main.js"
     ]
   },
-  "s_4cd99f3b": {
-    "source": "Exportación para contabilidad",
-    "files": [
-      "app.html"
-    ]
-  },
   "s_4cf3611b": {
     "source": "PROYECCIÓN DEL CICLO",
     "files": [
@@ -4785,12 +4797,6 @@
     "source": "Monto a sumar o restar",
     "files": [
       "js/finance-planning.js"
-    ]
-  },
-  "s_4e99072c": {
-    "source": "Ver copias recuperables",
-    "files": [
-      "app.html"
     ]
   },
   "s_4ea99fbe": {
@@ -4936,12 +4942,6 @@
     "source": "El plazo es opcional. Guarda uno para calcular el aporte mensual.",
     "files": [
       "js/finance-planning.js"
-    ]
-  },
-  "s_5111640d": {
-    "source": "Backup de datos",
-    "files": [
-      "app.html"
     ]
   },
   "s_51297936": {
@@ -5321,6 +5321,12 @@
       "js/schedule.js",
       "js/shift-work-review.js",
       "js/weekly-summary.js"
+    ]
+  },
+  "s_56540cff": {
+    "source": "Contabilidad",
+    "files": [
+      "app.html"
     ]
   },
   "s_568aa89a": {
@@ -7713,6 +7719,12 @@
       "js/calendar.js"
     ]
   },
+  "s_7fae4732": {
+    "source": "Registra tus llamadas sola",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_7fd4dd9c": {
     "source": "Juntar llamadas",
     "files": [
@@ -8401,12 +8413,6 @@
     "source": "Duración observada",
     "files": [
       "js/call-records-view.js"
-    ]
-  },
-  "s_8a78b923": {
-    "source": "Importar JSON",
-    "files": [
-      "app.html"
     ]
   },
   "s_8a7be87d": {
@@ -9579,12 +9585,6 @@
       "app.html"
     ]
   },
-  "s_9d5c1494": {
-    "source": "Break: {{v0}}",
-    "files": [
-      "js/app-main.js"
-    ]
-  },
   "s_9d5e19e3": {
     "source": "Aplicar",
     "files": [
@@ -10689,6 +10689,12 @@
       "app.html"
     ]
   },
+  "s_af3c240c": {
+    "source": "Exportar",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_af48c788": {
     "source": "Antes: {{v2}}",
     "files": [
@@ -11089,6 +11095,7 @@
   "s_b551df05": {
     "source": "Copias recuperables",
     "files": [
+      "app.html",
       "js/backup-recovery.js"
     ]
   },
@@ -11269,12 +11276,6 @@
     "source": "Lun",
     "files": [
       "app.html",
-      "js/app-main.js"
-    ]
-  },
-  "s_b933f06f": {
-    "source": "Lunch: {{v0}}",
-    "files": [
       "js/app-main.js"
     ]
   },
@@ -12109,12 +12110,6 @@
     "source": "M",
     "files": [
       "js/calendar.js"
-    ]
-  },
-  "s_c821d3c7": {
-    "source": "Tiempo de Break tomado hoy",
-    "files": [
-      "js/app-main.js"
     ]
   },
   "s_c83b6bf5": {
@@ -13932,6 +13927,12 @@
       "js/reports.js"
     ]
   },
+  "s_e4bb0022": {
+    "source": "Ver",
+    "files": [
+      "app.html"
+    ]
+  },
   "s_e4fff43c": {
     "source": "Cómo se calcula la proyección",
     "files": [
@@ -14287,12 +14288,6 @@
     "source": "Si dos dispositivos tienen versiones distintas, la app pregunta cuál conservar — nunca las mezcla sola.",
     "files": [
       "app.html"
-    ]
-  },
-  "s_eb3860ee": {
-    "source": "Tiempo de Lunch tomado hoy",
-    "files": [
-      "js/app-main.js"
     ]
   },
   "s_eb3aa340": {
@@ -15052,12 +15047,6 @@
     "source": "Ganancias registradas, incluido Higher Rate. No confirma dinero recibido ni incluye reservas o pagos de gastos.",
     "files": [
       "js/accounting-export.js"
-    ]
-  },
-  "s_f5f55e76": {
-    "source": "Exportar JSON",
-    "files": [
-      "app.html"
     ]
   },
   "s_f5f78000": {

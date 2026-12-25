@@ -1214,7 +1214,6 @@ html.theme-dark .boot-choice-note { color: var(--muted-3, #6f7f9e); }
 /* Avisos: una sola lista unida, filas con línea fina (sin cajas dentro de cajas) */
 .notif-group{margin:0;padding:0;border-bottom:1px solid var(--line)}
 .notif-group-title{margin:0;padding:16px 0 4px;font-size:12px;font-weight:700;color:var(--muted)}
-.notif-group-body{padding:0 0 8px}
 #setPanelAvisos .notif-group .sched-compact-card{background:transparent;border:0;border-radius:0;box-shadow:none;padding:10px 0;margin:0;border-bottom:1px solid var(--line)}
 #setPanelAvisos .notif-group .sched-compact-card:last-child{border-bottom:0}
 #setPanelAvisos .notif-group .sched-compact-title-icon{display:none}
@@ -3990,3 +3989,19 @@ html .pd-official-btn .ic-svg{width:15px;height:15px;color:inherit;stroke:curren
 .official-cal-zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
 .official-cal-zoom img{display:block;width:100%;height:auto}
 .official-cal-view.is-zoomed .official-cal-zoom{width:max(170%,760px);cursor:zoom-out}
+
+/* Ajustes en filas de una línea (General, Dinero y Datos). */
+#goalsModal #setPanelGeneral>.goals-section,#goalsModal .set-panel#setPanelDinero>.goals-section,#goalsModal #setPanelDatos>.goals-section{display:block;border:1px solid var(--card-line);border-radius:14px;background:rgba(255,255,255,.03);padding:8px 12px;margin:0 0 8px}
+#goalsModal #setPanelGeneral>.goals-section>.goals-section-title:first-child{display:flex}
+#goalsModal #setPanelDinero .goals-field-row,#goalsModal #setPanelDinero #goalsGoalFieldsRow,#goalsModal #setPanelDinero .settings-rate-fields{display:block}
+#goalsModal #setPanelDinero .goals-field,#goalsModal #setPanelGeneral .goals-section>.goals-field,#goalsModal .set-row{display:flex;flex-direction:row;align-items:center;gap:8px;min-height:42px;border-bottom:1px solid var(--card-line);margin:0}
+#goalsModal #setPanelDinero .goals-field>label,#goalsModal #setPanelGeneral .goals-section>.goals-field>label,#goalsModal .set-row>span{margin:0 auto 0 0;font-size:12px;font-weight:700}
+#goalsModal #setPanelDinero .goals-field>input,#goalsModal #setPanelDinero .goals-field>select,#goalsModal #setPanelGeneral .goals-section>.goals-field>select{width:140px;flex:0 0 140px;text-align:right;border:0}
+#goalsModal .set-row>button,#goalsModal .set-row>a{flex:0 0 auto;width:auto;margin:0;min-height:32px;padding:5px 12px;border:1px solid var(--line-2);border-radius:10px;background:transparent;color:inherit;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+#goalsModal .set-row .ic-svg{width:13px;height:13px}
+#goalsModal #setPanelDatos .danger-card{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px}
+#goalsModal #setPanelDatos .danger-card-desc{order:3;flex:1 1 100%;margin:0;font-size:11px}
+#goalsModal #setPanelDatos .danger-card-head{margin:0 auto 0 0}
+#goalsModal #setPanelDatos .danger-card .mc-btn-solid-full{width:auto;padding:7px 12px;font-size:12px}
+#goalsModal #setPanelDinero .goals-section>button{width:100%;margin-top:8px}
+#goalsModal .set-row{flex-wrap:wrap;row-gap:4px}
