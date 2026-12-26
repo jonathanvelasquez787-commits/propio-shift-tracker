@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { blockMinutes, durationLabel, shortClock, detailParts, dayTimeline, legendOpen, openBlocks, dayMark } from '../js/block-day-view.js';
+import { blockMinutes, durationLabel, shortClock, detailParts, dayTimeline, legendOpen, openBlocks, dayMark, stretchMinutes } from '../js/block-day-view.js';
 
 test('la franja de bloques calcula duraciones, también cruzando medianoche', () => {
   assert.equal(blockMinutes('06:00 – 08:30'), 150);
@@ -156,4 +156,23 @@ test('«Bloques de hoy»: un día marcado sin turno ni llamadas muestra el motiv
   assert.equal(dayMark({ category: '', forcedStatus: 'off' }, meta, 'Libre'), 'Libre');
   assert.equal(dayMark({ category: '', forcedStatus: 'work' }, meta, 'Libre'), '');
   assert.equal(dayMark(null, meta, 'Libre'), '');
+});
+
+test('«Bloques de hoy»: al pasar el mouse cada tramo dice cuánto duró', () => {
+  const iso = (h, m) => new Date(2026, 11, 23, h, m).toISOString();
+  const blocks = [['work', '07:00', '09:00', 120], ['break', '09:00', '09:20', 20], ['work', '09:20', '11:00', 100]]
+    .map(([type, from, to, minutes]) => ({ type, from, to, minutes }));
+  const calls = [{ startISO: iso(6, 50), endISO: iso(7, 10) }, { startISO: iso(7, 30), endISO: iso(7, 58) }];
+  const pauses = [{ type: 'break', start: iso(9, 0), end: iso(9, 20) }];
+  const view = dayTimeline(blocks, ['12/23/2026', calls, pauses], new Date(2026, 11, 23, 10, 0));
+  const piece = (row, index, kind) => stretchMinutes(view, kind, { row, index });
+  assert.deepEqual([piece('plan', 0, 'work'), piece('plan', 1, 'break')], [120, 20]);
+  // La llamada que empezó antes de la franja dice lo que duró entera, no el pedazo que se ve.
+  assert.deepEqual([piece('real', 0, 'call'), piece('real', 1, 'call'), piece('real', 2, 'break')], [20, 28, 20]);
+  // «Sin llamada»: el hueco bajo el mouse, hasta la hora actual.
+  const gap = minute => stretchMinutes(view, 'none', { row: 'real', at: minute / 240 * 100 });
+  assert.deepEqual([gap(20), gap(100), gap(170), gap(200)], [20, 62, 40, 0]);
+  // Un Break que todavía no llega dice lo que dura según el horario.
+  const early = dayTimeline(blocks, ['12/23/2026'], new Date(2026, 11, 23, 9, 10));
+  assert.equal(stretchMinutes(early, 'break', { row: 'real', index: 0 }), 20);
 });

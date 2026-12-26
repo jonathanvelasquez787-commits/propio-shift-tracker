@@ -39,6 +39,13 @@ export function stateKind(target, x) {
   return !now || x < box.left + box.width * parseFloat(now.style.left) / 100 ? 'none' : '';
 }
 
+export function stateSpot(target, x) {
+  const track = target.closest?.('.sbd-track');
+  if (!track) return {};
+  const box = track.getBoundingClientRect(), piece = target.closest('.sbd-k');
+  return { row: track.classList.contains('sbd-plan') ? 'plan' : 'real', index: piece ? [...track.children].indexOf(piece) : -1, at: (x - box.left) / box.width * 100 };
+}
+
 // Nombre del día marcado: su motivo o, si solo se puso como libre, «Libre».
 export const dayMark = (note, meta, free) => meta?.(note?.category)?.label || (note?.forcedStatus === 'off' ? free : '');
 
@@ -55,9 +62,10 @@ export function dayTimeline(blocks, [dayKey, calls = [], pauses = [], live, shif
   const zero = new Date(year, month - 1, day, 0, first).getTime();
   const at = value => (new Date(value).getTime() - zero) / 60000;
   const nowMin = at(now);
-  const pieces = list => list.flatMap(([kind, from, to]) => {
+  const pieces = list => list.flatMap(([kind, from, to, lasts = to - from]) => {
     const a = Math.max(from, 0), b = Math.min(to, total);
-    return b > a ? [{ kind, left: a / total * 100, width: (b - a) / total * 100 }] : [];
+    // min: lo que duró entero, aunque la franja lo corte por los bordes.
+    return b > a ? [{ kind, left: a / total * 100, width: (b - a) / total * 100, min: Math.round(lasts) }] : [];
   });
   const plan = blocks.map(b => [b.type, rel(b.from), rel(b.from) + b.minutes]);
   const rests = blocks.filter(b => b.type !== 'work');
@@ -75,21 +83,37 @@ export function dayTimeline(blocks, [dayKey, calls = [], pauses = [], live, shif
   // Día marcado sin turno ni llamadas: lo ya pasado lleva el motivo en vez de «Sin llamada».
   const idle = mark && !shifts.length && !calls.length && !(live && at(live.startedAt) < total) ? mark : '';
   if (idle) off.push(['off', 0, Math.min(nowMin, total)]);
-  return {
-    idle,
-    marks: [['day', 0, blocks[0].from], ...rests.map(b => [b.type, rel(b.from), b.from]), ['day', total, last.to]]
-      .map(([kind, min, text]) => ({ kind, text, left: min / total * 100 })),
-    plan: pieces(plan),
-    real: pieces([
+  const real = pieces([
       ...off.filter(([, from, to]) => to - from >= 1),
       // Break y lunch que todavía no llegan se ven tenues.
-      ...plan.filter(([kind]) => kind !== 'work').map(([kind, from, to]) => [`${kind} soon`, Math.max(from, nowMin), to]),
+      ...plan.filter(([kind]) => kind !== 'work').map(([kind, from, to]) => [`${kind} soon`, Math.max(from, nowMin), to, to - from]),
       ...calls.map(c => ['call', at(c.startISO), at(c.endISO)]),
       ['call', live ? at(live.startedAt) : nowMin, nowMin],
       ...pauses.map(p => [p.type, at(p.start), at(p.end)]),
-    ]),
+    ]);
+  // «Sin llamada»: los huecos ya pasados que no cubre ningún color.
+  const gaps = [];
+  const past = Math.min(Math.max(nowMin, 0), total) / total * 100;
+  let edge = 0;
+  for (const p of [...real].sort((a, b) => a.left - b.left).concat({ left: past, width: 0 })) {
+    const end = Math.min(p.left, past);
+    if (end > edge) gaps.push({ left: edge, width: end - edge, min: Math.round((end - edge) * total / 100) });
+    edge = Math.max(edge, p.left + p.width);
+  }
+  return {
+    idle,
+    gaps,
+    marks: [['day', 0, blocks[0].from], ...rests.map(b => [b.type, rel(b.from), b.from]), ['day', total, last.to]]
+      .map(([kind, min, text]) => ({ kind, text, left: min / total * 100 })),
+    plan: pieces(plan),
+    real,
     now: nowMin >= 0 && nowMin <= total ? nowMin / total * 100 : null,
   };
+}
+// Minutos del tramo bajo el mouse (hover: fila, posición del color y punto en %).
+export function stretchMinutes(view, kind, { row, index, at } = {}) {
+  if (kind === 'none') return view.gaps.find(g => at >= g.left && at <= g.left + g.width)?.min || 0;
+  return view[row]?.[index]?.min || 0;
 }
 export const durationLabel = min => min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60}` : ''}`;
 export const shortClock = time => String(time).trim().replace(/^00:/, '');
@@ -216,8 +240,13 @@ function start() {
   let legend = legendOpen(store), down = false, pressed = null, focusKey = null, restoring = false, hovered = '';
   const open = openBlocks(store), nameOf = key => key.split('|')[0];
   const words = () => TEXT[document.documentElement.lang.slice(0, 2)] || TEXT.es;
-  let idleName = '';
-  const tip = () => hovered === 'off' && idleName ? idleName : words()[!hovered ? 0 : hovered === 'work' ? 9 : KINDS.indexOf(hovered) + 3];
+  let idleName = '', timeline = null, spot = {};
+  const tip = () => {
+    if (hovered === 'off' && idleName) return idleName; // día marcado: solo el motivo
+    const name = words()[!hovered ? 0 : hovered === 'work' ? 9 : KINDS.indexOf(hovered) + 3];
+    const min = hovered && timeline ? stretchMinutes(timeline, hovered, spot) : 0;
+    return min ? `${name} · ${durationLabel(min)}` : name;
+  };
   // Las horas del medio que chocan (pantallas angostas) se ocultan; inicio y fin siempre quedan.
   const fit = () => {
     const marks = [...host.querySelectorAll('.sbd-mark')];
@@ -262,6 +291,7 @@ function start() {
     const data = list.sbdDay || [];
     const view = dayTimeline(blocks, [...data.slice(0, 6), dayMark(data[6], data[7], w[10])]);
     idleName = view.idle;
+    timeline = view;
     strip.append(
       timelineView(view),
       el('div', 'sbd-legend', ...KINDS.map((kind, i) => el('span', '', el('i', `is-${kind}`), (kind === 'off' && idleName) || w[3 + i]))));
@@ -301,8 +331,8 @@ function start() {
     host.setAttribute('aria-expanded', String(legend));
   };
   // El title va en la franja y no en cada color: por dentro se rehace cada segundo y se cerraría solo.
-  const point = kind => { hovered = kind; if (host.firstChild) host.title = tip(); };
-  host.addEventListener('pointermove', event => point(stateKind(event.target, event.clientX)));
+  const point = (kind, where = {}) => { hovered = kind; spot = where; if (host.firstChild) host.title = tip(); };
+  host.addEventListener('pointermove', event => point(stateKind(event.target, event.clientX), stateSpot(event.target, event.clientX)));
   host.addEventListener('pointerleave', () => point(''));
   host.addEventListener('pointerdown', event => { down = event.button === 0; });
   host.addEventListener('pointerup', () => { if (down) flip(); down = false; });

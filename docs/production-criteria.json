@@ -3748,7 +3748,7 @@
     {
       "id": "bloques-del-dia-vista",
       "area": "interfaz",
-      "acceptance": "«Bloques de hoy», en inicio, muestra la línea del día (agendado, real y horas al lado de su rayita; la leyenda arranca oculta, se abre al tocar y se recuerda), sin copia en «Bloques del día», que muestra el riel con el punto que baja, la caja con borde de color, el porcentaje y barras finas sin perder datos ni botones (el detalle se ve al tocar el bloque y lo abierto o cerrado se recuerda al volver a entrar); el pulso y el brillo animan solo transform y opacity, las barras se llenan una vez al abrir la vista y todo respeta reducir movimiento. Cada clase de bloque tiene su color (trabajo celeste, break morado, lunch verde), también si está pendiente, con los mismos tonos que «Tu día». El tiempo ya pasado fuera de un turno anotado se ve punteado como «Fuera de turno»; sin turno anotado no se marca. Un día con motivo marcado (o puesto como Libre) sin turno ni llamadas muestra punteado lo ya pasado con ese nombre.",
+      "acceptance": "«Bloques de hoy», en inicio, muestra la línea del día (agendado, real y horas al lado de su rayita; la leyenda arranca oculta, se abre al tocar y se recuerda), sin copia en «Bloques del día», que muestra el riel con el punto que baja, la caja con borde de color, el porcentaje y barras finas sin perder datos ni botones (el detalle se ve al tocar el bloque y lo abierto o cerrado se recuerda al volver a entrar); el pulso y el brillo animan solo transform y opacity, las barras se llenan una vez al abrir la vista y todo respeta reducir movimiento. Cada clase de bloque tiene su color (trabajo celeste, break morado, lunch verde), también si está pendiente, con los mismos tonos que «Tu día». El tiempo ya pasado fuera de un turno anotado se ve punteado como «Fuera de turno»; sin turno anotado no se marca. Un día con motivo marcado (o puesto como Libre) sin turno ni llamadas muestra punteado lo ya pasado con ese nombre. Al pasar el mouse por la línea del día, cada tramo dice su nombre y cuánto duró (el día marcado, solo el motivo).",
       "sources": [
         "js/block-day-view.js"
       ],
@@ -3756,6 +3756,7 @@
         {
           "file": "tests/bloques-del-dia-vista.test.mjs",
           "namedCases": [
+            "«Bloques de hoy»: al pasar el mouse cada tramo dice cuánto duró",
             "la franja de bloques calcula duraciones, también cruzando medianoche",
             "la vista de bloques se carga en la app y el pulso no anima box-shadow",
             "bloques como la propuesta D: animaciones continuas, detalle al tocar y sin desbordar",
