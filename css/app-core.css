@@ -646,8 +646,8 @@
       :root:not(.theme-dark) .sblk-card .sblk-range { color: var(--muted-3); }
       :root:not(.theme-dark) .sblk-card .sblk-meta-line,
       :root:not(.theme-dark) .sblk-card .sblk-bar-label-row { color: var(--muted); }
-      /* Modo claro: líquido con el color y la opacidad de las tarjetas de "Turno de Hoy". */
-      :root:not(.theme-dark) .sblk-item { --liquid-alpha: .07; }
+      /* Modo claro: líquido con el color de las tarjetas de "Turno de Hoy", más fuerte para que se note. */
+      :root:not(.theme-dark) .sblk-item { --liquid-alpha: .15; }
       :root:not(.theme-dark) .sblk-item[data-block-type="work"] { --sblk-fill-rgb: var(--blue-rgb); }
       :root:not(.theme-dark) .sblk-item[data-block-type="break"] { --sblk-fill-rgb: var(--blue-rgb); }
       :root:not(.theme-dark) .sblk-item[data-block-type="lunch"] { --sblk-fill-rgb: var(--blue-rgb); }
@@ -1093,7 +1093,7 @@
     html.theme-light .sblk-card .sblk-range { color: var(--muted-3); }
     html.theme-light .sblk-card .sblk-meta-line,
     html.theme-light .sblk-card .sblk-bar-label-row { color: var(--muted); }
-    html.theme-light .sblk-item { --liquid-alpha: .07; }
+    html.theme-light .sblk-item { --liquid-alpha: .15; }
     html.theme-light .sblk-item[data-block-type="work"] { --sblk-fill-rgb: var(--blue-rgb); }
     html.theme-light .sblk-item[data-block-type="break"] { --sblk-fill-rgb: var(--blue-rgb); }
     html.theme-light .sblk-item[data-block-type="lunch"] { --sblk-fill-rgb: var(--blue-rgb); }

@@ -1580,6 +1580,12 @@
           ]
         },
         {
+          "file": "tests/bloques-liquido-claro.test.mjs",
+          "namedCases": [
+            "bloques: el liquido se nota en modo claro y el oscuro no cambia"
+          ]
+        },
+        {
           "file": "tests/meta-diaria-una-linea.test.mjs",
           "namedCases": [
             "meta diaria una linea: la tarjeta ya no se pliega y conserva todos sus datos",
