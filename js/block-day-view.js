@@ -103,8 +103,8 @@ export function dayTimeline(blocks, [dayKey, calls = [], pauses = [], live, shif
   return {
     idle,
     gaps,
-    marks: [['day', 0, blocks[0].from], ...rests.map(b => [b.type, rel(b.from), b.from]), ['day', total, last.to]]
-      .map(([kind, min, text]) => ({ kind, text, left: min / total * 100 })),
+    marks: [['day', 0, blocks[0].from], ...rests.map(b => [b.type, rel(b.from), b.from, b.minutes]), ['day', total, last.to]]
+      .map(([kind, min, text, lasts]) => ({ kind, text, left: min / total * 100, lasts })),
     plan: pieces(plan),
     real,
     now: nowMin >= 0 && nowMin <= total ? nowMin / total * 100 : null,
@@ -136,7 +136,7 @@ const bar = (cls, pct) => {
   fill.style.width = `${pct}%`;
   return el('span', cls, fill);
 };
-function timelineView(data) {
+function timelineView(data, names) {
   const at = (node, left) => { node.style.left = `${left}%`; return node; };
   const track = (cls, list) => el('div', `sbd-track ${cls}`, ...list.map(p => {
     const piece = at(el('i', `sbd-k ${p.kind.split(' ').map(kind => `is-${kind}`).join(' ')}`), p.left);
@@ -144,7 +144,7 @@ function timelineView(data) {
     return piece;
   }));
   const marks = data.marks.map((mark, i) => at(el('span',
-    `sbd-mark is-${mark.kind}${i === 0 ? ' is-first' : i === data.marks.length - 1 ? ' is-last' : ''}`, mark.text), mark.left));
+    `sbd-mark is-${mark.kind}${i === 0 ? ' is-first' : i === data.marks.length - 1 ? ' is-last' : ''}`, mark.text, mark.lasts && el('small', '', el('span', '', `${names[mark.kind]} · `), durationLabel(mark.lasts).replace(' min', 'm').replace(' h', 'h'))), mark.left));
   return el('div', 'sbd-tl',
     el('div', 'sbd-lines', el('div', 'sbd-hours', ...marks), track('sbd-plan', data.plan), track('sbd-real', data.real),
       data.now !== null && at(el('i', 'sbd-nowline'), data.now)));
@@ -251,6 +251,8 @@ function start() {
   const fit = () => {
     const marks = [...host.querySelectorAll('.sbd-mark')];
     if (marks.length < 3 || !host.offsetWidth) return;
+    // Primero se decide qué horas se ven, sin contar lo de abajo.
+    for (const label of host.querySelectorAll('.sbd-mark small')) label.hidden = true;
     const end = marks.at(-1).getBoundingClientRect().left;
     let edge = marks[0].getBoundingClientRect().right;
     for (const mark of marks.slice(1, -1)) {
@@ -258,6 +260,19 @@ function start() {
       mark.style.visibility = fits ? '' : 'hidden';
       if (fits) edge = box.right;
     }
+    // Debajo: «Break · 20m»; si no entra, «20m»; si tampoco, nada.
+    const seen = marks.filter(mark => mark.style.visibility !== 'hidden');
+    seen.forEach((mark, i) => {
+      const label = mark.querySelector('small');
+      if (!label) return;
+      const next = seen[i + 1].getBoundingClientRect();
+      // Junto al final solo estorba su rayita: la hora de cierre queda una fila más arriba.
+      const limit = i + 2 === seen.length ? next.right - 6 : next.left - 4;
+      const over = () => mark.getBoundingClientRect().right > limit;
+      label.hidden = false;
+      if (over()) label.firstChild.hidden = true;
+      if (over()) label.hidden = true;
+    });
   };
   // La lista entera se rehace cada segundo: sin estos desfases, brillo y pulso volvían a cero.
   const sync = () => {
@@ -293,7 +308,7 @@ function start() {
     idleName = view.idle;
     timeline = view;
     strip.append(
-      timelineView(view),
+      timelineView(view, { break: w[5], lunch: w[6] }),
       el('div', 'sbd-legend', ...KINDS.map((kind, i) => el('span', '', el('i', `is-${kind}`), (kind === 'off' && idleName) || w[3 + i]))));
     sync();
     host.title = tip();
