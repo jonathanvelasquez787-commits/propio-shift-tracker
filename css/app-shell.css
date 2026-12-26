@@ -3099,6 +3099,10 @@ html.theme-light #homeDayBar .sbd-real,html.theme-light #homeDayBar .sbd-strip i
 @keyframes sbd-pulse{from{opacity:.6}to{opacity:0;transform:scale(3.3)}}
 @keyframes sbd-shine{to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){#scheduleList *,#scheduleList *::after,#homeDayBar *{animation:none!important}}
+/* Meta diaria: la barra se llena al abrir y un brillo recorre lo avanzado (mismo efecto que Horario). Solo transform. */
+#classicDailyGoalCard #earningsBar{position:relative;overflow:hidden;transform-origin:left;animation:sbd-fill 1.4s cubic-bezier(.2,.7,.2,1) both}
+#classicDailyGoalCard #earningsBar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);transform:translateX(-100%);animation:sbd-shine 2.4s 1.4s linear infinite}
+@media (prefers-reduced-motion:reduce){#classicDailyGoalCard #earningsBar,#classicDailyGoalCard #earningsBar::after{animation:none}}
 
 /* detalle llamada */
 .record-id{font-size:12px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
