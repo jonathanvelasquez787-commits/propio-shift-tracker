@@ -176,3 +176,20 @@ test('«Bloques de hoy»: al pasar el mouse cada tramo dice cuánto duró', () =
   const early = dayTimeline(blocks, ['12/23/2026'], new Date(2026, 11, 23, 9, 10));
   assert.equal(stretchMinutes(early, 'break', { row: 'real', index: 0 }), 20);
 });
+
+test('«Bloques de hoy»: Break y Lunch dicen nombre y duración debajo de su hora, sin hacer más alta la tarjeta', () => {
+  const blocks = [['work', '07:00', '09:00', 120], ['break', '09:00', '09:20', 20], ['lunch', '09:20', '10:10', 50]]
+    .map(([type, from, to, minutes]) => ({ type, from, to, minutes }));
+  assert.deepEqual(dayTimeline(blocks, ['12/23/2026']).marks.map(m => m.lasts), [undefined, 20, 50, undefined]);
+  const read = file => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+  // La duración va abajo de la hora y ocupa el aire de arriba: 1 + 21 px, igual que los 8 + 14 de antes.
+  const css = read('css/app-shell.css');
+  assert.match(css, /\.sbd-mark small\{display:block;text-align:right/);
+  assert.match(css, /#homeDayBar \.sbd-strip\{padding-top:1px/);
+  assert.match(css, /grid-template-rows:21px 12px 12px/);
+  // Nombre y duración; si no entra queda la duración, y si tampoco, solo la hora.
+  const js = read('js/block-day-view.js');
+  assert.match(js, /timelineView\(view, \{ break: w\[5\], lunch: w\[6\] \}\)/);
+  assert.match(js, /label\.firstChild\.hidden = true/);
+  assert.match(css, /\.sbd-mark \[hidden\]\{display:none\}/);
+});
