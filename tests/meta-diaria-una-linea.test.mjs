@@ -150,3 +150,11 @@ test('meta diaria una linea: la franja de bloques va siempre abierta y sin flech
   assert.equal(ctx.saves, 0);
 });
 
+
+test('meta diaria una linea: la barra se llena al abrir y el brillo solo mueve transform', () => {
+  assert.match(css, /#classicDailyGoalCard #earningsBar\{[^}]*transform-origin:left;animation:sbd-fill /);
+  assert.match(css, /#classicDailyGoalCard #earningsBar::after\{[^}]*animation:sbd-shine [^}]*infinite/);
+  assert.match(css, /@keyframes sbd-fill\{from\{transform:scaleX\(0\)\}\}/);
+  assert.match(css, /@keyframes sbd-shine\{to\{transform:translateX\(100%\)\}\}/);
+  assert.match(css, /reduce\)\{#classicDailyGoalCard #earningsBar,#classicDailyGoalCard #earningsBar::after\{animation:none\}\}/);
+});
